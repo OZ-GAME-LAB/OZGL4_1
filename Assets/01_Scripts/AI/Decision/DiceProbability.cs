@@ -1,63 +1,95 @@
-using UnityEngine;
+using System;
 
 namespace AI
 {
-
-    // 주사위 눈금을 기반으로 블랙잭, 버스트 및 기대값을 계산하는 클래스.
+    // 무작위 주사위의 확률과 기대값 계산
 
     public static class DiceProbability
     {
-        public static float CalculateBlackjackProbability(
-            int[] faces, int currentSum, int targetNumber)
+        public static DiceProbabilityResult Calculate(int[][] diceFaces, int currentSum, int targetNumber)
         {
-            int successCount = 0;
+            ValidateInput(diceFaces, currentSum, targetNumber, false);
 
-            foreach (int face in faces)
-            {
-                int sum = System.Math.Max(0, currentSum + face);
-
-                if (sum == targetNumber)
-                    successCount++;
-            }
-
-            return (float)successCount / faces.Length;
-        }
-
-        public static float CalculateBurstProbability(
-            int[] faces, int currentSum, int targetNumber)
-        {
+            int totalCount = 0;
+            int normalCount = 0;
+            int blackjackCount = 0;
             int burstCount = 0;
 
-            foreach (int face in faces)
-            {
-                int sum = System.Math.Max(0, currentSum + face);
+            long totalFaceValue = 0;
+            long totalSumValue = 0;
+            long effectiveSumValue = 0;
 
-                if (sum > targetNumber)
-                    burstCount++;
+            void Explore(int index, long diceSum)
+            {
+                if (index == diceFaces.Length)
+                {
+                    long finalSum = Math.Max(0L, currentSum + diceSum);
+
+                    checked
+                    {
+                        totalCount++;
+                        totalFaceValue += diceSum;
+                        totalSumValue += finalSum;
+
+                        if (finalSum == targetNumber)
+                        {
+                            blackjackCount++;
+                            effectiveSumValue += finalSum;
+                        }
+                        else if (finalSum > targetNumber)
+                        {
+                            burstCount++;
+                        }
+                        else
+                        {
+                            normalCount++;
+                            effectiveSumValue += finalSum;
+                        }
+                    }
+
+                    return;
+                }
+
+                foreach (int face in diceFaces[index])
+                {
+                    Explore(index + 1, checked(diceSum + face));
+                }
             }
 
-            return (float)burstCount / faces.Length;
+            Explore(0, 0);
+
+            return new DiceProbabilityResult(totalCount, (float)normalCount / totalCount, (float)blackjackCount / totalCount, (float)burstCount / totalCount, (float)totalFaceValue / totalCount, (float)totalSumValue / totalCount, (float)effectiveSumValue / totalCount);
         }
 
-        public static float CalculateExpectedValue(int[] faces)
+        internal static void ValidateInput(int[][] diceFaces, int currentSum, int targetNumber, bool allowEmptyDice)
         {
-            int total = 0;
+            if (diceFaces == null)
+            {
+                throw new ArgumentNullException(nameof(diceFaces));
+            }
 
-            foreach (int face in faces)
-                total += face;
+            if (currentSum < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(currentSum), "현재 총합은 0 이상이어야 합니다.");
+            }
 
-            return (float)total / faces.Length;
-        }
+            if (targetNumber <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(targetNumber), "목표 숫자는 0보다 커야 합니다.");
+            }
 
-        public static float CalculateExpectedSum(
-            int[] faces, int currentSum)
-        {
-            int total = 0;
+            if (!allowEmptyDice && diceFaces.Length == 0)
+            {
+                throw new ArgumentException("확률 계산에는 주사위가 한 개 이상 필요합니다.", nameof(diceFaces));
+            }
 
-            foreach (int face in faces)
-                total += System.Math.Max(0, currentSum + face);
-
-            return (float)total / faces.Length;
+            for (int i = 0; i < diceFaces.Length; i++)
+            {
+                if (diceFaces[i] == null || diceFaces[i].Length == 0)
+                {
+                    throw new ArgumentException($"주사위 인덱스 {i}의 눈금이 비어 있습니다.", nameof(diceFaces));
+                }
+            }
         }
     }
 }
