@@ -14,7 +14,7 @@ namespace Data
 
     public enum DebuffType
     {
-        AtkMultiplierDown,
+        AtkDown,                    // Param = 감소량 (공격력 최솟값 0)
         BanCounter,
         ForceBustOnMultipleOf6,
         SealRandomDice,
@@ -24,7 +24,13 @@ namespace Data
 
     public enum SpawnConditionType { None, MinDiceCount, MinLoop }
 
-    public enum StageConditionType { NodeIndex, Loop }
+    /// <summary>루프 안에서 어디까지 왔는지. 목표 숫자 단계 기준 (기획서 4-3).</summary>
+    public enum LoopPhase
+    {
+        Start,      // 루프 시작 ~ 중간 보스 조우 전
+        MidBoss,    // 중간 보스 조우 ~ 최종 보스 조우 전
+        Boss        // 최종 보스 조우 이후 (2루프부터는 항상 이 단계)
+    }
 
     public enum DropSource { Normal, MidBoss, Boss }
 

@@ -374,8 +374,7 @@ namespace Data.EditorTools
         private static TargetStageData ParseTargetStage(CsvRow r) => new TargetStageData
         {
             stage = r.Int("Stage"),
-            conditionType = r.Enum<StageConditionType>("ConditionType"),
-            from = r.Int("From"),
+            phase = r.Enum<LoopPhase>("Phase"),
             target = r.Int("Target"),
             desc = r.Str("Desc"),
         };

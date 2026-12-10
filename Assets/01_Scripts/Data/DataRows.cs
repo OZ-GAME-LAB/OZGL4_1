@@ -104,8 +104,7 @@ namespace Data
     public class TargetStageData : IDataRow
     {
         public int stage;
-        public StageConditionType conditionType;
-        public int from;
+        public LoopPhase phase;     // 이 단계가 시작되는 지점
         public int target;
         [TextArea] public string desc;
 

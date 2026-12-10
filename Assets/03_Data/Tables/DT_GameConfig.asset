@@ -19,6 +19,7 @@ MonoBehaviour:
   startSlot: 3
   maxSlot: 5
   minDiceInInventory: 1
+  maxRollDice: 3
   startDice:
   - DICE_NORMAL
   - DICE_NORMAL

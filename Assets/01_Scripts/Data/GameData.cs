@@ -101,11 +101,12 @@ namespace Data
         // ───────────────────────── 진행 관련 계산 ─────────────────────────
 
         /// <summary>
-        /// 현재 진행도에 맞는 목표 숫자 (TargetStage 탭).
-        /// loop는 1부터, nodeIndex는 루프 안에서 0부터 센다.
-        /// 조건을 만족하는 단계 중 가장 높은 단계의 값을 쓴다.
+        /// 현재 진행도에 맞는 목표 숫자 (TargetStage 탭, 기획서 4-3).
+        /// loop는 1부터 센다. phase는 이번 루프에서 지금까지 도달한 지점.
+        /// 1루프: 시작 11 → 중간 보스 조우부터 16 → 최종 보스 조우부터 21.
+        /// 2루프부터(엔드리스 포함)는 phase와 상관없이 마지막 단계(21) 고정.
         /// </summary>
-        public static int GetTargetNumber(int loop, int nodeIndex)
+        public static int GetTargetNumber(int loop, LoopPhase phase)
         {
             var stages = TargetStages.Rows.OrderBy(s => s.stage).ToList();
             if (stages.Count == 0)
@@ -114,11 +115,12 @@ namespace Data
                 return 21;
             }
 
+            if (loop > 1) return stages[stages.Count - 1].target;
+
             int target = stages[0].target;
             foreach (var s in stages)
             {
-                int progress = s.conditionType == StageConditionType.Loop ? loop : nodeIndex;
-                if (progress >= s.from) target = s.target;
+                if (phase >= s.phase) target = s.target;
             }
             return target;
         }

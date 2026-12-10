@@ -14,17 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Data.TargetStageTable
   rows:
   - stage: 1
-    conditionType: 0
-    from: 0
+    phase: 0
     target: 11
     desc: "\uC2DC\uC791 \uB2E8\uACC4"
   - stage: 2
-    conditionType: 0
-    from: 3
+    phase: 1
     target: 16
     desc: "2\uB2E8\uACC4"
   - stage: 3
-    conditionType: 0
-    from: 6
+    phase: 2
     target: 21
     desc: "3\uB2E8\uACC4"

@@ -18,3 +18,4 @@ ShopMin,1,루프당 상점 최소 수
 ShopMax,2,루프당 상점 최대 수
 EndingLoop,3,엔딩 조건 루프 수
 EnemyHealHpRatio,0.3,적 AI: HP가 이 비율 이하면 힐 우선 (기획서 8장)
+MaxRollDice,3,한 턴에 함께 굴릴 수 있는 최대 주사위 수

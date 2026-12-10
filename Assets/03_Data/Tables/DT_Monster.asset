@@ -69,7 +69,7 @@ MonoBehaviour:
     - DICE_D20
     spriteKey: SPR_Mammon
     enabled: 0
-    desc: "\uB514\uBC84\uD504 \uBCF4\uB958"
+    desc: "\uACF5\uACA9\uB825 \uAC10\uC18C"
   - id: BOSS_ABADDON
     name: "\uCE68\uBB35\uC758 \uC2EC\uD310\uAD00, \uC544\uBC14\uB3C8"
     tier: 2

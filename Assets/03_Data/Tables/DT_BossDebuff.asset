@@ -16,12 +16,11 @@ MonoBehaviour:
   - id: DEBUFF_MAMMON
     bossId: BOSS_MAMMON
     debuffType: 0
-    param: -0.5
+    param: 3
     conditionType: 0
     conditionValue: 0
-    enabled: 0
-    desc: "(\uBCF4\uB958) \uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 \uBC30\uC728
-      -0.5\uBC30"
+    enabled: 1
+    desc: "(\uBCF4\uB958) \uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 -3"
   - id: DEBUFF_ABADDON
     bossId: BOSS_ABADDON
     debuffType: 1
