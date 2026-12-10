@@ -1,4 +1,5 @@
 using DiceHero.Core.Events;
+using DiceHero.GameSystem.Battle;
 
 namespace DiceHero.GameSystem.Events
 {
@@ -28,5 +29,12 @@ namespace DiceHero.GameSystem.Events
     {
         public readonly bool PlayerWon;
         public BattleEndedEvent(bool playerWon) { PlayerWon = playerWon; }
+    }
+
+    /// <summary>한 턴의 판정이 끝났을 때 결과 전체를 전달한다. (연출/로그/진행 UI가 구독)</summary>
+    public readonly struct TurnResolvedEvent : ISystemEvent
+    {
+        public readonly TurnResult Result;
+        public TurnResolvedEvent(in TurnResult result) { Result = result; }
     }
 }
