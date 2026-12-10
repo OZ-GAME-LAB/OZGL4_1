@@ -20,7 +20,7 @@ MonoBehaviour:
     conditionType: 0
     conditionValue: 0
     enabled: 1
-    desc: "(\uBCF4\uB958) \uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 -3"
+    desc: "(\uC784\uC2DC) \uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 -3"
   - id: DEBUFF_ABADDON
     bossId: BOSS_ABADDON
     debuffType: 1

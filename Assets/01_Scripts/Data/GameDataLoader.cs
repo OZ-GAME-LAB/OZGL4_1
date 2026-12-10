@@ -1,3 +1,4 @@
+using Core;
 using UnityEngine;
 
 namespace Data
@@ -16,7 +17,7 @@ namespace Data
         {
             if (database == null)
             {
-                Debug.LogError("[GameDataLoader] Database가 비어 있습니다. DT_GameDatabase를 연결하세요.", this);
+                Utils.LogError($"[GameDataLoader] {name}: Database가 비어 있습니다. DT_GameDatabase를 연결하세요.");
                 return;
             }
 

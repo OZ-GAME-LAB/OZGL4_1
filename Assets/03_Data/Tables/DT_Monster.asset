@@ -18,9 +18,7 @@ MonoBehaviour:
     tier: 0
     hp: 30
     atk: 0
-    diceIds:
-    - DICE_NORMAL
-    - DICE_NORMAL
+    diceIds: []
     spriteKey: SPR_Slime
     enabled: 1
     desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
@@ -29,9 +27,7 @@ MonoBehaviour:
     tier: 0
     hp: 40
     atk: 1
-    diceIds:
-    - DICE_NORMAL
-    - DICE_ODD
+    diceIds: []
     spriteKey: SPR_Goblin
     enabled: 1
     desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
@@ -40,9 +36,7 @@ MonoBehaviour:
     tier: 0
     hp: 35
     atk: 2
-    diceIds:
-    - DICE_NORMAL
-    - DICE_EVEN
+    diceIds: []
     spriteKey: SPR_Bat
     enabled: 1
     desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
@@ -51,10 +45,7 @@ MonoBehaviour:
     tier: 1
     hp: 80
     atk: 3
-    diceIds:
-    - DICE_NORMAL
-    - DICE_NORMAL
-    - DICE_GIANT
+    diceIds: []
     spriteKey: SPR_Ogre
     enabled: 1
     desc: "\uC784\uC2DC \uC911\uAC04\uBCF4\uC2A4 (\uB514\uBC84\uD504 \uC5C6\uC74C)"
@@ -63,10 +54,7 @@ MonoBehaviour:
     tier: 2
     hp: 150
     atk: 5
-    diceIds:
-    - DICE_NORMAL
-    - DICE_GIANT
-    - DICE_D20
+    diceIds: []
     spriteKey: SPR_Mammon
     enabled: 0
     desc: "\uACF5\uACA9\uB825 \uAC10\uC18C"
@@ -75,10 +63,7 @@ MonoBehaviour:
     tier: 2
     hp: 150
     atk: 5
-    diceIds:
-    - DICE_NORMAL
-    - DICE_GIANT
-    - DICE_D20
+    diceIds: []
     spriteKey: SPR_Abaddon
     enabled: 1
     desc: "\uCE74\uC6B4\uD130 \uAE08\uC9C0"
@@ -87,10 +72,7 @@ MonoBehaviour:
     tier: 2
     hp: 150
     atk: 5
-    diceIds:
-    - DICE_666
-    - DICE_GIANT
-    - DICE_D20
+    diceIds: []
     spriteKey: SPR_Satan
     enabled: 0
     desc: "6\uC758 \uBC30\uC218 \uAC15\uC81C \uBC84\uC2A4\uD2B8"
@@ -99,10 +81,7 @@ MonoBehaviour:
     tier: 2
     hp: 150
     atk: 5
-    diceIds:
-    - DICE_NORMAL
-    - DICE_BALANCE
-    - DICE_D20
+    diceIds: []
     spriteKey: SPR_Lilith
     enabled: 0
     desc: "\uC8FC\uC0AC\uC704 1\uAC1C \uBD09\uC778"
@@ -111,10 +90,7 @@ MonoBehaviour:
     tier: 2
     hp: 150
     atk: 5
-    diceIds:
-    - DICE_NORMAL
-    - DICE_ONESIX
-    - DICE_D20
+    diceIds: []
     spriteKey: SPR_Belphegor
     enabled: 0
     desc: "2\uD134\uC5D0 \uD55C \uBC88 \uB208\uAE08 \uC228\uAE40"
@@ -123,10 +99,7 @@ MonoBehaviour:
     tier: 2
     hp: 180
     atk: 6
-    diceIds:
-    - DICE_GIANT
-    - DICE_JACKPOT
-    - DICE_D20
+    diceIds: []
     spriteKey: SPR_Lucifer
     enabled: 0
     desc: "\uBE14\uB799\uC7AD \uC804\uAE4C\uC9C0 \uAC15\uC81C \uAD74\uB9BC (3\uB8E8\uD504

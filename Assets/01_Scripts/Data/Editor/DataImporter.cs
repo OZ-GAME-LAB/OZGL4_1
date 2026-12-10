@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using Core;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -424,7 +425,7 @@ namespace Data.EditorTools
             }
 
             if (guids.Length > 1)
-                Debug.LogWarning($"[Data] SheetConfig가 {guids.Length}개 있습니다. 첫 번째 것을 사용합니다.");
+                Utils.LogWarning($"[Data] SheetConfig가 {guids.Length}개 있습니다. 첫 번째 것을 사용합니다.");
 
             return AssetDatabase.LoadAssetAtPath<SheetConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
         }
@@ -494,12 +495,12 @@ namespace Data.EditorTools
 
         public void Print()
         {
-            foreach (var w in _warnings) Debug.LogWarning("[Data] " + w);
-            foreach (var e in _errors) Debug.LogError("[Data] " + e);
+            foreach (var w in _warnings) Utils.LogWarning("[Data] " + w);
+            foreach (var e in _errors) Utils.LogError("[Data] " + e);
 
             string summary = $"임포트 완료: 오류 {_errors.Count}개, 경고 {_warnings.Count}개\n" + string.Join("\n", _infos);
-            if (_errors.Count > 0) Debug.LogError("[Data] " + summary);
-            else Debug.Log("[Data] " + summary);
+            if (_errors.Count > 0) Utils.LogError("[Data] " + summary);
+            else Utils.Log("[Data] " + summary);
 
             EditorUtility.DisplayDialog("Data Import",
                 _errors.Count > 0

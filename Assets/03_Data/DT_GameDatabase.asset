@@ -21,5 +21,5 @@ MonoBehaviour:
   shop: {fileID: 11400000, guid: ddc6e318e8effdc478404e420d428744, type: 2}
   targetStages: {fileID: 11400000, guid: d1d5ff85c6734764f9e03311bcb8ca60, type: 2}
   loopScaling: {fileID: 0}
-  enemyDiceRates: {fileID: 0}
+  enemyDiceRates: {fileID: 11400000, guid: eb1c402477e936242a1207069f1a0a29, type: 2}
   story: {fileID: 0}

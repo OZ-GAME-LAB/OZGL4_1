@@ -1,6 +1,6 @@
 Id,BossId,DebuffType,Param,ConditionType,ConditionValue,Enabled,Desc
 고유 ID,보스 ID (Monster 탭),디버프 종류,디버프 수치,등장 조건 종류,등장 조건 값,사용 여부,설명
-DEBUFF_MAMMON,BOSS_MAMMON,AtkDown,3,None,0,TRUE,(보류) 플레이어 공격력 -3
+DEBUFF_MAMMON,BOSS_MAMMON,AtkDown,3,None,0,TRUE,(임시) 플레이어 공격력 -3
 DEBUFF_ABADDON,BOSS_ABADDON,BanCounter,0,None,0,TRUE,카운터 사용 금지
 DEBUFF_SATAN,BOSS_SATAN,ForceBustOnMultipleOf6,6,None,0,TRUE,총합 또는 주사위 눈이 6의 배수면 강제 버스트 (0 제외)
 DEBUFF_LILITH,BOSS_LILITH,SealRandomDice,1,MinDiceCount,2,TRUE,전투 시작 시 주사위 1개 봉인. 소지 주사위 2개 이상일 때 등장
