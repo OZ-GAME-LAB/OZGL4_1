@@ -90,10 +90,62 @@ namespace Data.Test
 
             Utils.Log($"[RunTest] 최종 상태: {run}");
             Utils.Log($"[RunTest] JSON: {json}");
+
+            TestNodes();
+
             if (_fail == 0) Utils.Log($"[RunTest] 전체 통과 ({_pass}개)");
             else Utils.LogError($"[RunTest] 실패 {_fail}개 / 통과 {_pass}개");
 
             Run.End();
+        }
+
+        // 노드 목록, 진행, 단계 자동 변경 (노드 생성 로직이 만든다고 가정한 임시 맵)
+        private void TestNodes()
+        {
+            var run = RunState.CreateNew();
+            run.SetNodes(new[]
+            {
+                new NodeData(NodeType.Battle, "MON_SLIME"),
+                new NodeData(NodeType.Battle, "MON_GOBLIN"),
+                new NodeData(NodeType.Shop),
+                new NodeData(NodeType.MidBoss, "MON_MID_OGRE"),
+                new NodeData(NodeType.Battle),
+                new NodeData(NodeType.Boss, "BOSS_ABADDON"),
+            });
+
+            Check("[노드] 6개 설정, 첫 노드 전투, 목표 숫자 11",
+                run.NodeCount == 6 && run.CurrentNode.type == NodeType.Battle && run.TargetNumber == 11);
+
+            run.ClearNode(); run.ClearNode();
+            Check("[노드] 2개 클리어 → 상점, 점수 2", run.CurrentNode.type == NodeType.Shop && run.Score == 2);
+            Check("[노드] 중간 보스 전 → 주사위 2개 단계", !run.IsAfterMidBoss);
+
+            run.ClearNode();
+            Check("[노드] 중간 보스 도착 → 단계 자동 변경, 목표 숫자 16",
+                run.CurrentNode.type == NodeType.MidBoss && run.Phase == LoopPhase.MidBoss && run.TargetNumber == 16);
+            Check("[노드] 중간 보스 이후 → 주사위 3개 단계", run.IsAfterMidBoss);
+
+            run.SetNodeMonster(4, "MON_BAT");
+            Check("[노드] 진입 전에 몬스터 지정", run.Nodes[4].monsterId == "MON_BAT");
+
+            run.ClearNode(); run.ClearNode();
+            Check("[노드] 보스 도착 → 목표 숫자 21", run.CurrentNode.type == NodeType.Boss && run.TargetNumber == 21);
+
+            run.ClearNode();
+            Check("[노드] 보스 클리어 → 루프 끝, 점수 6", run.IsLoopFinished && run.CurrentNode == null && run.Score == 6);
+
+            Check("[노드] 보상 확률 변환 (전투→Normal, 보스→Boss)",
+                NodeType.Battle.ToDropSource() == DropSource.Normal && NodeType.Boss.ToDropSource() == DropSource.Boss);
+            Check("[노드] 몬스터 구분 변환 (중간 보스→MidBoss)", NodeType.MidBoss.ToMonsterTier() == MonsterTier.MidBoss);
+
+            var loaded = JsonUtility.FromJson<RunState>(JsonUtility.ToJson(run));
+            Check("[노드] JSON 저장 후 노드 목록 유지",
+                loaded.NodeCount == 6 && loaded.Nodes[3].type == NodeType.MidBoss && loaded.Nodes[4].monsterId == "MON_BAT");
+
+            run.NextLoop();
+            Check("[노드] 다음 루프 → 노드 목록 비움, 노드 0", run.NodeCount == 0 && run.NodeIndex == 0 && run.Loop == 2);
+
+            Utils.Log($"[RunTest] 노드 테스트 후 상태: {run}");
         }
 
         private void Check(string label, bool ok)

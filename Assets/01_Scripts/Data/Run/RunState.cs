@@ -39,6 +39,7 @@ namespace Data
         [SerializeField] private int combo;             // 연속 블랙잭 횟수 (전투가 끝나도 유지)
         [SerializeField] private int clearedNodes;      // 점수 = 클리어한 노드 수 (상점 포함)
         [SerializeField] private List<string> usedBossIds = new List<string>();
+        [SerializeField] private List<NodeData> nodes = new List<NodeData>();   // 이번 루프의 노드 (생성 로직이 채움)
 
         /// <summary>값이 하나라도 바뀌면 호출. UI는 이걸 듣고 다시 그리면 된다.</summary>
         public event Action OnChanged;
@@ -59,6 +60,22 @@ namespace Data
         public int Combo => combo;
         public int Score => clearedNodes;
         public IReadOnlyList<string> UsedBossIds => usedBossIds;
+
+        /// <summary>이번 루프의 노드 목록 (맵 화면 표시용). 바꿀 때는 SetNodes / SetNodeMonster.</summary>
+        public IReadOnlyList<NodeData> Nodes => nodes;
+        public int NodeCount => nodes.Count;
+
+        /// <summary>지금 있는 노드. 노드 목록이 없거나 루프를 다 돌았으면 null.</summary>
+        public NodeData CurrentNode => nodeIndex >= 0 && nodeIndex < nodes.Count ? nodes[nodeIndex] : null;
+
+        /// <summary>이번 루프의 노드를 모두 클리어했는지 (마지막 보스까지).</summary>
+        public bool IsLoopFinished => nodes.Count > 0 && nodeIndex >= nodes.Count;
+
+        /// <summary>
+        /// 이번 루프에서 중간 보스를 만난 뒤인지. GameData.GetEnemyDice의 afterMidBoss에 넘기면 된다.
+        /// (2루프 이후 처음부터 3개로 할지는 기획 확인 필요. 지금은 루프마다 다시 Start부터.)
+        /// </summary>
+        public bool IsAfterMidBoss => phase >= LoopPhase.MidBoss;
 
         public bool IsDead => hp <= 0;
         public bool IsInventoryFull => diceIds.Count >= slotCount;
@@ -238,17 +255,49 @@ namespace Data
 
         // ───────────────────────── 진행 ─────────────────────────
 
-        /// <summary>노드 하나 클리어 (전투 승리 또는 상점 나가기). 점수 +1, 다음 노드로.</summary>
-        public void ClearNode()
+        /// <summary>
+        /// 이번 루프의 노드 목록 설정. 노드 생성 로직이 루프 시작 때 한 번 호출한다.
+        /// 목록은 복사해서 들고 있으므로 넘긴 쪽 리스트를 나중에 바꿔도 영향 없음.
+        /// 노드 번호는 0으로 돌아가고, 첫 노드가 보스류면 단계도 맞춰진다.
+        /// </summary>
+        public void SetNodes(IEnumerable<NodeData> newNodes)
         {
-            clearedNodes++;
-            nodeIndex++;
+            nodes.Clear();
+            if (newNodes != null)
+            {
+                foreach (var n in newNodes)
+                {
+                    if (n != null) nodes.Add(new NodeData(n.type, n.monsterId));
+                }
+            }
+            nodeIndex = 0;
+            SyncPhaseWithCurrentNode();
+            Changed();
+        }
+
+        /// <summary>노드에 몬스터 지정 (진입할 때 몬스터를 정하는 경우).</summary>
+        public void SetNodeMonster(int index, string monsterId)
+        {
+            if (index < 0 || index >= nodes.Count) return;
+            nodes[index].monsterId = monsterId ?? "";
             Changed();
         }
 
         /// <summary>
-        /// 중간 보스 / 최종 보스를 처음 만났을 때 호출 (목표 숫자 단계가 바뀐다).
-        /// 단계는 앞으로만 간다. 같거나 이전 단계를 넣으면 무시.
+        /// 노드 하나 클리어 (전투 승리 또는 상점 나가기). 점수 +1, 다음 노드로.
+        /// 다음 노드가 중간 보스 / 보스면 단계가 자동으로 바뀐다 (목표 숫자 16 / 21).
+        /// </summary>
+        public void ClearNode()
+        {
+            clearedNodes++;
+            nodeIndex++;
+            SyncPhaseWithCurrentNode();
+            Changed();
+        }
+
+        /// <summary>
+        /// 목표 숫자 단계를 직접 올린다. 노드 목록을 쓰면 ClearNode / SetNodes가 자동으로 처리하므로
+        /// 보통은 부를 필요 없다. 단계는 앞으로만 간다. 같거나 이전 단계를 넣으면 무시.
         /// </summary>
         public void EnterPhase(LoopPhase newPhase)
         {
@@ -257,12 +306,16 @@ namespace Data
             Changed();
         }
 
-        /// <summary>보스를 잡고 다음 루프로. 노드 번호와 단계가 처음으로 돌아간다.</summary>
+        /// <summary>
+        /// 보스를 잡고 다음 루프로. 노드 번호와 단계가 처음으로 돌아가고 노드 목록이 비워진다.
+        /// 이어서 노드 생성 로직이 SetNodes로 새 루프의 노드를 넣는다.
+        /// </summary>
         public void NextLoop()
         {
             loop++;
             nodeIndex = 0;
             phase = LoopPhase.Start;
+            nodes.Clear();
             Changed();
         }
 
@@ -280,10 +333,22 @@ namespace Data
 
         private void Changed() => OnChanged?.Invoke();
 
+        // 지금 노드가 중간 보스 / 보스면 그 단계까지 올린다 ("조우부터" 목표 숫자 변경, 기획서 4-3)
+        private void SyncPhaseWithCurrentNode()
+        {
+            var node = CurrentNode;
+            if (node == null) return;
+
+            LoopPhase target = node.type == NodeType.Boss ? LoopPhase.Boss
+                             : node.type == NodeType.MidBoss ? LoopPhase.MidBoss
+                             : phase;
+            if (target > phase) phase = target;
+        }
+
         public override string ToString()
         {
             return $"HP {hp}/{maxHp}, ATK {atk}, 카운터 {counterCount}, 슬롯 {diceIds.Count}/{slotCount} " +
-                   $"[{string.Join(",", diceIds)}], 골드 {gold}, 루프 {loop} 노드 {nodeIndex} ({phase}), " +
+                   $"[{string.Join(",", diceIds)}], 골드 {gold}, 루프 {loop} 노드 {nodeIndex}/{nodes.Count} ({phase}), " +
                    $"콤보 {combo}, 점수 {clearedNodes}";
         }
     }

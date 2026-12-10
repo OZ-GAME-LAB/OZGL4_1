@@ -34,5 +34,8 @@ namespace Data
 
     public enum DropSource { Normal, MidBoss, Boss }
 
+    /// <summary>루프 안의 노드 종류 (기획서 3-2).</summary>
+    public enum NodeType { Battle, MidBoss, Shop, Boss }
+
     public enum StoryType { Intro, Ending, Question }
 }
