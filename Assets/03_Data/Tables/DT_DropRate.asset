@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4124e34656f16e145973a67785629b92, type: 3}
+  m_Name: DT_DropRate
+  m_EditorClassIdentifier: Assembly-CSharp::Data.DropRateTable
+  rows:
+  - source: 0
+    common: 79
+    rare: 20
+    legend: 1
+    desc: "\uC77C\uBC18 \uC804\uD22C (\uAE30\uD68D\uC11C 7-2)"
+  - source: 1
+    common: 45
+    rare: 50
+    legend: 5
+    desc: "\uC911\uAC04 \uBCF4\uC2A4 (\uAE30\uD68D\uC11C 7-2)"
+  - source: 2
+    common: 15
+    rare: 60
+    legend: 25
+    desc: "\uCD5C\uC885 \uBCF4\uC2A4 (\uAE30\uD68D\uC11C 7-2)"

@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac2d2a8abc8c514b936af20adf71b90, type: 3}
+  m_Name: DT_BossDebuff
+  m_EditorClassIdentifier: Assembly-CSharp::Data.BossDebuffTable
+  rows:
+  - id: DEBUFF_MAMMON
+    bossId: BOSS_MAMMON
+    debuffType: 0
+    param: -0.5
+    conditionType: 0
+    conditionValue: 0
+    enabled: 0
+    desc: "(\uBCF4\uB958) \uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 \uBC30\uC728
+      -0.5\uBC30"
+  - id: DEBUFF_ABADDON
+    bossId: BOSS_ABADDON
+    debuffType: 1
+    param: 0
+    conditionType: 0
+    conditionValue: 0
+    enabled: 1
+    desc: "\uCE74\uC6B4\uD130 \uC0AC\uC6A9 \uAE08\uC9C0"
+  - id: DEBUFF_SATAN
+    bossId: BOSS_SATAN
+    debuffType: 2
+    param: 6
+    conditionType: 0
+    conditionValue: 0
+    enabled: 1
+    desc: "\uCD1D\uD569 \uB610\uB294 \uC8FC\uC0AC\uC704 \uB208\uC774 6\uC758 \uBC30\uC218\uBA74
+      \uAC15\uC81C \uBC84\uC2A4\uD2B8 (0 \uC81C\uC678)"
+  - id: DEBUFF_LILITH
+    bossId: BOSS_LILITH
+    debuffType: 3
+    param: 1
+    conditionType: 1
+    conditionValue: 2
+    enabled: 1
+    desc: "\uC804\uD22C \uC2DC\uC791 \uC2DC \uC8FC\uC0AC\uC704 1\uAC1C \uBD09\uC778.
+      \uC18C\uC9C0 \uC8FC\uC0AC\uC704 2\uAC1C \uC774\uC0C1\uC77C \uB54C \uB4F1\uC7A5"
+  - id: DEBUFF_BELPHEGOR
+    bossId: BOSS_BELPHEGOR
+    debuffType: 4
+    param: 2
+    conditionType: 0
+    conditionValue: 0
+    enabled: 1
+    desc: "2\uD134\uC5D0 \uD55C \uBC88 \uC8FC\uC0AC\uC704 \uB208\uAE08\uC744 \uBABB
+      \uBD04 (\uCD1D\uD569\uC740 \uBCF4\uC784)"
+  - id: DEBUFF_LUCIFER
+    bossId: BOSS_LUCIFER
+    debuffType: 5
+    param: 3
+    conditionType: 2
+    conditionValue: 3
+    enabled: 1
+    desc: "\uCD5C\uCD08 \uBE14\uB799\uC7AD \uC804\uAE4C\uC9C0 \uCD5C\uB300 3\uD68C
+      \uAC15\uC81C \uAD74\uB9BC. 3\uB8E8\uD504 \uC774\uC0C1\uC5D0\uC11C \uB4F1\uC7A5"

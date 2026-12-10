@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fc9bd46d1786ad43a538cc4dc392f02, type: 3}
+  m_Name: DT_Monster
+  m_EditorClassIdentifier: Assembly-CSharp::Data.MonsterTable
+  rows:
+  - id: MON_SLIME
+    name: "\uC2AC\uB77C\uC784"
+    tier: 0
+    hp: 30
+    atk: 0
+    diceIds:
+    - DICE_NORMAL
+    - DICE_NORMAL
+    spriteKey: SPR_Slime
+    enabled: 1
+    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+  - id: MON_GOBLIN
+    name: "\uACE0\uBE14\uB9B0"
+    tier: 0
+    hp: 40
+    atk: 1
+    diceIds:
+    - DICE_NORMAL
+    - DICE_ODD
+    spriteKey: SPR_Goblin
+    enabled: 1
+    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+  - id: MON_BAT
+    name: "\uBC15\uC950"
+    tier: 0
+    hp: 35
+    atk: 2
+    diceIds:
+    - DICE_NORMAL
+    - DICE_EVEN
+    spriteKey: SPR_Bat
+    enabled: 1
+    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+  - id: MON_MID_OGRE
+    name: "\uC624\uC6B0\uAC70"
+    tier: 1
+    hp: 80
+    atk: 3
+    diceIds:
+    - DICE_NORMAL
+    - DICE_NORMAL
+    - DICE_GIANT
+    spriteKey: SPR_Ogre
+    enabled: 1
+    desc: "\uC784\uC2DC \uC911\uAC04\uBCF4\uC2A4 (\uB514\uBC84\uD504 \uC5C6\uC74C)"
+  - id: BOSS_MAMMON
+    name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
+    tier: 2
+    hp: 150
+    atk: 5
+    diceIds:
+    - DICE_NORMAL
+    - DICE_GIANT
+    - DICE_D20
+    spriteKey: SPR_Mammon
+    enabled: 0
+    desc: "\uB514\uBC84\uD504 \uBCF4\uB958"
+  - id: BOSS_ABADDON
+    name: "\uCE68\uBB35\uC758 \uC2EC\uD310\uAD00, \uC544\uBC14\uB3C8"
+    tier: 2
+    hp: 150
+    atk: 5
+    diceIds:
+    - DICE_NORMAL
+    - DICE_GIANT
+    - DICE_D20
+    spriteKey: SPR_Abaddon
+    enabled: 1
+    desc: "\uCE74\uC6B4\uD130 \uAE08\uC9C0"
+  - id: BOSS_SATAN
+    name: "666\uC758 \uC545\uB9C8, \uC0AC\uD0C4"
+    tier: 2
+    hp: 150
+    atk: 5
+    diceIds:
+    - DICE_666
+    - DICE_GIANT
+    - DICE_D20
+    spriteKey: SPR_Satan
+    enabled: 0
+    desc: "6\uC758 \uBC30\uC218 \uAC15\uC81C \uBC84\uC2A4\uD2B8"
+  - id: BOSS_LILITH
+    name: "\uC18D\uBC15\uC758 \uB9C8\uB140, \uB9B4\uB9AC\uD2B8"
+    tier: 2
+    hp: 150
+    atk: 5
+    diceIds:
+    - DICE_NORMAL
+    - DICE_BALANCE
+    - DICE_D20
+    spriteKey: SPR_Lilith
+    enabled: 0
+    desc: "\uC8FC\uC0AC\uC704 1\uAC1C \uBD09\uC778"
+  - id: BOSS_BELPHEGOR
+    name: "\uD658\uC601\uC758 \uAD70\uC8FC, \uBCA8\uD398\uACE0\uB974"
+    tier: 2
+    hp: 150
+    atk: 5
+    diceIds:
+    - DICE_NORMAL
+    - DICE_ONESIX
+    - DICE_D20
+    spriteKey: SPR_Belphegor
+    enabled: 0
+    desc: "2\uD134\uC5D0 \uD55C \uBC88 \uB208\uAE08 \uC228\uAE40"
+  - id: BOSS_LUCIFER
+    name: "\uC138\uB1CC\uC758 \uC545\uB9C8, \uB8E8\uC2DC\uD37C"
+    tier: 2
+    hp: 180
+    atk: 6
+    diceIds:
+    - DICE_GIANT
+    - DICE_JACKPOT
+    - DICE_D20
+    spriteKey: SPR_Lucifer
+    enabled: 0
+    desc: "\uBE14\uB799\uC7AD \uC804\uAE4C\uC9C0 \uAC15\uC81C \uAD74\uB9BC (3\uB8E8\uD504
+      \uC774\uC0C1)"

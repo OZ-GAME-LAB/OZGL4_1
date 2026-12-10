@@ -1,0 +1,159 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 191ccc78e81d51a4590f4e5a585b2fdf, type: 3}
+  m_Name: DT_Dice
+  m_EditorClassIdentifier: Assembly-CSharp::Data.DiceTable
+  rows:
+  - id: DICE_CHOOSE
+    name: "\uB0B4\uB9D8\uB300\uB85C \uC8FC\uC0AC\uC704"
+    faces: 0100000002000000030000000400000005000000060000000700000008000000090000000a000000
+    grade: 2
+    usableBy: 0
+    effectType: 2
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "1~10 \uC911 \uC6D0\uD558\uB294 \uAC12\uC744 \uC9C0\uC815\uD574\uC11C \uB358\uC9C4\uB2E4"
+  - id: DICE_GOLD
+    name: "\uD669\uAE08 \uC8FC\uC0AC\uC704"
+    faces: fdffffff000000000000000005000000070000000a000000
+    grade: 2
+    usableBy: 0
+    effectType: 1
+    perBattleLimit: 1
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uB098\uC628 \uB208\uB9CC\uD07C \uACE8\uB4DC \uD68D\uB4DD, \uB208\uC740
+      \uCD1D\uD569\uC5D0\uB3C4 \uB354\uD574\uC9D0 (\uC18C\uC9C0 \uACE8\uB4DC 0 \uBBF8\uB9CC
+      \uBCF4\uC815)"
+  - id: DICE_JACKPOT
+    name: "\uC7AD\uD31F \uC8FC\uC0AC\uC704"
+    faces: 000000000000000000000000000000001500000015000000
+    grade: 2
+    usableBy: 1
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 0
+    enabled: 1
+    desc: "0 \uB610\uB294 21\uC758 \uAC12\uB9CC \uB098\uC628\uB2E4 (\uC801 \uC804\uC6A9)"
+  - id: DICE_ACE
+    name: "\uC5D0\uC774\uC2A4 \uC8FC\uC0AC\uC704"
+    faces: 010000000b000000
+    grade: 2
+    usableBy: 1
+    effectType: 2
+    perBattleLimit: 0
+    inRewardPool: 0
+    enabled: 1
+    desc: "1 \uB610\uB294 11 \uC911 \uC120\uD0DD \uD6C4 \uB358\uC9C4\uB2E4 (\uC801
+      \uC804\uC6A9)"
+  - id: DICE_ONESIX
+    name: "1, 6\uB9CC \uB098\uC624\uB294 \uC8FC\uC0AC\uC704"
+    faces: 010000000600000001000000060000000100000006000000
+    grade: 1
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "1 \uB610\uB294 6\uC758 \uAC12\uB9CC \uB098\uC628\uB2E4"
+  - id: DICE_BALANCE
+    name: "\uADE0\uD615 \uC8FC\uC0AC\uC704"
+    faces: 020000000200000003000000030000000400000004000000
+    grade: 1
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "2~4\uC758 \uAC12\uB9CC \uB098\uC628\uB2E4"
+  - id: DICE_666
+    name: "666 \uC8FC\uC0AC\uC704"
+    faces: 060000000600000006000000060000000600000006000000
+    grade: 1
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "6\uC758 \uAC12\uB9CC \uB098\uC628\uB2E4"
+  - id: DICE_GIANT
+    name: "\uAC70\uB300 \uC8FC\uC0AC\uC704"
+    faces: 0700000008000000090000000a0000000b0000000c000000
+    grade: 1
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "7~12\uC758 \uB192\uC740 \uAC12\uC774 \uB098\uC628\uB2E4"
+  - id: DICE_D20
+    name: "20\uBA74\uCCB4 \uC8FC\uC0AC\uC704"
+    faces: 0100000002000000030000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d0000000e0000000f0000001000000011000000120000001300000014000000
+    grade: 1
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "1~20\uC758 \uAC12\uC774 \uB098\uC628\uB2E4"
+  - id: DICE_NORMAL
+    name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 0
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 0
+    enabled: 1
+    desc: "1~6\uC758 \uAC12\uB9CC \uB098\uC624\uB294 \uAE30\uBCF8 \uC8FC\uC0AC\uC704"
+  - id: DICE_EVEN
+    name: "\uC9DD\uC218 \uC8FC\uC0AC\uC704"
+    faces: 020000000400000006000000080000000a0000000c000000
+    grade: 0
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "2~12\uC758 \uC9DD\uC218 \uAC12\uB9CC \uB098\uC628\uB2E4"
+  - id: DICE_ODD
+    name: "\uD640\uC218 \uC8FC\uC0AC\uC704"
+    faces: 01000000030000000500000007000000090000000b000000
+    grade: 0
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "1~11\uC758 \uD640\uC218 \uAC12\uB9CC \uB098\uC628\uB2E4"
+  - id: DICE_MINUS
+    name: "\uB9C8\uC774\uB108\uC2A4 \uC8FC\uC0AC\uC704"
+    faces: fffffffffefffffffdfffffffcfffffffbfffffffaffffff
+    grade: 0
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "-6~-1\uC758 \uAC12\uB9CC \uB098\uC628\uB2E4 (\uCD1D\uD569 \uCD5C\uC19F\uAC12\uC740
+      0\uC73C\uB85C \uBCF4\uC815)"
+  - id: DICE_GAMBLE
+    name: "\uBCF5\uBD88\uBCF5 \uC8FC\uC0AC\uC704"
+    faces: fffffffffeffffff06000000070000000800000009000000
+    grade: 0
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uB9C8\uC774\uB108\uC2A4 \uAC12\uACFC \uB192\uC740 \uAC12\uC774 \uB098\uC628\uB2E4"

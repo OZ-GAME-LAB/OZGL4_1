@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27dd4bdc55db969489a410b7238fabd4, type: 3}
+  m_Name: DT_Reward
+  m_EditorClassIdentifier: Assembly-CSharp::Data.RewardTable
+  rows:
+  - id: RWD_DICE_L
+    name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
+    type: 0
+    amount: 0
+    diceGrade: 2
+    grade: 2
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uC804\uC124 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
+  - id: RWD_SLOT_L
+    name: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F"
+    type: 1
+    amount: 1
+    diceGrade: 0
+    grade: 2
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F +1 (\uCD5C\uB300 5\uCE78)"
+  - id: RWD_ATK_L
+    name: "\uC2A4\uD0EF"
+    type: 2
+    amount: 5
+    diceGrade: 0
+    grade: 2
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +5"
+  - id: RWD_HP_L
+    name: "\uC2A4\uD0EF"
+    type: 3
+    amount: 20
+    diceGrade: 0
+    grade: 2
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD50C\uB808\uC774\uC5B4 \uCCB4\uB825 +20"
+  - id: RWD_GOLD_L
+    name: "\uACE8\uB4DC"
+    type: 4
+    amount: 50
+    diceGrade: 0
+    grade: 2
+    weight: 1
+    inShop: 0
+    enabled: 1
+    desc: "\uACE8\uB4DC +50"
+  - id: RWD_COUNTER_R
+    name: "\uCE74\uC6B4\uD130 \uD69F\uC218"
+    type: 5
+    amount: 1
+    diceGrade: 0
+    grade: 1
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uCE74\uC6B4\uD130 \uD69F\uC218 +1 (\uCD5C\uB300 3\uD68C)"
+  - id: RWD_HEAL_R
+    name: "\uCCB4\uB825 \uD68C\uBCF5"
+    type: 6
+    amount: 20
+    diceGrade: 0
+    grade: 1
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uCCB4\uB825 20 \uD68C\uBCF5"
+  - id: RWD_ATK_R
+    name: "\uC2A4\uD0EF"
+    type: 2
+    amount: 3
+    diceGrade: 0
+    grade: 1
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +3"
+  - id: RWD_HP_R
+    name: "\uC2A4\uD0EF"
+    type: 3
+    amount: 10
+    diceGrade: 0
+    grade: 1
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD50C\uB808\uC774\uC5B4 \uCCB4\uB825 +10"
+  - id: RWD_DICE_R
+    name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
+    type: 0
+    amount: 0
+    diceGrade: 1
+    grade: 1
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD76C\uADC0 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
+  - id: RWD_GOLD_R
+    name: "\uACE8\uB4DC"
+    type: 4
+    amount: 20
+    diceGrade: 0
+    grade: 1
+    weight: 1
+    inShop: 0
+    enabled: 1
+    desc: "\uACE8\uB4DC +20"
+  - id: RWD_DICE_C
+    name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
+    type: 0
+    amount: 0
+    diceGrade: 0
+    grade: 0
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uC77C\uBC18 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
+  - id: RWD_HEAL_C
+    name: "\uCCB4\uB825 \uD68C\uBCF5"
+    type: 6
+    amount: 10
+    diceGrade: 0
+    grade: 0
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uCCB4\uB825 10 \uD68C\uBCF5"
+  - id: RWD_ATK_C
+    name: "\uC2A4\uD0EF"
+    type: 2
+    amount: 1
+    diceGrade: 0
+    grade: 0
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +1"
+  - id: RWD_HP_C
+    name: "\uC2A4\uD0EF"
+    type: 3
+    amount: 5
+    diceGrade: 0
+    grade: 0
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD50C\uB808\uC774\uC5B4 \uCCB4\uB825 +5"
+  - id: RWD_GOLD_C
+    name: "\uACE8\uB4DC"
+    type: 4
+    amount: 5
+    diceGrade: 0
+    grade: 0
+    weight: 1
+    inShop: 0
+    enabled: 1
+    desc: "\uACE8\uB4DC +5"

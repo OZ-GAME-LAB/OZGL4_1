@@ -1,0 +1,512 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace Data.EditorTools
+{
+    /// <summary>
+    /// 구글 시트 → CSV → ScriptableObject 임포터.
+    ///
+    /// Tools/Data/Import All          : 시트에서 CSV를 받아 03_Data/Sheets에 저장한 뒤 SO 갱신
+    /// Tools/Data/Import From Local CSV : 이미 받아 둔 CSV로만 SO 갱신 (오프라인용)
+    /// Tools/Data/Open Google Sheet   : 시트를 브라우저로 열기
+    ///
+    /// 탭에 오류가 하나라도 있으면 그 탭은 저장하지 않고 기존 데이터를 유지한다.
+    /// </summary>
+    public static class DataImporter
+    {
+        private const string SheetsFolder = "Assets/03_Data/Sheets";
+        private const string TablesFolder = "Assets/03_Data/Tables";
+        private const string DatabasePath = "Assets/03_Data/DT_GameDatabase.asset";
+        private const int TimeoutSeconds = 30;
+
+        // ───────────────────────── 메뉴 ─────────────────────────
+
+        [MenuItem("Tools/Data/Import All", priority = 0)]
+        public static async void ImportAll()
+        {
+            var config = FindConfig();
+            if (config == null) return;
+
+            if (string.IsNullOrWhiteSpace(config.sheetId))
+            {
+                EditorUtility.DisplayDialog("Data Import", "SheetConfig에 시트 ID가 비어 있습니다.", "확인");
+                Selection.activeObject = config;
+                return;
+            }
+
+            var tabs = config.tabs.Where(t => t.enabled && !string.IsNullOrWhiteSpace(t.name)).ToList();
+            var log = new ImportLog();
+            var downloaded = new List<string>();
+            Directory.CreateDirectory(SheetsFolder);
+
+            try
+            {
+                for (int i = 0; i < tabs.Count; i++)
+                {
+                    var tab = tabs[i];
+                    EditorUtility.DisplayProgressBar("Data Import", $"{tab.name} 받는 중... ({i + 1}/{tabs.Count})",
+                        (float)i / tabs.Count);
+
+                    if (string.IsNullOrWhiteSpace(tab.gid))
+                    {
+                        log.Error($"[{tab.name}] gid가 비어 있습니다. SheetConfig를 확인하세요.");
+                        continue;
+                    }
+
+                    try
+                    {
+                        string csv = await Download(config.GetCsvUrl(tab));
+                        if (LooksLikeHtml(csv))
+                            throw new Exception("CSV 대신 웹페이지가 왔습니다. 시트 공유가 '링크가 있는 모든 사용자: 뷰어'인지, gid가 맞는지 확인하세요.");
+
+                        File.WriteAllText(SheetPath(tab.name), csv, new UTF8Encoding(false));
+                        downloaded.Add(tab.name);
+                    }
+                    catch (Exception e)
+                    {
+                        log.Error($"[{tab.name}] 다운로드 실패: {e.Message}");
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                log.Error($"다운로드 중 예외: {e}");
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+
+            AssetDatabase.Refresh();
+            ImportTabs(downloaded, log);
+        }
+
+        [MenuItem("Tools/Data/Import From Local CSV", priority = 1)]
+        public static void ImportFromLocal()
+        {
+            var config = FindConfig(showDialog: false);
+            IEnumerable<string> names = config != null
+                ? config.tabs.Where(t => t.enabled).Select(t => t.name)
+                : Directory.Exists(SheetsFolder)
+                    ? Directory.GetFiles(SheetsFolder, "*.csv").Select(Path.GetFileNameWithoutExtension)
+                    : Enumerable.Empty<string>();
+
+            ImportTabs(names.ToList(), new ImportLog());
+        }
+
+        [MenuItem("Tools/Data/Open Google Sheet", priority = 20)]
+        public static void OpenSheet()
+        {
+            var config = FindConfig();
+            if (config != null && !string.IsNullOrWhiteSpace(config.sheetId)) Application.OpenURL(config.GetEditUrl());
+        }
+
+        // ───────────────────────── 임포트 ─────────────────────────
+
+        private static void ImportTabs(List<string> tabNames, ImportLog log)
+        {
+            if (tabNames.Count == 0)
+            {
+                log.Warn("임포트할 탭이 없습니다.");
+                log.Print();
+                return;
+            }
+
+            var db = LoadOrCreate<GameDatabase>(DatabasePath);
+
+            try
+            {
+                for (int i = 0; i < tabNames.Count; i++)
+                {
+                    string name = tabNames[i];
+                    EditorUtility.DisplayProgressBar("Data Import", $"{name} 변환 중...", (float)i / tabNames.Count);
+
+                    string path = SheetPath(name);
+                    if (!File.Exists(path))
+                    {
+                        log.Error($"[{name}] CSV 파일이 없습니다: {path}");
+                        continue;
+                    }
+
+                    try
+                    {
+                        var table = CsvParser.Parse(name, File.ReadAllText(path, Encoding.UTF8));
+                        ImportTab(name, table, db, log);
+                    }
+                    catch (Exception e)
+                    {
+                        log.Error($"[{name}] {e.Message}");
+                    }
+                }
+
+                DataValidator.Validate(db, log);
+            }
+            finally
+            {
+                EditorUtility.ClearProgressBar();
+            }
+
+            EditorUtility.SetDirty(db);
+            AssetDatabase.SaveAssets();
+            log.Print();
+        }
+
+        private static void ImportTab(string name, CsvTable table, GameDatabase db, ImportLog log)
+        {
+            switch (name)
+            {
+                case "Config":        db.config = ImportConfig(table, db.config, log); break;
+                case "Dice":          db.dice = ImportRows<DiceTable, DiceData>(table, ParseDice, log); break;
+                case "Monster":       db.monsters = ImportRows<MonsterTable, MonsterData>(table, ParseMonster, log); break;
+                case "BossDebuff":    db.bossDebuffs = ImportRows<BossDebuffTable, BossDebuffData>(table, ParseBossDebuff, log); break;
+                case "Reward":        db.rewards = ImportRows<RewardTable, RewardData>(table, ParseReward, log); break;
+                case "DropRate":      db.dropRates = ImportRows<DropRateTable, DropRateData>(table, ParseDropRate, log); break;
+                case "Shop":          db.shop = ImportRows<ShopTable, ShopData>(table, ParseShop, log); break;
+                case "TargetStage":   db.targetStages = ImportRows<TargetStageTable, TargetStageData>(table, ParseTargetStage, log); break;
+                case "LoopScaling":   db.loopScaling = ImportRows<LoopScalingTable, LoopScalingData>(table, ParseLoopScaling, log); break;
+                case "EnemyDiceRate": db.enemyDiceRates = ImportRows<EnemyDiceRateTable, EnemyDiceRateData>(table, ParseEnemyDiceRate, log); break;
+                case "Story":         db.story = ImportRows<StoryTable, StoryData>(table, ParseStory, log); break;
+                default:
+                    log.Warn($"[{name}] 임포터가 없는 탭이라 건너뜁니다. DataImporter.ImportTab에 추가하세요.");
+                    break;
+            }
+        }
+
+        /// <summary>행 단위 탭 공통 처리. 오류가 있으면 저장하지 않고 기존 에셋을 그대로 돌려준다.</summary>
+        private static TTable ImportRows<TTable, TRow>(CsvTable table, Func<CsvRow, TRow> parse, ImportLog log)
+            where TTable : DataTable<TRow>
+            where TRow : class, IDataRow
+        {
+            string assetPath = $"{TablesFolder}/DT_{table.Name}.asset";
+            var rows = new List<TRow>();
+            var seen = new Dictionary<string, int>();
+            int errors = 0;
+
+            foreach (var csvRow in table.Rows)
+            {
+                try
+                {
+                    var row = parse(csvRow);
+                    if (string.IsNullOrEmpty(row.Key))
+                    {
+                        log.Error($"[{table.Name}] {csvRow.RowNumber}행: 키(Id)가 비어 있습니다.");
+                        errors++;
+                        continue;
+                    }
+                    if (seen.TryGetValue(row.Key, out int firstRow))
+                    {
+                        log.Error($"[{table.Name}] {csvRow.RowNumber}행: 키 '{row.Key}'가 {firstRow}행과 중복됩니다.");
+                        errors++;
+                        continue;
+                    }
+                    seen.Add(row.Key, csvRow.RowNumber);
+                    rows.Add(row);
+                }
+                catch (CsvDataException e)
+                {
+                    log.Error(e.Message);
+                    errors++;
+                }
+            }
+
+            if (errors > 0)
+            {
+                log.Error($"[{table.Name}] 오류 {errors}개 → 저장하지 않고 기존 데이터를 유지합니다.");
+                return AssetDatabase.LoadAssetAtPath<TTable>(assetPath);
+            }
+
+            var asset = LoadOrCreate<TTable>(assetPath);
+            asset.SetRows(rows);
+            EditorUtility.SetDirty(asset);
+            log.Info($"[{table.Name}] {rows.Count}행");
+            return asset;
+        }
+
+        /// <summary>Config 탭(Key/Value)을 GameConfig의 같은 이름 필드에 넣는다.</summary>
+        private static GameConfig ImportConfig(CsvTable table, GameConfig current, ImportLog log)
+        {
+            var fields = typeof(GameConfig)
+                .GetFields(BindingFlags.Public | BindingFlags.Instance)
+                .ToDictionary(f => f.Name, StringComparer.OrdinalIgnoreCase);
+
+            var values = new List<(FieldInfo field, object value)>();
+            var assigned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            int errors = 0;
+
+            foreach (var row in table.Rows)
+            {
+                string key = row.Str("Key");
+                if (key.Length == 0) continue;
+
+                if (!fields.TryGetValue(key, out var field))
+                {
+                    log.Warn($"[Config] {row.RowNumber}행: GameConfig에 '{key}' 필드가 없어 건너뜁니다.");
+                    continue;
+                }
+
+                try
+                {
+                    values.Add((field, ReadConfigValue(row, field.FieldType)));
+                    assigned.Add(field.Name);
+                }
+                catch (CsvDataException e)
+                {
+                    log.Error(e.Message);
+                    errors++;
+                }
+            }
+
+            if (errors > 0)
+            {
+                log.Error($"[Config] 오류 {errors}개 → 저장하지 않고 기존 데이터를 유지합니다.");
+                return current;
+            }
+
+            foreach (var name in fields.Keys.Where(n => !assigned.Contains(n)))
+                log.Warn($"[Config] 시트에 '{name}' 값이 없어 기존 값을 유지합니다.");
+
+            var config = LoadOrCreate<GameConfig>($"{TablesFolder}/DT_GameConfig.asset");
+            foreach (var (field, value) in values) field.SetValue(config, value);
+            EditorUtility.SetDirty(config);
+            log.Info($"[Config] {values.Count}개 값");
+            return config;
+        }
+
+        private static object ReadConfigValue(CsvRow row, Type type)
+        {
+            const string col = "Value";
+            if (type == typeof(int)) return row.Int(col);
+            if (type == typeof(float)) return row.Float(col);
+            if (type == typeof(bool)) return row.Bool(col);
+            if (type == typeof(string)) return row.Str(col);
+            if (type == typeof(string[])) return row.StrList(col);
+            if (type == typeof(int[])) return row.IntList(col);
+            throw new CsvDataException(row, col, $"GameConfig 필드 타입 {type.Name}은 지원하지 않습니다", row.Raw(col));
+        }
+
+        // ───────────────────────── 탭별 행 변환 ─────────────────────────
+        // 시트에 컬럼을 추가하면 여기와 DataRows.cs에 같이 추가한다.
+
+        private static DiceData ParseDice(CsvRow r) => new DiceData
+        {
+            id = r.Str("Id", true),
+            name = r.Str("Name"),
+            faces = r.IntList("Faces", true),
+            grade = r.Enum<Grade>("Grade"),
+            usableBy = r.Enum<UsableBy>("UsableBy"),
+            effectType = r.Enum<DiceEffectType>("EffectType"),
+            perBattleLimit = r.Int("PerBattleLimit", 0),
+            inRewardPool = r.Bool("InRewardPool", true),
+            enabled = r.Bool("Enabled", true),
+            desc = r.Str("Desc"),
+        };
+
+        private static MonsterData ParseMonster(CsvRow r) => new MonsterData
+        {
+            id = r.Str("Id", true),
+            name = r.Str("Name"),
+            tier = r.Enum<MonsterTier>("Tier"),
+            hp = r.Int("HP"),
+            atk = r.Int("ATK", 0),
+            diceIds = r.StrList("DiceIds"),
+            spriteKey = r.Str("SpriteKey"),
+            enabled = r.Bool("Enabled", true),
+            desc = r.Str("Desc"),
+        };
+
+        private static BossDebuffData ParseBossDebuff(CsvRow r) => new BossDebuffData
+        {
+            id = r.Str("Id", true),
+            bossId = r.Str("BossId", true),
+            debuffType = r.Enum<DebuffType>("DebuffType"),
+            param = r.Float("Param", 0f),
+            conditionType = r.Enum<SpawnConditionType>("ConditionType"),
+            conditionValue = r.Int("ConditionValue", 0),
+            enabled = r.Bool("Enabled", true),
+            desc = r.Str("Desc"),
+        };
+
+        private static RewardData ParseReward(CsvRow r)
+        {
+            var type = r.Enum<RewardType>("Type");
+            return new RewardData
+            {
+                id = r.Str("Id", true),
+                name = r.Str("Name"),
+                type = type,
+                // Dice 보상은 Value에 주사위 등급, 나머지는 수치
+                amount = type == RewardType.Dice ? 0 : r.Int("Value"),
+                diceGrade = type == RewardType.Dice ? r.Enum<Grade>("Value") : Grade.Common,
+                grade = r.Enum<Grade>("Grade"),
+                weight = r.Int("Weight", 1),
+                inShop = r.Bool("InShop", true),
+                enabled = r.Bool("Enabled", true),
+                desc = r.Str("Desc"),
+            };
+        }
+
+        private static DropRateData ParseDropRate(CsvRow r) => new DropRateData
+        {
+            source = r.Enum<DropSource>("Source"),
+            common = r.Int("Common"),
+            rare = r.Int("Rare"),
+            legend = r.Int("Legend"),
+            desc = r.Str("Desc"),
+        };
+
+        private static ShopData ParseShop(CsvRow r) => new ShopData
+        {
+            grade = r.Enum<Grade>("Grade"),
+            count = r.Int("Count"),
+            priceMin = r.Int("PriceMin"),
+            priceMax = r.Int("PriceMax"),
+            desc = r.Str("Desc"),
+        };
+
+        private static TargetStageData ParseTargetStage(CsvRow r) => new TargetStageData
+        {
+            stage = r.Int("Stage"),
+            conditionType = r.Enum<StageConditionType>("ConditionType"),
+            from = r.Int("From"),
+            target = r.Int("Target"),
+            desc = r.Str("Desc"),
+        };
+
+        private static LoopScalingData ParseLoopScaling(CsvRow r) => new LoopScalingData
+        {
+            loop = r.Int("Loop"),
+            hpMul = r.Float("HpMul"),
+            atkMul = r.Float("AtkMul"),
+            desc = r.Str("Desc"),
+        };
+
+        private static EnemyDiceRateData ParseEnemyDiceRate(CsvRow r) => new EnemyDiceRateData
+        {
+            tier = r.Enum<MonsterTier>("Tier"),
+            common = r.Int("Common"),
+            rare = r.Int("Rare"),
+            legend = r.Int("Legend"),
+            diceCount = r.Int("DiceCount"),
+            diceCountAfterMidBoss = r.Int("DiceCountAfterMidBoss"),
+            desc = r.Str("Desc"),
+        };
+
+        private static StoryData ParseStory(CsvRow r) => new StoryData
+        {
+            id = r.Str("Id", true),
+            type = r.Enum<StoryType>("Type"),
+            order = r.Int("Order", 0),
+            text = r.Str("Text"),
+        };
+
+        // ───────────────────────── 유틸 ─────────────────────────
+
+        private static string SheetPath(string tabName) => $"{SheetsFolder}/{tabName}.csv";
+
+        private static SheetConfig FindConfig(bool showDialog = true)
+        {
+            string[] guids = AssetDatabase.FindAssets("t:" + nameof(SheetConfig));
+            if (guids.Length == 0)
+            {
+                if (showDialog)
+                {
+                    EditorUtility.DisplayDialog("Data Import",
+                        "SheetConfig 에셋이 없습니다.\nProject 창 우클릭 → Create → Data → Sheet Config로 만들어 주세요.", "확인");
+                }
+                return null;
+            }
+
+            if (guids.Length > 1)
+                Debug.LogWarning($"[Data] SheetConfig가 {guids.Length}개 있습니다. 첫 번째 것을 사용합니다.");
+
+            return AssetDatabase.LoadAssetAtPath<SheetConfig>(AssetDatabase.GUIDToAssetPath(guids[0]));
+        }
+
+        private static Task<string> Download(string url)
+        {
+            var tcs = new TaskCompletionSource<string>();
+            var request = UnityWebRequest.Get(url);
+            request.timeout = TimeoutSeconds;
+
+            request.SendWebRequest().completed += _ =>
+            {
+                try
+                {
+                    if (request.result == UnityWebRequest.Result.Success)
+                        tcs.SetResult(request.downloadHandler.text);
+                    else
+                        tcs.SetException(new Exception($"{request.error} (HTTP {request.responseCode})"));
+                }
+                finally
+                {
+                    request.Dispose();
+                }
+            };
+
+            return tcs.Task;
+        }
+
+        private static bool LooksLikeHtml(string text)
+        {
+            string head = text.TrimStart().Substring(0, Math.Min(200, text.TrimStart().Length)).ToLowerInvariant();
+            return head.StartsWith("<!doctype html") || head.StartsWith("<html");
+        }
+
+        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) return asset;
+
+            EnsureFolder(Path.GetDirectoryName(path)?.Replace('\\', '/'));
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (string.IsNullOrEmpty(path) || AssetDatabase.IsValidFolder(path)) return;
+            string parent = Path.GetDirectoryName(path)?.Replace('\\', '/');
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+        }
+    }
+
+    /// <summary>임포트 결과를 모았다가 한 번에 출력한다.</summary>
+    public class ImportLog
+    {
+        private readonly List<string> _infos = new List<string>();
+        private readonly List<string> _warnings = new List<string>();
+        private readonly List<string> _errors = new List<string>();
+
+        public int ErrorCount => _errors.Count;
+
+        public void Info(string message) => _infos.Add(message);
+        public void Warn(string message) => _warnings.Add(message);
+        public void Error(string message) => _errors.Add(message);
+
+        public void Print()
+        {
+            foreach (var w in _warnings) Debug.LogWarning("[Data] " + w);
+            foreach (var e in _errors) Debug.LogError("[Data] " + e);
+
+            string summary = $"임포트 완료: 오류 {_errors.Count}개, 경고 {_warnings.Count}개\n" + string.Join("\n", _infos);
+            if (_errors.Count > 0) Debug.LogError("[Data] " + summary);
+            else Debug.Log("[Data] " + summary);
+
+            EditorUtility.DisplayDialog("Data Import",
+                _errors.Count > 0
+                    ? $"오류 {_errors.Count}개가 있습니다. Console 창을 확인하세요.\n(오류가 난 탭은 기존 데이터를 유지합니다)"
+                    : $"완료 (경고 {_warnings.Count}개)\n\n" + string.Join("\n", _infos),
+                "확인");
+        }
+    }
+}

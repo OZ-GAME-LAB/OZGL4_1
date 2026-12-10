@@ -1,0 +1,16 @@
+Id,Name,Faces,Grade,UsableBy,EffectType,PerBattleLimit,InRewardPool,Enabled,Desc
+고유 ID,이름,눈 구성 (쉼표 / a~b),등급,사용 주체,특수 효과,전투당 사용 제한 (0=무제한),보상·상점 등장,사용 여부,설명
+DICE_CHOOSE,내맘대로 주사위,1~10,Legend,Player,Choose,0,TRUE,TRUE,1~10 중 원하는 값을 지정해서 던진다
+DICE_GOLD,황금 주사위,"-3,0,0,5,7,10",Legend,Player,Gold,1,TRUE,TRUE,"나온 눈만큼 골드 획득, 눈은 총합에도 더해짐 (소지 골드 0 미만 보정)"
+DICE_JACKPOT,잭팟 주사위,"0,0,0,0,21,21",Legend,Enemy,None,0,FALSE,TRUE,0 또는 21의 값만 나온다 (적 전용)
+DICE_ACE,에이스 주사위,"1,11",Legend,Enemy,Choose,0,FALSE,TRUE,1 또는 11 중 선택 후 던진다 (적 전용)
+DICE_ONESIX,"1, 6만 나오는 주사위","1,6,1,6,1,6",Rare,Both,None,0,TRUE,TRUE,1 또는 6의 값만 나온다
+DICE_BALANCE,균형 주사위,"2,2,3,3,4,4",Rare,Both,None,0,TRUE,TRUE,2~4의 값만 나온다
+DICE_666,666 주사위,"6,6,6,6,6,6",Rare,Both,None,0,TRUE,TRUE,6의 값만 나온다
+DICE_GIANT,거대 주사위,"7,8,9,10,11,12",Rare,Both,None,0,TRUE,TRUE,7~12의 높은 값이 나온다
+DICE_D20,20면체 주사위,1~20,Rare,Both,None,0,TRUE,TRUE,1~20의 값이 나온다
+DICE_NORMAL,일반 주사위,"1,2,3,4,5,6",Common,Both,None,0,FALSE,TRUE,1~6의 값만 나오는 기본 주사위
+DICE_EVEN,짝수 주사위,"2,4,6,8,10,12",Common,Both,None,0,TRUE,TRUE,2~12의 짝수 값만 나온다
+DICE_ODD,홀수 주사위,"1,3,5,7,9,11",Common,Both,None,0,TRUE,TRUE,1~11의 홀수 값만 나온다
+DICE_MINUS,마이너스 주사위,"-1,-2,-3,-4,-5,-6",Common,Both,None,0,TRUE,TRUE,-6~-1의 값만 나온다 (총합 최솟값은 0으로 보정)
+DICE_GAMBLE,복불복 주사위,"-1,-2,6,7,8,9",Common,Both,None,0,TRUE,TRUE,마이너스 값과 높은 값이 나온다

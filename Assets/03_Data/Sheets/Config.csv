@@ -1,0 +1,20 @@
+Key,Value,Desc
+키,값,설명
+StartHP,100,시작 체력
+StartATK,0,시작 공격력
+StartCounter,1,전투당 시작 카운터 횟수
+MaxCounter,3,카운터 최대 횟수
+StartSlot,3,시작 인벤토리 칸 수
+MaxSlot,5,최대 인벤토리 칸 수
+MinDiceInInventory,1,인벤토리에 남아 있어야 하는 최소 주사위 수
+StartDice,"DICE_NORMAL,DICE_NORMAL",시작 인벤토리 주사위
+ComboBase,2,블랙잭 기본 배율
+ComboStep,0.25,콤보 1회당 배율 증가
+ComboMax,3,콤보 최대 배율
+NormalBattleMin,6,루프당 일반 전투 최소 수
+NormalBattleMax,7,루프당 일반 전투 최대 수
+MidBossCount,1,"루프당 중간보스 수 (MVP 1, 기획서 1~2)"
+ShopMin,1,루프당 상점 최소 수
+ShopMax,2,루프당 상점 최대 수
+EndingLoop,3,엔딩 조건 루프 수
+EnemyHealHpRatio,0.3,적 AI: HP가 이 비율 이하면 힐 우선 (기획서 8장)

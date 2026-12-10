@@ -1,0 +1,18 @@
+Id,Name,Type,Value,Grade,Weight,InShop,Enabled,Desc
+고유 ID,이름,보상 종류,수치 (Dice는 주사위 등급),등급,같은 등급 안 가중치,상점 판매 여부,사용 여부,설명
+RWD_DICE_L,커스텀 주사위,Dice,Legend,Legend,1,TRUE,TRUE,전설 등급 주사위 획득
+RWD_SLOT_L,주사위 슬롯,SlotUp,1,Legend,1,TRUE,TRUE,주사위 슬롯 +1 (최대 5칸)
+RWD_ATK_L,스탯,AtkUp,5,Legend,1,TRUE,TRUE,플레이어 공격력 +5
+RWD_HP_L,스탯,MaxHpUp,20,Legend,1,TRUE,TRUE,플레이어 체력 +20
+RWD_GOLD_L,골드,Gold,50,Legend,1,FALSE,TRUE,골드 +50
+RWD_COUNTER_R,카운터 횟수,CounterUp,1,Rare,1,TRUE,TRUE,카운터 횟수 +1 (최대 3회)
+RWD_HEAL_R,체력 회복,Heal,20,Rare,1,TRUE,TRUE,체력 20 회복
+RWD_ATK_R,스탯,AtkUp,3,Rare,1,TRUE,TRUE,플레이어 공격력 +3
+RWD_HP_R,스탯,MaxHpUp,10,Rare,1,TRUE,TRUE,플레이어 체력 +10
+RWD_DICE_R,커스텀 주사위,Dice,Rare,Rare,1,TRUE,TRUE,희귀 등급 주사위 획득
+RWD_GOLD_R,골드,Gold,20,Rare,1,FALSE,TRUE,골드 +20
+RWD_DICE_C,커스텀 주사위,Dice,Common,Common,1,TRUE,TRUE,일반 등급 주사위 획득
+RWD_HEAL_C,체력 회복,Heal,10,Common,1,TRUE,TRUE,체력 10 회복
+RWD_ATK_C,스탯,AtkUp,1,Common,1,TRUE,TRUE,플레이어 공격력 +1
+RWD_HP_C,스탯,MaxHpUp,5,Common,1,TRUE,TRUE,플레이어 체력 +5
+RWD_GOLD_C,골드,Gold,5,Common,1,FALSE,TRUE,골드 +5

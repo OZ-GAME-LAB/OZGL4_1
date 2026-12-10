@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62bcb05e7d164b641b72298054658969, type: 3}
+  m_Name: DT_GameDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::Data.GameDatabase
+  config: {fileID: 11400000, guid: 6f27c91f282a74947874e9a95c1ed627, type: 2}
+  dice: {fileID: 11400000, guid: b4f4e7c0672e8c0408af4a7813506cb6, type: 2}
+  monsters: {fileID: 11400000, guid: ccf2113712895754ea3444b8855130cc, type: 2}
+  bossDebuffs: {fileID: 11400000, guid: 92ef8700264107c44a87afac02837122, type: 2}
+  rewards: {fileID: 11400000, guid: 94695f65840d3cb40a412f99972dddaf, type: 2}
+  dropRates: {fileID: 11400000, guid: c27627c77520b5f43b3fe38dc401ab9f, type: 2}
+  shop: {fileID: 11400000, guid: ddc6e318e8effdc478404e420d428744, type: 2}
+  targetStages: {fileID: 11400000, guid: d1d5ff85c6734764f9e03311bcb8ca60, type: 2}
+  loopScaling: {fileID: 0}
+  enemyDiceRates: {fileID: 0}
+  story: {fileID: 0}
