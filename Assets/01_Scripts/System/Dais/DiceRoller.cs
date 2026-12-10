@@ -1,0 +1,115 @@
+using System;
+
+namespace DiceHero.GameSystem.Dice
+{
+    /// <summary>
+    /// 주사위 굴리기 규칙. 플레이어와 적이 같은 코드를 쓴다(적도 같은 규칙으로 굴림).
+    /// 규칙: 한 번에 최대 3개 / 주사위는 턴당 1회 / 스탑 전까지 여러 번 굴려 눈을 누적.
+    /// 검증을 모두 통과해야만 난수를 소비하고 상태를 바꾼다(실패 시 부작용 없음).
+    /// </summary>
+    public static class DiceRoller
+    {
+        public const int MaxDicePerRoll = 3;
+        private const int MaxSlotBits = 32;
+
+        public static bool TryRoll(DiceSlot[] slots, int slotCount, ReadOnlySpan<DiceSelection> selection,
+                                   ref DiceTurnState state, DiceRng rng,
+                                   out DiceRollBatch batch, out DiceRollError error)
+        {
+            batch = default;
+
+            if (state.Stopped) return Fail(DiceRollError.Stopped, out error);
+            int n = selection.Length;
+            if (n == 0) return Fail(DiceRollError.NoSelection, out error);
+            if (n > MaxDicePerRoll) return Fail(DiceRollError.TooManyDice, out error);
+
+            int limit = slots == null ? 0 : Math.Min(slotCount, Math.Min(slots.Length, MaxSlotBits));
+
+            // 1) 검증 (상태 변경 없음)
+            uint picked = 0;
+            for (int i = 0; i < n; i++)
+            {
+                DiceSelection sel = selection[i];
+                if ((uint)sel.SlotIndex >= (uint)limit) return Fail(DiceRollError.InvalidSlot, out error);
+
+                DiceSlot slot = slots[sel.SlotIndex];
+                if (slot == null) return Fail(DiceRollError.InvalidSlot, out error);   // 빈칸
+
+                uint bit = 1u << sel.SlotIndex;
+                if ((picked & bit) != 0) return Fail(DiceRollError.DuplicateSlot, out error);
+                if ((state.RolledMask & bit) != 0) return Fail(DiceRollError.AlreadyRolledThisTurn, out error);
+                if (slot.Sealed) return Fail(DiceRollError.Sealed, out error);
+                if (slot.UsageLimitReached) return Fail(DiceRollError.UsageLimitReached, out error);
+                if (slot.Definition.Mode == DiceRollMode.Choose && slot.Definition.IndexOfFace(sel.ChosenValue) < 0)
+                    return Fail(DiceRollError.InvalidChoice, out error);
+
+                picked |= bit;
+            }
+
+            // 2) 실행
+            int sum = 0, gold = 0;
+            for (int i = 0; i < n; i++)
+            {
+                DiceSelection sel = selection[i];
+                DiceSlot slot = slots[sel.SlotIndex];
+                DiceDefinition def = slot.Definition;
+
+                int faceIndex = def.Mode == DiceRollMode.Choose ? def.IndexOfFace(sel.ChosenValue) : rng.NextInt(def.FaceCount);
+                int value = def.GetFace(faceIndex);
+                int goldDelta = def.Effect == DiceEffect.GoldOnRoll ? value : 0;
+
+                slot.UsesThisBattle++;
+                sum += value;
+                gold += goldDelta;
+
+                var result = new DiceFaceResult(sel.SlotIndex, def.Id, faceIndex, value, goldDelta);
+                batch.Set(i, in result);
+            }
+
+            state.RawTotal += sum;
+            state.RolledMask |= picked;
+            state.RolledDiceCount += n;
+            state.RollCount++;
+            state.GoldDelta += gold;
+
+            batch.Count = n;
+            batch.BatchSum = sum;
+            batch.GoldDelta = gold;
+            batch.RunningRawTotal = state.RawTotal;
+            batch.RunningTotal = state.Total;
+
+            error = DiceRollError.None;
+            return true;
+        }
+
+        /// <summary>지금 굴릴 수 있는 칸의 비트마스크. UI 버튼/자동 스탑 판단용.</summary>
+        public static uint GetRollableMask(DiceSlot[] slots, int slotCount, in DiceTurnState state)
+        {
+            if (state.Stopped || slots == null) return 0;
+            int limit = Math.Min(slotCount, Math.Min(slots.Length, MaxSlotBits));
+            uint mask = 0;
+            for (int i = 0; i < limit; i++)
+            {
+                DiceSlot slot = slots[i];
+                if (slot == null || slot.Sealed || slot.UsageLimitReached) continue;
+                uint bit = 1u << i;
+                if ((state.RolledMask & bit) != 0) continue;
+                mask |= bit;
+            }
+            return mask;
+        }
+
+        /// <summary>굴릴 주사위가 하나도 안 남았으면 true → 자동 스탑 처리에 사용.</summary>
+        public static bool IsOutOfDice(DiceSlot[] slots, int slotCount, in DiceTurnState state)
+            => GetRollableMask(slots, slotCount, in state) == 0;
+
+        /// <summary>골드 증감 적용. 소지 골드는 0 미만으로 내려가지 않는다.</summary>
+        public static int ApplyGold(int currentGold, int delta)
+        {
+            int result = currentGold + delta;
+            return result < 0 ? 0 : result;
+        }
+
+        private static bool Fail(DiceRollError e, out DiceRollError error) { error = e; return false; }
+    }
+}

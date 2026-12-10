@@ -19,7 +19,7 @@ namespace DiceHero.GameSystem.Battle
         /// <summary>기획서 기본: 2배 → 2.25배 → 2.5배 … 최대 3배.</summary>
         public static readonly BattleRuleSet Default = new BattleRuleSet(200, 25, 300, 200);
 
-        /// <summary>콤보 증가 없이 항상 2배 (현재 구현 단계용 스위치).</summary>
+        /// <summary>콤보 증가 없이 항상 2배 (현재 구현 단계용 스위치). 배율 적용시 수치만 바꾸면 됌</summary>
         public static readonly BattleRuleSet FlatDouble = new BattleRuleSet(200, 0, 200, 200);
 
         /// <param name="comboCount">이번 블랙잭을 포함한 연속 횟수 (1 이상)</param>
