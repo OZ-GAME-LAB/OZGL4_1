@@ -1,0 +1,67 @@
+namespace DiceHero.GameSystem.Battle
+{
+    public enum BattleAction : byte { None = 0, Attack = 1, Heal = 2, Counter = 3 }
+
+    /// <summary>총합 vs 목표 숫자 판정.</summary>
+    public enum RollOutcome : byte { Under = 0, Blackjack = 1, Burst = 2 }
+
+    public enum BattleState : byte { Ongoing = 0, PlayerWon = 1, PlayerLost = 2 }
+
+    /// <summary>한쪽(플레이어 또는 적)의 턴 입력. 주사위 총합은 "스탑 시점의 눈 합"(음수 가능, 판정 시 0으로 보정).</summary>
+    public readonly struct SideInput
+    {
+        public readonly int Total;
+        public readonly int Hp;
+        public readonly int MaxHp;
+        public readonly int Attack;
+        public readonly int CounterLeft;
+        public readonly bool CounterBanned;   // 보스 디버프(아바돈) 등
+        public readonly BattleAction Action;
+
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action)
+        {
+            Total = total; Hp = hp; MaxHp = maxHp; Attack = attack;
+            CounterLeft = counterLeft; CounterBanned = counterBanned; Action = action;
+        }
+    }
+
+    public readonly struct TurnInput
+    {
+        public readonly SideInput Player;
+        public readonly SideInput Enemy;
+        public readonly int TargetNumber;
+        public readonly int PlayerComboCount;   // 이번 턴 이전까지의 연속 블랙잭 횟수
+
+        public TurnInput(in SideInput player, in SideInput enemy, int targetNumber, int playerComboCount)
+        {
+            Player = player; Enemy = enemy; TargetNumber = targetNumber; PlayerComboCount = playerComboCount;
+        }
+    }
+
+    /// <summary>한쪽의 턴 결과. 결과 전달용 데이터 묶음이라 필드를 직접 노출한다.</summary>
+    public struct SideResult
+    {
+        public int Total;                  // 0 보정 후 총합
+        public RollOutcome Outcome;
+        public BattleAction Action;        // 최종 행동 (버스트=None, 불가 행동은 Attack으로 보정됨)
+        public int MultiplierPercent;      // 100 = 등배, 200 = 2배
+        public int Power;                  // (총합 + 공격력) * 배율. 공격/힐/반사 공통 수치
+        public int MaxHp;
+        public int HpAfter;
+        public int DamageDealt;            // 상대 HP를 실제로 깎은 양 (카운터 반사 포함)
+        public int HealedAmount;           // 실제 회복량
+        public int CounterLeftAfter;
+        public bool Acted;                 // 실제로 행동이 실행되었는가 (선공 킬로 취소되면 false)
+        public bool WasBlocked;            // 내 공격이 상대 카운터에 막힘
+        public bool CounterTriggered;      // 내 카운터가 발동해 반사함 (Counter인데 false면 헛둠)
+    }
+
+    public struct TurnResult
+    {
+        public SideResult Player;
+        public SideResult Enemy;
+        public bool PlayerActedFirst;
+        public int ComboCountAfter;        // 다음 턴에 PlayerComboCount로 넘길 값 (전투 종료 후에도 유지)
+        public BattleState State;
+    }
+}

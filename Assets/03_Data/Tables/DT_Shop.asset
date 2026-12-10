@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7666fbaef4337a249b44d81b9493a45d, type: 3}
+  m_Name: DT_Shop
+  m_EditorClassIdentifier: Assembly-CSharp::Data.ShopTable
+  rows:
+  - grade: 0
+    count: 3
+    priceMin: 10
+    priceMax: 20
+    desc: "\uC77C\uBC18 \uB4F1\uAE09 \uD488\uBAA9 (\uAE30\uD68D\uC11C 7-3)"
+  - grade: 1
+    count: 2
+    priceMin: 25
+    priceMax: 45
+    desc: "\uD76C\uADC0 \uB4F1\uAE09 \uD488\uBAA9 (\uAE30\uD68D\uC11C 7-3)"
+  - grade: 2
+    count: 1
+    priceMin: 120
+    priceMax: 150
+    desc: "\uC804\uC124 \uB4F1\uAE09 \uD488\uBAA9 (\uAE30\uD68D\uC11C 7-3)"

@@ -1,0 +1,132 @@
+using System.Linq;
+
+namespace Data.EditorTools
+{
+    /// <summary>
+    /// 탭끼리 맞물리는 값 검사 (임포트 후 실행).
+    /// 여기서 나온 오류는 이미 저장된 데이터에 대한 경고이므로, 시트를 고친 뒤 다시 임포트할 것.
+    /// </summary>
+    public static class DataValidator
+    {
+        public static void Validate(GameDatabase db, ImportLog log)
+        {
+            CheckConfig(db, log);
+            CheckMonsters(db, log);
+            CheckBossDebuffs(db, log);
+            CheckRewards(db, log);
+            CheckDropRates(db, log);
+            CheckShop(db, log);
+            CheckEnemyDiceRates(db, log);
+        }
+
+        private static void CheckConfig(GameDatabase db, ImportLog log)
+        {
+            if (db.config == null || db.dice == null) return;
+            foreach (var id in db.config.startDice)
+            {
+                if (db.dice.Get(id) == null) log.Error($"[Config] StartDice의 '{id}'가 Dice 탭에 없습니다.");
+            }
+            if (db.config.startDice.Length > db.config.startSlot)
+                log.Error($"[Config] StartDice 개수({db.config.startDice.Length})가 StartSlot({db.config.startSlot})보다 많습니다.");
+        }
+
+        private static void CheckMonsters(GameDatabase db, ImportLog log)
+        {
+            if (db.monsters == null) return;
+            foreach (var m in db.monsters.Rows)
+            {
+                if (m.hp <= 0) log.Error($"[Monster] {m.id}: HP가 0 이하입니다.");
+                // DiceIds가 비어 있으면 EnemyDiceRate 확률 배분을 쓴다
+                if (m.diceIds.Length == 0 && m.enabled)
+                {
+                    if (db.enemyDiceRates == null)
+                        log.Error($"[Monster] {m.id}: DiceIds가 비어 있는데 EnemyDiceRate 탭이 임포트되지 않았습니다 (SheetConfig에서 켜기).");
+                    else if (db.enemyDiceRates.Get(m.tier.ToString()) == null)
+                        log.Error($"[Monster] {m.id}: DiceIds가 비어 있는데 EnemyDiceRate 탭에 {m.tier} 행이 없습니다.");
+                }
+                if (db.dice == null) continue;
+
+                foreach (var diceId in m.diceIds)
+                {
+                    var dice = db.dice.Get(diceId);
+                    if (dice == null) log.Error($"[Monster] {m.id}: 주사위 '{diceId}'가 Dice 탭에 없습니다.");
+                    else if (dice.usableBy == UsableBy.Player) log.Warn($"[Monster] {m.id}: '{diceId}'는 플레이어 전용 주사위입니다.");
+                }
+            }
+
+            if (!db.monsters.Rows.Any(m => m.enabled && m.tier == MonsterTier.Boss))
+                log.Warn("[Monster] 사용 중(Enabled)인 보스가 하나도 없습니다.");
+        }
+
+        private static void CheckBossDebuffs(GameDatabase db, ImportLog log)
+        {
+            if (db.bossDebuffs == null || db.monsters == null) return;
+            foreach (var d in db.bossDebuffs.Rows)
+            {
+                var boss = db.monsters.Get(d.bossId);
+                if (boss == null) log.Error($"[BossDebuff] {d.id}: BossId '{d.bossId}'가 Monster 탭에 없습니다.");
+                else if (boss.tier != MonsterTier.Boss) log.Error($"[BossDebuff] {d.id}: '{d.bossId}'의 Tier가 Boss가 아닙니다.");
+            }
+        }
+
+        private static void CheckRewards(GameDatabase db, ImportLog log)
+        {
+            if (db.rewards == null) return;
+            foreach (var r in db.rewards.Rows.Where(r => r.enabled))
+            {
+                if (r.weight <= 0) log.Error($"[Reward] {r.id}: Weight가 0 이하입니다.");
+                if (r.type != RewardType.Dice || db.dice == null) continue;
+
+                bool hasPool = db.dice.Rows.Any(d =>
+                    d.enabled && d.inRewardPool && d.grade == r.diceGrade && d.usableBy != UsableBy.Enemy);
+                if (!hasPool) log.Error($"[Reward] {r.id}: 지급할 {r.diceGrade} 등급 주사위가 Dice 탭에 없습니다 (InRewardPool 확인).");
+            }
+        }
+
+        private static void CheckDropRates(GameDatabase db, ImportLog log)
+        {
+            if (db.dropRates == null) return;
+            foreach (var d in db.dropRates.Rows)
+            {
+                int sum = d.common + d.rare + d.legend;
+                if (sum != 100) log.Error($"[DropRate] {d.source}: 확률 합계가 {sum}입니다 (100이어야 함).");
+            }
+        }
+
+        private static void CheckShop(GameDatabase db, ImportLog log)
+        {
+            if (db.shop == null) return;
+            foreach (var s in db.shop.Rows)
+            {
+                if (s.priceMin > s.priceMax) log.Error($"[Shop] {s.grade}: PriceMin({s.priceMin})이 PriceMax({s.priceMax})보다 큽니다.");
+                if (s.count < 0) log.Error($"[Shop] {s.grade}: Count가 음수입니다.");
+            }
+        }
+
+        private static void CheckEnemyDiceRates(GameDatabase db, ImportLog log)
+        {
+            if (db.enemyDiceRates == null) return;
+            foreach (var e in db.enemyDiceRates.Rows)
+            {
+                int sum = e.common + e.rare + e.legend;
+                if (sum != 100) log.Error($"[EnemyDiceRate] {e.tier}: 확률 합계가 {sum}입니다 (100이어야 함).");
+                if (e.diceCount < 1 || e.diceCountAfterMidBoss < 1)
+                    log.Error($"[EnemyDiceRate] {e.tier}: DiceCount / DiceCountAfterMidBoss는 1 이상이어야 합니다.");
+
+                if (db.dice == null) continue;
+                CheckEnemyPool(db, log, e.tier, Grade.Common, e.common);
+                CheckEnemyPool(db, log, e.tier, Grade.Rare, e.rare);
+                CheckEnemyPool(db, log, e.tier, Grade.Legend, e.legend);
+            }
+        }
+
+        // 확률이 0보다 큰 등급에 적이 쓸 수 있는 주사위가 실제로 있는지
+        private static void CheckEnemyPool(GameDatabase db, ImportLog log, MonsterTier tier, Grade grade, int rate)
+        {
+            if (rate <= 0) return;
+            bool hasPool = db.dice.Rows.Any(d => d.enabled && d.grade == grade && d.usableBy != UsableBy.Player);
+            if (!hasPool)
+                log.Error($"[EnemyDiceRate] {tier}: {grade} 확률이 {rate}%인데 적이 쓸 수 있는 {grade} 주사위가 Dice 탭에 없습니다.");
+        }
+    }
+}

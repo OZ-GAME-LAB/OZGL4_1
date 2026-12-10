@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2f78312645f6554dab8eb21fc5ef4e0, type: 3}
+  m_Name: DT_SheetConfig
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::Data.Editor.SheetConfig
+  sheetId: 1gcFFeWY7SpL0Q2sm3GuBe2r1yjzehNgYZryo00cFCuk
+  tabs:
+  - name: Config
+    gid: 2112838131
+    enabled: 1
+  - name: Dice
+    gid: 591000820
+    enabled: 1
+  - name: Monster
+    gid: 217504762
+    enabled: 1
+  - name: BossDebuff
+    gid: 506038175
+    enabled: 1
+  - name: Reward
+    gid: 1330015623
+    enabled: 1
+  - name: DropRate
+    gid: 1170297229
+    enabled: 1
+  - name: Shop
+    gid: 229558057
+    enabled: 1
+  - name: TargetStage
+    gid: 113783906
+    enabled: 1
+  - name: LoopScaling
+    gid: 119327845
+    enabled: 0
+  - name: EnemyDiceRate
+    gid: 672151027
+    enabled: 1
+  - name: Story
+    gid: 572438382
+    enabled: 0

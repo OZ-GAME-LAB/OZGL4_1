@@ -1,0 +1,5 @@
+Stage,Phase,Target,Desc
+단계,페이즈,목표 숫자,설명
+1,Start,11,시작 단계
+2,MidBoss,16,2단계
+3,Boss,21,3단계

@@ -1,0 +1,5 @@
+Tier,Common,Rare,Legend,DiceCount,DiceCountAfterMidBoss,Desc
+구분,일반 (%),희귀 (%),전설 (%),소지 주사위 수,중간보스 이후 소지 수,설명
+Normal,80,20,0,2,3,기획서 8-4
+MidBoss,50,50,0,3,3,비율 임시값
+Boss,50,30,20,3,3,비율 임시값
