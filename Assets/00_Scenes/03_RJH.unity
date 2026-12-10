@@ -297,12 +297,37 @@ MonoBehaviour:
   m_GameObject: {fileID: 2117410439}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 27faed5670bc352428b8d4fbfb1a72c6, type: 3}
+  m_Script: {fileID: 11500000, guid: 11c659ed9f1327141a7f9d5d49994e63, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AI.EnemyAITest
+  m_EditorClassIdentifier: Assembly-CSharp::AI.EnemyAIIntegrationTest
   _targetNumber: 11
-  _currentSum: 8
-  _diceFaces: 010000000200000003000000040000000500000006000000
+  _initialSum: 0
+  _diceList:
+  - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 A"
+    faces: 010000000200000003000000040000000500000006000000
+  - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 B"
+    faces: 010000000200000003000000040000000500000006000000
+  - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 C"
+    faces: 010000000200000003000000040000000500000006000000
+  _enemyHp: 100
+  _enemyMaxHp: 100
+  _enemyAttackPower: 0
+  _remainingCounterCount: 1
+  _playerHp: 100
+  _playerMaxHp: 100
+  _playerAttackPower: 0
+  _playerCounterCount: 1
+  _playerStopped: 1
+  _playerSum: 11
+  _playerAction: 1
+  _riskProfile: 1
+  _aggressiveWhenLowHp: 1
+  _healHpRatio: 0.3
+  _counterSumRatio: 0.8
+  _playerBlackjackMultiplier: 2
+  _enemyBlackjackMultiplier: 2
+  _useFixedFaceIndex: 0
+  _fixedFaceIndex: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
