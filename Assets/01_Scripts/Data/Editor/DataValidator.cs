@@ -36,7 +36,14 @@ namespace Data.EditorTools
             foreach (var m in db.monsters.Rows)
             {
                 if (m.hp <= 0) log.Error($"[Monster] {m.id}: HP가 0 이하입니다.");
-                if (m.diceIds.Length == 0) log.Warn($"[Monster] {m.id}: 소지 주사위가 없습니다.");
+                // DiceIds가 비어 있으면 EnemyDiceRate 확률 배분을 쓴다
+                if (m.diceIds.Length == 0 && m.enabled)
+                {
+                    if (db.enemyDiceRates == null)
+                        log.Error($"[Monster] {m.id}: DiceIds가 비어 있는데 EnemyDiceRate 탭이 임포트되지 않았습니다 (SheetConfig에서 켜기).");
+                    else if (db.enemyDiceRates.Get(m.tier.ToString()) == null)
+                        log.Error($"[Monster] {m.id}: DiceIds가 비어 있는데 EnemyDiceRate 탭에 {m.tier} 행이 없습니다.");
+                }
                 if (db.dice == null) continue;
 
                 foreach (var diceId in m.diceIds)
@@ -103,7 +110,23 @@ namespace Data.EditorTools
             {
                 int sum = e.common + e.rare + e.legend;
                 if (sum != 100) log.Error($"[EnemyDiceRate] {e.tier}: 확률 합계가 {sum}입니다 (100이어야 함).");
+                if (e.diceCount < 1 || e.diceCountAfterMidBoss < 1)
+                    log.Error($"[EnemyDiceRate] {e.tier}: DiceCount / DiceCountAfterMidBoss는 1 이상이어야 합니다.");
+
+                if (db.dice == null) continue;
+                CheckEnemyPool(db, log, e.tier, Grade.Common, e.common);
+                CheckEnemyPool(db, log, e.tier, Grade.Rare, e.rare);
+                CheckEnemyPool(db, log, e.tier, Grade.Legend, e.legend);
             }
+        }
+
+        // 확률이 0보다 큰 등급에 적이 쓸 수 있는 주사위가 실제로 있는지
+        private static void CheckEnemyPool(GameDatabase db, ImportLog log, MonsterTier tier, Grade grade, int rate)
+        {
+            if (rate <= 0) return;
+            bool hasPool = db.dice.Rows.Any(d => d.enabled && d.grade == grade && d.usableBy != UsableBy.Player);
+            if (!hasPool)
+                log.Error($"[EnemyDiceRate] {tier}: {grade} 확률이 {rate}%인데 적이 쓸 수 있는 {grade} 주사위가 Dice 탭에 없습니다.");
         }
     }
 }

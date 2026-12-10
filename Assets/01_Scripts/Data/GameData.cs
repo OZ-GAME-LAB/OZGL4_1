@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Core;
 using UnityEngine;
 
 namespace Data
@@ -41,6 +42,7 @@ namespace Data
         public static ShopTable Shop => Require(Db.shop, "Shop");
         public static TargetStageTable TargetStages => Require(Db.targetStages, "TargetStage");
         public static StoryTable Story => Require(Db.story, "Story");
+        public static EnemyDiceRateTable EnemyDiceRates => Require(Db.enemyDiceRates, "EnemyDiceRate");
 
         // ───────────────────────── ID로 하나 찾기 ─────────────────────────
         // 없으면 null을 돌려주고 Console에 오류를 남긴다.
@@ -52,6 +54,7 @@ namespace Data
 
         public static DropRateData GetDropRate(DropSource source) => Find(DropRates, source.ToString());
         public static ShopData GetShop(Grade grade) => Find(Shop, grade.ToString());
+        public static EnemyDiceRateData GetEnemyDiceRate(MonsterTier tier) => Find(EnemyDiceRates, tier.ToString());
 
         /// <summary>보스 ID로 디버프 찾기. 디버프가 없거나 꺼져 있으면 null.</summary>
         public static BossDebuffData GetBossDebuff(string bossId)
@@ -101,26 +104,81 @@ namespace Data
         // ───────────────────────── 진행 관련 계산 ─────────────────────────
 
         /// <summary>
-        /// 현재 진행도에 맞는 목표 숫자 (TargetStage 탭).
-        /// loop는 1부터, nodeIndex는 루프 안에서 0부터 센다.
-        /// 조건을 만족하는 단계 중 가장 높은 단계의 값을 쓴다.
+        /// 현재 진행도에 맞는 목표 숫자 (TargetStage 탭, 기획서 4-3).
+        /// loop는 1부터 센다. phase는 이번 루프에서 지금까지 도달한 지점.
+        /// 1루프: 시작 11 → 중간 보스 조우부터 16 → 최종 보스 조우부터 21.
+        /// 2루프부터(엔드리스 포함)는 phase와 상관없이 마지막 단계(21) 고정.
         /// </summary>
-        public static int GetTargetNumber(int loop, int nodeIndex)
+        public static int GetTargetNumber(int loop, LoopPhase phase)
         {
             var stages = TargetStages.Rows.OrderBy(s => s.stage).ToList();
             if (stages.Count == 0)
             {
-                Debug.LogError("[GameData] TargetStage 탭이 비어 있습니다.");
+                Utils.LogError("[GameData] TargetStage 탭이 비어 있습니다.");
                 return 21;
             }
+
+            if (loop > 1) return stages[stages.Count - 1].target;
 
             int target = stages[0].target;
             foreach (var s in stages)
             {
-                int progress = s.conditionType == StageConditionType.Loop ? loop : nodeIndex;
-                if (progress >= s.from) target = s.target;
+                if (phase >= s.phase) target = s.target;
             }
             return target;
+        }
+
+        /// <summary>
+        /// 이번 전투에서 적이 들고 나올 주사위 ID 목록 (기획서 8-4).
+        /// Monster 탭의 DiceIds가 채워져 있으면 그 주사위를 그대로 쓰고(고정),
+        /// 비어 있으면 EnemyDiceRate 탭의 확률로 뽑는다(배분).
+        /// afterMidBoss: 이번 루프에서 중간 보스를 만난 뒤인지 (일반 몬스터 주사위 2개 → 3개).
+        /// 전투 시작 때 한 번만 호출하고 결과를 들고 있을 것. 그중 뭘 굴릴지는 AI가 정한다.
+        /// </summary>
+        public static List<string> GetEnemyDice(MonsterData monster, bool afterMidBoss)
+        {
+            if (monster.diceIds != null && monster.diceIds.Length > 0)
+                return new List<string>(monster.diceIds);
+
+            return RollEnemyDice(monster.tier, afterMidBoss);
+        }
+
+        /// <summary>
+        /// EnemyDiceRate 탭의 확률로 적 주사위를 뽑는다. 개수만큼 등급을 하나씩 뽑고,
+        /// 그 등급에서 적이 쓸 수 있는 주사위 중 하나를 고른다 (중복 가능).
+        /// </summary>
+        public static List<string> RollEnemyDice(MonsterTier tier, bool afterMidBoss)
+        {
+            var result = new List<string>();
+            var rate = GetEnemyDiceRate(tier);
+            if (rate == null) return result;
+
+            int count = afterMidBoss ? rate.diceCountAfterMidBoss : rate.diceCount;
+            for (int i = 0; i < count; i++)
+            {
+                Grade grade = RollGrade(rate.common, rate.rare, rate.legend);
+                var pool = GetEnemyDicePool(grade);
+                if (pool.Count == 0)
+                {
+                    Utils.LogWarning($"[GameData] 적이 쓸 수 있는 {grade} 등급 주사위가 없어 일반 등급에서 뽑습니다.");
+                    pool = GetEnemyDicePool(Grade.Common);
+                    if (pool.Count == 0) break;
+                }
+                result.Add(pool[UnityEngine.Random.Range(0, pool.Count)].id);
+            }
+            return result;
+        }
+
+        /// <summary>일반 / 희귀 / 전설 확률(%, 합 100)로 등급 하나를 뽑는다.</summary>
+        public static Grade RollGrade(int common, int rare, int legend)
+        {
+            int total = common + rare + legend;
+            if (total <= 0) return Grade.Common;
+
+            int r = UnityEngine.Random.Range(0, total);
+            if (r < common) return Grade.Common;
+            if (r < common + rare) return Grade.Rare;
+            return Grade.Legend;
         }
 
         /// <summary>
@@ -155,7 +213,7 @@ namespace Data
             {
                 string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]);
                 _db = UnityEditor.AssetDatabase.LoadAssetAtPath<GameDatabase>(path);
-                Debug.LogWarning($"[GameData] Init 없이 호출되어 에디터에서 자동으로 불러왔습니다: {path}\n" +
+                Utils.LogWarning($"[GameData] Init 없이 호출되어 에디터에서 자동으로 불러왔습니다: {path}\n" +
                                  "빌드에서는 GameDataLoader(또는 GameManager)가 GameData.Init을 호출해야 합니다.");
                 return;
             }
@@ -177,7 +235,7 @@ namespace Data
         private static T Find<T>(DataTable<T> table, string key) where T : class, IDataRow
         {
             var row = table.Get(key);
-            if (row == null) Debug.LogError($"[GameData] {table.name}에 '{key}'가 없습니다.");
+            if (row == null) Utils.LogError($"[GameData] {table.name}에 '{key}'가 없습니다.");
             return row;
         }
     }

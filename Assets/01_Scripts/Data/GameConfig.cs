@@ -18,6 +18,7 @@ namespace Data
         public int startSlot = 3;
         public int maxSlot = 5;
         public int minDiceInInventory = 1;
+        public int maxRollDice = 3;         // 한 턴에 함께 굴릴 수 있는 최대 주사위 수 (기획서 6장)
         public string[] startDice = { "DICE_NORMAL", "DICE_NORMAL" };
 
         [Header("콤보")]
