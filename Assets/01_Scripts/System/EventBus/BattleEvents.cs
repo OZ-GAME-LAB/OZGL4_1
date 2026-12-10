@@ -1,0 +1,32 @@
+using DiceHero.Core.Events;
+
+namespace DiceHero.GameSystem.Events
+{
+    public readonly struct BattleStartedEvent : ISystemEvent
+    {
+        public readonly int EnemyId;
+        public readonly int TargetNumber;
+        public BattleStartedEvent(int enemyId, int targetNumber) { EnemyId = enemyId; TargetNumber = targetNumber; }
+    }
+
+    public readonly struct HpChangedEvent : ISystemEvent
+    {
+        public readonly bool IsPlayer;
+        public readonly int Current;
+        public readonly int Max;
+        public HpChangedEvent(bool isPlayer, int current, int max) { IsPlayer = isPlayer; Current = current; Max = max; }
+    }
+
+    public readonly struct ComboChangedEvent : ISystemEvent
+    {
+        public readonly int Count;
+        public readonly float Multiplier;
+        public ComboChangedEvent(int count, float multiplier) { Count = count; Multiplier = multiplier; }
+    }
+
+    public readonly struct BattleEndedEvent : ISystemEvent
+    {
+        public readonly bool PlayerWon;
+        public BattleEndedEvent(bool playerWon) { PlayerWon = playerWon; }
+    }
+}
