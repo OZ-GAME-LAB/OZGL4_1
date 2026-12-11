@@ -1,8 +1,6 @@
-using System;
+using System.Collections.Generic;
+using Data;
 using DiceHero.Core.Events;
-using DiceHero.GameSystem.Battle;
-using DiceHero.GameSystem.Dice;
-using DiceHero.GameSystem.Economy;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
 
@@ -11,76 +9,87 @@ namespace DiceHero.GameSystem.Reward
     /// <summary>
     /// 전투 보상 흐름: 후보 3개 제시(Offering) → 1개 선택 → (주사위 보상이고 인벤토리가 꽉 찼으면 교체할 칸 선택: AwaitingReplace) → Done.
     /// 전투가 끝나 인벤토리 잠금이 풀린 뒤(BattleEndedEvent 이후)에 Begin을 호출한다. 메인 스레드 전용.
+    ///
+    /// 후보 추첨과 수치 반영은 Data.RewardRoller(시트 Reward / DropRate 탭)가 하고, 플레이어 상태는 Data.RunState에 반영된다.
+    /// 후보를 연 순간 보상 후보까지 자동 저장한다(SaveManager.SaveRun) → 껐다 켜도 같은 후보.
     /// </summary>
     public sealed class RewardFlow
     {
-        private readonly RewardTable _table;
-        private readonly RewardDicePool _pool;
-        private readonly GoldWallet _wallet;
-        private readonly DiceRng _rng;
-        private readonly RewardOffer[] _offers = new RewardOffer[RewardRules.OfferCount];
+        private readonly List<RewardOffer> _offers = new List<RewardOffer>(RewardRules.OfferCount);
 
-        private PlayerStats _player;
+        private RunState _run;
         private DiceInventory _inventory;
         private RewardPhase _phase = RewardPhase.Idle;
         private int _pendingIndex = -1;
 
-        public RewardFlow(RewardTable table, RewardDicePool pool, GoldWallet wallet, DiceRng rng)
-        {
-            _table = table ?? throw new ArgumentNullException(nameof(table));
-            _pool = pool ?? throw new ArgumentNullException(nameof(pool));
-            _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
-            _rng = rng ?? throw new ArgumentNullException(nameof(rng));
-        }
+        /// <summary>후보를 열 때 SaveManager로 자동 저장할지 (테스트에서 끌 수 있다).</summary>
+        public bool AutoSave { get; set; } = true;
 
         public RewardPhase Phase => _phase;
         public bool IsActive => _phase == RewardPhase.Offering || _phase == RewardPhase.AwaitingReplace;
+
+        /// <summary>지금 후보 목록 (UI 표시 / 저장용). 보통 3개, 후보가 모자라면 더 적을 수 있다.</summary>
+        public IReadOnlyList<RewardOffer> Offers => _offers;
+        public int OfferCount => _offers.Count;
         public RewardOffer GetOffer(int index) => _offers[index];
 
-        /// <summary>등급 확률은 보상 출처(일반/중간 보스/최종 보스)로 결정된다.</summary>
-        public bool Begin(PlayerStats player, DiceInventory inventory, RewardSource source)
+        /// <summary>노드 종류에 맞는 확률(DropRate 탭)로 후보를 뽑아 시작한다.</summary>
+        public bool Begin(RunState run, DiceInventory inventory, DropSource source)
         {
-            if (!CanBegin(player, inventory)) return false;
-            RewardDropRates rates = RewardDropRates.For(source);
-            RewardGenerator.Generate(_table, _pool, in rates, player, inventory, _rng, _offers);
-            Open(player, inventory);
-            return true;
+            if (!CanBegin(run, inventory)) return false;
+            var offers = RewardRoller.Roll(source, run, RewardRules.OfferCount);
+            return Open(run, inventory, offers);
         }
 
-        /// <summary>후보를 직접 지정해서 시작 (튜토리얼 고정 보상, 테스트용).</summary>
-        public bool BeginWithOffers(PlayerStats player, DiceInventory inventory,
-                                    in RewardOffer a, in RewardOffer b, in RewardOffer c)
+        /// <summary>
+        /// 후보를 직접 지정해서 시작. 이어 하기(SaveManager.TryLoadRun의 pendingRewards), 튜토리얼 고정 보상, 테스트용.
+        /// </summary>
+        public bool BeginWithOffers(RunState run, DiceInventory inventory, IReadOnlyList<RewardOffer> offers)
         {
-            if (!CanBegin(player, inventory)) return false;
-            _offers[0] = a; _offers[1] = b; _offers[2] = c;
-            Open(player, inventory);
-            return true;
+            if (!CanBegin(run, inventory) || offers == null) return false;
+            return Open(run, inventory, offers);
         }
 
         public bool TryChoose(int offerIndex, out RewardError error)
         {
             if (_phase != RewardPhase.Offering) { error = RewardError.WrongPhase; return false; }
-            if ((uint)offerIndex >= (uint)RewardRules.OfferCount) { error = RewardError.InvalidIndex; return false; }
+            if ((uint)offerIndex >= (uint)_offers.Count) { error = RewardError.InvalidIndex; return false; }
 
             RewardOffer offer = _offers[offerIndex];
-            switch (RewardApplier.TryApply(in offer, _player, _inventory, _wallet, _pool))
+            RewardData reward = offer.Reward;
+            if (reward == null) { error = RewardError.Unavailable; return false; }
+
+            // 주사위: 인벤토리가 처리 (꽉 차면 교체 단계로)
+            if (offer.IsDice)
             {
-                case RewardApplyResult.Applied:
+                if (_inventory.TryAdd(offer.diceId, out _, out InventoryError invError))
+                {
                     Claim(offerIndex);
                     error = RewardError.None;
                     return true;
-
-                case RewardApplyResult.NeedsReplace:
+                }
+                if (invError == InventoryError.Full)
+                {
                     _pendingIndex = offerIndex;
                     _phase = RewardPhase.AwaitingReplace;
-                    SystemEventBus.Publish(new RewardReplaceRequiredEvent(in offer, offerIndex));
+                    SystemEventBus.Publish(new RewardReplaceRequiredEvent(offer, offerIndex));
                     error = RewardError.None;
                     return true;
-
-                default:
-                    error = RewardError.Unavailable;
-                    return false;
+                }
+                error = RewardError.Unavailable;
+                return false;
             }
+
+            // 그 외: 지금 효과가 없으면(카운터·슬롯 최대치 등) 고를 수 없음
+            if (!RewardRoller.IsUseful(reward, _run)) { error = RewardError.Unavailable; return false; }
+
+            int goldBefore = _run.Gold;
+            RewardRoller.Apply(offer, _run);   // RunState 반영 (슬롯 +1이면 DiceInventory가 자동으로 맞춤)
+            PublishPlayerChanged(goldBefore);
+
+            Claim(offerIndex);
+            error = RewardError.None;
+            return true;
         }
 
         /// <summary>인벤토리가 꽉 찼을 때 교체할 칸을 골라 주사위 보상을 확정한다.</summary>
@@ -89,9 +98,7 @@ namespace DiceHero.GameSystem.Reward
             if (_phase != RewardPhase.AwaitingReplace) { error = RewardError.WrongPhase; return false; }
 
             RewardOffer offer = _offers[_pendingIndex];
-            if (!_pool.TryGetById(offer.DiceId, out DiceDefinition def)) { error = RewardError.Unavailable; return false; }
-
-            if (!_inventory.TryReplace(slotIndex, def, out InventoryError invError))
+            if (!_inventory.TryReplace(slotIndex, offer.diceId, out InventoryError invError))
             {
                 error = invError == InventoryError.InvalidSlot || invError == InventoryError.SlotEmpty
                     ? RewardError.InvalidSlot : RewardError.Unavailable;
@@ -115,16 +122,24 @@ namespace DiceHero.GameSystem.Reward
 
         // ---------------- 내부 ----------------
 
-        private bool CanBegin(PlayerStats player, DiceInventory inventory)
-            => !IsActive && player != null && inventory != null;
+        private bool CanBegin(RunState run, DiceInventory inventory)
+            => !IsActive && run != null && inventory != null;
 
-        private void Open(PlayerStats player, DiceInventory inventory)
+        private bool Open(RunState run, DiceInventory inventory, IReadOnlyList<RewardOffer> offers)
         {
-            _player = player;
+            _run = run;
             _inventory = inventory;
+            _offers.Clear();
+            for (int i = 0; i < offers.Count && i < RewardRules.OfferCount; i++)
+                if (offers[i] != null) _offers.Add(offers[i]);
+
             _pendingIndex = -1;
             _phase = RewardPhase.Offering;   // 단계 전환 후 발행 (핸들러가 바로 선택해도 안전)
-            SystemEventBus.Publish(new RewardOffersGeneratedEvent(in _offers[0], in _offers[1], in _offers[2]));
+
+            if (AutoSave && Data.Run.HasRun && Data.Run.Current == run) SaveManager.SaveRun(_offers);
+
+            SystemEventBus.Publish(new RewardOffersGeneratedEvent(_offers));
+            return true;
         }
 
         private void Claim(int index)
@@ -132,7 +147,15 @@ namespace DiceHero.GameSystem.Reward
             RewardOffer offer = _offers[index];
             _pendingIndex = -1;
             _phase = RewardPhase.Done;
-            SystemEventBus.Publish(new RewardClaimedEvent(in offer, index));
+            SystemEventBus.Publish(new RewardClaimedEvent(offer, index));
+        }
+
+        private void PublishPlayerChanged(int goldBefore)
+        {
+            RunState p = _run;
+            SystemEventBus.Publish(new PlayerStatsChangedEvent(p.Hp, p.MaxHp, p.Atk, p.CounterCount));
+            SystemEventBus.Publish(new HpChangedEvent(true, p.Hp, p.MaxHp));
+            if (p.Gold != goldBefore) SystemEventBus.Publish(new GoldChangedEvent(p.Gold, p.Gold - goldBefore));
         }
     }
 }

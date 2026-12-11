@@ -1,3 +1,4 @@
+using Data;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Inventory;
 
@@ -21,15 +22,8 @@ namespace DiceHero.GameSystem.Battle
         ActionNotAllowed  // 버스트/카운터 불가 등
     }
 
-    /// <summary>런 동안 유지되는 플레이어 수치. 전투 판정 결과로 Hp/ComboCount가 갱신된다.</summary>
-    public sealed class PlayerStats
-    {
-        public int Hp;
-        public int MaxHp;
-        public int Attack;
-        public int CounterCapacity = 1;   // 전투당 카운터 횟수 (보상으로 최대 3)
-        public int ComboCount;            // 전투가 끝나도 유지, 게임 오버 시 0
-    }
+    // 런 동안 유지되는 플레이어 수치(HP, 공격력, 카운터 횟수, 콤보, 골드)는 Data.RunState가 들고 있다.
+    // 전투 판정 결과로 RunState.SetHpFromBattle / SetComboFromBattle이 호출된다.
 
     /// <summary>적 한 체의 전투 데이터. 적 AI/데이터 담당이 채워서 넘긴다.</summary>
     public sealed class EnemyBattleData
@@ -47,7 +41,7 @@ namespace DiceHero.GameSystem.Battle
     /// <summary>전투 1회 설정.</summary>
     public sealed class BattleSetup
     {
-        public PlayerStats Player;
+        public RunState Player;                          // 보통 Data.Run.Current
         public DiceInventory Inventory;
         public DiceRng PlayerRng;
         public EnemyBattleData Enemy;

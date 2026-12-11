@@ -1,6 +1,7 @@
 using System;
 using Core;
 using Cysharp.Text;
+using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
@@ -67,7 +68,7 @@ namespace DiceHero.GameSystem.Battle
             _setup = setup;
             _turnIndex = 0;
             _enemyHp = setup.Enemy.MaxHp;
-            _pCounterLeft = setup.Player.CounterCapacity;
+            _pCounterLeft = setup.Player.CounterCount;
             _eCounterLeft = setup.Enemy.CounterCapacity;
 
             setup.Inventory.ResetBattleState();
@@ -110,7 +111,15 @@ namespace DiceHero.GameSystem.Battle
                 return false;
 
             SystemEventBus.Publish(new DiceRolledEvent(true, in batch));
-            if (batch.GoldDelta != 0) SystemEventBus.Publish(new GoldDeltaEvent(batch.GoldDelta));
+            if (batch.GoldDelta != 0)
+            {
+                // 황금 주사위: 골드는 RunState에 바로 반영 (0 미만 보정 포함)
+                RunState p = _setup.Player;
+                int before = p.Gold;
+                p.AddGold(batch.GoldDelta);
+                SystemEventBus.Publish(new GoldDeltaEvent(batch.GoldDelta));
+                if (p.Gold != before) SystemEventBus.Publish(new GoldChangedEvent(p.Gold, p.Gold - before));
+            }
 
             if (DiceRoller.IsOutOfDice(inv.Slots, inv.Capacity, in _pTurn))
                 StopPlayer();   // 더 굴릴 주사위가 없으면 자동 스탑
@@ -219,7 +228,7 @@ namespace DiceHero.GameSystem.Battle
         private void RunEnemyRolls()
         {
             EnemyBattleData e = _setup.Enemy;
-            PlayerStats p = _setup.Player;
+            RunState p = _setup.Player;
 
             for (int guard = 0; guard < MaxEnemyRollBatches && !_eTurn.Stopped; guard++)
             {
@@ -275,9 +284,9 @@ namespace DiceHero.GameSystem.Battle
             {
                 SideInput eInput = EnemyInput(BattleAction.None);
                 SideInput pInput = PlayerInput(BattleAction.None);
-                PlayerStats p = _setup.Player;
+                RunState p = _setup.Player;
 
-                int pPercent = _pOutcome == RollOutcome.Blackjack ? _setup.Rules.PlayerBlackjackPercent(p.ComboCount + 1) : 100;
+                int pPercent = _pOutcome == RollOutcome.Blackjack ? _setup.Rules.PlayerBlackjackPercent(p.Combo + 1) : 100;
                 int ePercent = _eOutcome == RollOutcome.Blackjack ? _setup.Rules.EnemyBlackjackPercent : 100;
 
                 var ctx = new EnemyActionContext
@@ -300,12 +309,12 @@ namespace DiceHero.GameSystem.Battle
 
         private void Resolve()
         {
-            var input = new TurnInput(PlayerInput(_pAction), EnemyInput(_eAction), _setup.TargetNumber, _setup.Player.ComboCount);
+            var input = new TurnInput(PlayerInput(_pAction), EnemyInput(_eAction), _setup.TargetNumber, _setup.Player.Combo);
             TurnResult r = BattleResolver.Resolve(in input, in _setup.Rules);
 
-            int prevCombo = _setup.Player.ComboCount;
-            _setup.Player.Hp = r.Player.HpAfter;
-            _setup.Player.ComboCount = r.ComboCountAfter;
+            int prevCombo = _setup.Player.Combo;
+            _setup.Player.SetHpFromBattle(r.Player.HpAfter);
+            _setup.Player.SetComboFromBattle(r.ComboCountAfter);
             _enemyHp = r.Enemy.HpAfter;
             _pCounterLeft = r.Player.CounterLeftAfter;
             _eCounterLeft = r.Enemy.CounterLeftAfter;
@@ -339,8 +348,8 @@ namespace DiceHero.GameSystem.Battle
 
         private SideInput PlayerInput(BattleAction action)
         {
-            PlayerStats p = _setup.Player;
-            int attack = p.Attack - _setup.PlayerAttackPenalty;
+            RunState p = _setup.Player;
+            int attack = p.Atk - _setup.PlayerAttackPenalty;
             if (attack < 0) attack = 0;
             return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft, _setup.PlayerCounterBanned, action);
         }

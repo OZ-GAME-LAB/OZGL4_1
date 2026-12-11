@@ -1,31 +1,27 @@
 using System;
 using System.Collections.Generic;
 using Core;
-using Cysharp.Text;
+using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Dice;
-using DiceHero.GameSystem.Economy;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
-using DiceHero.GameSystem.Reward;
 
 namespace DiceHero.GameSystem.Run
 {
     /// <summary>
     /// 런 진행 관리: 루프/노드 맵, 목표 숫자(11→16→21), 보스 선택(중복 방지·등장 조건), 적 강화 배율,
-    /// 점수(클리어한 노드 수), 엔딩/엔드리스, 게임 오버, 저장/복원.
+    /// 점수(클리어한 노드 수), 엔딩/엔드리스, 게임 오버.
     /// 전투·상점·보상 자체는 실행하지 않는다. NodeEnteredEvent를 받은 쪽이 진행하고 TryCompleteNode로 결과를 알린다.
-    /// 메인 스레드 전용.
+    /// 플레이어 상태(HP·공격력·카운터·콤보·골드·인벤토리)는 Data.RunState(Data.Run.Current)에 있다.
+    /// 최고 점수는 Data.SaveManager.Meta에 저장된다. 메인 스레드 전용.
+    /// (런 진행 상태를 RunState로 옮기고 저장/이어 하기를 SaveManager로 연결하는 작업은 다음 단계)
     /// </summary>
     public sealed class RunFlow
     {
-        private const int SaveVersion = 1;
-
         private readonly RunConfig _cfg;
-        private readonly PlayerStats _player;
         private readonly DiceInventory _inventory;
-        private readonly GoldWallet _wallet;
         private readonly List<int> _usedBossIds = new List<int>(8);
 
         private DiceRng _rng = new DiceRng(0);
@@ -37,18 +33,18 @@ namespace DiceHero.GameSystem.Run
         private int _firstMidIndex = int.MaxValue;   // 1루프에서 첫 중간 보스의 위치 (목표 숫자 11→16 전환점)
         private int _cleared;
         private int _pendingBossId = -1;
-        private int _highScore;
         private bool _endingShown;
         private bool _endless;
 
-        public RunFlow(RunConfig config, PlayerStats player, DiceInventory inventory, GoldWallet wallet)
+        public RunFlow(RunConfig config, DiceInventory inventory)
         {
             _cfg = config ?? throw new ArgumentNullException(nameof(config));
             if (!config.IsValid()) throw new ArgumentException("RunConfig 값이 올바르지 않습니다.", nameof(config));
-            _player = player ?? throw new ArgumentNullException(nameof(player));
             _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
-            _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
         }
+
+        /// <summary>플레이어 상태 (Data.Run.Current).</summary>
+        public RunState Player => Data.Run.Current;
 
         public RunPhase Phase => _phase;
         public int Loop => _loop;
@@ -56,19 +52,18 @@ namespace DiceHero.GameSystem.Run
         public int MapLength => _map.Length;
         public int ClearedNodes => _cleared;
         public int Score => _cleared;
-        public int HighScore => _highScore;
+        public int HighScore => SaveManager.Meta.bestScore;
         public bool IsEndless => _endless;
         public NodeEncounter CurrentEncounter => _current;
         public NodeType GetNodeType(int index) => _map[index];
 
-        /// <summary>메타 저장(런과 별도)에서 불러온 최고 점수를 넣는다.</summary>
-        public void SetHighScore(int highScore) => _highScore = highScore < 0 ? 0 : highScore;
+        // ================= 시작 =================
 
-        // ================= 시작/복원 =================
-
-        /// <summary>새 런: 플레이어·인벤토리·골드·콤보를 시작 상태로 되돌리고 1루프를 시작한다.</summary>
+        /// <summary>새 런: Data.Run.StartNew()로 플레이어·인벤토리·골드·콤보를 시작 상태(Config)로 만들고 1루프를 시작한다.</summary>
         public void Begin(ulong seed)
         {
+            Data.Run.StartNew();
+            _inventory.Bind(Data.Run.Current);
             _rng = new DiceRng(seed);
             _usedBossIds.Clear();
             _pendingBossId = -1;
@@ -77,84 +72,10 @@ namespace DiceHero.GameSystem.Run
             _endless = false;
             _loop = 0;
 
-            _player.Hp = _cfg.StartHp;
-            _player.MaxHp = _cfg.StartHp;
-            _player.Attack = _cfg.StartAttack;
-            _player.CounterCapacity = _cfg.StartCounterCapacity;
-            _player.ComboCount = 0;
-            _inventory.ResetToStart();
-            _wallet.Reset(0);
-
             PrepareLoop(1);
             SystemEventBus.Publish(new RunStartedEvent(seed));
             PublishPlayerState();
             SystemEventBus.Publish(new LoopStartedEvent(_loop, _map.Length));
-        }
-
-        /// <summary>저장 데이터로 이어하기. 모든 검증을 통과해야만 적용한다(실패 시 현재 상태 유지).</summary>
-        public bool TryRestore(in RunSaveData data, IDiceDefinitionLookup lookup)
-        {
-            if (!ValidateSave(in data, lookup, out DiceRng rng)) return false;
-
-            // 인벤토리 복원도 원자적이므로, 실패하면 아무것도 바뀌지 않는다
-            if (!_inventory.TryRestore(in data.Inventory, lookup, out _)) return Reject("인벤토리 데이터");
-
-            _rng = rng;
-            _map = new NodeType[data.MapNodes.Length];
-            for (int i = 0; i < _map.Length; i++) _map[i] = (NodeType)data.MapNodes[i];
-
-            _usedBossIds.Clear();
-            _usedBossIds.AddRange(data.UsedBossIds);
-            _pendingBossId = data.PendingBossId;
-            _loop = data.Loop;
-            _nextIndex = data.NextIndex;
-            _cleared = data.ClearedNodes;
-            _endingShown = data.EndingShown;
-            _endless = data.Endless;
-            _firstMidIndex = FindFirstMid(_loop, _map);
-            _phase = data.AtEnding ? RunPhase.Ending : RunPhase.Map;
-
-            _player.Hp = data.Hp; _player.MaxHp = data.MaxHp; _player.Attack = data.Attack;
-            _player.CounterCapacity = data.CounterCapacity; _player.ComboCount = data.ComboCount;
-            _wallet.Reset(data.Gold);
-
-            SystemEventBus.Publish(new RunStartedEvent(0));
-            PublishPlayerState();
-            SystemEventBus.Publish(new LoopStartedEvent(_loop, _map.Length));
-            if (_phase == RunPhase.Ending) SystemEventBus.Publish(new EndingReachedEvent(_cleared));
-            return true;
-        }
-
-        /// <summary>현재 상태 스냅샷. 노드 진행 중이어도 "그 노드에 들어가기 직전" 상태로 저장된다.</summary>
-        public bool TryCreateSaveData(out RunSaveData data)
-        {
-            data = default;
-            if (_phase != RunPhase.Map && _phase != RunPhase.InNode && _phase != RunPhase.Ending) return false;
-
-            _rng.GetState(out ulong state, out ulong inc);
-            var nodes = new int[_map.Length];
-            for (int i = 0; i < nodes.Length; i++) nodes[i] = (int)_map[i];
-
-            data = new RunSaveData
-            {
-                Version = SaveVersion,
-                RngState = state.ToString(),
-                RngInc = inc.ToString(),
-                Loop = _loop,
-                NextIndex = _nextIndex,
-                ClearedNodes = _cleared,
-                AtEnding = _phase == RunPhase.Ending,
-                EndingShown = _endingShown,
-                Endless = _endless,
-                MapNodes = nodes,
-                UsedBossIds = _usedBossIds.ToArray(),
-                PendingBossId = _pendingBossId,
-                Hp = _player.Hp, MaxHp = _player.MaxHp, Attack = _player.Attack,
-                CounterCapacity = _player.CounterCapacity, ComboCount = _player.ComboCount,
-                Gold = _wallet.Gold,
-                Inventory = _inventory.ToSaveData()
-            };
-            return true;
         }
 
         // ================= 진행 =================
@@ -244,17 +165,17 @@ namespace DiceHero.GameSystem.Run
             switch (type)
             {
                 case NodeType.Shop:
-                    return new NodeEncounter(type, _loop, index, 0, 0, scale, -1, RewardSource.NormalBattle);
+                    return new NodeEncounter(type, _loop, index, 0, 0, scale, -1, DropSource.Normal);
 
                 case NodeType.MidBoss:
-                    return new NodeEncounter(type, _loop, index, TargetFor(type, index), 3, scale, -1, RewardSource.MidBoss);
+                    return new NodeEncounter(type, _loop, index, TargetFor(type, index), 3, scale, -1, DropSource.MidBoss);
 
                 case NodeType.Boss:
-                    return new NodeEncounter(type, _loop, index, TargetFor(type, index), 3, scale, ResolveBoss(), RewardSource.FinalBoss);
+                    return new NodeEncounter(type, _loop, index, TargetFor(type, index), 3, scale, ResolveBoss(), DropSource.Boss);
 
                 default:   // 일반 전투: 첫 중간 보스를 만나기 전까지는 적 주사위 2개, 이후 3개
                     int dice = index < _firstMidIndex ? 2 : 3;
-                    return new NodeEncounter(type, _loop, index, TargetFor(type, index), dice, scale, -1, RewardSource.NormalBattle);
+                    return new NodeEncounter(type, _loop, index, TargetFor(type, index), dice, scale, -1, DropSource.Normal);
             }
         }
 
@@ -314,45 +235,17 @@ namespace DiceHero.GameSystem.Run
         private void EndRun(bool completed)
         {
             _phase = completed ? RunPhase.Completed : RunPhase.GameOver;
-            bool isNew = _cleared > _highScore;
-            if (isNew) _highScore = _cleared;
-            SystemEventBus.Publish(new RunEndedEvent(_cleared, _highScore, isNew, completed));
+            bool isNew = SaveManager.RecordScore(_cleared);   // 최고 점수는 메타 저장 (런과 별도)
+            SaveManager.DeleteRun();
+            SystemEventBus.Publish(new RunEndedEvent(_cleared, HighScore, isNew, completed));
         }
 
         private void PublishPlayerState()
         {
-            SystemEventBus.Publish(new HpChangedEvent(true, _player.Hp, _player.MaxHp));
-            SystemEventBus.Publish(new PlayerStatsChangedEvent(_player.Hp, _player.MaxHp, _player.Attack, _player.CounterCapacity));
+            RunState p = Player;
+            SystemEventBus.Publish(new HpChangedEvent(true, p.Hp, p.MaxHp));
+            SystemEventBus.Publish(new PlayerStatsChangedEvent(p.Hp, p.MaxHp, p.Atk, p.CounterCount));
         }
 
-        private bool ValidateSave(in RunSaveData d, IDiceDefinitionLookup lookup, out DiceRng rng)
-        {
-            rng = null;
-            if (lookup == null || d.Version != SaveVersion) return Reject("버전");
-            if (d.Loop < 1 || d.ClearedNodes < 0 || d.MapNodes == null || d.MapNodes.Length < 2 || d.UsedBossIds == null)
-                return Reject("루프/맵");
-            if ((NodeType)d.MapNodes[d.MapNodes.Length - 1] != NodeType.Boss) return Reject("맵 마지막 노드");
-            for (int i = 0; i < d.MapNodes.Length; i++)
-                if (d.MapNodes[i] < 0 || d.MapNodes[i] > (int)NodeType.Shop) return Reject("맵 노드 종류");
-
-            int maxNext = d.AtEnding ? d.MapNodes.Length : d.MapNodes.Length - 1;
-            if (d.NextIndex < 0 || d.NextIndex > maxNext || (d.AtEnding && d.NextIndex != d.MapNodes.Length))
-                return Reject("노드 위치");
-
-            if (d.Hp < 1 || d.MaxHp < d.Hp || d.Attack < 0 || d.ComboCount < 0 || d.Gold < 0
-                || d.CounterCapacity < 1 || d.CounterCapacity > RewardRules.MaxCounterCapacity)
-                return Reject("플레이어 수치");
-
-            if (!ulong.TryParse(d.RngState, out ulong state) || !ulong.TryParse(d.RngInc, out ulong inc)) return Reject("난수 상태");
-            rng = new DiceRng(0);
-            rng.SetState(state, inc);
-            return true;
-        }
-
-        private static bool Reject(string reason)
-        {
-            Utils.LogWarning(ZString.Format("[RunFlow] 저장 데이터 복원 실패: {0}", reason));
-            return false;
-        }
     }
 }

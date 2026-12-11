@@ -12,20 +12,20 @@ namespace DiceHero.Examples
     /// <summary>
     /// 런 진행 조립 예시 (실제로는 Core/씬 매니저 쪽 코드). RunFlow는 "무엇을 할지"만 알려 주고,
     /// 전투·보상·상점은 각 시스템이 진행한 뒤 TryCompleteNode로 결과를 돌려준다.
+    /// 플레이어 상태는 Data.Run.Current(RunState), 저장은 Data.SaveManager.
     /// </summary>
     public sealed class RunOrchestratorExample : MonoBehaviour
     {
         private RunFlow _run;
         private BattleFlow _battle;
         private RewardFlow _reward;
-        private PlayerStats _player;
         private DiceInventory _inventory;
         private Func<NodeEncounter, BattleSetup> _createBattleSetup;   // 적 AI/데이터 담당이 제공 (enc.ScaleStat으로 HP/공격력 강화)
 
-        public void Init(RunFlow run, BattleFlow battle, RewardFlow reward, PlayerStats player, DiceInventory inventory,
+        public void Init(RunFlow run, BattleFlow battle, RewardFlow reward, DiceInventory inventory,
                          Func<NodeEncounter, BattleSetup> createBattleSetup)
         {
-            _run = run; _battle = battle; _reward = reward; _player = player; _inventory = inventory;
+            _run = run; _battle = battle; _reward = reward; _inventory = inventory;
             _createBattleSetup = createBattleSetup;
         }
 
@@ -54,23 +54,25 @@ namespace DiceHero.Examples
 
         private void OnNodeEntered(in NodeEnteredEvent e)
         {
-            if (e.Encounter.Type == NodeType.Shop) { /* 상점 UI 열기, 닫을 때 _run.TryCompleteNode(NodeOutcome.Cleared) */ return; }
+            if (e.Encounter.Type == NodeType.Shop)
+            {
+                // 상점 UI 열기: Data.ShopGenerator.GetOrCreate(Data.Run.Current) → 구매는 ShopGenerator.TryBuy
+                // 닫을 때 _run.TryCompleteNode(NodeOutcome.Cleared)
+                return;
+            }
             _battle.Begin(_createBattleSetup(e.Encounter));   // 목표 숫자, 적 주사위 수, 보스 디버프는 enc에 들어 있다
         }
 
         private void OnBattleEnded(in BattleEndedEvent e)
         {
-            if (e.PlayerWon) _reward.Begin(_player, _inventory, _run.CurrentEncounter.RewardSource);
+            if (e.PlayerWon) _reward.Begin(Data.Run.Current, _inventory, _run.CurrentEncounter.RewardSource);
             else _run.TryCompleteNode(NodeOutcome.Failed);
         }
 
         private void OnRewardClaimed(in RewardClaimedEvent e) => _run.TryCompleteNode(NodeOutcome.Cleared);
 
-        private void OnSaveRequested(in RunSaveRequestedEvent e)
-        {
-            if (_run.TryCreateSaveData(out RunSaveData data))
-                PlayerPrefs.SetString("RunSave", JsonUtility.ToJson(data));   // 실제 저장은 Data 파트
-        }
+        // 저장은 Data.SaveManager (RunState 전체 + 보상 후보). 보상 화면에서는 RewardFlow가 후보까지 자동 저장한다.
+        private void OnSaveRequested(in RunSaveRequestedEvent e) => Data.SaveManager.SaveRun();
 
         private void OnEnding(in EndingReachedEvent e)
         {
@@ -79,8 +81,8 @@ namespace DiceHero.Examples
 
         private void OnRunEnded(in RunEndedEvent e)
         {
-            // 게임 오버/마무리 화면: e.Score, e.HighScore, e.IsNewHighScore. 최고 점수는 런 저장과 별도로 저장
-            PlayerPrefs.DeleteKey("RunSave");
+            // 게임 오버/마무리 화면: e.Score, e.HighScore, e.IsNewHighScore
+            // 최고 점수 기록과 런 저장 삭제는 RunFlow가 SaveManager로 처리한다.
         }
     }
 }

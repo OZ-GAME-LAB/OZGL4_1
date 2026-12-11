@@ -166,6 +166,18 @@ namespace Data
             Changed();
         }
 
+        /// <summary>
+        /// 전투 판정 결과의 HP를 그대로 반영 (BattleFlow 전용: BattleResolver가 피해·회복을 이미 계산함).
+        /// 0 ~ 최대 HP로 보정한다. 그 외에는 TakeDamage / Heal을 쓸 것.
+        /// </summary>
+        public void SetHpFromBattle(int value)
+        {
+            value = Mathf.Clamp(value, 0, maxHp);
+            if (value == hp) return;
+            hp = value;
+            Changed();
+        }
+
         /// <summary>최대 HP 증가 (보상). 늘어난 만큼 현재 HP도 같이 오른다.</summary>
         public void AddMaxHp(int amount)
         {
@@ -277,6 +289,17 @@ namespace Data
             combo++;
             Changed();
             return ComboMultiplier;
+        }
+
+        /// <summary>
+        /// 전투 판정 결과의 콤보 수를 그대로 반영 (BattleFlow 전용: BattleResolver가 콤보를 계산함).
+        /// </summary>
+        public void SetComboFromBattle(int value)
+        {
+            value = Mathf.Max(0, value);
+            if (value == combo) return;
+            combo = value;
+            Changed();
         }
 
         /// <summary>블랙잭이 아닌 턴(목표 미만 스탑, 버스트)이 나오면 호출.</summary>

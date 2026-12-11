@@ -1,6 +1,4 @@
-using System;
-using DiceHero.GameSystem.Inventory;
-using DiceHero.GameSystem.Reward;
+using Data;
 
 namespace DiceHero.GameSystem.Run
 {
@@ -38,10 +36,10 @@ namespace DiceHero.GameSystem.Run
         public readonly int EnemyDiceCount;   // 전투 노드만 유효 (상점은 0)
         public readonly int StatScalePercent; // 적 HP/공격력 배율 (100 = 등배)
         public readonly int BossId;           // Boss 노드만 유효 (아니면 -1)
-        public readonly RewardSource RewardSource;
+        public readonly DropSource RewardSource;   // 보상 등급 확률 (DropRate 탭)
 
         public NodeEncounter(NodeType type, int loopIndex, int nodeIndex, int targetNumber, int enemyDiceCount,
-                             int statScalePercent, int bossId, RewardSource rewardSource)
+                             int statScalePercent, int bossId, DropSource rewardSource)
         {
             Type = type; LoopIndex = loopIndex; NodeIndex = nodeIndex; TargetNumber = targetNumber;
             EnemyDiceCount = enemyDiceCount; StatScalePercent = statScalePercent; BossId = bossId; RewardSource = rewardSource;
@@ -51,26 +49,5 @@ namespace DiceHero.GameSystem.Run
         public int ScaleStat(int baseValue) => (int)(((long)baseValue * StatScalePercent + 50) / 100);
     }
 
-    /// <summary>JsonUtility 호환 저장 데이터. 노드 진입 시점의 상태를 담는다(노드 진입 전 상태로 복원됨).</summary>
-    [Serializable]
-    public struct RunSaveData
-    {
-        public int Version;
-        public string RngState;     // ulong은 JsonUtility 미지원 가능성 때문에 문자열로 저장
-        public string RngInc;
-
-        public int Loop;
-        public int NextIndex;       // 다음에 진입할 노드 (엔딩 대기면 맵 길이와 같음)
-        public int ClearedNodes;
-        public bool AtEnding;
-        public bool EndingShown;
-        public bool Endless;
-        public int[] MapNodes;      // NodeType 값, 마지막은 Boss
-        public int[] UsedBossIds;   // 등장한 보스 (중복 방지)
-        public int PendingBossId;   // 이미 정해진 이번 노드의 보스 (-1이면 없음)
-
-        public int Hp, MaxHp, Attack, CounterCapacity, ComboCount;
-        public int Gold;
-        public InventorySaveData Inventory;
-    }
+    // 저장 데이터는 Data.RunSaveData / Data.SaveManager가 맡는다 (런 상태는 Data.RunState).
 }
