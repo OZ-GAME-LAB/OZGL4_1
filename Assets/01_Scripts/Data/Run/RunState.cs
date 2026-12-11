@@ -389,6 +389,58 @@ namespace Data
 
         public bool IsBossUsed(string bossId) => usedBossIds.Contains(bossId);
 
+        // ───────────────────────── 검사 ─────────────────────────
+
+        /// <summary>
+        /// 불러온 저장 데이터가 지금 데이터와 맞는지 검사 (SaveManager가 이어 하기 전에 부른다).
+        /// 시트를 고친 뒤 없어진 ID, 범위를 벗어난 값이 있으면 false와 이유.
+        /// </summary>
+        public bool Validate(out string reason)
+        {
+            var cfg = GameData.Config;
+
+            if (maxHp <= 0 || hp <= 0 || hp > maxHp) return Invalid($"HP {hp}/{maxHp}", out reason);
+            if (atk < 0) return Invalid($"공격력 {atk}", out reason);
+            if (counterCount < 0 || counterCount > cfg.maxCounter) return Invalid($"카운터 {counterCount}", out reason);
+            if (gold < 0) return Invalid($"골드 {gold}", out reason);
+            if (loop < 1 || combo < 0 || clearedNodes < 0) return Invalid($"루프 {loop} / 콤보 {combo} / 점수 {clearedNodes}", out reason);
+
+            if (diceSlots == null || diceSlots.Count < 1 || diceSlots.Count > cfg.maxSlot)
+                return Invalid($"슬롯 수 {diceSlots?.Count}", out reason);
+            foreach (var id in diceSlots)
+                if (!string.IsNullOrEmpty(id) && GameData.Dice.Get(id) == null) return Invalid($"없는 주사위 '{id}'", out reason);
+            if (DiceCount < cfg.minDiceInInventory) return Invalid($"주사위 {DiceCount}개", out reason);
+
+            // 노드 목록이 있을 때만 번호 범위 검사 (목록 없이 진행하는 경우도 허용)
+            if (nodes == null || nodeIndex < 0 || (nodes.Count > 0 && nodeIndex > nodes.Count))
+                return Invalid($"노드 번호 {nodeIndex}/{nodes?.Count}", out reason);
+            foreach (var n in nodes)
+                if (n != null && n.HasMonster && GameData.Monsters.Get(n.monsterId) == null)
+                    return Invalid($"없는 몬스터 '{n.monsterId}'", out reason);
+
+            if (shopItems != null)
+            {
+                foreach (var item in shopItems)
+                    if (!IsValidOffer(item?.Offer)) return Invalid($"상점 품목 '{item?.Offer}'", out reason);
+            }
+
+            reason = null;
+            return true;
+        }
+
+        /// <summary>보상 / 상점 후보가 지금 데이터에 있는지 (보상 ID, 주사위면 주사위 ID).</summary>
+        public static bool IsValidOffer(RewardOffer offer)
+        {
+            if (offer == null || GameData.Rewards.Get(offer.rewardId) == null) return false;
+            return !offer.IsDice || GameData.Dice.Get(offer.diceId) != null;
+        }
+
+        private static bool Invalid(string what, out string reason)
+        {
+            reason = what;
+            return false;
+        }
+
         // ───────────────────────── 내부 ─────────────────────────
 
         private void Changed() => OnChanged?.Invoke();
