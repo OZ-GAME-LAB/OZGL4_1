@@ -28,6 +28,16 @@ namespace Data.EditorTools
             }
             if (db.config.startDice.Length > db.config.startSlot)
                 log.Error($"[Config] StartDice 개수({db.config.startDice.Length})가 StartSlot({db.config.startSlot})보다 많습니다.");
+
+            var c = db.config;
+            if (c.normalBattleMin < 1 || c.normalBattleMax < c.normalBattleMin)
+                log.Error($"[Config] NormalBattleMin/Max({c.normalBattleMin}/{c.normalBattleMax})가 올바르지 않습니다.");
+            if (c.midBossMin < 0 || c.midBossMax < c.midBossMin)
+                log.Error($"[Config] MidBossMin/Max({c.midBossMin}/{c.midBossMax})가 올바르지 않습니다.");
+            if (c.shopMin < 0 || c.shopMax < c.shopMin)
+                log.Error($"[Config] ShopMin/Max({c.shopMin}/{c.shopMax})가 올바르지 않습니다.");
+            if (c.endingLoop < 1)
+                log.Error($"[Config] EndingLoop({c.endingLoop})는 1 이상이어야 합니다.");
         }
 
         private static void CheckMonsters(GameDatabase db, ImportLog log)
@@ -100,6 +110,19 @@ namespace Data.EditorTools
             {
                 if (s.priceMin > s.priceMax) log.Error($"[Shop] {s.grade}: PriceMin({s.priceMin})이 PriceMax({s.priceMax})보다 큽니다.");
                 if (s.count < 0) log.Error($"[Shop] {s.grade}: Count가 음수입니다.");
+                if (s.count <= 0 || db.rewards == null) continue;
+
+                // 골드 보상은 상점에서 제외되므로 세지 않는다
+                int sellable = db.rewards.Rows.Count(r =>
+                    r.enabled && r.inShop && r.grade == s.grade && r.type != RewardType.Gold);
+                if (sellable < s.count)
+                    log.Warn($"[Shop] {s.grade}: 판매 가능한 보상({sellable}개)이 Count({s.count})보다 적습니다 (Reward 탭 InShop 확인).");
+            }
+
+            if (db.rewards != null)
+            {
+                foreach (var r in db.rewards.Rows.Where(r => r.enabled && r.inShop && r.type == RewardType.Gold))
+                    log.Warn($"[Reward] {r.id}: 골드 보상은 상점에서 팔지 않습니다 (InShop을 끄세요).");
             }
         }
 

@@ -1,118 +1,221 @@
-using System;
+ï»¿using System;
+using System.Collections.Generic;
 
 namespace AI
 {
-    // ÀûÀÌ ¼±ÅÃÇÒ ¼ö ÀÖ´Â Çàµ¿ Á¾·ù
+    public enum EnemyActionType { None, Attack, Heal, Counter }
 
-    public enum EnemyActionType
+    public readonly struct EnemyActionSettings
     {
-        None,
-        Attack,
-        Heal,
-        Counter
+        public float variety { get; }
+        public float repeatPenalty { get; }
+        public float counterCost { get; }
+        public float counterCap { get; }
+        public static EnemyActionSettings Default => new EnemyActionSettings(0.7f, 8f, 10f, 0.4f);
+
+        public EnemyActionSettings(float variety, float repeatPenalty, float counterCost, float counterCap)
+        {
+            this.variety = variety;
+            this.repeatPenalty = repeatPenalty;
+            this.counterCost = counterCost;
+            this.counterCap = counterCap;
+        }
     }
 
-    // ¼±ÅÃÇÑ Çàµ¿°ú ÆÇ´Ü ÀÌÀ¯ ÀúÀå
+    public readonly struct EnemyActionOption
+    {
+        public EnemyActionType action { get; }
+        public double score { get; }
+        public double probability { get; }
+        public EnemyActionOption(EnemyActionType action, double score, double probability)
+        {
+            this.action = action;
+            this.score = score;
+            this.probability = probability;
+        }
+    }
+
+    public sealed class EnemyActionAnalysis
+    {
+        public IReadOnlyList<EnemyActionOption> options { get; }
+        public double playerAttackEstimate { get; }
+        public double playerHealEstimate { get; }
+        public double playerCounterEstimate { get; }
+        public string reason { get; }
+
+        public EnemyActionAnalysis(EnemyActionOption[] options, double attack, double heal, double counter, string reason)
+        {
+            this.options = Array.AsReadOnly((EnemyActionOption[])options.Clone());
+            playerAttackEstimate = attack;
+            playerHealEstimate = heal;
+            playerCounterEstimate = counter;
+            this.reason = reason;
+        }
+    }
 
     public readonly struct EnemyActionDecisionResult
     {
         public EnemyActionType action { get; }
         public string reason { get; }
+        public EnemyActionAnalysis analysis { get; }
 
-        public EnemyActionDecisionResult(EnemyActionType action, string reason)
+        public EnemyActionDecisionResult(EnemyActionType action, string reason, EnemyActionAnalysis analysis = null)
         {
             this.action = action;
             this.reason = reason;
+            this.analysis = analysis;
         }
     }
 
-    // °ø°³µÈ ÀüÅõ Á¤º¸¸¦ ±âÁØÀ¸·Î ÀûÀÇ Çàµ¿ ¼±ÅÃ
-
+    // ê³µê°œëœ ìƒíƒœë¡œ ê°€ëŠ¥í•œ ìƒëŒ€ í–‰ë™ì„ ê°€ì •í•œë‹¤. ì‹¤ì œ ì„ íƒì€ ë°›ì§€ ì•ŠëŠ”ë‹¤.
     public static class EnemyActionDecision
     {
-        public static EnemyActionDecisionResult Decide(EnemyActionContext context, float healHpRatio = 0.3f, float counterSumRatio = 0.8f)
+        public static EnemyActionDecisionResult Decide(EnemyActionContext context, double randomSample, EnemyActionSettings settings)
         {
-            ValidateInput(context, healHpRatio, counterSumRatio);
-
-            if (!context.totalsRevealed)
+            if (!(randomSample >= 0d && randomSample < 1d)) throw new ArgumentOutOfRangeException(nameof(randomSample));
+            EnemyActionAnalysis analysis = Analyze(context, settings);
+            if (analysis.options.Count == 0) return new EnemyActionDecisionResult(EnemyActionType.None, analysis.reason, analysis);
+            double accumulated = 0d;
+            EnemyActionOption chosen = analysis.options[analysis.options.Count - 1];
+            foreach (EnemyActionOption option in analysis.options)
             {
-                return new EnemyActionDecisionResult(EnemyActionType.None, "¾çÂÊ ÃÑÇÕ °ø°³ Àü¿¡´Â Çàµ¿À» ¼±ÅÃÇÏÁö ¾Ê½À´Ï´Ù.");
+                if (option.probability <= 0d) continue;
+                accumulated += option.probability;
+                chosen = option;
+                if (randomSample < accumulated) break;
             }
-
-            if (context.enemyHp == 0)
-            {
-                return new EnemyActionDecisionResult(EnemyActionType.None, "ÀûÀÌ ¾²·¯Áø »óÅÂÀÔ´Ï´Ù.");
-            }
-
-            if (context.enemySum > context.targetNumber)
-            {
-                return new EnemyActionDecisionResult(EnemyActionType.None, "ÀûÀÌ ¹ö½ºÆ®ÇÏ¿© Çàµ¿ÇÒ ¼ö ¾ø½À´Ï´Ù.");
-            }
-
-            bool needsHealing = context.enemyHp < context.enemyMaxHp && (float)context.enemyHp / context.enemyMaxHp <= healHpRatio;
-
-            if (needsHealing)
-            {
-                return new EnemyActionDecisionResult(EnemyActionType.Heal, "Àû HP°¡ Èú ±âÁØ ÀÌÇÏÀÌ¹Ç·Î ÈúÀ» ¿ì¼±ÇÕ´Ï´Ù.");
-            }
-
-            bool playerCanAct = context.playerSum <= context.targetNumber;
-            bool playerHasHighSum = context.playerSum >= context.targetNumber * counterSumRatio;
-
-            if (playerCanAct && context.remainingCounterCount > 0 && playerHasHighSum)
-            {
-                return new EnemyActionDecisionResult(EnemyActionType.Counter, "ÇÃ·¹ÀÌ¾î ÃÑÇÕÀÌ ³ô°í Ä«¿îÅÍ È½¼ö°¡ ³²¾Æ ÀÖ½À´Ï´Ù.");
-            }
-
-            if (!playerCanAct)
-            {
-                return new EnemyActionDecisionResult(EnemyActionType.Attack, "ÇÃ·¹ÀÌ¾î°¡ ¹ö½ºÆ®ÇÏ¿© Ä«¿îÅÍ ´ë½Å °ø°İÇÕ´Ï´Ù.");
-            }
-
-            if (context.remainingCounterCount == 0)
-            {
-                return new EnemyActionDecisionResult(EnemyActionType.Attack, "Ä«¿îÅÍ È½¼ö°¡ ³²¾Æ ÀÖÁö ¾Ê¾Æ °ø°İÇÕ´Ï´Ù.");
-            }
-
-            return new EnemyActionDecisionResult(EnemyActionType.Attack, "Èú ¶Ç´Â Ä«¿îÅÍ ¿ì¼± Á¶°Ç¿¡ ÇØ´çÇÏÁö ¾Ê¾Æ °ø°İÇÕ´Ï´Ù.");
+            return new EnemyActionDecisionResult(chosen.action, $"{analysis.reason} Â· ì„ íƒ í™•ë¥  {chosen.probability:P0} / ì˜ˆìƒ ì ìˆ˜ {chosen.score:F2}", analysis);
         }
 
-        private static void ValidateInput(EnemyActionContext context, float healHpRatio, float counterSumRatio)
+        // ì´ì „ í…ŒìŠ¤íŠ¸ í˜¸ì¶œ í˜¸í™˜ìš©. ê³¼ê±°ì˜ 30%Â·80% ê°•ì œ ë¶„ê¸°ëŠ” ì‚¬ìš©í•˜ì§€ ì•ŠëŠ”ë‹¤.
+        public static EnemyActionDecisionResult Decide(EnemyActionContext context, float healHpRatio = 0.3f, float counterSumRatio = 0.8f)
         {
-            if (context.enemyMaxHp <= 0)
+            if (!(healHpRatio >= 0f && healHpRatio <= 1f && counterSumRatio >= 0f && counterSumRatio <= 1f)) throw new ArgumentException("ë¹„ìœ¨ ì„¤ì •ì„ í™•ì¸í•˜ì„¸ìš”.");
+            return Decide(context, 0.5d, EnemyActionSettings.Default);
+        }
+
+        public static EnemyActionAnalysis Analyze(EnemyActionContext context, EnemyActionSettings settings)
+        {
+            Validate(context, settings);
+            if (!context.totalsRevealed) return Empty("ì–‘ìª½ ì´í•© ê³µê°œ ì „ì—ëŠ” í–‰ë™í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.");
+            if (context.enemy.hp == 0 || context.player.hp == 0) return Empty("ì´ë¯¸ ì „íˆ¬ê°€ ì¢…ë£Œëœ ìƒíƒœì…ë‹ˆë‹¤.");
+            if (context.enemySum > context.targetNumber) return Empty("ì ì´ ë²„ìŠ¤íŠ¸í•˜ì—¬ í–‰ë™í•  ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");
+
+            bool playerBurst = context.playerSum > context.targetNumber;
+            bool playerCounterAllowed = !playerBurst && !context.player.counterBanned && context.player.counterCount > 0;
+            bool enemyCounterAllowed = !playerBurst && !context.enemy.counterBanned && context.enemy.counterCount > 0;
+            BattleTurnResult baseline = Simulate(context, EnemyActionType.Attack, playerBurst ? EnemyActionType.None : EnemyActionType.Attack);
+            int enemyPower = baseline.enemyResult.power;
+            int playerPower = baseline.playerResult.power;
+            bool enemyFirst = context.enemySum < context.playerSum;
+
+            double attackWeight = playerBurst ? 0d : 1.4d + (playerPower >= context.enemy.hp ? 1.2d : 0d);
+            double missingPlayer = 1d - (double)context.player.hp / context.player.maxHp;
+            double healWeight = playerBurst ? 0d : missingPlayer > 0d && playerPower > 0 ? 0.35d + missingPlayer * 2.2d : 0.05d;
+            double counterWeight = playerCounterAllowed ? 0.25d + Math.Min(1d, (double)enemyPower / context.player.maxHp) * 0.75d + (enemyPower >= context.player.hp ? 0.6d : 0d) : 0d;
+            double totalWeight = attackWeight + healWeight + counterWeight;
+            double playerAttack = playerBurst ? 0d : attackWeight / totalWeight;
+            double playerHeal = playerBurst ? 0d : healWeight / totalWeight;
+            double playerCounter = playerBurst ? 0d : counterWeight / totalWeight;
+
+            // ìƒëŒ€ ì¹´ìš´í„°ê°€ ë¶ˆê°€ëŠ¥í•œ ì„ ê³µ ì²˜ì¹˜ëŠ” í™•ë¥  ì„ íƒë³´ë‹¤ ìš°ì„ í•œë‹¤.
+            if (enemyFirst && enemyPower >= context.player.hp && !playerCounterAllowed)
+                return new EnemyActionAnalysis(new[] { new EnemyActionOption(EnemyActionType.Attack, Utility(context, baseline, 1d - (double)context.enemy.hp / context.enemy.maxHp), 1d) }, playerAttack, playerHeal, playerCounter, "ìƒëŒ€ ì¹´ìš´í„°ê°€ ë¶ˆê°€ëŠ¥í•˜ê³  ì„ ê³µ ê³µê²©ìœ¼ë¡œ ì²˜ì¹˜ ê°€ëŠ¥");
+
+            List<EnemyActionType> actions = new List<EnemyActionType> { EnemyActionType.Attack };
+            if (context.enemy.hp < context.enemy.maxHp && enemyPower > 0) actions.Add(EnemyActionType.Heal);
+            if (enemyCounterAllowed) actions.Add(EnemyActionType.Counter);
+            double[] scores = new double[actions.Count];
+            double[] chances = new double[actions.Count];
+            double missingEnemy = 1d - (double)context.enemy.hp / context.enemy.maxHp;
+            double bestScore = double.NegativeInfinity;
+            int bestIndex = 0, counterIndex = -1;
+
+            for (int i = 0; i < actions.Count; i++)
             {
-                throw new ArgumentOutOfRangeException(nameof(context), "Àû ÃÖ´ë HP´Â 0º¸´Ù Ä¿¾ß ÇÕ´Ï´Ù.");
+                EnemyActionType action = actions[i];
+                double score = playerBurst ? Utility(context, Simulate(context, action, EnemyActionType.None), missingEnemy) :
+                    playerAttack * Utility(context, Simulate(context, action, EnemyActionType.Attack), missingEnemy) +
+                    playerHeal * Utility(context, Simulate(context, action, EnemyActionType.Heal), missingEnemy);
+                if (playerCounter > 0d) score += playerCounter * Utility(context, Simulate(context, action, EnemyActionType.Counter), missingEnemy);
+                if (action == EnemyActionType.Counter)
+                {
+                    counterIndex = i;
+                    score -= settings.counterCost * (context.enemy.counterCount == 1 ? 1.5d : 1d);
+                }
+                if (action == context.lastEnemyAction) score -= settings.repeatPenalty * Math.Min(3, context.consecutiveEnemyActions);
+                scores[i] = score;
+                if (score > bestScore) { bestScore = score; bestIndex = i; }
             }
 
-            if (context.enemyHp < 0 || context.enemyHp > context.enemyMaxHp)
+            bool capped = false;
+            bool dangerousAttack = !playerBurst && playerPower >= context.enemy.hp * 0.65d;
+            if (settings.variety <= 0.0001f)
             {
-                throw new ArgumentOutOfRangeException(nameof(context), "Àû HP´Â 0ºÎÅÍ ÃÖ´ë HP »çÀÌ¿©¾ß ÇÕ´Ï´Ù.");
+                chances[bestIndex] = 1d;
+            }
+            else
+            {
+                double temperature = 3d + 12d * settings.variety;
+                double window = 8d + 32d * settings.variety;
+                double sum = 0d;
+                for (int i = 0; i < actions.Count; i++)
+                {
+                    chances[i] = scores[i] >= bestScore - window ? Math.Exp((scores[i] - bestScore) / temperature) : 0d;
+                    sum += chances[i];
+                }
+                for (int i = 0; i < chances.Length; i++) chances[i] /= sum;
+
+                // í‰ìƒì‹œì—ëŠ” ì œí•œ ìì›ì„ ë³´ì¡´í•œë‹¤. í° í”¼í•´ ìœ„í˜‘ì—ëŠ” ìƒí•œì„ í’€ì–´ ìƒì¡´ íŒë‹¨ì„ í—ˆìš©í•œë‹¤.
+                if (counterIndex >= 0 && !dangerousAttack && chances[counterIndex] > settings.counterCap)
+                {
+                    capped = true;
+                    double otherBest = double.NegativeInfinity;
+                    for (int i = 0; i < scores.Length; i++) if (i != counterIndex) otherBest = Math.Max(otherBest, scores[i]);
+                    double otherSum = 0d;
+                    for (int i = 0; i < chances.Length; i++)
+                    {
+                        if (i == counterIndex) continue;
+                        chances[i] = scores[i] >= otherBest - window ? Math.Exp((scores[i] - otherBest) / temperature) : 0d;
+                        otherSum += chances[i];
+                    }
+                    for (int i = 0; i < chances.Length; i++) if (i != counterIndex) chances[i] = chances[i] / otherSum * (1d - settings.counterCap);
+                    chances[counterIndex] = settings.counterCap;
+                }
             }
 
-            if (context.enemySum < 0 || context.playerSum < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(context), "ÃÑÇÕÀº 0 ÀÌ»óÀÌ¾î¾ß ÇÕ´Ï´Ù.");
-            }
+            EnemyActionOption[] options = new EnemyActionOption[actions.Count];
+            for (int i = 0; i < options.Length; i++) options[i] = new EnemyActionOption(actions[i], scores[i], chances[i]);
+            string reason = settings.variety <= 0.0001f ? "ì˜ˆìƒ ì ìˆ˜ ìµœìƒìœ„ í–‰ë™" : capped ? "ì¹´ìš´í„° ë³´ì¡´ ìƒí•œê³¼ ìƒí™©ë³„ í™•ë¥  ì„ íƒ" : dangerousAttack ? "í° í”¼í•´ ìœ„í˜‘ì„ ê³ ë ¤í•œ ìƒí™©ë³„ ì„ íƒ" : "ê³µê²©Â·íšŒë³µÂ·ìƒì¡´ ê¸°ëŒ€ê°’ê³¼ ë°˜ë³µ ê°ì  ë°˜ì˜";
+            return new EnemyActionAnalysis(options, playerAttack, playerHeal, playerCounter, reason);
+        }
 
-            if (context.targetNumber <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(context), "¸ñÇ¥ ¼ıÀÚ´Â 0º¸´Ù Ä¿¾ß ÇÕ´Ï´Ù.");
-            }
+        private static BattleTurnResult Simulate(EnemyActionContext context, EnemyActionType enemyAction, EnemyActionType hypotheticalPlayerAction)
+        {
+            return BattleTurnResolver.Resolve(context.player, hypotheticalPlayerAction, context.enemy, enemyAction, context.targetNumber, context.playerComboCount);
+        }
 
-            if (context.remainingCounterCount < 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(context), "³²Àº Ä«¿îÅÍ È½¼ö´Â 0 ÀÌ»óÀÌ¾î¾ß ÇÕ´Ï´Ù.");
-            }
+        private static double Utility(EnemyActionContext context, BattleTurnResult result, double missingEnemy)
+        {
+            double value = result.enemyResult.damageDealt + result.enemyResult.healedAmount * (1d + 0.8d * missingEnemy) - result.playerResult.damageDealt * 1.1d - result.playerResult.healedAmount * 0.6d;
+            value = value / context.targetNumber * 50d;
+            if (result.enemy.hp == 0) value -= 220d;
+            if (result.player.hp == 0) value += 180d;
+            return value;
+        }
 
-            if (!(healHpRatio >= 0f && healHpRatio <= 1f))
-            {
-                throw new ArgumentOutOfRangeException(nameof(healHpRatio), "Èú ±âÁØ ºñÀ²Àº 0ºÎÅÍ 1 »çÀÌ¿©¾ß ÇÕ´Ï´Ù.");
-            }
+        private static EnemyActionAnalysis Empty(string reason) => new EnemyActionAnalysis(Array.Empty<EnemyActionOption>(), 0d, 0d, 0d, reason);
 
-            if (!(counterSumRatio >= 0f && counterSumRatio <= 1f))
-            {
-                throw new ArgumentOutOfRangeException(nameof(counterSumRatio), "Ä«¿îÅÍ ±âÁØ ºñÀ²Àº 0ºÎÅÍ 1 »çÀÌ¿©¾ß ÇÕ´Ï´Ù.");
-            }
+        private static void Validate(EnemyActionContext c, EnemyActionSettings s)
+        {
+            if (c.targetNumber <= 0 || c.playerComboCount < 0 || c.consecutiveEnemyActions < 0 || !Enum.IsDefined(typeof(EnemyActionType), c.lastEnemyAction)) throw new ArgumentException("í–‰ë™ íŒë‹¨ ë¬¸ë§¥ì„ í™•ì¸í•˜ì„¸ìš”.");
+            ValidateFighter(c.enemy); ValidateFighter(c.player);
+            if (!(s.variety >= 0f && s.variety <= 1f && s.counterCap >= 0f && s.counterCap <= 1f) || !(s.repeatPenalty >= 0f) || float.IsInfinity(s.repeatPenalty) || !(s.counterCost >= 0f) || float.IsInfinity(s.counterCost)) throw new ArgumentException("í–‰ë™ ë‹¤ì–‘ì„±Â·ë°˜ë³µ ê°ì Â·ì¹´ìš´í„° ë¹„ìš©Â·ìƒí•œì„ í™•ì¸í•˜ì„¸ìš”.");
+        }
+
+        private static void ValidateFighter(BattleFighterState f)
+        {
+            if (f.maxHp <= 0 || f.hp < 0 || f.hp > f.maxHp || f.attackPower < 0 || f.counterCount < 0) throw new ArgumentException("ê³µê°œëœ HPÂ·ê³µê²©ë ¥Â·ì¹´ìš´í„° ìƒíƒœë¥¼ í™•ì¸í•˜ì„¸ìš”.");
         }
     }
 }

@@ -1,26 +1,36 @@
-namespace AI
+﻿namespace AI
 {
-    // �ൿ ���� ������ AI�� Ȯ���� �� �ִ� ���� ����
-
+    // 실제 플레이어 선택은 넣지 않는다. 공개된 상태와 지난 적 행동만 전달한다.
     public readonly struct EnemyActionContext
     {
-        public int enemyHp { get; }
-        public int enemyMaxHp { get; }
-        public int enemySum { get; }
-        public int playerSum { get; }
+        public BattleFighterState enemy { get; }
+        public BattleFighterState player { get; }
         public int targetNumber { get; }
-        public int remainingCounterCount { get; }
+        public int playerComboCount { get; }
         public bool totalsRevealed { get; }
+        public EnemyActionType lastEnemyAction { get; }
+        public int consecutiveEnemyActions { get; }
 
-        public EnemyActionContext(int enemyHp, int enemyMaxHp, int enemySum, int playerSum, int targetNumber, int remainingCounterCount, bool totalsRevealed)
+        public int enemyHp => enemy.hp;
+        public int enemyMaxHp => enemy.maxHp;
+        public int enemySum => BattleTurnResolver.ClampTotal(enemy.sum);
+        public int playerSum => BattleTurnResolver.ClampTotal(player.sum);
+        public int remainingCounterCount => enemy.counterCount;
+
+        public EnemyActionContext(BattleFighterState enemy, BattleFighterState player, int targetNumber, int playerComboCount, bool totalsRevealed, EnemyActionType lastEnemyAction = EnemyActionType.None, int consecutiveEnemyActions = 0)
         {
-            this.enemyHp = enemyHp;
-            this.enemyMaxHp = enemyMaxHp;
-            this.enemySum = enemySum;
-            this.playerSum = playerSum;
+            this.enemy = enemy;
+            this.player = player;
             this.targetNumber = targetNumber;
-            this.remainingCounterCount = remainingCounterCount;
+            this.playerComboCount = playerComboCount;
             this.totalsRevealed = totalsRevealed;
+            this.lastEnemyAction = lastEnemyAction;
+            this.consecutiveEnemyActions = consecutiveEnemyActions;
+        }
+
+        // 예전 개별 테스트와의 컴파일 호환용. 통합 테스트는 위 생성자를 사용한다.
+        public EnemyActionContext(int enemyHp, int enemyMaxHp, int enemySum, int playerSum, int targetNumber, int remainingCounterCount, bool totalsRevealed) : this(new BattleFighterState(enemyHp, enemyMaxHp, 0, enemySum, remainingCounterCount), new BattleFighterState(100, 100, 0, playerSum, 1), targetNumber, 0, totalsRevealed)
+        {
         }
     }
 }

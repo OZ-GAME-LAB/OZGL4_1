@@ -1,118 +1,119 @@
-using System;
+ï»¿using System;
+using System.Collections.Generic;
 
 namespace AI
 {
     public enum DiceRiskProfile { Cautious, Balanced, Aggressive }
+    public enum EnemyAITurnPhase { Rolling, WaitingForReveal, ActionChosen }
 
-    public enum EnemyAITurnPhase
-    {
-        Rolling,
-        WaitingForReveal,
-        ActionChosen
-    }
-
-    // Àû ÇÑ ÅÏÀÇ ±¼¸®±â, ½ºÅ¾, °ø°³ ´ë±â ¹× Çàµ¿ ¼±ÅÃ ¿¬°á
+    // ë…ë¦½ í…ŒìŠ¤íŠ¸ ì‹¤í–‰ê¸°ë¥¼ ìœ ì§€í•˜ë©° ë°ì´í„° ì£¼ì‚¬ìœ„ì˜ ì„ íƒí˜•Â·ì „íˆ¬ë‹¹ ì œí•œì„ ë°˜ì˜í•œë‹¤.
     public sealed class EnemyAITurn
     {
-        private readonly int[][] _diceFaces;
+        private readonly EnemyDiceDefinition[] _dice;
+        private readonly int[][] _faces;
+        private readonly int[] _usesThisBattle;
         private readonly DiceTurnState _diceState;
+        private readonly int _maxRollCount;
         private int[] _lastRolledIndices = Array.Empty<int>();
         private int[] _lastRolledValues = Array.Empty<int>();
 
         public int targetNumber { get; }
-        public int currentSum { get; private set; }
-        public EnemyAITurnPhase phase { get; private set; }
-        public string stopReason { get; private set; }
-        public EnemyActionDecisionResult actionResult { get; private set; }
-        public DiceRiskProfile riskProfile { get; private set; }
-        public string riskName => riskProfile == DiceRiskProfile.Aggressive ? "°ø°İÇü" : riskProfile == DiceRiskProfile.Balanced ? "±ÕÇüÇü" : "½ÅÁßÇü";
+        public int rawTotal { get; private set; }
+        public int currentSum => BattleTurnResolver.ClampTotal(rawTotal);
         public int turnNumber => _diceState.turnNumber;
         public int usedCount => _diceState.usedCount;
-        public int remainingCount => _diceState.remainingCount;
+        public EnemyAITurnPhase phase { get; private set; }
+        public string stopReason { get; private set; } = string.Empty;
+        public EnemyActionDecisionResult actionResult { get; private set; }
+        public DiceRiskProfile riskProfile { get; private set; }
+        public string riskName => riskProfile == DiceRiskProfile.Aggressive ? "ê³µê²©í˜•" : riskProfile == DiceRiskProfile.Balanced ? "ê· í˜•í˜•" : "ì‹ ì¤‘í˜•";
         public int[] lastRolledIndices => (int[])_lastRolledIndices.Clone();
         public int[] lastRolledValues => (int[])_lastRolledValues.Clone();
-
-        public EnemyAITurn(int[][] diceFaces, int currentSum, int targetNumber, DiceRiskProfile riskProfile = DiceRiskProfile.Balanced)
+        public int remainingCount
         {
-            DiceProbability.ValidateInput(diceFaces, currentSum, targetNumber, false);
-            _diceFaces = new int[diceFaces.Length][];
-            for (int i = 0; i < diceFaces.Length; i++)
-                _diceFaces[i] = (int[])diceFaces[i].Clone();
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < _dice.Length; i++) if (IsAvailable(i)) count++;
+                return count;
+            }
+        }
 
-            _diceState = new DiceTurnState(diceFaces.Length);
-            this.currentSum = currentSum;
+        public EnemyAITurn(int[][] diceFaces, int currentSum, int targetNumber, DiceRiskProfile riskProfile = DiceRiskProfile.Balanced) : this(CreateDefinitions(diceFaces), currentSum, targetNumber, riskProfile)
+        {
+        }
+
+        public EnemyAITurn(EnemyDiceDefinition[] dice, int initialRawTotal, int targetNumber, DiceRiskProfile riskProfile = DiceRiskProfile.Balanced, int maxRollCount = 3)
+        {
+            if (dice == null || dice.Length == 0) throw new ArgumentException("ì£¼ì‚¬ìœ„ê°€ í•„ìš”í•©ë‹ˆë‹¤.");
+            if (targetNumber <= 0) throw new ArgumentOutOfRangeException(nameof(targetNumber));
+            if (maxRollCount < 1 || maxRollCount > 3) throw new ArgumentOutOfRangeException(nameof(maxRollCount));
+            _dice = (EnemyDiceDefinition[])dice.Clone();
+            _faces = new int[dice.Length][];
+            _usesThisBattle = new int[dice.Length];
+            for (int i = 0; i < dice.Length; i++)
+            {
+                if (dice[i] == null) throw new ArgumentException("ì£¼ì‚¬ìœ„ ì •ì˜ê°€ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤.");
+                _faces[i] = dice[i].CopyFaces();
+            }
+            _diceState = new DiceTurnState(dice.Length);
+            _maxRollCount = maxRollCount;
             this.targetNumber = targetNumber;
+            rawTotal = initialRawTotal;
             phase = EnemyAITurnPhase.Rolling;
-            stopReason = string.Empty;
             SetRiskProfile(riskProfile);
         }
 
         public RollStopDecisionResult EvaluateRoll()
         {
             RequirePhase(EnemyAITurnPhase.Rolling);
-            return DecideRoll(GetAvailableFaces(out _));
+            return BuildPlan(out _, out _);
         }
 
         public RollStopDecisionResult ExecuteRollStep(Func<int, int> selectFaceIndex)
         {
             RequirePhase(EnemyAITurnPhase.Rolling);
-            if (selectFaceIndex == null)
-                throw new ArgumentNullException(nameof(selectFaceIndex));
-
-            int[][] availableFaces = GetAvailableFaces(out int[] originalIndices);
-            RollStopDecisionResult decision = DecideRoll(availableFaces);
+            if (selectFaceIndex == null) throw new ArgumentNullException(nameof(selectFaceIndex));
+            RollStopDecisionResult result = BuildPlan(out int[] indices, out int[] choices);
             _lastRolledIndices = Array.Empty<int>();
             _lastRolledValues = Array.Empty<int>();
+            if (!result.shouldRoll) { Stop(result.reason); return result; }
 
-            if (!decision.shouldRoll)
-            {
-                Stop(decision.reason);
-                return decision;
-            }
-
-            int[] indices = new int[decision.diceDecision.selectedIndices.Length];
             int[] values = new int[indices.Length];
-            long rolledSum = 0;
-
+            long added = 0;
             for (int i = 0; i < indices.Length; i++)
             {
-                int originalIndex = originalIndices[decision.diceDecision.selectedIndices[i]];
-                int faceIndex = selectFaceIndex(_diceFaces[originalIndex].Length);
-                if (faceIndex < 0 || faceIndex >= _diceFaces[originalIndex].Length)
-                    throw new ArgumentOutOfRangeException(nameof(selectFaceIndex), "¼±ÅÃÇÑ ´«±İ ÀÎµ¦½º°¡ ¹üÀ§¸¦ ¹ş¾î³µ½À´Ï´Ù.");
-
-                indices[i] = originalIndex;
-                values[i] = _diceFaces[originalIndex][faceIndex];
-                rolledSum += values[i];
+                int index = indices[i];
+                if (_dice[index].canChooseValue)
+                {
+                    values[i] = choices[i];
+                }
+                else
+                {
+                    int faceIndex = selectFaceIndex(_faces[index].Length);
+                    if (faceIndex < 0 || faceIndex >= _faces[index].Length) throw new ArgumentOutOfRangeException(nameof(selectFaceIndex), "ê³ ì • ëˆˆê¸ˆ ì¸ë±ìŠ¤ê°€ ë²”ìœ„ë¥¼ ë²—ì–´ë‚¬ìŠµë‹ˆë‹¤.");
+                    values[i] = _faces[index][faceIndex];
+                }
+                added += values[i];
             }
-
-            long finalSum = Math.Max(0L, currentSum + rolledSum);
-            if (finalSum > int.MaxValue)
-                throw new OverflowException("ÁÖ»çÀ§ ÃÑÇÕÀÌ int ¹üÀ§¸¦ ÃÊ°úÇß½À´Ï´Ù.");
-            if (!_diceState.TryUseDice(indices))
-                throw new InvalidOperationException("ÁÖ»çÀ§ »ç¿ë Ã³¸®¿¡ ½ÇÆĞÇß½À´Ï´Ù.");
-
+            long finalRaw = (long)rawTotal + added;
+            if (finalRaw > int.MaxValue || finalRaw < int.MinValue) throw new OverflowException("ì›ë³¸ í•©ê³„ê°€ int ë²”ìœ„ë¥¼ ë²—ì–´ë‚¬ìŠµë‹ˆë‹¤.");
+            if (!_diceState.TryUseDice(indices)) throw new InvalidOperationException("ì£¼ì‚¬ìœ„ ì‚¬ìš© ì²˜ë¦¬ì— ì‹¤íŒ¨í–ˆìŠµë‹ˆë‹¤.");
+            foreach (int index in indices) _usesThisBattle[index]++;
+            rawTotal = (int)finalRaw;
             _lastRolledIndices = indices;
             _lastRolledValues = values;
-            currentSum = (int)finalSum;
-
-            if (currentSum > targetNumber)
-                Stop("¹ö½ºÆ®·Î ÀÌ¹ø ÅÏÀº Çàµ¿ºÒ´ÉÀÔ´Ï´Ù.");
-            else if (currentSum == targetNumber)
-                Stop("ºí·¢ÀèÀ» ´Ş¼ºÇß½À´Ï´Ù.");
-            else if (remainingCount == 0)
-                Stop("¸ğµç ÁÖ»çÀ§¸¦ »ç¿ëÇß½À´Ï´Ù.");
-
-            return decision;
+            if (currentSum > targetNumber) Stop("ë²„ìŠ¤íŠ¸ì…ë‹ˆë‹¤.");
+            else if (currentSum == targetNumber) Stop("ë¸”ë™ì­ì…ë‹ˆë‹¤.");
+            else if (remainingCount == 0) Stop("ì‚¬ìš© ê°€ëŠ¥í•œ ì£¼ì‚¬ìœ„ê°€ ì—†ìŠµë‹ˆë‹¤.");
+            return result;
         }
 
         public EnemyActionDecisionResult RevealAndChooseAction(bool playerStopped, int enemyHp, int enemyMaxHp, int playerSum, int remainingCounterCount, float healHpRatio = 0.3f, float counterSumRatio = 0.8f)
         {
             RequirePhase(EnemyAITurnPhase.WaitingForReveal);
-            if (!playerStopped)
-                throw new InvalidOperationException("ÇÃ·¹ÀÌ¾î°¡ ¾ÆÁ÷ ½ºÅ¾ÇÏÁö ¾Ê¾Æ ÃÑÇÕÀ» °ø°³ÇÒ ¼ö ¾ø½À´Ï´Ù.");
-
-            EnemyActionContext context = new EnemyActionContext(enemyHp, enemyMaxHp, currentSum, playerSum, targetNumber, remainingCounterCount, true);
+            if (!playerStopped) throw new InvalidOperationException("í”Œë ˆì´ì–´ê°€ ìŠ¤íƒ‘í•´ì•¼ í•©ë‹ˆë‹¤.");
+            EnemyActionContext context = new EnemyActionContext(enemyHp, enemyMaxHp, currentSum, BattleTurnResolver.ClampTotal(playerSum), targetNumber, remainingCounterCount, true);
             actionResult = EnemyActionDecision.Decide(context, healHpRatio, counterSumRatio);
             phase = EnemyAITurnPhase.ActionChosen;
             return actionResult;
@@ -122,68 +123,113 @@ namespace AI
         {
             RequirePhase(EnemyAITurnPhase.ActionChosen);
             _diceState.BeginNextTurn();
-            currentSum = 0;
+            rawTotal = 0;
             phase = EnemyAITurnPhase.Rolling;
             stopReason = string.Empty;
             actionResult = default;
             _lastRolledIndices = Array.Empty<int>();
             _lastRolledValues = Array.Empty<int>();
+            // _usesThisBattleì€ ë‹¤ìŒ í„´ì—ë„ ìœ ì§€í•œë‹¤.
+        }
+
+        public EnemyActionDecisionResult RevealAndChooseAction(EnemyActionContext context, double randomSample, EnemyActionSettings settings)
+        {
+            RequirePhase(EnemyAITurnPhase.WaitingForReveal);
+            if (!context.totalsRevealed || context.targetNumber != targetNumber || context.enemySum != currentSum)
+                throw new ArgumentException("ê³µê°œ ì—¬ë¶€ì™€ í˜„ì¬ í„´ì˜ ì´í•©Â·ëª©í‘œ ìˆ«ìë¥¼ í™•ì¸í•˜ì„¸ìš”.");
+            actionResult = EnemyActionDecision.Decide(context, randomSample, settings);
+            phase = EnemyAITurnPhase.ActionChosen;
+            return actionResult;
         }
 
         public void SetRiskProfile(DiceRiskProfile profile)
         {
             RequirePhase(EnemyAITurnPhase.Rolling);
-            if (!Enum.IsDefined(typeof(DiceRiskProfile), profile))
-                throw new ArgumentOutOfRangeException(nameof(profile));
+            if (!Enum.IsDefined(typeof(DiceRiskProfile), profile)) throw new ArgumentOutOfRangeException(nameof(profile));
             riskProfile = profile;
         }
 
-        private RollStopDecisionResult DecideRoll(int[][] faces)
+        private bool IsAvailable(int index)
         {
-            bool blackjack = currentSum == targetNumber;
-            bool burst = currentSum > targetNumber;
+            return !_diceState.IsUsed(index) && (_dice[index].perBattleLimit == 0 || _usesThisBattle[index] < _dice[index].perBattleLimit);
+        }
+
+        private RollStopDecisionResult BuildPlan(out int[] bestIndices, out int[] bestChoices)
+        {
+            bool blackjack = currentSum == targetNumber, burst = currentSum > targetNumber;
             DiceProbabilityResult stop = new DiceProbabilityResult(1, !blackjack && !burst ? 1f : 0f, blackjack ? 1f : 0f, burst ? 1f : 0f, 0f, currentSum, burst ? 0f : currentSum);
             float stopScore = Score(stop);
-            if (burst || blackjack || faces.Length == 0)
-                return new RollStopDecisionResult(false, default, stopScore, burst ? "ÀÌ¹Ì ¹ö½ºÆ® »óÅÂÀÔ´Ï´Ù." : blackjack ? "ºí·¢ÀèÀ» ´Ş¼ºÇß½À´Ï´Ù." : "³²Àº ÁÖ»çÀ§°¡ ¾ø½À´Ï´Ù.");
+            bestIndices = Array.Empty<int>();
+            bestChoices = Array.Empty<int>();
+            if (blackjack || burst || remainingCount == 0)
+                return new RollStopDecisionResult(false, default, stopScore, burst ? "ë²„ìŠ¤íŠ¸" : blackjack ? "ë¸”ë™ì­" : "ì‚¬ìš© ê°€ëŠ¥í•œ ì£¼ì‚¬ìœ„ ì—†ìŒ");
 
-            DiceDecisionResult best = default;
-            foreach (DiceDecisionResult candidate in DiceDecision.EvaluateCombinations(faces, currentSum, targetNumber))
+            List<int> selected = new List<int>();
+            List<int> chosenValues = new List<int>();
+            List<int[]> selectedFaces = new List<int[]>();
+            int[] best = Array.Empty<int>(), choices = Array.Empty<int>();
+            DiceDecisionResult bestResult = default;
+
+            void Explore(int start)
             {
-                float score = Score(candidate.probability);
-                if (best.selectedIndices == null || score > best.score + 0.0001f || (Math.Abs(score - best.score) <= 0.0001f && candidate.selectedIndices.Length < best.selectedIndices.Length))
-                    best = new DiceDecisionResult(candidate.selectedIndices, candidate.probability, score);
+                if (selected.Count > 0)
+                {
+                    DiceProbabilityResult probability = DiceProbability.Calculate(selectedFaces.ToArray(), rawTotal, targetNumber);
+                    float score = Score(probability);
+                    if (best.Length == 0 || score > bestResult.score + 0.0001f || (Math.Abs(score - bestResult.score) <= 0.0001f && selected.Count < best.Length))
+                    {
+                        best = selected.ToArray();
+                        choices = chosenValues.ToArray();
+                        bestResult = new DiceDecisionResult(best, probability, score);
+                    }
+                }
+                if (selected.Count >= _maxRollCount) return;
+                for (int i = start; i < _dice.Length; i++)
+                {
+                    if (!IsAvailable(i)) continue;
+                    int count = _dice[i].canChooseValue ? _faces[i].Length : 1;
+                    for (int choice = 0; choice < count; choice++)
+                    {
+                        int value = _faces[i][choice];
+                        if (_dice[i].canChooseValue && Array.IndexOf(_faces[i], value) != choice) continue;
+                        selected.Add(i);
+                        chosenValues.Add(value);
+                        selectedFaces.Add(_dice[i].canChooseValue ? new[] { value } : _faces[i]);
+                        Explore(i + 1);
+                        selected.RemoveAt(selected.Count - 1);
+                        chosenValues.RemoveAt(chosenValues.Count - 1);
+                        selectedFaces.RemoveAt(selectedFaces.Count - 1);
+                    }
+                }
             }
-            bool roll = best.score > stopScore + 0.0001f;
-            return new RollStopDecisionResult(roll, best, stopScore, $"{riskName} ¼ºÇâ ¡¤ {(roll ? "±¼¸®±â ±â´ë Á¡¼ö°¡ ´õ ³ôÀ½" : "½ºÅ¾ Á¡¼ö°¡ ³ô°Å³ª °°À½")}");
+
+            Explore(0);
+            bestIndices = best;
+            bestChoices = choices;
+            bool roll = bestResult.score > stopScore + 0.0001f;
+            return new RollStopDecisionResult(roll, bestResult, stopScore, $"{riskName} Â· {(roll ? "êµ´ë¦¬ê¸° ê¸°ëŒ€ ì ìˆ˜ê°€ ë†’ìŒ" : "ìŠ¤íƒ‘ ì ìˆ˜ê°€ ë†’ê±°ë‚˜ ê°™ìŒ")}");
         }
 
-        private float Score(DiceProbabilityResult probability)
+        private float Score(DiceProbabilityResult p)
         {
-            float blackjackWeight = riskProfile == DiceRiskProfile.Aggressive ? 160f : riskProfile == DiceRiskProfile.Balanced ? 120f : 100f;
-            float burstWeight = riskProfile == DiceRiskProfile.Aggressive ? 40f : riskProfile == DiceRiskProfile.Balanced ? 90f : 150f;
-            return probability.blackjackProbability * blackjackWeight - probability.burstProbability * burstWeight + probability.effectiveExpectedSum / targetNumber * 50f;
+            float blackjack = riskProfile == DiceRiskProfile.Aggressive ? 160f : riskProfile == DiceRiskProfile.Balanced ? 120f : 100f;
+            float burst = riskProfile == DiceRiskProfile.Aggressive ? 40f : riskProfile == DiceRiskProfile.Balanced ? 90f : 150f;
+            return p.blackjackProbability * blackjack - p.burstProbability * burst + p.effectiveExpectedSum / targetNumber * 50f;
         }
 
-        private int[][] GetAvailableFaces(out int[] originalIndices)
-        {
-            originalIndices = _diceState.GetAvailableIndices();
-            int[][] availableFaces = new int[originalIndices.Length][];
-            for (int i = 0; i < originalIndices.Length; i++)
-                availableFaces[i] = _diceFaces[originalIndices[i]];
-            return availableFaces;
-        }
-
-        private void Stop(string reason)
-        {
-            stopReason = reason;
-            phase = EnemyAITurnPhase.WaitingForReveal;
-        }
+        private void Stop(string reason) { stopReason = reason; phase = EnemyAITurnPhase.WaitingForReveal; }
 
         private void RequirePhase(EnemyAITurnPhase expected)
         {
-            if (phase != expected)
-                throw new InvalidOperationException($"ÇöÀç ´Ü°è´Â {phase}ÀÔ´Ï´Ù. {expected} ´Ü°è¿¡¼­¸¸ ½ÇÇàÇÒ ¼ö ÀÖ½À´Ï´Ù.");
+            if (phase != expected) throw new InvalidOperationException($"{expected} ë‹¨ê³„ì—ì„œ ì‹¤í–‰í•˜ì„¸ìš”.");
+        }
+
+        private static EnemyDiceDefinition[] CreateDefinitions(int[][] faces)
+        {
+            DiceProbability.ValidateInput(faces, 0, 1, false);
+            EnemyDiceDefinition[] dice = new EnemyDiceDefinition[faces.Length];
+            for (int i = 0; i < dice.Length; i++) dice[i] = new EnemyDiceDefinition(string.Empty, $"ì£¼ì‚¬ìœ„ {i + 1}", faces[i]);
+            return dice;
         }
     }
 }

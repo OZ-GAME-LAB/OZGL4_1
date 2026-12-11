@@ -1,4 +1,6 @@
-using System;
+ï»¿using System;
+using System.Collections.Generic;
+using Data;
 using UnityEditor;
 using UnityEngine;
 
@@ -10,66 +12,99 @@ namespace AI
         private bool _settings = true;
         private bool _dice;
         private bool _advanced;
+        private bool _loadedData = true;
+        private bool _actionSettings = true;
 
         public override void OnInspectorGUI()
         {
             EnemyAIIntegrationTest test = (EnemyAIIntegrationTest)target;
             serializedObject.Update();
-            EditorGUILayout.LabelField("Àû AI ¡¤ ½ÇÁ¦ ÀüÅõ ÅëÇÕ Å×½ºÆ®", EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox($"{test.turnNumber}ÅÏ ¡¤ {test.phaseText}\nHP : {test.hpText}\nÄ«¿îÅÍ : {test.counterText}\nÀû ÃÑÇÕ {test.currentSum} ¡¤ ÁÖ»çÀ§ »ç¿ë {test.usedCount} / ³²À½ {test.remainingCount}", MessageType.Info);
+            EditorGUILayout.LabelField("GameData ì—°ê²° Â· AI ë…ë¦½ ì „íˆ¬ í…ŒìŠ¤íŠ¸", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox($"{test.turnNumber}í„´ Â· {test.phaseText}\nHP : {test.hpText}\nì¹´ìš´í„° : {test.counterText}\nì  ì›ë³¸ í•©ê³„ {test.rawTotal} / íŒì • ì´í•© {test.currentSum}\nì£¼ì‚¬ìœ„ ì‚¬ìš© {test.usedCount} / ë‚¨ìŒ {test.remainingCount} Â· ì½¤ë³´ {test.comboCount}íšŒ\nì  í–‰ë™ ì´ë ¥ : {test.actionHistoryText}", MessageType.Info);
+            if (test.isInitialized)
+            {
+                _loadedData = EditorGUILayout.Foldout(_loadedData, "í˜„ì¬ ì „íˆ¬ì— ì ìš©ëœ ë°ì´í„°", true);
+                if (_loadedData) EditorGUILayout.HelpBox(test.dataSummary, MessageType.None);
+            }
 
-            Header("1. »õ ÀüÅõ ¼³Á¤", new Color(0.6f, 0.65f, 0.75f));
-            _settings = EditorGUILayout.Foldout(_settings, "½ÃÀÛ ¼³Á¤ ÆîÄ¡±â", true);
+            Header("1. ìƒˆ ì „íˆ¬ ì„¤ì •", new Color(0.6f, 0.65f, 0.75f));
+            _settings = EditorGUILayout.Foldout(_settings, "ì‹œì‘ ì„¤ì • í¼ì¹˜ê¸°", true);
             if (_settings)
             {
-                Int("_targetNumber", "¸ñÇ¥ ¼ıÀÚ");
-                Int("_initialSum", "Àû ½ÃÀÛ ÃÑÇÕ");
-                EditorGUILayout.LabelField("ÇÃ·¹ÀÌ¾î ½ÃÀÛ »óÅÂ", EditorStyles.boldLabel);
-                Int("_playerHp", "½ÃÀÛ HP"); Int("_playerMaxHp", "ÃÖ´ë HP");
-                Int("_playerAttackPower", "°ø°İ·Â"); Int("_playerCounterCount", "Ä«¿îÅÍ È½¼ö");
-                EditorGUILayout.LabelField("Àû ½ÃÀÛ »óÅÂ", EditorStyles.boldLabel);
-                Int("_enemyHp", "½ÃÀÛ HP"); Int("_enemyMaxHp", "ÃÖ´ë HP");
-                Int("_enemyAttackPower", "°ø°İ·Â"); Int("_remainingCounterCount", "Ä«¿îÅÍ È½¼ö");
-                _dice = EditorGUILayout.Foldout(_dice, "Àû º¸À¯ ÁÖ»çÀ§", true);
-                if (_dice) DrawDice();
-                _advanced = EditorGUILayout.Foldout(_advanced, "ÆÇ´Ü ±âÁØ¡¤¹èÀ²¡¤°íÁ¤ ´«±İ", true);
+                Toggle("_useGameData", "GameDataì—ì„œ ì  ë¶ˆëŸ¬ì˜¤ê¸°");
+                bool useData = serializedObject.FindProperty("_useGameData").boolValue;
+                if (useData) DrawGameDataSettings();
+                else Int("_targetNumber", "ëª©í‘œ ìˆ«ì");
+                Int("_initialSum", "ì  ì‹œì‘ ì›ë³¸ í•©ê³„");
+                Int("_initialComboCount", "ì‹œì‘ ì—°ì† ë¸”ë™ì­ íšŸìˆ˜");
+                EditorGUILayout.LabelField("í”Œë ˆì´ì–´ ì‹œì‘ ìƒíƒœ", EditorStyles.boldLabel);
+                Int("_playerHp", "ì‹œì‘ HP"); Int("_playerMaxHp", "ìµœëŒ€ HP");
+                Int("_playerAttackPower", "ê³µê²©ë ¥"); Int("_playerCounterCount", "ì¹´ìš´í„° íšŸìˆ˜");
+                Toggle("_playerCounterBanned", "í”Œë ˆì´ì–´ ì¹´ìš´í„° ê¸ˆì§€");
+                EditorGUILayout.LabelField(useData ? "ì  ì „íˆ¬ ìì› Â· ì‹œíŠ¸ì— ì—†ëŠ” í…ŒìŠ¤íŠ¸ ì„¤ì •" : "ì  ì‹œì‘ ìƒíƒœ", EditorStyles.boldLabel);
+                if (!useData)
+                {
+                    Int("_enemyHp", "ì‹œì‘ HP"); Int("_enemyMaxHp", "ìµœëŒ€ HP");
+                    Int("_enemyAttackPower", "ê³µê²©ë ¥");
+                }
+                Int("_remainingCounterCount", "ì  ì¹´ìš´í„° íšŸìˆ˜");
+                Toggle("_enemyCounterBanned", "ì  ì¹´ìš´í„° ê¸ˆì§€");
+                if (!useData)
+                {
+                    _dice = EditorGUILayout.Foldout(_dice, "ìˆ˜ë™ ì£¼ì‚¬ìœ„ ì„¤ì •", true);
+                    if (_dice) DrawDice();
+                }
+                _advanced = EditorGUILayout.Foldout(_advanced, "íŒë‹¨ ê¸°ì¤€Â·ë°°ìœ¨Â·ê³ ì • ëˆˆê¸ˆ", true);
                 if (_advanced)
                 {
-                    Ratio("_healHpRatio", "Èú¡¤ÀúÃ¼·Â ±âÁØ (%)");
-                    Ratio("_counterSumRatio", "Ä«¿îÅÍ »ó´ë ÃÑÇÕ (%)");
-                    Float("_playerBlackjackMultiplier", "ÇÃ·¹ÀÌ¾î ºí·¢Àè ¹èÀ²");
-                    Float("_enemyBlackjackMultiplier", "Àû ºí·¢Àè ¹èÀ²");
-                    Toggle("_useFixedFaceIndex", "°íÁ¤ ´«±İ »ç¿ë");
-                    Int("_fixedFaceIndex", "°íÁ¤ ´«±İ ÀÎµ¦½º");
+                    if (!useData) Ratio("_healHpRatio", "êµ´ë¦¬ê¸° ì €ì²´ë ¥ ê¸°ì¤€ (%)");
+                    else EditorGUILayout.LabelField("êµ´ë¦¬ê¸° ì €ì²´ë ¥ ê¸°ì¤€ì€ GameData.Configì—ì„œ ê°€ì ¸ì˜µë‹ˆë‹¤. í–‰ë™ í ì„ íƒì˜ ì œí•œ ì¡°ê±´ì€ ì•„ë‹™ë‹ˆë‹¤.", EditorStyles.wordWrappedMiniLabel);
+                    Toggle("_useFixedFaceIndex", "ê³ ì • ëˆˆê¸ˆ ì‚¬ìš©");
+                    Int("_fixedFaceIndex", "ê³ ì • ëˆˆê¸ˆ ì¸ë±ìŠ¤");
+                    Toggle("_useFixedActionSeed", "í–‰ë™ ë‚œìˆ˜ ì‹œë“œ ê³ ì •");
+                    Int("_actionSeed", "í–‰ë™ ë‚œìˆ˜ ì‹œë“œ");
+                    EditorGUILayout.LabelField("ì‹œë“œ ì„¤ì •ì„ ë°”ê¾¸ë©´ ìƒˆ ì „íˆ¬ë¥¼ ì´ˆê¸°í™”í•˜ì„¸ìš”.", EditorStyles.wordWrappedMiniLabel);
                 }
-                EditorGUILayout.HelpBox("½ÃÀÛ HP¡¤°ø°İ·Â¡¤Ä«¿îÅÍ¡¤¸ñÇ¥¡¤ÁÖ»çÀ§¡¤¹èÀ² º¯°æ ÈÄ¿¡´Â »õ ÀüÅõ¸¦ ÃÊ±âÈ­ÇÏ¼¼¿ä. ´ÙÀ½ ÅÏ¿¡´Â ½ÇÁ¦ HP¿Í Ä«¿îÅÍ°¡ À¯ÁöµË´Ï´Ù.", MessageType.None);
+                EditorGUILayout.HelpBox("ì‹œì‘ ì„¤ì •ê³¼ ë°ì´í„° ì†ŒìŠ¤ë¥¼ ë°”ê¾¸ë©´ ìƒˆ ì „íˆ¬ë¥¼ ì´ˆê¸°í™”í•˜ì„¸ìš”. ì£¼ì‚¬ìœ„ ì¶”ì²¨ì€ ì „íˆ¬ ì‹œì‘ ë•Œ í•œ ë²ˆë§Œ í•˜ë©° ë‹¤ìŒ í„´ì—ëŠ” ìœ ì§€ë©ë‹ˆë‹¤. ê³ ì • ì¸ë±ìŠ¤ëŠ” ë¬´ì‘ìœ„ ì£¼ì‚¬ìœ„ì—ë§Œ ì ìš©ë©ë‹ˆë‹¤.", MessageType.None);
             }
-            Button("»õ ÀüÅõ ÃÊ±âÈ­ ¡¤ HP¿Í Ä«¿îÅÍ º¹±¸", true, test.InitializeTest);
+            Button("ìƒˆ ì „íˆ¬ ì´ˆê¸°í™” Â· HPì™€ ì¹´ìš´í„° ë³µêµ¬", true, test.InitializeTest);
 
-            Header("2. Àû ±¼¸®±â¡¤½ºÅ¾", new Color(0.3f, 0.65f, 1f));
+            Header("2. ì  êµ´ë¦¬ê¸°Â·ìŠ¤íƒ‘", new Color(0.3f, 0.65f, 1f));
             SerializedProperty profile = serializedObject.FindProperty("_riskProfile");
-            profile.enumValueIndex = EditorGUILayout.Popup("±âº» ¼ºÇâ", profile.enumValueIndex, new[] { "½ÅÁßÇü", "±ÕÇüÇü", "°ø°İÇü" });
-            Toggle("_aggressiveWhenLowHp", "ÀúÃ¼·Â ½Ã °ø°İÇü ÀüÈ¯");
-            Button("ÆÇ´Ü¸¸ È®ÀÎ", test.canRoll, test.EvaluateRoll);
-            Button("±¼¸®±â ¶Ç´Â ½ºÅ¾ ÇÑ ´Ü°è ½ÇÇà", test.canRoll, test.ExecuteRollStep);
+            profile.enumValueIndex = EditorGUILayout.Popup("ê¸°ë³¸ ì„±í–¥", profile.enumValueIndex, new[] { "ì‹ ì¤‘í˜•", "ê· í˜•í˜•", "ê³µê²©í˜•" });
+            Toggle("_aggressiveWhenLowHp", "ì €ì²´ë ¥ ì‹œ ê³µê²©í˜• ì „í™˜");
+            Button("íŒë‹¨ë§Œ í™•ì¸", test.canRoll, test.EvaluateRoll);
+            Button("êµ´ë¦¬ê¸° ë˜ëŠ” ìŠ¤íƒ‘ í•œ ë‹¨ê³„ ì‹¤í–‰", test.canRoll, test.ExecuteRollStep);
 
-            Header("3. ¾çÂÊ ½ºÅ¾ ¡¤ Çàµ¿ È®Á¤", new Color(1f, 0.65f, 0.25f));
+            Header("3. ì–‘ìª½ ìŠ¤íƒ‘ Â· í–‰ë™ í™•ì •", new Color(1f, 0.65f, 0.25f));
+            _actionSettings = EditorGUILayout.Foldout(_actionSettings, "ìƒí™©ë³„ í–‰ë™ AI ì„¤ì •", true);
+            if (_actionSettings)
+            {
+                Ratio("_actionVariety", "í–‰ë™ ë‹¤ì–‘ì„± (%)");
+                Float("_actionRepeatPenalty", "ê°™ì€ í–‰ë™ ë°˜ë³µ ê°ì ");
+                Float("_counterUseCost", "ì¹´ìš´í„° ë³´ì¡´ ë¹„ìš©");
+                Ratio("_counterChanceCap", "í‰ì‹œ ì¹´ìš´í„° í™•ë¥  ìƒí•œ (%)");
+                EditorGUILayout.HelpBox("ë‹¤ì–‘ì„± 0%ëŠ” ìµœê³  ì ìˆ˜ í–‰ë™ë§Œ ì„ íƒí•©ë‹ˆë‹¤(í™•ë¥  ìƒí•œ ë¯¸ì ìš©). ë‹¤ì–‘ì„±ì„ ì‚¬ìš©í•˜ë©´ í‰ì‹œ ì¹´ìš´í„° ìƒí•œì„ ì ìš©í•©ë‹ˆë‹¤. ìƒëŒ€ ê³µê²©ì´ í˜„ì¬ ì  HPì˜ 65% ì´ìƒì´ë©´ ìƒì¡´ì„ ìœ„í•´ ìƒí•œì„ í•´ì œí•©ë‹ˆë‹¤. íì€ 30% ì œí•œ ì—†ì´ ì‹¤ì œ íšŒë³µëŸ‰ìœ¼ë¡œ í‰ê°€í•©ë‹ˆë‹¤.", MessageType.None);
+            }
             using (new EditorGUI.DisabledScope(!test.canReveal))
             {
-                Toggle("_playerStopped", "ÇÃ·¹ÀÌ¾î ½ºÅ¾ ¿Ï·á");
-                Int("_playerSum", "ÇÃ·¹ÀÌ¾î ÃÖÁ¾ ÃÑÇÕ");
+                Toggle("_playerStopped", "í”Œë ˆì´ì–´ ìŠ¤íƒ‘ ì™„ë£Œ");
+                Int("_playerSum", "í”Œë ˆì´ì–´ ì›ë³¸ í•©ê³„");
                 SerializedProperty action = serializedObject.FindProperty("_playerAction");
-                action.enumValueIndex = EditorGUILayout.Popup("ÇÃ·¹ÀÌ¾î ¼±ÅÃ Çàµ¿", action.enumValueIndex, new[] { "Çàµ¿ ¾øÀ½ ¡¤ ¹ö½ºÆ®", "°ø°İ", "Èú", "Ä«¿îÅÍ" });
+                action.enumValueIndex = EditorGUILayout.Popup("í”Œë ˆì´ì–´ ì„ íƒ í–‰ë™", action.enumValueIndex, new[] { "í–‰ë™ ì—†ìŒ Â· ë²„ìŠ¤íŠ¸", "ê³µê²©", "í", "ì¹´ìš´í„°" });
             }
-            Button("ÃÑÇÕ °ø°³ ¡¤ ¾çÂÊ Çàµ¿ È®Á¤", test.canReveal, test.RevealAndChooseAction);
+            EditorGUILayout.LabelField("í”Œë ˆì´ì–´ ì„ íƒ í–‰ë™ì€ ì‹¤ì œ ì „íˆ¬ ì²˜ë¦¬ìš©ì…ë‹ˆë‹¤. AI í‰ê°€ì—ëŠ” ì „ë‹¬ë˜ì§€ ì•ŠìŠµë‹ˆë‹¤.", EditorStyles.wordWrappedMiniLabel);
+            Button("í–‰ë™ í™•ë¥ ë§Œ í™•ì¸ Â· ë‚œìˆ˜ì™€ ì´ë ¥ ìœ ì§€", test.canReveal, test.EvaluateAction);
+            Button("ì´í•© ê³µê°œ Â· ì–‘ìª½ í–‰ë™ í™•ì •", test.canReveal, test.RevealAndChooseAction);
+            EditorGUILayout.LabelField("í–‰ë™ ë¯¸ì„ íƒê³¼ ë¶ˆê°€ëŠ¥í•œ ì¹´ìš´í„°ëŠ” ì „íˆ¬ ì²˜ë¦¬ì—ì„œ ê³µê²©ìœ¼ë¡œ ë³´ì •ë©ë‹ˆë‹¤.", EditorStyles.wordWrappedMiniLabel);
 
-            Header("4. ¼±°ø¡¤ÈÄ°ø ½ÇÁ¦ Ã³¸®", new Color(0.8f, 0.55f, 1f));
-            EditorGUILayout.LabelField("³·Àº ÃÑÇÕ ¼±°ø ¡¤ µ¿Á¡ÀÌ¸é ÇÃ·¹ÀÌ¾î ¼±°ø", EditorStyles.wordWrappedMiniLabel);
-            Button("ÀüÅõ Ã³¸® ¡¤ HP º¯°æ ¹× Ä«¿îÅÍ Â÷°¨", test.canResolve, test.ResolveCombat);
+            Header("4. ì„ ê³µÂ·í›„ê³µ ì‹¤ì œ ì²˜ë¦¬", new Color(0.8f, 0.55f, 1f));
+            EditorGUILayout.LabelField("ë‚®ì€ ì´í•© ì„ ê³µ Â· ë™ì ì´ë©´ í”Œë ˆì´ì–´ ì„ ê³µ", EditorStyles.wordWrappedMiniLabel);
+            Button("ì „íˆ¬ ì²˜ë¦¬ Â· HP ë³€ê²½ ë° ì¹´ìš´í„° ì°¨ê°", test.canResolve, test.ResolveCombat);
 
-            Header("5. ´ÙÀ½ ÅÏ", new Color(0.35f, 0.8f, 0.5f));
-            Button("´ÙÀ½ ÅÏ ¡¤ HP¿Í Ä«¿îÅÍ À¯Áö", test.canBeginNextTurn, test.BeginNextTurn);
-            EditorGUILayout.LabelField("¸¶Áö¸· °á°ú", EditorStyles.boldLabel);
+            Header("5. ë‹¤ìŒ í„´", new Color(0.35f, 0.8f, 0.5f));
+            Button("ë‹¤ìŒ í„´ Â· HPÂ·ì¹´ìš´í„°Â·ì½¤ë³´ ìœ ì§€", test.canBeginNextTurn, test.BeginNextTurn);
+            EditorGUILayout.LabelField("ë§ˆì§€ë§‰ ê²°ê³¼", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(test.report, MessageType.None);
             serializedObject.ApplyModifiedProperties();
         }
@@ -77,7 +112,7 @@ namespace AI
         private void DrawDice()
         {
             SerializedProperty list = serializedObject.FindProperty("_diceList");
-            int count = EditorGUILayout.IntField("º¸À¯ °³¼ö", list.arraySize);
+            int count = EditorGUILayout.IntField("ë³´ìœ  ê°œìˆ˜", list.arraySize);
             if (count != list.arraySize) list.arraySize = Mathf.Clamp(count, 1, 5);
             for (int i = 0; i < list.arraySize; i++)
             {
@@ -86,15 +121,61 @@ namespace AI
                 SerializedProperty faces = dice.FindPropertyRelative("faces");
                 dice.isExpanded = EditorGUILayout.Foldout(dice.isExpanded, $"{i + 1}. {name.stringValue}", true);
                 if (!dice.isExpanded) continue;
-                name.stringValue = EditorGUILayout.TextField("ÀÌ¸§", name.stringValue);
-                int size = EditorGUILayout.IntField("´«±İ °³¼ö", faces.arraySize);
+                name.stringValue = EditorGUILayout.TextField("ì´ë¦„", name.stringValue);
+                SerializedProperty choose = dice.FindPropertyRelative("canChooseValue");
+                choose.boolValue = EditorGUILayout.Toggle("ê°’ ì„ íƒí˜•", choose.boolValue);
+                SerializedProperty limit = dice.FindPropertyRelative("perBattleLimit");
+                limit.intValue = EditorGUILayout.IntField("ì „íˆ¬ë‹¹ ì œí•œ Â· 0 ë¬´ì œí•œ", limit.intValue);
+                int size = EditorGUILayout.IntField("ëˆˆê¸ˆ ê°œìˆ˜", faces.arraySize);
                 if (size != faces.arraySize) faces.arraySize = Mathf.Max(1, size);
                 for (int j = 0; j < faces.arraySize; j++)
                 {
                     SerializedProperty face = faces.GetArrayElementAtIndex(j);
-                    face.intValue = EditorGUILayout.IntField($"´«±İ {j + 1}", face.intValue);
+                    face.intValue = EditorGUILayout.IntField($"ëˆˆê¸ˆ {j + 1}", face.intValue);
                 }
             }
+        }
+
+        private void DrawGameDataSettings()
+        {
+            SerializedProperty database = serializedObject.FindProperty("_database");
+            database.objectReferenceValue = EditorGUILayout.ObjectField("ê²Œì„ ë°ì´í„°", database.objectReferenceValue, typeof(GameDatabase), false);
+            GameDatabase db = database.objectReferenceValue as GameDatabase;
+            SerializedProperty monsterId = serializedObject.FindProperty("_monsterId");
+            if (db != null && db.monsters != null)
+            {
+                List<string> ids = new List<string>();
+                List<string> labels = new List<string> { "ëª¬ìŠ¤í„° ì„ íƒ" };
+                int selected = 0;
+                foreach (MonsterData monster in db.monsters.Rows)
+                {
+                    if (monster == null || !monster.enabled) continue;
+                    ids.Add(monster.id);
+                    labels.Add($"{monster.name} [{monster.id}]");
+                    if (monster.id == monsterId.stringValue) selected = ids.Count;
+                }
+                int next = EditorGUILayout.Popup("ëª¬ìŠ¤í„° ëª©ë¡", selected, labels.ToArray());
+                if (next > 0 && next != selected) monsterId.stringValue = ids[next - 1];
+            }
+            monsterId.stringValue = EditorGUILayout.TextField("ëª¬ìŠ¤í„° ID", monsterId.stringValue);
+            Int("_loop", "í˜„ì¬ ë£¨í”„ Â· 1ë¶€í„°");
+            SerializedProperty phase = serializedObject.FindProperty("_loopPhase");
+            phase.enumValueIndex = EditorGUILayout.Popup("ì§„í–‰ ë‹¨ê³„", phase.enumValueIndex, new[] { "ì‹œì‘", "ì¤‘ê°„ ë³´ìŠ¤ ì´í›„", "ìµœì¢… ë³´ìŠ¤ ì´í›„" });
+            Toggle("_applyLoopScaling", "ë£¨í”„ ê°•í™” ë°°ìœ¨ ì ìš©");
+            Toggle("_useTestDiceIds", "í…ŒìŠ¤íŠ¸ìš© ì£¼ì‚¬ìœ„ ID ì§€ì •");
+            if (serializedObject.FindProperty("_useTestDiceIds").boolValue)
+            {
+                SerializedProperty list = serializedObject.FindProperty("_testDiceIds");
+                int count = EditorGUILayout.IntField("ì£¼ì‚¬ìœ„ ID ê°œìˆ˜", list.arraySize);
+                if (count != list.arraySize) list.arraySize = Mathf.Clamp(count, 1, 5);
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    SerializedProperty id = list.GetArrayElementAtIndex(i);
+                    id.stringValue = EditorGUILayout.TextField($"ì£¼ì‚¬ìœ„ {i + 1} ID", id.stringValue);
+                }
+                EditorGUILayout.HelpBox("ëª¬ìŠ¤í„° HPÂ·ê³µê²©ë ¥ì€ ë°ì´í„°ì—ì„œ ì½ê³ , ì£¼ì‚¬ìœ„ êµ¬ì„±ë§Œ ì§€ì •í•œ IDë¡œ í…ŒìŠ¤íŠ¸í•©ë‹ˆë‹¤. ë°ì´í„° ì—ì…‹ì€ ë³€ê²½í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.", MessageType.None);
+            }
+            else EditorGUILayout.HelpBox("ëª¬ìŠ¤í„° DiceIdsê°€ ìˆìœ¼ë©´ ê³ ì • ëª©ë¡, ë¹„ì–´ ìˆìœ¼ë©´ EnemyDiceRateë¡œ ì¶”ì²¨í•©ë‹ˆë‹¤.", MessageType.None);
         }
 
         private void Int(string name, string label)
