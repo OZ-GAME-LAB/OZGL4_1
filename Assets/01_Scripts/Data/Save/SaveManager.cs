@@ -31,7 +31,7 @@ namespace Data
     public static class SaveManager
     {
         /// <summary>런 저장 형식 버전. RunState 구조를 바꾸면 올린다 (예전 세이브는 버려짐).</summary>
-        public const int RunVersion = 1;
+        public const int RunVersion = 2;   // 2: 엔딩·엔드리스·난수 상태 추가
         public const int MetaVersion = 1;
 
         private const string RunFileName = "run.json";

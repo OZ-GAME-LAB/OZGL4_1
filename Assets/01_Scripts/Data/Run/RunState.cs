@@ -41,6 +41,11 @@ namespace Data
         [SerializeField] private int clearedNodes;      // 점수 = 클리어한 노드 수 (상점 포함)
         [SerializeField] private List<string> usedBossIds = new List<string>();
         [SerializeField] private List<NodeData> nodes = new List<NodeData>();   // 이번 루프의 노드 (생성 로직이 채움)
+        [SerializeField] private bool endingShown;      // 엔딩을 이미 봤는지 (EndingLoop 클리어 시 한 번)
+        [SerializeField] private bool endless;          // 엔딩 후 엔드리스를 골랐는지
+        // 맵·보스·몬스터 추첨용 난수 상태 (이어 하기 후에도 같은 결과). ulong이라 문자열로 저장.
+        [SerializeField] private string rngState = "";
+        [SerializeField] private string rngInc = "";
 
         [Header("상점")]
         [SerializeField] private List<ShopItem> shopItems = new List<ShopItem>();   // 지금 상점의 품목 (나가면 비움)
@@ -98,10 +103,16 @@ namespace Data
         public bool IsLoopFinished => nodes.Count > 0 && nodeIndex >= nodes.Count;
 
         /// <summary>
-        /// 이번 루프에서 중간 보스를 만난 뒤인지. GameData.GetEnemyDice의 afterMidBoss에 넘기면 된다.
-        /// (2루프 이후 처음부터 3개로 할지는 기획 확인 필요. 지금은 루프마다 다시 Start부터.)
+        /// 중간 보스를 한 번이라도 만난 뒤인지 (적 주사위 2개 → 3개). GameData.GetEnemyDice의 afterMidBoss에 넘기면 된다.
+        /// 1루프: 중간 보스 조우부터 true. 2루프 이후: 처음부터 계속 true.
         /// </summary>
-        public bool IsAfterMidBoss => phase >= LoopPhase.MidBoss;
+        public bool IsAfterMidBoss => phase >= LoopPhase.MidBoss || loop >= 2;
+
+        /// <summary>엔딩을 이미 봤는지.</summary>
+        public bool EndingShown => endingShown;
+
+        /// <summary>엔딩 후 엔드리스를 골랐는지.</summary>
+        public bool IsEndless => endless;
 
         public bool IsDead => hp <= 0;
         public bool IsInventoryFull => FirstEmptySlot() < 0;
@@ -412,6 +423,50 @@ namespace Data
 
         public bool IsBossUsed(string bossId) => usedBossIds.Contains(bossId);
 
+        /// <summary>등장 기록 초기화 (모든 보스를 한 번씩 만난 뒤 엔드리스에서 다시 처음부터).</summary>
+        public void ClearUsedBosses()
+        {
+            if (usedBossIds.Count == 0) return;
+            usedBossIds.Clear();
+            Changed();
+        }
+
+        // ───────────────────────── 엔딩 ─────────────────────────
+
+        /// <summary>엔딩 도달 기록 (EndingLoop 클리어 시 RunFlow가 호출).</summary>
+        public void MarkEndingShown()
+        {
+            if (endingShown) return;
+            endingShown = true;
+            Changed();
+        }
+
+        /// <summary>엔딩 후 엔드리스 선택 (RunFlow가 호출).</summary>
+        public void StartEndless()
+        {
+            if (endless) return;
+            endless = true;
+            Changed();
+        }
+
+        // ───────────────────────── 난수 상태 ─────────────────────────
+
+        /// <summary>
+        /// 맵·보스·몬스터 추첨용 난수 상태 기록 (RunFlow가 저장 직전에 호출). UI와 상관없어 OnChanged는 부르지 않는다.
+        /// </summary>
+        public void SetRngState(ulong state, ulong inc)
+        {
+            rngState = state.ToString();
+            rngInc = inc.ToString();
+        }
+
+        /// <summary>저장된 난수 상태. 없거나 읽을 수 없으면 false (새 시드로 시작하면 된다).</summary>
+        public bool TryGetRngState(out ulong state, out ulong inc)
+        {
+            inc = 0;
+            return ulong.TryParse(rngState, out state) & ulong.TryParse(rngInc, out inc);
+        }
+
         // ───────────────────────── 검사 ─────────────────────────
 
         /// <summary>
@@ -485,6 +540,7 @@ namespace Data
             return $"HP {hp}/{maxHp}, ATK {atk}, 카운터 {counterCount}, 슬롯 {DiceCount}/{SlotCount} " +
                    $"[{string.Join(",", diceSlots.ConvertAll(id => string.IsNullOrEmpty(id) ? "_" : id))}], 골드 {gold}, 루프 {loop} 노드 {nodeIndex}/{nodes.Count} ({phase}), " +
                    $"콤보 {combo}, 점수 {clearedNodes}" +
+                   (endingShown ? (endless ? ", 엔드리스" : ", 엔딩") : "") +
                    (shopItems.Count > 0 ? $", 상점 [{string.Join(", ", shopItems)}]" : "");
         }
     }

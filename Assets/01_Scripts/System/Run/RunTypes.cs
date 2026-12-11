@@ -2,13 +2,7 @@ using Data;
 
 namespace DiceHero.GameSystem.Run
 {
-    public enum NodeType : byte
-    {
-        Normal = 0,    // 일반 전투
-        MidBoss = 1,   // 중간 보스 (디버프 없음)
-        Boss = 2,      // 최종 보스 (루프의 마지막, 디버프)
-        Shop = 3
-    }
+    // 노드 종류는 Data.NodeType { Battle, MidBoss, Shop, Boss }를 쓴다.
 
     public enum NodeOutcome : byte
     {
@@ -21,7 +15,7 @@ namespace DiceHero.GameSystem.Run
         NotStarted = 0,
         Map = 1,         // 다음 노드 진입 대기
         InNode = 2,      // 전투/상점 진행 중
-        Ending = 3,      // 루프 3회 클리어 후 엔딩 연출 + 엔드리스 선택 대기
+        Ending = 3,      // 엔딩 루프 클리어 후 엔딩 연출 + 엔드리스 선택 대기
         GameOver = 4,
         Completed = 5    // 엔드리스를 선택하지 않고 마무리
     }
@@ -33,21 +27,27 @@ namespace DiceHero.GameSystem.Run
         public readonly int LoopIndex;        // 1부터
         public readonly int NodeIndex;        // 루프 안의 위치 (0부터, 최종 보스가 마지막)
         public readonly int TargetNumber;     // 전투 노드만 유효 (상점은 0)
-        public readonly int EnemyDiceCount;   // 전투 노드만 유효 (상점은 0)
-        public readonly int StatScalePercent; // 적 HP/공격력 배율 (100 = 등배)
-        public readonly int BossId;           // Boss 노드만 유효 (아니면 -1)
+        public readonly int EnemyDiceCount;   // 전투 노드만 유효 (상점은 0). 적이 들고 나올 주사위 수
+        public readonly bool AfterMidBoss;    // 적 주사위 뽑기용 (GameData.GetEnemyDice의 afterMidBoss)
+        public readonly string MonsterId;     // 전투 노드의 몬스터 ID (Monster 탭). 상점은 ""
         public readonly DropSource RewardSource;   // 보상 등급 확률 (DropRate 탭)
 
         public NodeEncounter(NodeType type, int loopIndex, int nodeIndex, int targetNumber, int enemyDiceCount,
-                             int statScalePercent, int bossId, DropSource rewardSource)
+                             bool afterMidBoss, string monsterId, DropSource rewardSource)
         {
             Type = type; LoopIndex = loopIndex; NodeIndex = nodeIndex; TargetNumber = targetNumber;
-            EnemyDiceCount = enemyDiceCount; StatScalePercent = statScalePercent; BossId = bossId; RewardSource = rewardSource;
+            EnemyDiceCount = enemyDiceCount; AfterMidBoss = afterMidBoss; MonsterId = monsterId ?? "";
+            RewardSource = rewardSource;
         }
 
-        /// <summary>기본 수치에 루프 배율을 적용 (사사오입).</summary>
-        public int ScaleStat(int baseValue) => (int)(((long)baseValue * StatScalePercent + 50) / 100);
+        public bool IsBattle => Type != NodeType.Shop;
+
+        /// <summary>몬스터 데이터 (HP, 공격력, 고정 주사위 …). 상점이거나 없으면 null.</summary>
+        public MonsterData Monster => string.IsNullOrEmpty(MonsterId) ? null : GameData.Monsters.Get(MonsterId);
+
+        /// <summary>최종 보스의 디버프. 보스가 아니거나 디버프가 없으면 null.</summary>
+        public BossDebuffData BossDebuff => Type == NodeType.Boss ? GameData.GetBossDebuff(MonsterId) : null;
     }
 
-    // 저장 데이터는 Data.RunSaveData / Data.SaveManager가 맡는다 (런 상태는 Data.RunState).
+    // 저장은 Data.SaveManager가 맡는다 (런 상태 전체 = Data.RunState).
 }

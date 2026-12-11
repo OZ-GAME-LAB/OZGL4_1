@@ -28,6 +28,16 @@ namespace Data.EditorTools
             }
             if (db.config.startDice.Length > db.config.startSlot)
                 log.Error($"[Config] StartDice 개수({db.config.startDice.Length})가 StartSlot({db.config.startSlot})보다 많습니다.");
+
+            var c = db.config;
+            if (c.normalBattleMin < 1 || c.normalBattleMax < c.normalBattleMin)
+                log.Error($"[Config] NormalBattleMin/Max({c.normalBattleMin}/{c.normalBattleMax})가 올바르지 않습니다.");
+            if (c.midBossMin < 0 || c.midBossMax < c.midBossMin)
+                log.Error($"[Config] MidBossMin/Max({c.midBossMin}/{c.midBossMax})가 올바르지 않습니다.");
+            if (c.shopMin < 0 || c.shopMax < c.shopMin)
+                log.Error($"[Config] ShopMin/Max({c.shopMin}/{c.shopMax})가 올바르지 않습니다.");
+            if (c.endingLoop < 1)
+                log.Error($"[Config] EndingLoop({c.endingLoop})는 1 이상이어야 합니다.");
         }
 
         private static void CheckMonsters(GameDatabase db, ImportLog log)

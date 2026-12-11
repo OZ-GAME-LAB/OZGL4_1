@@ -13,7 +13,8 @@ ComboStep,0.25,콤보 1회당 배율 증가
 ComboMax,3,콤보 최대 배율
 NormalBattleMin,6,루프당 일반 전투 최소 수
 NormalBattleMax,7,루프당 일반 전투 최대 수
-MidBossCount,1,"루프당 중간보스 수 (MVP 1, 기획서 1~2)"
+MidBossMIn,1,루프당 중간보스 최소 수
+MidBossMax,2,루프당 중간보스 최대 수
 ShopMin,1,루프당 상점 최소 수
 ShopMax,2,루프당 상점 최대 수
 EndingLoop,3,엔딩 조건 루프 수

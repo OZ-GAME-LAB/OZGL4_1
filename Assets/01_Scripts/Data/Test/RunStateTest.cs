@@ -147,6 +147,7 @@ namespace Data.Test
 
             run.NextLoop();
             Check("[노드] 다음 루프 → 노드 목록 비움, 노드 0", run.NodeCount == 0 && run.NodeIndex == 0 && run.Loop == 2);
+            Check("[노드] 2루프부터는 처음부터 주사위 3개 단계", run.Phase == LoopPhase.Start && run.IsAfterMidBoss);
 
             Utils.Log($"[RunTest] 노드 테스트 후 상태: {run}");
         }

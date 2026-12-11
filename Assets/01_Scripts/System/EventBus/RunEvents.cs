@@ -1,15 +1,18 @@
 using DiceHero.Core.Events;
+using Data;
 using DiceHero.GameSystem.Run;
 
 namespace DiceHero.GameSystem.Events
 {
+    /// <summary>런이 시작됐다. Resumed = 이어 하기로 불러온 런 (Seed는 0).</summary>
     public readonly struct RunStartedEvent : ISystemEvent
     {
         public readonly ulong Seed;
-        public RunStartedEvent(ulong seed) { Seed = seed; }
+        public readonly bool Resumed;
+        public RunStartedEvent(ulong seed, bool resumed = false) { Seed = seed; Resumed = resumed; }
     }
 
-    /// <summary>새 루프의 맵이 정해졌다. 노드 종류는 RunFlow.GetNodeType(i)로 읽는다.</summary>
+    /// <summary>새 루프의 맵이 정해졌다 (이어 하기 포함). 노드 목록은 Data.Run.Current.Nodes (종류·몬스터 ID).</summary>
     public readonly struct LoopStartedEvent : ISystemEvent
     {
         public readonly int LoopIndex;
@@ -34,8 +37,7 @@ namespace DiceHero.GameSystem.Events
         { Type = type; NodeIndex = nodeIndex; ClearedNodes = clearedNodes; LoopCleared = loopCleared; }
     }
 
-    /// <summary>자동 저장 시점(노드 진입). Data 파트가 RunFlow.TryCreateSaveData로 저장한다.</summary>
-    public readonly struct RunSaveRequestedEvent : ISystemEvent { }
+    // 자동 저장은 RunFlow / RewardFlow가 Data.SaveManager로 직접 한다 (노드 진입·클리어, 보상 후보 열림).
 
     /// <summary>루프 3회 클리어 → 엔딩 연출 후 엔드리스 선택(TryChooseEndless)을 기다린다.</summary>
     public readonly struct EndingReachedEvent : ISystemEvent

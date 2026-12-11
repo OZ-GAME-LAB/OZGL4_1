@@ -1,3 +1,4 @@
+using Data;
 using DiceHero.GameSystem.Dice;
 
 namespace DiceHero.GameSystem.Run
@@ -16,7 +17,7 @@ namespace DiceHero.GameSystem.Run
             int shops = Between(rng, cfg.ShopMin, cfg.ShopMax);
             int t = normals + mids + shops;               // 최종 보스 앞의 노드 수
 
-            var nodes = new NodeType[t + 1];              // 기본값 Normal
+            var nodes = new NodeType[t + 1];              // 기본값 Battle (0)
             nodes[t] = NodeType.Boss;
 
             for (int k = 0; k < mids; k++) PlaceMidBoss(nodes, t, k, mids, rng);
@@ -34,12 +35,12 @@ namespace DiceHero.GameSystem.Run
 
             for (int guard = 0; guard < t; guard++)
             {
-                bool free = nodes[pos] == NodeType.Normal;
+                bool free = nodes[pos] == NodeType.Battle;
                 bool adjacent = (pos > 0 && nodes[pos - 1] == NodeType.MidBoss) || nodes[pos + 1] == NodeType.MidBoss;
                 if (free && !adjacent) break;
                 pos = pos >= t - 1 ? 1 : pos + 1;
             }
-            if (nodes[pos] == NodeType.Normal) nodes[pos] = NodeType.MidBoss;
+            if (nodes[pos] == NodeType.Battle) nodes[pos] = NodeType.MidBoss;
         }
 
         private static void PlaceShop(NodeType[] nodes, int t, DiceRng rng)
@@ -66,7 +67,7 @@ namespace DiceHero.GameSystem.Run
         }
 
         private static bool IsShopSlot(NodeType[] nodes, int pos, bool strict)
-            => nodes[pos] == NodeType.Normal
+            => nodes[pos] == NodeType.Battle
                && (!strict || (nodes[pos - 1] != NodeType.Shop && nodes[pos + 1] != NodeType.Shop));
     }
 }
