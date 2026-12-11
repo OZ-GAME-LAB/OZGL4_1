@@ -1,0 +1,90 @@
+using DiceHero.GameSystem.Dice;
+using DiceHero.GameSystem.Inventory;
+
+namespace DiceHero.GameSystem.Battle
+{
+    public enum BattlePhase : byte
+    {
+        Idle = 0,
+        Rolling = 1,         // 양쪽이 각자 굴리고 스탑한다 (적은 턴 시작 즉시 스탑까지 끝냄, 값은 비공개)
+        Revealing = 2,       // 총합 공개 연출 대기 (CompletePresentation으로 진행)
+        ChoosingAction = 3,  // 플레이어 행동 선택 대기 (버스트면 건너뜀)
+        Resolving = 4,       // 판정 결과 연출 대기 (CompletePresentation으로 진행)
+        Ended = 5
+    }
+
+    public enum BattleFlowError : byte
+    {
+        None = 0,
+        WrongPhase,       // 지금 단계에서 할 수 없는 명령
+        MustRollFirst,    // 최소 굴림 횟수를 채우기 전에는 스탑 불가
+        ActionNotAllowed  // 버스트/카운터 불가 등
+    }
+
+    /// <summary>런 동안 유지되는 플레이어 수치. 전투 판정 결과로 Hp/ComboCount가 갱신된다.</summary>
+    public sealed class PlayerStats
+    {
+        public int Hp;
+        public int MaxHp;
+        public int Attack;
+        public int CounterCapacity = 1;   // 전투당 카운터 횟수 (보상으로 최대 3)
+        public int ComboCount;            // 전투가 끝나도 유지, 게임 오버 시 0
+    }
+
+    /// <summary>적 한 체의 전투 데이터. 적 AI/데이터 담당이 채워서 넘긴다.</summary>
+    public sealed class EnemyBattleData
+    {
+        public int EnemyId;
+        public int MaxHp;
+        public int Attack;
+        public int CounterCapacity = 1;
+        public DiceSlot[] Slots;      // null = 빈칸
+        public int SlotCount;
+        public DiceRng Rng;
+        public IEnemyBrain Brain;
+    }
+
+    /// <summary>전투 1회 설정.</summary>
+    public sealed class BattleSetup
+    {
+        public PlayerStats Player;
+        public DiceInventory Inventory;
+        public DiceRng PlayerRng;
+        public EnemyBattleData Enemy;
+        public int TargetNumber;                         // 11 → 16 → 21 (진행도에 따라 호출 측이 결정)
+        public BattleRuleSet Rules = BattleRuleSet.Default;
+
+        // 보스 디버프 연결 지점 (디버프 담당이 전투 시작 전에 채운다)
+        public bool PlayerCounterBanned;                 // 침묵의 심판관 아바돈
+        public int PlayerAttackPenalty;                  // 탐욕의 징수원 마몬 (최종 공격력은 0 미만으로 내려가지 않음)
+
+        public int MinRollsBeforeStop = 1;               // 플레이어는 이 횟수 이상 굴려야 스탑 가능
+    }
+
+    /// <summary>적 굴리기 결정용 정보. 적은 플레이어의 굴림을 알 수 없다(동시 진행).</summary>
+    public struct EnemyRollContext
+    {
+        public int TargetNumber;
+        public int RawTotal;
+        public int RollCount;
+        public uint RollableMask;
+        public DiceSlot[] Slots;
+        public int SlotCount;
+        public int SelfHp, SelfMaxHp;
+        public int OpponentHp, OpponentMaxHp;
+    }
+
+    /// <summary>적 행동 선택용 정보. 총합 공개 후이므로 적은 플레이어의 총합을 알고 있다.</summary>
+    public struct EnemyActionContext
+    {
+        public int TargetNumber;
+        public int SelfTotal, OpponentTotal;
+        public RollOutcome SelfOutcome, OpponentOutcome;
+        public int SelfHp, SelfMaxHp;
+        public int OpponentHp, OpponentMaxHp;
+        public int SelfPower;          // 공격/힐/반사 시 실제 수치 ((총합+공격력) x 배율)
+        public int OpponentPower;      // 플레이어가 공격/힐 시 예상 수치
+        public bool CanCounter;
+        public int SelfCounterLeft;
+    }
+}

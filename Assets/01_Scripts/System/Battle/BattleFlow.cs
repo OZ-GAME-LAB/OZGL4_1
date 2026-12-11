@@ -1,0 +1,366 @@
+using System;
+using Core;
+using Cysharp.Text;
+using DiceHero.Core.Events;
+using DiceHero.GameSystem.Dice;
+using DiceHero.GameSystem.Events;
+
+namespace DiceHero.GameSystem.Battle
+{
+    /// <summary>
+    /// 전투 흐름 상태 머신 (명령 구동, 동기식).
+    /// Rolling → Revealing → ChoosingAction → Resolving → (다음 턴 Rolling | Ended)
+    /// UI/입력은 Try* 명령을 호출하고, 연출이 끝나면 CompletePresentation()을 호출한다.
+    /// AutoAdvancePresentation=true면 연출 대기를 건너뛴다(스킵/테스트/자동 스킵 설정용).
+    /// 모든 이벤트는 단계 전환 이후에 발행되므로, 핸들러 안에서 명령을 다시 호출해도 안전하다(재진입 보호).
+    /// 메인 스레드 전용.
+    /// </summary>
+    public sealed class BattleFlow
+    {
+        private const int MaxEnemyRollBatches = 8;
+
+        private BattleSetup _setup;
+        private BattlePhase _phase = BattlePhase.Idle;
+        private int _turnIndex;
+
+        private DiceTurnState _pTurn;
+        private DiceTurnState _eTurn;
+        private readonly DiceSelection[] _enemyBuffer = new DiceSelection[DiceRoller.MaxDicePerRoll];
+
+        private int _enemyHp;
+        private int _pCounterLeft;
+        private int _eCounterLeft;
+        private BattleAction _pAction;
+        private BattleAction _eAction;
+        private RollOutcome _pOutcome;
+        private RollOutcome _eOutcome;
+        private bool _pCanCounter;
+        private bool _pActionReady;
+        private bool _presentationAck;
+        private bool _pumping;
+        private TurnResult _lastResult;
+
+        public bool AutoAdvancePresentation { get; set; }
+        public BattlePhase Phase => _phase;
+        public int TurnIndex => _turnIndex;
+        public bool IsActive => _phase != BattlePhase.Idle && _phase != BattlePhase.Ended;
+        public TurnResult LastResult => _lastResult;
+        public int PlayerRunningTotal => _pTurn.Total;
+        public bool IsPlayerStopped => _pTurn.Stopped;
+
+        // ================= 시작/중단 =================
+
+        public bool Begin(BattleSetup setup)
+        {
+            if (setup == null || setup.Player == null || setup.Inventory == null || setup.PlayerRng == null
+                || setup.Enemy == null || setup.Enemy.Brain == null || setup.Enemy.Rng == null || setup.Enemy.Slots == null)
+            {
+                Utils.LogError("[BattleFlow] BattleSetup이 올바르지 않아 전투를 시작할 수 없음");
+                return false;
+            }
+            if (IsActive)
+            {
+                Utils.LogWarning("[BattleFlow] 이미 진행 중인 전투가 있음");
+                return false;
+            }
+
+            _setup = setup;
+            _turnIndex = 0;
+            _enemyHp = setup.Enemy.MaxHp;
+            _pCounterLeft = setup.Player.CounterCapacity;
+            _eCounterLeft = setup.Enemy.CounterCapacity;
+
+            setup.Inventory.ResetBattleState();
+            setup.Inventory.SetLocked(true);   // 전투 중 인벤토리 변경 차단 (전투 종료/중단 시 자동 해제)
+
+            DiceSlot[] eSlots = setup.Enemy.Slots;
+            for (int i = 0; i < eSlots.Length; i++) eSlots[i]?.ResetBattleState();
+
+            SystemEventBus.Publish(new BattleStartedEvent(setup.Enemy.EnemyId, setup.TargetNumber));
+            PublishHp();
+
+            StartTurn();
+            Pump();
+            return true;
+        }
+
+        /// <summary>타이틀로 나가기 등. 결과 없이 전투를 끝내고 잠금을 푼다.</summary>
+        public void Abort()
+        {
+            if (!IsActive) return;
+            _setup.Inventory.SetLocked(false);
+            _setup = null;
+            SetPhase(BattlePhase.Idle);
+        }
+
+        // ================= 플레이어 명령 =================
+
+        /// <param name="error">단계가 맞지 않거나 이미 스탑했으면 Stopped를 반환한다.</param>
+        public bool TryPlayerRoll(ReadOnlySpan<DiceSelection> selection, out DiceRollError error)
+        {
+            if (_phase != BattlePhase.Rolling || _pTurn.Stopped)
+            {
+                error = DiceRollError.Stopped;
+                return false;
+            }
+
+            var inv = _setup.Inventory;
+            if (!DiceRoller.TryRoll(inv.Slots, inv.Capacity, selection, ref _pTurn, _setup.PlayerRng,
+                                    out DiceRollBatch batch, out error))
+                return false;
+
+            SystemEventBus.Publish(new DiceRolledEvent(true, in batch));
+            if (batch.GoldDelta != 0) SystemEventBus.Publish(new GoldDeltaEvent(batch.GoldDelta));
+
+            if (DiceRoller.IsOutOfDice(inv.Slots, inv.Capacity, in _pTurn))
+                StopPlayer();   // 더 굴릴 주사위가 없으면 자동 스탑
+
+            Pump();
+            return true;
+        }
+
+        public bool TryPlayerStop(out BattleFlowError error)
+        {
+            if (_phase != BattlePhase.Rolling || _pTurn.Stopped) { error = BattleFlowError.WrongPhase; return false; }
+            if (_pTurn.RollCount < _setup.MinRollsBeforeStop) { error = BattleFlowError.MustRollFirst; return false; }
+
+            StopPlayer();
+            error = BattleFlowError.None;
+            Pump();
+            return true;
+        }
+
+        public bool TryChooseAction(BattleAction action, out BattleFlowError error)
+        {
+            if (_phase != BattlePhase.ChoosingAction || _pActionReady) { error = BattleFlowError.WrongPhase; return false; }
+
+            bool allowed = action == BattleAction.Attack || action == BattleAction.Heal
+                           || (action == BattleAction.Counter && _pCanCounter);
+            if (!allowed) { error = BattleFlowError.ActionNotAllowed; return false; }
+
+            _pAction = action;
+            _pActionReady = true;
+            error = BattleFlowError.None;
+            Pump();
+            return true;
+        }
+
+        /// <summary>공개 연출 / 결과 연출이 끝났음을 알린다. 해당 단계가 아니면 무시.</summary>
+        public void CompletePresentation()
+        {
+            if (_phase != BattlePhase.Revealing && _phase != BattlePhase.Resolving) return;
+            _presentationAck = true;
+            Pump();
+        }
+
+        // ================= 진행 엔진 =================
+
+        // 대기 조건이 없는 구간을 연속으로 진행한다. 재진입 시에는 바깥 루프가 변경된 상태를 이어서 처리.
+        private void Pump()
+        {
+            if (_pumping) return;
+            _pumping = true;
+            try
+            {
+                while (true)
+                {
+                    switch (_phase)
+                    {
+                        case BattlePhase.Rolling:
+                            if (_pTurn.Stopped && _eTurn.Stopped) { Reveal(); continue; }
+                            return;
+
+                        case BattlePhase.Revealing:
+                            if (AutoAdvancePresentation || _presentationAck) { _presentationAck = false; EnterChoosing(); continue; }
+                            return;
+
+                        case BattlePhase.ChoosingAction:
+                            if (_pActionReady) { Resolve(); continue; }
+                            return;
+
+                        case BattlePhase.Resolving:
+                            if (AutoAdvancePresentation || _presentationAck) { _presentationAck = false; FinishResolving(); continue; }
+                            return;
+
+                        default:
+                            return;
+                    }
+                }
+            }
+            finally { _pumping = false; }
+        }
+
+        private void StartTurn()
+        {
+            _turnIndex++;
+            _pTurn.Reset();
+            _eTurn.Reset();
+            _pAction = BattleAction.None;
+            _eAction = BattleAction.None;
+            _pActionReady = false;
+            _presentationAck = false;
+
+            SetPhase(BattlePhase.Rolling);
+
+            RunEnemyRolls();
+
+            var inv = _setup.Inventory;
+            if (DiceRoller.IsOutOfDice(inv.Slots, inv.Capacity, in _pTurn))
+                StopPlayer();   // 전부 봉인되는 등 굴릴 수 있는 주사위가 없는 경우
+        }
+
+        private void StopPlayer()
+        {
+            _pTurn.Stop();
+            SystemEventBus.Publish(new RollStoppedEvent(true, _pTurn.Total));
+        }
+
+        // 적은 플레이어와 독립적으로 굴린다. 값은 공개 전까지 이벤트로 내보내지 않는다.
+        private void RunEnemyRolls()
+        {
+            EnemyBattleData e = _setup.Enemy;
+            PlayerStats p = _setup.Player;
+
+            for (int guard = 0; guard < MaxEnemyRollBatches && !_eTurn.Stopped; guard++)
+            {
+                uint mask = DiceRoller.GetRollableMask(e.Slots, e.SlotCount, in _eTurn);
+                if (mask == 0) break;
+
+                var ctx = new EnemyRollContext
+                {
+                    TargetNumber = _setup.TargetNumber, RawTotal = _eTurn.RawTotal, RollCount = _eTurn.RollCount,
+                    RollableMask = mask, Slots = e.Slots, SlotCount = e.SlotCount,
+                    SelfHp = _enemyHp, SelfMaxHp = e.MaxHp, OpponentHp = p.Hp, OpponentMaxHp = p.MaxHp
+                };
+
+                int n = e.Brain.DecideRoll(in ctx, _enemyBuffer);
+                if (n <= 0) break;
+                if (n > DiceRoller.MaxDicePerRoll) n = DiceRoller.MaxDicePerRoll;
+
+                if (!DiceRoller.TryRoll(e.Slots, e.SlotCount, new ReadOnlySpan<DiceSelection>(_enemyBuffer, 0, n),
+                                        ref _eTurn, e.Rng, out _, out DiceRollError error))
+                {
+                    Utils.LogWarning(ZString.Format("[BattleFlow] 적 굴리기 실패(AI 선택 오류): {0}", error));
+                    break;
+                }
+            }
+
+            _eTurn.Stop();
+            SystemEventBus.Publish(new RollStoppedEvent(false, -1));   // 총합은 공개 전이라 -1
+        }
+
+        private void Reveal()
+        {
+            int target = _setup.TargetNumber;
+            int pTotal = _pTurn.Total;
+            int eTotal = _eTurn.Total;
+            _pOutcome = BattleResolver.Judge(pTotal, target);
+            _eOutcome = BattleResolver.Judge(eTotal, target);
+
+            SideInput pInput = PlayerInput(BattleAction.None);
+            _pCanCounter = BattleResolver.CanChooseCounter(in pInput, _pOutcome, _eOutcome);
+
+            SetPhase(BattlePhase.Revealing);   // 단계 전환 후 발행: 핸들러가 바로 CompletePresentation을 호출해도 안전
+            SystemEventBus.Publish(new TotalsRevealedEvent(pTotal, eTotal, target, _pOutcome, _eOutcome,
+                                                           _pOutcome != RollOutcome.Burst, _pCanCounter));
+        }
+
+        private void EnterChoosing()
+        {
+            // 상태를 모두 준비한 뒤 마지막에 단계를 전환한다 (전환 이벤트 핸들러가 바로 행동을 선택해도 안전)
+            _pActionReady = _pOutcome == RollOutcome.Burst;   // 버스트면 플레이어 선택 불필요
+
+            // 적은 플레이어의 선택을 모른 채 총합만 보고 결정한다
+            if (_eOutcome != RollOutcome.Burst)
+            {
+                SideInput eInput = EnemyInput(BattleAction.None);
+                SideInput pInput = PlayerInput(BattleAction.None);
+                PlayerStats p = _setup.Player;
+
+                int pPercent = _pOutcome == RollOutcome.Blackjack ? _setup.Rules.PlayerBlackjackPercent(p.ComboCount + 1) : 100;
+                int ePercent = _eOutcome == RollOutcome.Blackjack ? _setup.Rules.EnemyBlackjackPercent : 100;
+
+                var ctx = new EnemyActionContext
+                {
+                    TargetNumber = _setup.TargetNumber,
+                    SelfTotal = _eTurn.Total, OpponentTotal = _pTurn.Total,
+                    SelfOutcome = _eOutcome, OpponentOutcome = _pOutcome,
+                    SelfHp = _enemyHp, SelfMaxHp = _setup.Enemy.MaxHp,
+                    OpponentHp = p.Hp, OpponentMaxHp = p.MaxHp,
+                    SelfPower = BattleResolver.ComputePower(_eTurn.Total, eInput.Attack, ePercent),
+                    OpponentPower = BattleResolver.ComputePower(_pTurn.Total, pInput.Attack, pPercent),
+                    CanCounter = BattleResolver.CanChooseCounter(in eInput, _eOutcome, _pOutcome),
+                    SelfCounterLeft = _eCounterLeft
+                };
+                _eAction = _setup.Enemy.Brain.DecideAction(in ctx);
+            }
+
+            SetPhase(BattlePhase.ChoosingAction);
+        }
+
+        private void Resolve()
+        {
+            var input = new TurnInput(PlayerInput(_pAction), EnemyInput(_eAction), _setup.TargetNumber, _setup.Player.ComboCount);
+            TurnResult r = BattleResolver.Resolve(in input, in _setup.Rules);
+
+            int prevCombo = _setup.Player.ComboCount;
+            _setup.Player.Hp = r.Player.HpAfter;
+            _setup.Player.ComboCount = r.ComboCountAfter;
+            _enemyHp = r.Enemy.HpAfter;
+            _pCounterLeft = r.Player.CounterLeftAfter;
+            _eCounterLeft = r.Enemy.CounterLeftAfter;
+            _lastResult = r;
+
+            SetPhase(BattlePhase.Resolving);
+
+            SystemEventBus.Publish(new TurnResolvedEvent(in r));
+            PublishHp();
+            if (prevCombo != r.ComboCountAfter)
+                SystemEventBus.Publish(new ComboChangedEvent(r.ComboCountAfter,
+                    r.ComboCountAfter > 0 ? r.Player.MultiplierPercent / 100f : 1f));
+        }
+
+        private void FinishResolving()
+        {
+            BattleState state = _lastResult.State;
+            if (state == BattleState.Ongoing)
+            {
+                StartTurn();
+                return;
+            }
+
+            _setup.Inventory.SetLocked(false);
+            _setup = null;
+            SetPhase(BattlePhase.Ended);
+            SystemEventBus.Publish(new BattleEndedEvent(state == BattleState.PlayerWon));
+        }
+
+        // ================= 보조 =================
+
+        private SideInput PlayerInput(BattleAction action)
+        {
+            PlayerStats p = _setup.Player;
+            int attack = p.Attack - _setup.PlayerAttackPenalty;
+            if (attack < 0) attack = 0;
+            return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft, _setup.PlayerCounterBanned, action);
+        }
+
+        private SideInput EnemyInput(BattleAction action)
+        {
+            EnemyBattleData e = _setup.Enemy;
+            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action);
+        }
+
+        private void PublishHp()
+        {
+            SystemEventBus.Publish(new HpChangedEvent(true, _setup.Player.Hp, _setup.Player.MaxHp));
+            SystemEventBus.Publish(new HpChangedEvent(false, _enemyHp, _setup.Enemy.MaxHp));
+        }
+
+        private void SetPhase(BattlePhase phase)
+        {
+            _phase = phase;
+            SystemEventBus.Publish(new BattlePhaseChangedEvent(phase, _turnIndex));
+        }
+    }
+}
