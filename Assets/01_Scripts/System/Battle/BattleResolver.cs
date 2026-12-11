@@ -10,6 +10,10 @@ namespace DiceHero.GameSystem.Battle
     {
         public static int ClampTotal(int total) => total < 0 ? 0 : total;
 
+        /// <summary>(총합 + 공격력) x 배율. 판정과 AI 미리보기가 같은 식을 쓰도록 공개. total은 0 보정된 값.</summary>
+        public static int ComputePower(int total, int attack, int percent)
+            => Scale(total + (attack > 0 ? attack : 0), percent);
+
         public static RollOutcome Judge(int total, int target)
             => total > target ? RollOutcome.Burst : (total == target ? RollOutcome.Blackjack : RollOutcome.Under);
 
@@ -92,7 +96,7 @@ namespace DiceHero.GameSystem.Battle
             if (action == BattleAction.Counter) r.CounterLeftAfter--;
 
             r.Action = action;
-            r.Power = Scale(total + (s.Attack > 0 ? s.Attack : 0), percent);
+            r.Power = ComputePower(total, s.Attack, percent);
             return r;
         }
 
