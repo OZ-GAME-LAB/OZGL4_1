@@ -51,8 +51,11 @@ namespace Data.Test
             Check("주사위 추가 DICE_EVEN", run.TryAddDice("DICE_EVEN"));
             run.TryAddDice("DICE_ODD"); run.TryAddDice("DICE_666");
             Check("슬롯 5칸 꽉 차면 추가 실패", run.IsInventoryFull && !run.TryAddDice("DICE_GIANT"));
-            Check("주사위 교체 0번 → DICE_GIANT", run.TryReplaceDice(0, "DICE_GIANT") && run.DiceIds[0] == "DICE_GIANT");
-            while (run.TryRemoveDice(0)) { }
+            Check("주사위 교체 0번 → DICE_GIANT", run.TryReplaceDice(0, "DICE_GIANT") && run.GetDiceId(0) == "DICE_GIANT");
+            Check("버리기 1번 → 그 칸만 빈칸 (칸 번호 유지)",
+                run.TryRemoveDice(1) && run.IsSlotEmpty(1) && run.GetDiceId(2) == "DICE_EVEN" && run.DiceCount == 4);
+            Check("빈칸에 추가 → 1번 칸에 들어감", run.TryAddDice("DICE_ODD", out int added) && added == 1);
+            for (int i = 0; i < run.SlotCount; i++) run.TryRemoveDice(i);
             Check("버리기: 최소 1개는 남음", run.DiceCount == 1);
 
             // 콤보
@@ -144,6 +147,7 @@ namespace Data.Test
 
             run.NextLoop();
             Check("[노드] 다음 루프 → 노드 목록 비움, 노드 0", run.NodeCount == 0 && run.NodeIndex == 0 && run.Loop == 2);
+            Check("[노드] 2루프부터는 처음부터 주사위 3개 단계", run.Phase == LoopPhase.Start && run.IsAfterMidBoss);
 
             Utils.Log($"[RunTest] 노드 테스트 후 상태: {run}");
         }

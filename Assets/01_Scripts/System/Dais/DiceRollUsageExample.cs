@@ -1,6 +1,7 @@
 using System;
 using Core;
 using Cysharp.Text;
+using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Dice;
@@ -20,8 +21,9 @@ namespace DiceHero.Examples
         private void Awake()
         {
             _rng = new DiceRng((ulong)Environment.TickCount);   // 런 시드를 쓸 땐 저장된 시드로
-            _slots[0] = new DiceSlot(DiceDefinition.Normal);
-            _slots[1] = new DiceSlot(DiceDefinition.Normal);
+            // 실제 게임에서는 DiceInventory.Slots를 쓴다. 정의는 데이터에서 변환해 얻는다.
+            _slots[0] = new DiceSlot(DiceDefinitions.Get("DICE_NORMAL"));
+            _slots[1] = new DiceSlot(DiceDefinitions.Get("DICE_NORMAL"));
             _turn.Reset();
         }
 

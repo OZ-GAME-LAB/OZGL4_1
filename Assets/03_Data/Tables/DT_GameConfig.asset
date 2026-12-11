@@ -28,7 +28,8 @@ MonoBehaviour:
   comboMax: 3
   normalBattleMin: 6
   normalBattleMax: 7
-  midBossCount: 1
+  midBossMin: 1
+  midBossMax: 2
   shopMin: 1
   shopMax: 2
   endingLoop: 3

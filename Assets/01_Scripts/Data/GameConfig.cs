@@ -29,7 +29,8 @@ namespace Data
         [Header("루프 구성")]
         public int normalBattleMin = 6;
         public int normalBattleMax = 7;
-        public int midBossCount = 1;
+        public int midBossMin = 1;
+        public int midBossMax = 2;
         public int shopMin = 1;
         public int shopMax = 2;
         public int endingLoop = 3;

@@ -1,6 +1,7 @@
 using System;
 using Core;
 using Cysharp.Text;
+using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
@@ -11,26 +12,34 @@ namespace DiceHero.Examples
 {
     public sealed class InventoryFlowExample : MonoBehaviour
     {
-        private readonly DiceInventory _inventory = new DiceInventory();
+        private DiceInventory _inventory;
         private readonly DiceSelection[] _selection = new DiceSelection[DiceRoller.MaxDicePerRoll];
         private DiceTurnState _turn;
         private DiceRng _rng = new DiceRng(1234);
-        private DiceDefinition _pendingReward;   // 인벤토리가 꽉 차서 교체할 칸을 고르는 중인 보상
+        private string _pendingRewardDiceId;   // 인벤토리가 꽉 차서 교체할 칸을 고르는 중인 보상 주사위
 
-        // 보상으로 주사위를 골랐을 때
-        public void OnRewardDiceSelected(DiceDefinition reward)
+        private void Awake()
         {
-            if (_inventory.TryAdd(reward, out _, out InventoryError error)) return;
+            if (!Run.HasRun) Run.StartNew();
+            _inventory = new DiceInventory(Run.Current);   // 칸 구성은 RunState에 저장된다
+        }
 
-            if (error == InventoryError.Full) _pendingReward = reward;   // UI: "교체할 칸을 고르세요" 표시
+        private void OnDestroy() => _inventory?.Dispose();
+
+        // 보상 / 상점에서 주사위를 얻었을 때 (RewardRoller.Apply, ShopGenerator.TryBuy가 돌려준 diceId)
+        public void OnRewardDiceSelected(string diceId)
+        {
+            if (_inventory.TryAdd(diceId, out _, out InventoryError error)) return;
+
+            if (error == InventoryError.Full) _pendingRewardDiceId = diceId;   // UI: "교체할 칸을 고르세요" 표시
             else Utils.LogWarning(ZString.Format("[Reward] 주사위 추가 실패: {0}", error));
         }
 
-        // 교체할 칸을 골랐을 때 (거절하려면 _pendingReward = null)
+        // 교체할 칸을 골랐을 때 (거절하려면 _pendingRewardDiceId = null)
         public void OnReplaceSlotChosen(int slotIndex)
         {
-            if (_pendingReward == null) return;
-            if (_inventory.TryReplace(slotIndex, _pendingReward, out _)) _pendingReward = null;
+            if (_pendingRewardDiceId == null) return;
+            if (_inventory.TryReplace(slotIndex, _pendingRewardDiceId, out _)) _pendingRewardDiceId = null;
         }
 
         // 전투 시작/종료
@@ -56,7 +65,7 @@ namespace DiceHero.Examples
 
         private void OnInventoryChanged(in InventoryChangedEvent e)
         {
-            // Reset이면 전체 다시 그리기, 그 외에는 e.SlotIndex 칸만 갱신
+            // Reset이면 전체 다시 그리기, 그 외에는 e.SlotIndex 칸만 갱신 (e.DiceId로 GameData.GetDice → 이름/아이콘)
         }
     }
 }

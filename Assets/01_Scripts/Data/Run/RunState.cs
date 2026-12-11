@@ -28,8 +28,9 @@ namespace Data
         [SerializeField] private int counterCount;      // 전투당 카운터 사용 가능 횟수
 
         [Header("인벤토리")]
-        [SerializeField] private int slotCount;
-        [SerializeField] private List<string> diceIds = new List<string>();
+        // 칸 하나 = 주사위 ID 하나. "" = 빈칸. 길이 = 열린 칸 수(슬롯 수).
+        // 버린 자리는 빈칸으로 남는다 (DiceInventory와 같은 칸 번호를 쓰기 위해).
+        [SerializeField] private List<string> diceSlots = new List<string>();
         [SerializeField] private int gold;
 
         [Header("진행")]
@@ -40,6 +41,14 @@ namespace Data
         [SerializeField] private int clearedNodes;      // 점수 = 클리어한 노드 수 (상점 포함)
         [SerializeField] private List<string> usedBossIds = new List<string>();
         [SerializeField] private List<NodeData> nodes = new List<NodeData>();   // 이번 루프의 노드 (생성 로직이 채움)
+        [SerializeField] private bool endingShown;      // 엔딩을 이미 봤는지 (EndingLoop 클리어 시 한 번)
+        [SerializeField] private bool endless;          // 엔딩 후 엔드리스를 골랐는지
+        // 맵·보스·몬스터 추첨용 난수 상태 (이어 하기 후에도 같은 결과). ulong이라 문자열로 저장.
+        [SerializeField] private string rngState = "";
+        [SerializeField] private string rngInc = "";
+
+        [Header("상점")]
+        [SerializeField] private List<ShopItem> shopItems = new List<ShopItem>();   // 지금 상점의 품목 (나가면 비움)
 
         /// <summary>값이 하나라도 바뀌면 호출. UI는 이걸 듣고 다시 그리면 된다.</summary>
         public event Action OnChanged;
@@ -50,9 +59,27 @@ namespace Data
         public int MaxHp => maxHp;
         public int Atk => atk;
         public int CounterCount => counterCount;
-        public int SlotCount => slotCount;
-        public IReadOnlyList<string> DiceIds => diceIds;
-        public int DiceCount => diceIds.Count;
+        /// <summary>열린 칸 수 (3 → 최대 5).</summary>
+        public int SlotCount => diceSlots.Count;
+
+        /// <summary>칸별 주사위 ID. 빈칸은 "". 게임 중 조작은 DiceInventory를 쓸 것.</summary>
+        public IReadOnlyList<string> DiceSlots => diceSlots;
+
+        /// <summary>들고 있는 주사위 개수 (빈칸 제외).</summary>
+        public int DiceCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var id in diceSlots) if (!string.IsNullOrEmpty(id)) n++;
+                return n;
+            }
+        }
+
+        /// <summary>index번 칸의 주사위 ID. 빈칸이거나 범위 밖이면 "".</summary>
+        public string GetDiceId(int index) => index >= 0 && index < diceSlots.Count ? diceSlots[index] ?? "" : "";
+
+        public bool IsSlotEmpty(int index) => index >= 0 && index < diceSlots.Count && string.IsNullOrEmpty(diceSlots[index]);
         public int Gold => gold;
         public int Loop => loop;
         public int NodeIndex => nodeIndex;
@@ -68,17 +95,27 @@ namespace Data
         /// <summary>지금 있는 노드. 노드 목록이 없거나 루프를 다 돌았으면 null.</summary>
         public NodeData CurrentNode => nodeIndex >= 0 && nodeIndex < nodes.Count ? nodes[nodeIndex] : null;
 
+        /// <summary>지금 상점의 품목 (상점 화면 표시용). 만들기 / 구매는 ShopGenerator.</summary>
+        public IReadOnlyList<ShopItem> ShopItems => shopItems;
+        public bool HasShopItems => shopItems.Count > 0;
+
         /// <summary>이번 루프의 노드를 모두 클리어했는지 (마지막 보스까지).</summary>
         public bool IsLoopFinished => nodes.Count > 0 && nodeIndex >= nodes.Count;
 
         /// <summary>
-        /// 이번 루프에서 중간 보스를 만난 뒤인지. GameData.GetEnemyDice의 afterMidBoss에 넘기면 된다.
-        /// (2루프 이후 처음부터 3개로 할지는 기획 확인 필요. 지금은 루프마다 다시 Start부터.)
+        /// 중간 보스를 한 번이라도 만난 뒤인지 (적 주사위 2개 → 3개). GameData.GetEnemyDice의 afterMidBoss에 넘기면 된다.
+        /// 1루프: 중간 보스 조우부터 true. 2루프 이후: 처음부터 계속 true.
         /// </summary>
-        public bool IsAfterMidBoss => phase >= LoopPhase.MidBoss;
+        public bool IsAfterMidBoss => phase >= LoopPhase.MidBoss || loop >= 2;
+
+        /// <summary>엔딩을 이미 봤는지.</summary>
+        public bool EndingShown => endingShown;
+
+        /// <summary>엔딩 후 엔드리스를 골랐는지.</summary>
+        public bool IsEndless => endless;
 
         public bool IsDead => hp <= 0;
-        public bool IsInventoryFull => diceIds.Count >= slotCount;
+        public bool IsInventoryFull => FirstEmptySlot() < 0;
 
         /// <summary>현재 진행도의 목표 숫자 (11 → 16 → 21).</summary>
         public int TargetNumber => GameData.GetTargetNumber(loop, phase);
@@ -108,7 +145,6 @@ namespace Data
                 hp = cfg.startHP,
                 atk = cfg.startATK,
                 counterCount = cfg.startCounter,
-                slotCount = cfg.startSlot,
                 gold = 0,
                 loop = 1,
                 nodeIndex = 0,
@@ -117,11 +153,9 @@ namespace Data
                 clearedNodes = 0,
             };
 
-            foreach (var id in cfg.startDice)
-            {
-                if (run.diceIds.Count >= run.slotCount) break;
-                run.diceIds.Add(id);
-            }
+            for (int i = 0; i < cfg.startSlot; i++) run.diceSlots.Add("");
+            for (int i = 0; i < cfg.startDice.Length && i < run.diceSlots.Count; i++)
+                run.diceSlots[i] = cfg.startDice[i];
             return run;
         }
 
@@ -140,6 +174,18 @@ namespace Data
         {
             if (amount <= 0 || IsDead) return;
             hp = Mathf.Min(maxHp, hp + amount);
+            Changed();
+        }
+
+        /// <summary>
+        /// 전투 판정 결과의 HP를 그대로 반영 (BattleFlow 전용: BattleResolver가 피해·회복을 이미 계산함).
+        /// 0 ~ 최대 HP로 보정한다. 그 외에는 TakeDamage / Heal을 쓸 것.
+        /// </summary>
+        public void SetHpFromBattle(int value)
+        {
+            value = Mathf.Clamp(value, 0, maxHp);
+            if (value == hp) return;
+            hp = value;
             Changed();
         }
 
@@ -192,47 +238,58 @@ namespace Data
 
         // ───────────────────────── 인벤토리 ─────────────────────────
 
-        /// <summary>슬롯 +1. 최대치(5)면 false.</summary>
+        /// <summary>슬롯 +1 (빈칸이 하나 늘어남). 최대치(5)면 false.</summary>
         public bool AddSlot(int amount = 1)
         {
             int max = GameData.Config.maxSlot;
-            if (amount <= 0 || slotCount >= max) return false;
-            slotCount = Mathf.Min(max, slotCount + amount);
+            if (amount <= 0 || diceSlots.Count >= max) return false;
+            for (int i = 0; i < amount && diceSlots.Count < max; i++) diceSlots.Add("");
             Changed();
             return true;
         }
 
-        /// <summary>주사위 추가. 슬롯이 꽉 찼거나 없는 ID면 false.</summary>
-        public bool TryAddDice(string diceId)
+        /// <summary>주사위 추가 (가장 앞의 빈칸). 빈칸이 없거나 없는 ID면 false.</summary>
+        public bool TryAddDice(string diceId) => TryAddDice(diceId, out _);
+
+        /// <summary>주사위 추가. 들어간 칸 번호를 slotIndex로 돌려준다 (실패면 -1).</summary>
+        public bool TryAddDice(string diceId, out int slotIndex)
         {
-            if (IsInventoryFull) return false;
-            if (GameData.GetDice(diceId) == null) return false;   // 없는 ID는 GameData가 오류를 남김
+            slotIndex = FirstEmptySlot();
+            if (slotIndex < 0) return false;
+            if (GameData.GetDice(diceId) == null) { slotIndex = -1; return false; }   // 없는 ID는 GameData가 오류를 남김
 
-            diceIds.Add(diceId);
+            diceSlots[slotIndex] = diceId;
             Changed();
             return true;
         }
 
-        /// <summary>주사위 버리기 (인벤토리 칸 번호). 최소 개수(1개)는 남아야 한다.</summary>
+        /// <summary>주사위 버리기 (칸 번호). 그 칸은 빈칸이 된다. 최소 개수(1개)는 남아야 한다.</summary>
         public bool TryRemoveDice(int index)
         {
-            if (index < 0 || index >= diceIds.Count) return false;
-            if (diceIds.Count <= GameData.Config.minDiceInInventory) return false;
+            if (index < 0 || index >= diceSlots.Count || IsSlotEmpty(index)) return false;
+            if (DiceCount <= GameData.Config.minDiceInInventory) return false;
 
-            diceIds.RemoveAt(index);
+            diceSlots[index] = "";
             Changed();
             return true;
         }
 
-        /// <summary>주사위 교체 (인벤토리가 꽉 찼을 때 새 주사위와 바꾸기).</summary>
+        /// <summary>주사위 교체 (인벤토리가 꽉 찼을 때 새 주사위와 바꾸기). 빈칸은 교체할 수 없다 (TryAddDice 사용).</summary>
         public bool TryReplaceDice(int index, string newDiceId)
         {
-            if (index < 0 || index >= diceIds.Count) return false;
+            if (index < 0 || index >= diceSlots.Count || IsSlotEmpty(index)) return false;
             if (GameData.GetDice(newDiceId) == null) return false;
 
-            diceIds[index] = newDiceId;
+            diceSlots[index] = newDiceId;
             Changed();
             return true;
+        }
+
+        private int FirstEmptySlot()
+        {
+            for (int i = 0; i < diceSlots.Count; i++)
+                if (string.IsNullOrEmpty(diceSlots[i])) return i;
+            return -1;
         }
 
         // ───────────────────────── 콤보 ─────────────────────────
@@ -243,6 +300,17 @@ namespace Data
             combo++;
             Changed();
             return ComboMultiplier;
+        }
+
+        /// <summary>
+        /// 전투 판정 결과의 콤보 수를 그대로 반영 (BattleFlow 전용: BattleResolver가 콤보를 계산함).
+        /// </summary>
+        public void SetComboFromBattle(int value)
+        {
+            value = Mathf.Max(0, value);
+            if (value == combo) return;
+            combo = value;
+            Changed();
         }
 
         /// <summary>블랙잭이 아닌 턴(목표 미만 스탑, 버스트)이 나오면 호출.</summary>
@@ -291,6 +359,7 @@ namespace Data
         {
             clearedNodes++;
             nodeIndex++;
+            shopItems.Clear();
             SyncPhaseWithCurrentNode();
             Changed();
         }
@@ -316,6 +385,31 @@ namespace Data
             nodeIndex = 0;
             phase = LoopPhase.Start;
             nodes.Clear();
+            shopItems.Clear();
+            Changed();
+        }
+
+        // ───────────────────────── 상점 ─────────────────────────
+
+        /// <summary>상점 품목 설정. 보통은 ShopGenerator.GetOrCreate가 부른다. 복사해서 들고 있다.</summary>
+        public void SetShopItems(IEnumerable<ShopItem> items)
+        {
+            shopItems.Clear();
+            if (items != null)
+            {
+                foreach (var item in items)
+                {
+                    if (item != null) shopItems.Add(item.Clone());
+                }
+            }
+            Changed();
+        }
+
+        /// <summary>품목 품절 처리. 구매는 ShopGenerator.TryBuy를 쓸 것 (골드 차감과 효과 반영을 같이 함).</summary>
+        internal void MarkShopItemSold(int index)
+        {
+            if (index < 0 || index >= shopItems.Count) return;
+            shopItems[index].MarkSold();
             Changed();
         }
 
@@ -328,6 +422,102 @@ namespace Data
         }
 
         public bool IsBossUsed(string bossId) => usedBossIds.Contains(bossId);
+
+        /// <summary>등장 기록 초기화 (모든 보스를 한 번씩 만난 뒤 엔드리스에서 다시 처음부터).</summary>
+        public void ClearUsedBosses()
+        {
+            if (usedBossIds.Count == 0) return;
+            usedBossIds.Clear();
+            Changed();
+        }
+
+        // ───────────────────────── 엔딩 ─────────────────────────
+
+        /// <summary>엔딩 도달 기록 (EndingLoop 클리어 시 RunFlow가 호출).</summary>
+        public void MarkEndingShown()
+        {
+            if (endingShown) return;
+            endingShown = true;
+            Changed();
+        }
+
+        /// <summary>엔딩 후 엔드리스 선택 (RunFlow가 호출).</summary>
+        public void StartEndless()
+        {
+            if (endless) return;
+            endless = true;
+            Changed();
+        }
+
+        // ───────────────────────── 난수 상태 ─────────────────────────
+
+        /// <summary>
+        /// 맵·보스·몬스터 추첨용 난수 상태 기록 (RunFlow가 저장 직전에 호출). UI와 상관없어 OnChanged는 부르지 않는다.
+        /// </summary>
+        public void SetRngState(ulong state, ulong inc)
+        {
+            rngState = state.ToString();
+            rngInc = inc.ToString();
+        }
+
+        /// <summary>저장된 난수 상태. 없거나 읽을 수 없으면 false (새 시드로 시작하면 된다).</summary>
+        public bool TryGetRngState(out ulong state, out ulong inc)
+        {
+            inc = 0;
+            return ulong.TryParse(rngState, out state) & ulong.TryParse(rngInc, out inc);
+        }
+
+        // ───────────────────────── 검사 ─────────────────────────
+
+        /// <summary>
+        /// 불러온 저장 데이터가 지금 데이터와 맞는지 검사 (SaveManager가 이어 하기 전에 부른다).
+        /// 시트를 고친 뒤 없어진 ID, 범위를 벗어난 값이 있으면 false와 이유.
+        /// </summary>
+        public bool Validate(out string reason)
+        {
+            var cfg = GameData.Config;
+
+            if (maxHp <= 0 || hp <= 0 || hp > maxHp) return Invalid($"HP {hp}/{maxHp}", out reason);
+            if (atk < 0) return Invalid($"공격력 {atk}", out reason);
+            if (counterCount < 0 || counterCount > cfg.maxCounter) return Invalid($"카운터 {counterCount}", out reason);
+            if (gold < 0) return Invalid($"골드 {gold}", out reason);
+            if (loop < 1 || combo < 0 || clearedNodes < 0) return Invalid($"루프 {loop} / 콤보 {combo} / 점수 {clearedNodes}", out reason);
+
+            if (diceSlots == null || diceSlots.Count < 1 || diceSlots.Count > cfg.maxSlot)
+                return Invalid($"슬롯 수 {diceSlots?.Count}", out reason);
+            foreach (var id in diceSlots)
+                if (!string.IsNullOrEmpty(id) && GameData.Dice.Get(id) == null) return Invalid($"없는 주사위 '{id}'", out reason);
+            if (DiceCount < cfg.minDiceInInventory) return Invalid($"주사위 {DiceCount}개", out reason);
+
+            // 노드 목록이 있을 때만 번호 범위 검사 (목록 없이 진행하는 경우도 허용)
+            if (nodes == null || nodeIndex < 0 || (nodes.Count > 0 && nodeIndex > nodes.Count))
+                return Invalid($"노드 번호 {nodeIndex}/{nodes?.Count}", out reason);
+            foreach (var n in nodes)
+                if (n != null && n.HasMonster && GameData.Monsters.Get(n.monsterId) == null)
+                    return Invalid($"없는 몬스터 '{n.monsterId}'", out reason);
+
+            if (shopItems != null)
+            {
+                foreach (var item in shopItems)
+                    if (!IsValidOffer(item?.Offer)) return Invalid($"상점 품목 '{item?.Offer}'", out reason);
+            }
+
+            reason = null;
+            return true;
+        }
+
+        /// <summary>보상 / 상점 후보가 지금 데이터에 있는지 (보상 ID, 주사위면 주사위 ID).</summary>
+        public static bool IsValidOffer(RewardOffer offer)
+        {
+            if (offer == null || GameData.Rewards.Get(offer.rewardId) == null) return false;
+            return !offer.IsDice || GameData.Dice.Get(offer.diceId) != null;
+        }
+
+        private static bool Invalid(string what, out string reason)
+        {
+            reason = what;
+            return false;
+        }
 
         // ───────────────────────── 내부 ─────────────────────────
 
@@ -347,9 +537,11 @@ namespace Data
 
         public override string ToString()
         {
-            return $"HP {hp}/{maxHp}, ATK {atk}, 카운터 {counterCount}, 슬롯 {diceIds.Count}/{slotCount} " +
-                   $"[{string.Join(",", diceIds)}], 골드 {gold}, 루프 {loop} 노드 {nodeIndex}/{nodes.Count} ({phase}), " +
-                   $"콤보 {combo}, 점수 {clearedNodes}";
+            return $"HP {hp}/{maxHp}, ATK {atk}, 카운터 {counterCount}, 슬롯 {DiceCount}/{SlotCount} " +
+                   $"[{string.Join(",", diceSlots.ConvertAll(id => string.IsNullOrEmpty(id) ? "_" : id))}], 골드 {gold}, 루프 {loop} 노드 {nodeIndex}/{nodes.Count} ({phase}), " +
+                   $"콤보 {combo}, 점수 {clearedNodes}" +
+                   (endingShown ? (endless ? ", 엔드리스" : ", 엔딩") : "") +
+                   (shopItems.Count > 0 ? $", 상점 [{string.Join(", ", shopItems)}]" : "");
         }
     }
 }

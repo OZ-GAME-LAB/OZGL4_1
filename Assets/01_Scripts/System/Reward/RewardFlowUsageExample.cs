@@ -1,6 +1,5 @@
+using Data;
 using DiceHero.Core.Events;
-using DiceHero.GameSystem.Battle;
-using DiceHero.GameSystem.Economy;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
 using DiceHero.GameSystem.Reward;
@@ -11,13 +10,12 @@ namespace DiceHero.Examples
     public sealed class RewardFlowExample : MonoBehaviour
     {
         private RewardFlow _reward;
-        private PlayerStats _player;
         private DiceInventory _inventory;
-        private RewardSource _pendingSource;
+        private DropSource _pendingSource;
 
-        public void Init(RewardFlow reward, PlayerStats player, DiceInventory inventory)
+        public void Init(RewardFlow reward, DiceInventory inventory)
         {
-            _reward = reward; _player = player; _inventory = inventory;
+            _reward = reward; _inventory = inventory;
         }
 
         private void OnEnable()
@@ -36,18 +34,25 @@ namespace DiceHero.Examples
             SystemEventBus.Unsubscribe<RewardClaimedEvent>(OnClaimed);
         }
 
-        // 노드를 시작할 때 보상 출처(일반/중간 보스/최종 보스)를 기억해 둔다
-        public void SetSource(RewardSource source) => _pendingSource = source;
+        // 노드를 시작할 때 보상 출처(일반/중간 보스/최종 보스)를 기억해 둔다 (NodeEncounter.RewardSource)
+        public void SetSource(DropSource source) => _pendingSource = source;
 
-        // 전투 승리 → (인벤토리 잠금이 풀린 뒤) 보상 시작
+        // 전투 승리 → (인벤토리 잠금이 풀린 뒤) 보상 시작. 후보를 여는 순간 후보까지 자동 저장된다.
         private void OnBattleEnded(in BattleEndedEvent e)
         {
-            if (e.PlayerWon) _reward.Begin(_player, _inventory, _pendingSource);
+            if (e.PlayerWon) _reward.Begin(Run.Current, _inventory, _pendingSource);
+        }
+
+        // 이어 하기: SaveManager.TryLoadRun(out var pending)에서 pending이 있으면 보상 화면부터
+        public void ResumeReward(System.Collections.Generic.List<RewardOffer> pending)
+        {
+            if (pending.Count > 0) _reward.BeginWithOffers(Run.Current, _inventory, pending);
         }
 
         private void OnOffers(in RewardOffersGeneratedEvent e)
         {
-            // 카드 3장 표시: e.Get(0..2) → Kind / Rarity / Amount / DiceId
+            // 카드 e.Count장 표시: e.Get(i).Reward → name / type / amount / grade / desc
+            //                      e.Get(i).IsDice면 e.Get(i).Dice → 주사위 이름·눈
         }
 
         // UI 버튼
