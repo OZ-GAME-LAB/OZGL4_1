@@ -41,6 +41,9 @@ namespace Data
         [SerializeField] private List<string> usedBossIds = new List<string>();
         [SerializeField] private List<NodeData> nodes = new List<NodeData>();   // 이번 루프의 노드 (생성 로직이 채움)
 
+        [Header("상점")]
+        [SerializeField] private List<ShopItem> shopItems = new List<ShopItem>();   // 지금 상점의 품목 (나가면 비움)
+
         /// <summary>값이 하나라도 바뀌면 호출. UI는 이걸 듣고 다시 그리면 된다.</summary>
         public event Action OnChanged;
 
@@ -67,6 +70,10 @@ namespace Data
 
         /// <summary>지금 있는 노드. 노드 목록이 없거나 루프를 다 돌았으면 null.</summary>
         public NodeData CurrentNode => nodeIndex >= 0 && nodeIndex < nodes.Count ? nodes[nodeIndex] : null;
+
+        /// <summary>지금 상점의 품목 (상점 화면 표시용). 만들기 / 구매는 ShopGenerator.</summary>
+        public IReadOnlyList<ShopItem> ShopItems => shopItems;
+        public bool HasShopItems => shopItems.Count > 0;
 
         /// <summary>이번 루프의 노드를 모두 클리어했는지 (마지막 보스까지).</summary>
         public bool IsLoopFinished => nodes.Count > 0 && nodeIndex >= nodes.Count;
@@ -291,6 +298,7 @@ namespace Data
         {
             clearedNodes++;
             nodeIndex++;
+            shopItems.Clear();
             SyncPhaseWithCurrentNode();
             Changed();
         }
@@ -316,6 +324,31 @@ namespace Data
             nodeIndex = 0;
             phase = LoopPhase.Start;
             nodes.Clear();
+            shopItems.Clear();
+            Changed();
+        }
+
+        // ───────────────────────── 상점 ─────────────────────────
+
+        /// <summary>상점 품목 설정. 보통은 ShopGenerator.GetOrCreate가 부른다. 복사해서 들고 있다.</summary>
+        public void SetShopItems(IEnumerable<ShopItem> items)
+        {
+            shopItems.Clear();
+            if (items != null)
+            {
+                foreach (var item in items)
+                {
+                    if (item != null) shopItems.Add(item.Clone());
+                }
+            }
+            Changed();
+        }
+
+        /// <summary>품목 품절 처리. 구매는 ShopGenerator.TryBuy를 쓸 것 (골드 차감과 효과 반영을 같이 함).</summary>
+        internal void MarkShopItemSold(int index)
+        {
+            if (index < 0 || index >= shopItems.Count) return;
+            shopItems[index].MarkSold();
             Changed();
         }
 
@@ -349,7 +382,8 @@ namespace Data
         {
             return $"HP {hp}/{maxHp}, ATK {atk}, 카운터 {counterCount}, 슬롯 {diceIds.Count}/{slotCount} " +
                    $"[{string.Join(",", diceIds)}], 골드 {gold}, 루프 {loop} 노드 {nodeIndex}/{nodes.Count} ({phase}), " +
-                   $"콤보 {combo}, 점수 {clearedNodes}";
+                   $"콤보 {combo}, 점수 {clearedNodes}" +
+                   (shopItems.Count > 0 ? $", 상점 [{string.Join(", ", shopItems)}]" : "");
         }
     }
 }
