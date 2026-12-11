@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Data;
 using UnityEditor;
 using UnityEngine;
 
@@ -10,39 +12,57 @@ namespace AI
         private bool _settings = true;
         private bool _dice;
         private bool _advanced;
+        private bool _loadedData = true;
 
         public override void OnInspectorGUI()
         {
             EnemyAIIntegrationTest test = (EnemyAIIntegrationTest)target;
             serializedObject.Update();
-            EditorGUILayout.LabelField("적 AI · 실제 전투 통합 테스트", EditorStyles.boldLabel);
-            EditorGUILayout.HelpBox($"{test.turnNumber}턴 · {test.phaseText}\nHP : {test.hpText}\n카운터 : {test.counterText}\n적 총합 {test.currentSum} · 주사위 사용 {test.usedCount} / 남음 {test.remainingCount}", MessageType.Info);
+            EditorGUILayout.LabelField("GameData 연결 · AI 독립 전투 테스트", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox($"{test.turnNumber}턴 · {test.phaseText}\nHP : {test.hpText}\n카운터 : {test.counterText}\n적 원본 합계 {test.rawTotal} / 판정 총합 {test.currentSum}\n주사위 사용 {test.usedCount} / 남음 {test.remainingCount} · 콤보 {test.comboCount}회", MessageType.Info);
+            if (test.isInitialized)
+            {
+                _loadedData = EditorGUILayout.Foldout(_loadedData, "현재 전투에 적용된 데이터", true);
+                if (_loadedData) EditorGUILayout.HelpBox(test.dataSummary, MessageType.None);
+            }
 
             Header("1. 새 전투 설정", new Color(0.6f, 0.65f, 0.75f));
             _settings = EditorGUILayout.Foldout(_settings, "시작 설정 펼치기", true);
             if (_settings)
             {
-                Int("_targetNumber", "목표 숫자");
-                Int("_initialSum", "적 시작 총합");
+                Toggle("_useGameData", "GameData에서 적 불러오기");
+                bool useData = serializedObject.FindProperty("_useGameData").boolValue;
+                if (useData) DrawGameDataSettings();
+                else Int("_targetNumber", "목표 숫자");
+                Int("_initialSum", "적 시작 원본 합계");
+                Int("_initialComboCount", "시작 연속 블랙잭 횟수");
                 EditorGUILayout.LabelField("플레이어 시작 상태", EditorStyles.boldLabel);
                 Int("_playerHp", "시작 HP"); Int("_playerMaxHp", "최대 HP");
                 Int("_playerAttackPower", "공격력"); Int("_playerCounterCount", "카운터 횟수");
-                EditorGUILayout.LabelField("적 시작 상태", EditorStyles.boldLabel);
-                Int("_enemyHp", "시작 HP"); Int("_enemyMaxHp", "최대 HP");
-                Int("_enemyAttackPower", "공격력"); Int("_remainingCounterCount", "카운터 횟수");
-                _dice = EditorGUILayout.Foldout(_dice, "적 보유 주사위", true);
-                if (_dice) DrawDice();
+                Toggle("_playerCounterBanned", "플레이어 카운터 금지");
+                EditorGUILayout.LabelField(useData ? "적 전투 자원 · 시트에 없는 테스트 설정" : "적 시작 상태", EditorStyles.boldLabel);
+                if (!useData)
+                {
+                    Int("_enemyHp", "시작 HP"); Int("_enemyMaxHp", "최대 HP");
+                    Int("_enemyAttackPower", "공격력");
+                }
+                Int("_remainingCounterCount", "적 카운터 횟수");
+                Toggle("_enemyCounterBanned", "적 카운터 금지");
+                if (!useData)
+                {
+                    _dice = EditorGUILayout.Foldout(_dice, "수동 주사위 설정", true);
+                    if (_dice) DrawDice();
+                }
                 _advanced = EditorGUILayout.Foldout(_advanced, "판단 기준·배율·고정 눈금", true);
                 if (_advanced)
                 {
-                    Ratio("_healHpRatio", "힐·저체력 기준 (%)");
+                    if (!useData) Ratio("_healHpRatio", "힐·저체력 기준 (%)");
+                    else EditorGUILayout.LabelField("힐·저체력 기준은 GameData.Config에서 가져옵니다.", EditorStyles.wordWrappedMiniLabel);
                     Ratio("_counterSumRatio", "카운터 상대 총합 (%)");
-                    Float("_playerBlackjackMultiplier", "플레이어 블랙잭 배율");
-                    Float("_enemyBlackjackMultiplier", "적 블랙잭 배율");
                     Toggle("_useFixedFaceIndex", "고정 눈금 사용");
                     Int("_fixedFaceIndex", "고정 눈금 인덱스");
                 }
-                EditorGUILayout.HelpBox("시작 HP·공격력·카운터·목표·주사위·배율 변경 후에는 새 전투를 초기화하세요. 다음 턴에는 실제 HP와 카운터가 유지됩니다.", MessageType.None);
+                EditorGUILayout.HelpBox("시작 설정과 데이터 소스를 바꾸면 새 전투를 초기화하세요. 주사위 추첨은 전투 시작 때 한 번만 하며 다음 턴에는 유지됩니다. 고정 인덱스는 무작위 주사위에만 적용됩니다.", MessageType.None);
             }
             Button("새 전투 초기화 · HP와 카운터 복구", true, test.InitializeTest);
 
@@ -57,18 +77,19 @@ namespace AI
             using (new EditorGUI.DisabledScope(!test.canReveal))
             {
                 Toggle("_playerStopped", "플레이어 스탑 완료");
-                Int("_playerSum", "플레이어 최종 총합");
+                Int("_playerSum", "플레이어 원본 합계");
                 SerializedProperty action = serializedObject.FindProperty("_playerAction");
                 action.enumValueIndex = EditorGUILayout.Popup("플레이어 선택 행동", action.enumValueIndex, new[] { "행동 없음 · 버스트", "공격", "힐", "카운터" });
             }
             Button("총합 공개 · 양쪽 행동 확정", test.canReveal, test.RevealAndChooseAction);
+            EditorGUILayout.LabelField("행동 미선택과 불가능한 카운터는 전투 처리에서 공격으로 보정됩니다.", EditorStyles.wordWrappedMiniLabel);
 
             Header("4. 선공·후공 실제 처리", new Color(0.8f, 0.55f, 1f));
             EditorGUILayout.LabelField("낮은 총합 선공 · 동점이면 플레이어 선공", EditorStyles.wordWrappedMiniLabel);
             Button("전투 처리 · HP 변경 및 카운터 차감", test.canResolve, test.ResolveCombat);
 
             Header("5. 다음 턴", new Color(0.35f, 0.8f, 0.5f));
-            Button("다음 턴 · HP와 카운터 유지", test.canBeginNextTurn, test.BeginNextTurn);
+            Button("다음 턴 · HP·카운터·콤보 유지", test.canBeginNextTurn, test.BeginNextTurn);
             EditorGUILayout.LabelField("마지막 결과", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(test.report, MessageType.None);
             serializedObject.ApplyModifiedProperties();
@@ -87,6 +108,10 @@ namespace AI
                 dice.isExpanded = EditorGUILayout.Foldout(dice.isExpanded, $"{i + 1}. {name.stringValue}", true);
                 if (!dice.isExpanded) continue;
                 name.stringValue = EditorGUILayout.TextField("이름", name.stringValue);
+                SerializedProperty choose = dice.FindPropertyRelative("canChooseValue");
+                choose.boolValue = EditorGUILayout.Toggle("값 선택형", choose.boolValue);
+                SerializedProperty limit = dice.FindPropertyRelative("perBattleLimit");
+                limit.intValue = EditorGUILayout.IntField("전투당 제한 · 0 무제한", limit.intValue);
                 int size = EditorGUILayout.IntField("눈금 개수", faces.arraySize);
                 if (size != faces.arraySize) faces.arraySize = Mathf.Max(1, size);
                 for (int j = 0; j < faces.arraySize; j++)
@@ -95,6 +120,48 @@ namespace AI
                     face.intValue = EditorGUILayout.IntField($"눈금 {j + 1}", face.intValue);
                 }
             }
+        }
+
+        private void DrawGameDataSettings()
+        {
+            SerializedProperty database = serializedObject.FindProperty("_database");
+            database.objectReferenceValue = EditorGUILayout.ObjectField("게임 데이터", database.objectReferenceValue, typeof(GameDatabase), false);
+            GameDatabase db = database.objectReferenceValue as GameDatabase;
+            SerializedProperty monsterId = serializedObject.FindProperty("_monsterId");
+            if (db != null && db.monsters != null)
+            {
+                List<string> ids = new List<string>();
+                List<string> labels = new List<string> { "몬스터 선택" };
+                int selected = 0;
+                foreach (MonsterData monster in db.monsters.Rows)
+                {
+                    if (monster == null || !monster.enabled) continue;
+                    ids.Add(monster.id);
+                    labels.Add($"{monster.name} [{monster.id}]");
+                    if (monster.id == monsterId.stringValue) selected = ids.Count;
+                }
+                int next = EditorGUILayout.Popup("몬스터 목록", selected, labels.ToArray());
+                if (next > 0 && next != selected) monsterId.stringValue = ids[next - 1];
+            }
+            monsterId.stringValue = EditorGUILayout.TextField("몬스터 ID", monsterId.stringValue);
+            Int("_loop", "현재 루프 · 1부터");
+            SerializedProperty phase = serializedObject.FindProperty("_loopPhase");
+            phase.enumValueIndex = EditorGUILayout.Popup("진행 단계", phase.enumValueIndex, new[] { "시작", "중간 보스 이후", "최종 보스 이후" });
+            Toggle("_applyLoopScaling", "루프 강화 배율 적용");
+            Toggle("_useTestDiceIds", "테스트용 주사위 ID 지정");
+            if (serializedObject.FindProperty("_useTestDiceIds").boolValue)
+            {
+                SerializedProperty list = serializedObject.FindProperty("_testDiceIds");
+                int count = EditorGUILayout.IntField("주사위 ID 개수", list.arraySize);
+                if (count != list.arraySize) list.arraySize = Mathf.Clamp(count, 1, 5);
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    SerializedProperty id = list.GetArrayElementAtIndex(i);
+                    id.stringValue = EditorGUILayout.TextField($"주사위 {i + 1} ID", id.stringValue);
+                }
+                EditorGUILayout.HelpBox("몬스터 HP·공격력은 데이터에서 읽고, 주사위 구성만 지정한 ID로 테스트합니다. 데이터 에셋은 변경하지 않습니다.", MessageType.None);
+            }
+            else EditorGUILayout.HelpBox("몬스터 DiceIds가 있으면 고정 목록, 비어 있으면 EnemyDiceRate로 추첨합니다.", MessageType.None);
         }
 
         private void Int(string name, string label)
