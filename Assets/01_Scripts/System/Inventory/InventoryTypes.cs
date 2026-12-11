@@ -12,21 +12,14 @@ namespace DiceHero.GameSystem.Inventory
         Full,              // 빈칸 없음 → 교체 필요
         LastDice,          // 인벤토리에는 최소 1개의 주사위가 남아야 함
         AtMaxCapacity,
-        NullDefinition,
-        InvalidSaveData
+        NullDefinition     // 없는 주사위 ID
     }
 
-    /// <summary>저장용 데이터(JsonUtility 호환). DiceIds의 -1은 빈칸.</summary>
-    [Serializable]
-    public struct InventorySaveData
-    {
-        public int Capacity;
-        public int[] DiceIds;
-    }
+    // 저장은 RunState가 한다 (RunState.DiceSlots). 별도 InventorySaveData는 두지 않는다.
 
-    /// <summary>저장된 id → 정의 변환. Data 파트(시트/ScriptableObject)가 구현한다. 없으면 null.</summary>
+    /// <summary>주사위 ID → 정의 변환. Data 파트 구현: Data.DiceDefinitions.Lookup. 없으면 null.</summary>
     public interface IDiceDefinitionLookup
     {
-        DiceDefinition Get(int diceId);
+        DiceDefinition Get(string diceId);
     }
 }

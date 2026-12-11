@@ -28,16 +28,19 @@ namespace DiceHero.GameSystem.Dice
         InvalidChoice
     }
 
-    /// <summary>주사위 한 종류의 불변 정의. ScriptableObject(Data 파트)에서 변환해 만든다.</summary>
+    /// <summary>
+    /// 주사위 한 종류의 불변 정의. ScriptableObject(Data 파트)에서 변환해 만든다.
+    /// 얻는 법: Data.DiceDefinitions.Get("DICE_NORMAL")
+    /// </summary>
     public sealed class DiceDefinition
     {
-        public readonly int Id;
+        public readonly string Id;   // Dice 탭의 ID (DICE_NORMAL 등)
         public readonly DiceRollMode Mode;
         public readonly DiceEffect Effect;
         public readonly int MaxUsesPerBattle;   // 0 = 무제한
         private readonly int[] _faces;
 
-        public DiceDefinition(int id, int[] faces, DiceRollMode mode = DiceRollMode.Random,
+        public DiceDefinition(string id, int[] faces, DiceRollMode mode = DiceRollMode.Random,
                               DiceEffect effect = DiceEffect.None, int maxUsesPerBattle = 0)
         {
             if (faces == null || faces.Length == 0)
@@ -56,9 +59,6 @@ namespace DiceHero.GameSystem.Dice
                 if (_faces[i] == value) return i;
             return -1;
         }
-
-        /// <summary>일반 주사위 (1~6).</summary>
-        public static readonly DiceDefinition Normal = new DiceDefinition(0, new[] { 1, 2, 3, 4, 5, 6 });
     }
 
     /// <summary>인벤토리의 한 칸. 같은 종류를 여러 개 가져도 칸마다 독립된 전투별 상태를 가진다.</summary>
@@ -87,12 +87,12 @@ namespace DiceHero.GameSystem.Dice
     public readonly struct DiceFaceResult
     {
         public readonly int SlotIndex;
-        public readonly int DefinitionId;
+        public readonly string DefinitionId;
         public readonly int FaceIndex;
         public readonly int Value;
         public readonly int GoldDelta;
 
-        public DiceFaceResult(int slotIndex, int definitionId, int faceIndex, int value, int goldDelta)
+        public DiceFaceResult(int slotIndex, string definitionId, int faceIndex, int value, int goldDelta)
         { SlotIndex = slotIndex; DefinitionId = definitionId; FaceIndex = faceIndex; Value = value; GoldDelta = goldDelta; }
     }
 
