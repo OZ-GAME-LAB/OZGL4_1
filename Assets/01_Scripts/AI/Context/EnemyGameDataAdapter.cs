@@ -1,44 +1,44 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using Data;
 
 namespace AI
 {
-    // µ¥ÀÌÅÍ Á¶È¸´Â GameData¸¦ ÅëÇØ¼­¸¸ ¼öÇàÇÑ´Ù. µ¥ÀÌÅÍ ¿¡¼ÂÀº º¯°æÇÏÁö ¾Ê´Â´Ù.
+    // ë°ì´í„° ì¡°íšŒëŠ” GameDataë¥¼ í†µí•´ì„œë§Œ ìˆ˜í–‰í•œë‹¤. ë°ì´í„° ì—ì…‹ì€ ë³€ê²½í•˜ì§€ ì•ŠëŠ”ë‹¤.
     public static class EnemyGameDataAdapter
     {
         public static EnemyBattleData Load(string monsterId, int loop, LoopPhase phase, bool applyLoopScaling = false, string[] testDiceIds = null)
         {
-            if (!GameData.IsReady) throw new InvalidOperationException("GameData ÃÊ±âÈ­°¡ ÇÊ¿äÇÕ´Ï´Ù. Å×½ºÆ®ÀÇ Database ¶Ç´Â GameDataLoader¸¦ ¿¬°áÇÏ¼¼¿ä.");
-            if (string.IsNullOrWhiteSpace(monsterId)) throw new ArgumentException("¸ó½ºÅÍ ID¸¦ ÀÔ·ÂÇÏ¼¼¿ä.");
-            if (loop < 1 || !Enum.IsDefined(typeof(LoopPhase), phase)) throw new ArgumentException("·çÇÁ¿Í ÁøÇà ´Ü°è¸¦ È®ÀÎÇÏ¼¼¿ä.");
+            if (!GameData.IsReady) throw new InvalidOperationException("GameData ì´ˆê¸°í™”ê°€ í•„ìš”í•©ë‹ˆë‹¤. í…ŒìŠ¤íŠ¸ì˜ Database ë˜ëŠ” GameDataLoaderë¥¼ ì—°ê²°í•˜ì„¸ìš”.");
+            if (string.IsNullOrWhiteSpace(monsterId)) throw new ArgumentException("ëª¬ìŠ¤í„° IDë¥¼ ì…ë ¥í•˜ì„¸ìš”.");
+            if (loop < 1 || !Enum.IsDefined(typeof(LoopPhase), phase)) throw new ArgumentException("ë£¨í”„ì™€ ì§„í–‰ ë‹¨ê³„ë¥¼ í™•ì¸í•˜ì„¸ìš”.");
 
             MonsterData monster = GameData.GetMonster(monsterId.Trim());
-            if (monster == null) throw new ArgumentException($"¸ó½ºÅÍ¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù : {monsterId}");
-            if (!monster.enabled) throw new ArgumentException($"ºñÈ°¼º ¸ó½ºÅÍÀÔ´Ï´Ù : {monster.id}");
-            if (monster.hp <= 0 || monster.atk < 0) throw new ArgumentException("¸ó½ºÅÍ HP¿Í °ø°İ·ÂÀ» È®ÀÎÇÏ¼¼¿ä.");
+            if (monster == null) throw new ArgumentException($"ëª¬ìŠ¤í„°ë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤ : {monsterId}");
+            if (!monster.enabled) throw new ArgumentException($"ë¹„í™œì„± ëª¬ìŠ¤í„°ì…ë‹ˆë‹¤ : {monster.id}");
+            if (monster.hp <= 0 || monster.atk < 0) throw new ArgumentException("ëª¬ìŠ¤í„° HPì™€ ê³µê²©ë ¥ì„ í™•ì¸í•˜ì„¸ìš”.");
 
             GameConfig config = GameData.Config;
-            if (config.maxRollDice < 1 || config.maxRollDice > 3) throw new ArgumentException("ÇöÀç AI´Â ÇÑ ¹ø¿¡ 1~3°³ ±¼¸®±â¸¦ Áö¿øÇÕ´Ï´Ù. ConfigÀÇ MaxRollDice¸¦ È®ÀÎÇÏ¼¼¿ä.");
-            if (!(config.enemyHealHpRatio >= 0f && config.enemyHealHpRatio <= 1f)) throw new ArgumentException("ConfigÀÇ EnemyHealHpRatio¸¦ È®ÀÎÇÏ¼¼¿ä.");
+            if (config.maxRollDice < 1 || config.maxRollDice > 3) throw new ArgumentException("í˜„ì¬ AIëŠ” í•œ ë²ˆì— 1~3ê°œ êµ´ë¦¬ê¸°ë¥¼ ì§€ì›í•©ë‹ˆë‹¤. Configì˜ MaxRollDiceë¥¼ í™•ì¸í•˜ì„¸ìš”.");
+            if (!(config.enemyHealHpRatio >= 0f && config.enemyHealHpRatio <= 1f)) throw new ArgumentException("Configì˜ EnemyHealHpRatioë¥¼ í™•ì¸í•˜ì„¸ìš”.");
 
             int target = GameData.GetTargetNumber(loop, phase);
-            if (target <= 0) throw new ArgumentException("¸ñÇ¥ ¼ıÀÚ´Â 0º¸´Ù Ä¿¾ß ÇÕ´Ï´Ù.");
+            if (target <= 0) throw new ArgumentException("ëª©í‘œ ìˆ«ìëŠ” 0ë³´ë‹¤ ì»¤ì•¼ í•©ë‹ˆë‹¤.");
             bool afterMidBoss = phase >= LoopPhase.MidBoss;
             List<string> ids = testDiceIds == null ? GameData.GetEnemyDice(monster, afterMidBoss) : new List<string>(testDiceIds);
-            if (ids.Count == 0 || ids.Count > config.maxSlot) throw new ArgumentException("¸ó½ºÅÍ ÁÖ»çÀ§°¡ ºñ¾î ÀÖ°Å³ª ÃÖ´ë ½½·Ô ¼ö¸¦ ÃÊ°úÇß½À´Ï´Ù.");
+            if (ids.Count == 0 || ids.Count > config.maxSlot) throw new ArgumentException("ëª¬ìŠ¤í„° ì£¼ì‚¬ìœ„ê°€ ë¹„ì–´ ìˆê±°ë‚˜ ìµœëŒ€ ìŠ¬ë¡¯ ìˆ˜ë¥¼ ì´ˆê³¼í–ˆìŠµë‹ˆë‹¤.");
 
             EnemyDiceDefinition[] definitions = new EnemyDiceDefinition[ids.Count];
             List<string> diceDescriptions = new List<string>();
             for (int i = 0; i < ids.Count; i++)
             {
-                if (string.IsNullOrWhiteSpace(ids[i])) throw new ArgumentException("ÁÖ»çÀ§ ID°¡ ºñ¾î ÀÖ½À´Ï´Ù.");
+                if (string.IsNullOrWhiteSpace(ids[i])) throw new ArgumentException("ì£¼ì‚¬ìœ„ IDê°€ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤.");
                 ids[i] = ids[i].Trim();
                 DiceData data = GameData.GetDice(ids[i]);
-                if (data == null) throw new ArgumentException($"ÁÖ»çÀ§¸¦ Ã£À» ¼ö ¾ø½À´Ï´Ù : {ids[i]}");
-                if (!data.enabled) throw new ArgumentException($"ºñÈ°¼º ÁÖ»çÀ§ÀÔ´Ï´Ù : {data.id}");
-                if (data.usableBy != UsableBy.Enemy && data.usableBy != UsableBy.Both) throw new ArgumentException($"ÀûÀÌ »ç¿ëÇÒ ¼ö ¾ø´Â ÁÖ»çÀ§ÀÔ´Ï´Ù : {data.id}");
-                if (data.effectType != DiceEffectType.None && data.effectType != DiceEffectType.Choose) throw new NotSupportedException($"¾ÆÁ÷ Áö¿øÇÏÁö ¾Ê´Â Àû ÁÖ»çÀ§ È¿°úÀÔ´Ï´Ù : {data.id} / {data.effectType}");
+                if (data == null) throw new ArgumentException($"ì£¼ì‚¬ìœ„ë¥¼ ì°¾ì„ ìˆ˜ ì—†ìŠµë‹ˆë‹¤ : {ids[i]}");
+                if (!data.enabled) throw new ArgumentException($"ë¹„í™œì„± ì£¼ì‚¬ìœ„ì…ë‹ˆë‹¤ : {data.id}");
+                if (data.usableBy != UsableBy.Enemy && data.usableBy != UsableBy.Both) throw new ArgumentException($"ì ì´ ì‚¬ìš©í•  ìˆ˜ ì—†ëŠ” ì£¼ì‚¬ìœ„ì…ë‹ˆë‹¤ : {data.id}");
+                if (data.effectType != DiceEffectType.None && data.effectType != DiceEffectType.Choose) throw new NotSupportedException($"ì•„ì§ ì§€ì›í•˜ì§€ ì•ŠëŠ” ì  ì£¼ì‚¬ìœ„ íš¨ê³¼ì…ë‹ˆë‹¤ : {data.id} / {data.effectType}");
 
                 int duplicates = 0, occurrence = 0;
                 for (int j = 0; j < ids.Count; j++)
@@ -51,25 +51,25 @@ namespace AI
                 }
                 string displayName = duplicates > 1 ? $"{data.name} {(char)('A' + occurrence)}" : data.name;
                 definitions[i] = new EnemyDiceDefinition(data.id, displayName, data.faces, data.effectType == DiceEffectType.Choose, data.perBattleLimit);
-                diceDescriptions.Add($"{displayName} [{data.id}] ¡¤ ´«±İ {string.Join(", ", data.faces)} ¡¤ {(data.effectType == DiceEffectType.Choose ? "°ª ¼±ÅÃÇü" : "¹«ÀÛÀ§")} ¡¤ ÀüÅõ´ç Á¦ÇÑ {(data.perBattleLimit == 0 ? "¾øÀ½" : data.perBattleLimit.ToString())}");
+                diceDescriptions.Add($"{displayName} [{data.id}] Â· ëˆˆê¸ˆ {string.Join(", ", data.faces)} Â· {(data.effectType == DiceEffectType.Choose ? "ê°’ ì„ íƒí˜•" : "ë¬´ì‘ìœ„")} Â· ì „íˆ¬ë‹¹ ì œí•œ {(data.perBattleLimit == 0 ? "ì—†ìŒ" : data.perBattleLimit.ToString())}");
             }
 
             float hpMul = 1f, atkMul = 1f;
             if (applyLoopScaling) (hpMul, atkMul) = GameData.GetLoopScaling(loop);
             int hp = ScaleStat(monster.hp, hpMul, true);
             int attack = ScaleStat(monster.atk, atkMul, false);
-            string source = testDiceIds != null ? "Å×½ºÆ®¿ë ID ÁöÁ¤" : monster.diceIds != null && monster.diceIds.Length > 0 ? "¸ó½ºÅÍ °íÁ¤ ¸ñ·Ï" : "EnemyDiceRate ÀüÅõ ½ÃÀÛ ÃßÃ·";
-            string phaseName = phase == LoopPhase.Start ? "½ÃÀÛ" : phase == LoopPhase.MidBoss ? "Áß°£ º¸½º ÀÌÈÄ" : "ÃÖÁ¾ º¸½º ÀÌÈÄ";
-            string summary = $"{monster.name} [{monster.id}] ¡¤ HP {hp} ¡¤ °ø°İ·Â {attack}\n·çÇÁ {loop} / {phaseName} ¡¤ ¸ñÇ¥ {target} ¡¤ ÇÑ ¹ø¿¡ ÃÖ´ë {config.maxRollDice}°³ ¡¤ Èú ±âÁØ {config.enemyHealHpRatio:P0}\nÁÖ»çÀ§ ±¸¼º : {source}\n{string.Join("\n", diceDescriptions)}";
-            if (monster.tier == MonsterTier.Boss) summary += "\nº¸½º °íÀ¯ µğ¹öÇÁ´Â ¾ÆÁ÷ ÀÚµ¿ Àû¿ëÇÏÁö ¾Ê½À´Ï´Ù.";
+            string source = testDiceIds != null ? "í…ŒìŠ¤íŠ¸ìš© ID ì§€ì •" : monster.diceIds != null && monster.diceIds.Length > 0 ? "ëª¬ìŠ¤í„° ê³ ì • ëª©ë¡" : "EnemyDiceRate ì „íˆ¬ ì‹œì‘ ì¶”ì²¨";
+            string phaseName = phase == LoopPhase.Start ? "ì‹œì‘" : phase == LoopPhase.MidBoss ? "ì¤‘ê°„ ë³´ìŠ¤ ì´í›„" : "ìµœì¢… ë³´ìŠ¤ ì´í›„";
+            string summary = $"{monster.name} [{monster.id}] Â· HP {hp} Â· ê³µê²©ë ¥ {attack}\në£¨í”„ {loop} / {phaseName} Â· ëª©í‘œ {target} Â· í•œ ë²ˆì— ìµœëŒ€ {config.maxRollDice}ê°œ Â· êµ´ë¦¬ê¸° ì €ì²´ë ¥ ê¸°ì¤€ {config.enemyHealHpRatio:P0}\nì£¼ì‚¬ìœ„ êµ¬ì„± : {source}\n{string.Join("\n", diceDescriptions)}";
+            if (monster.tier == MonsterTier.Boss) summary += "\në³´ìŠ¤ ê³ ìœ  ë””ë²„í”„ëŠ” ì•„ì§ ìë™ ì ìš©í•˜ì§€ ì•ŠìŠµë‹ˆë‹¤.";
             return new EnemyBattleData(monster.id, monster.name, hp, attack, target, config.maxRollDice, config.enemyHealHpRatio, definitions, summary);
         }
 
         private static int ScaleStat(int value, float multiplier, bool hp)
         {
-            if (!(multiplier > 0f) || float.IsInfinity(multiplier)) throw new ArgumentException("·çÇÁ °­È­ ¹èÀ²ÀÌ ¿Ã¹Ù¸£Áö ¾Ê½À´Ï´Ù.");
+            if (!(multiplier > 0f) || float.IsInfinity(multiplier)) throw new ArgumentException("ë£¨í”„ ê°•í™” ë°°ìœ¨ì´ ì˜¬ë°”ë¥´ì§€ ì•ŠìŠµë‹ˆë‹¤.");
             double scaled = Math.Round(value * (double)multiplier, MidpointRounding.AwayFromZero);
-            if (scaled > int.MaxValue) throw new OverflowException("°­È­µÈ ½ºÅÈÀÌ int ¹üÀ§¸¦ ÃÊ°úÇß½À´Ï´Ù.");
+            if (scaled > int.MaxValue) throw new OverflowException("ê°•í™”ëœ ìŠ¤íƒ¯ì´ int ë²”ìœ„ë¥¼ ì´ˆê³¼í–ˆìŠµë‹ˆë‹¤.");
             return Math.Max(hp ? 1 : 0, (int)scaled);
         }
     }

@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using UnityEngine;
 using Core;
 using Data;
@@ -10,7 +10,7 @@ namespace AI
         [Serializable]
         private class TestDice
         {
-            public string name = "ÀÏ¹İ ÁÖ»çÀ§";
+            public string name = "ì¼ë°˜ ì£¼ì‚¬ìœ„";
             public int[] faces = { 1, 2, 3, 4, 5, 6 };
             public bool canChooseValue;
             public int perBattleLimit;
@@ -27,7 +27,7 @@ namespace AI
         [SerializeField] private int _targetNumber = 11;
         [SerializeField] private int _initialSum = 0;
         [SerializeField] private int _initialComboCount = 0;
-        [SerializeField] private TestDice[] _diceList = { new TestDice { name = "ÀÏ¹İ ÁÖ»çÀ§ A" }, new TestDice { name = "ÀÏ¹İ ÁÖ»çÀ§ B" } };
+        [SerializeField] private TestDice[] _diceList = { new TestDice { name = "ì¼ë°˜ ì£¼ì‚¬ìœ„ A" }, new TestDice { name = "ì¼ë°˜ ì£¼ì‚¬ìœ„ B" } };
         [SerializeField] private int _enemyHp = 100;
         [SerializeField] private int _enemyMaxHp = 100;
         [SerializeField] private int _enemyAttackPower = 0;
@@ -44,7 +44,12 @@ namespace AI
         [SerializeField] private DiceRiskProfile _riskProfile = DiceRiskProfile.Balanced;
         [SerializeField] private bool _aggressiveWhenLowHp = true;
         [SerializeField, Range(0f, 1f)] private float _healHpRatio = 0.3f;
-        [SerializeField, Range(0f, 1f)] private float _counterSumRatio = 0.8f;
+        [SerializeField, Range(0f, 1f)] private float _actionVariety = 0.7f;
+        [SerializeField] private float _actionRepeatPenalty = 8f;
+        [SerializeField] private float _counterUseCost = 10f;
+        [SerializeField, Range(0f, 1f)] private float _counterChanceCap = 0.4f;
+        [SerializeField] private bool _useFixedActionSeed;
+        [SerializeField] private int _actionSeed = 1737;
         [SerializeField] private bool _useFixedFaceIndex;
         [SerializeField] private int _fixedFaceIndex;
 
@@ -55,14 +60,19 @@ namespace AI
         private EnemyActionType _confirmedPlayerAction;
         private bool _resolved;
         private int _comboCount;
+        // í–‰ë™ íì˜ í—ˆìš© ì¡°ê±´ì´ ì•„ë‹ˆë¼, êµ´ë¦¬ê¸° ì €ì²´ë ¥ ì„±í–¥ ì „í™˜ì—ë§Œ ì‚¬ìš©í•œë‹¤.
         private float _battleHealHpRatio;
-        private string _dataSummary = "ÃÊ±âÈ­ Àü";
+        private System.Random _actionRandom;
+        private EnemyActionType _lastEnemyAction = EnemyActionType.None;
+        private int _consecutiveEnemyActions;
+        private string _dataSummary = "ì´ˆê¸°í™” ì „";
         private BattleOutcome _outcome;
-        private string _report = "ÀüÅõ ÃÊ±âÈ­ ÈÄ Å×½ºÆ®¸¦ ½ÃÀÛÇÏ¼¼¿ä.";
+        private string _report = "ì „íˆ¬ ì´ˆê¸°í™” í›„ í…ŒìŠ¤íŠ¸ë¥¼ ì‹œì‘í•˜ì„¸ìš”.";
 
         public bool isInitialized => _turn != null;
         public bool useGameData => _useGameData;
         public string dataSummary => _dataSummary;
+        public string actionHistoryText => _lastEnemyAction == EnemyActionType.None ? "ì—†ìŒ" : $"{ActionName(_lastEnemyAction)} {_consecutiveEnemyActions}íšŒ ì—°ì†";
         public bool canRoll => isInitialized && _turn.phase == EnemyAITurnPhase.Rolling && _outcome == BattleOutcome.Ongoing;
         public bool canReveal => isInitialized && _turn.phase == EnemyAITurnPhase.WaitingForReveal;
         public bool canResolve => isInitialized && _turn.phase == EnemyAITurnPhase.ActionChosen && !_resolved;
@@ -73,16 +83,16 @@ namespace AI
         public int comboCount => _comboCount;
         public int usedCount => isInitialized ? _turn.usedCount : 0;
         public int remainingCount => isInitialized ? _turn.remainingCount : 0;
-        public string hpText => isInitialized ? $"ÇÃ·¹ÀÌ¾î {_player.hp}/{_player.maxHp} ¡¤ Àû {_enemy.hp}/{_enemy.maxHp}" : "ÃÊ±âÈ­ Àü";
-        public string counterText => isInitialized ? $"ÇÃ·¹ÀÌ¾î {_player.counterCount}È¸ ¡¤ Àû {_enemy.counterCount}È¸" : "ÃÊ±âÈ­ Àü";
+        public string hpText => isInitialized ? $"í”Œë ˆì´ì–´ {_player.hp}/{_player.maxHp} Â· ì  {_enemy.hp}/{_enemy.maxHp}" : "ì´ˆê¸°í™” ì „";
+        public string counterText => isInitialized ? $"í”Œë ˆì´ì–´ {_player.counterCount}íšŒ Â· ì  {_enemy.counterCount}íšŒ" : "ì´ˆê¸°í™” ì „";
         public string report => _report;
-        public string phaseText => !isInitialized ? "ÃÊ±âÈ­ Àü" : _resolved ? BattleTurnResolver.GetOutcomeText(_outcome) : canRoll ? "±¼¸®±â¡¤½ºÅ¾" : canReveal ? "°ø°³ ´ë±â" : "Çàµ¿ È®Á¤ ¡¤ ÀüÅõ Ã³¸® ´ë±â";
+        public string phaseText => !isInitialized ? "ì´ˆê¸°í™” ì „" : _resolved ? BattleTurnResolver.GetOutcomeText(_outcome) : canRoll ? "êµ´ë¦¬ê¸°Â·ìŠ¤íƒ‘" : canReveal ? "ê³µê°œ ëŒ€ê¸°" : "í–‰ë™ í™•ì • Â· ì „íˆ¬ ì²˜ë¦¬ ëŒ€ê¸°";
 
         public void InitializeTest()
         {
             Run(() =>
             {
-                if (_initialComboCount < 0) throw new ArgumentException("½ÃÀÛ ÄŞº¸´Â 0 ÀÌ»óÀÌ¾î¾ß ÇÕ´Ï´Ù.");
+                if (_initialComboCount < 0) throw new ArgumentException("ì‹œì‘ ì½¤ë³´ëŠ” 0 ì´ìƒì´ì–´ì•¼ í•©ë‹ˆë‹¤.");
                 EnemyDiceDefinition[] definitions;
                 int target = _targetNumber, enemyHp = _enemyHp, enemyAttack = _enemyAttackPower, maxRollCount = 3;
                 int enemyMaxHp = _enemyMaxHp;
@@ -103,16 +113,16 @@ namespace AI
                 }
                 else
                 {
-                    if (_diceList == null || _diceList.Length == 0 || _diceList.Length > 5) throw new ArgumentException("¼öµ¿ ÁÖ»çÀ§´Â 1~5°³·Î ¼³Á¤ÇÏ¼¼¿ä.");
-                    if (!(healRatio >= 0f && healRatio <= 1f)) throw new ArgumentException("Èú ±âÁØÀº 0ºÎÅÍ 1 »çÀÌ¿©¾ß ÇÕ´Ï´Ù.");
+                    if (_diceList == null || _diceList.Length == 0 || _diceList.Length > 5) throw new ArgumentException("ìˆ˜ë™ ì£¼ì‚¬ìœ„ëŠ” 1~5ê°œë¡œ ì„¤ì •í•˜ì„¸ìš”.");
+                    if (!(healRatio >= 0f && healRatio <= 1f)) throw new ArgumentException("í ê¸°ì¤€ì€ 0ë¶€í„° 1 ì‚¬ì´ì—¬ì•¼ í•©ë‹ˆë‹¤.");
                     definitions = new EnemyDiceDefinition[_diceList.Length];
                     for (int i = 0; i < definitions.Length; i++)
                     {
                         TestDice dice = _diceList[i];
-                        if (dice == null) throw new ArgumentException("¼öµ¿ ÁÖ»çÀ§°¡ ºñ¾î ÀÖ½À´Ï´Ù.");
+                        if (dice == null) throw new ArgumentException("ìˆ˜ë™ ì£¼ì‚¬ìœ„ê°€ ë¹„ì–´ ìˆìŠµë‹ˆë‹¤.");
                         definitions[i] = new EnemyDiceDefinition($"MANUAL_{i}", dice.name, dice.faces, dice.canChooseValue, dice.perBattleLimit);
                     }
-                    summary = $"¼öµ¿ ÀÔ·Â ¸ğµå ¡¤ Àû HP {enemyHp}/{enemyMaxHp} ¡¤ °ø°İ·Â {enemyAttack} ¡¤ ¸ñÇ¥ {target}";
+                    summary = $"ìˆ˜ë™ ì…ë ¥ ëª¨ë“œ Â· ì  HP {enemyHp}/{enemyMaxHp} Â· ê³µê²©ë ¥ {enemyAttack} Â· ëª©í‘œ {target}";
                 }
                 string[] names = new string[definitions.Length];
                 for (int i = 0; i < definitions.Length; i++) names[i] = definitions[i].name;
@@ -121,7 +131,7 @@ namespace AI
                 BattleTurnResolver.ValidateFighter(player);
                 BattleTurnResolver.ValidateFighter(enemy);
                 if (player.hp <= 0 || player.hp > player.maxHp || enemy.hp <= 0 || enemy.hp > enemy.maxHp || player.attackPower < 0 || enemy.attackPower < 0)
-                    throw new ArgumentException("½ÃÀÛ HP´Â 1ºÎÅÍ ÃÖ´ë HP »çÀÌ, °ø°İ·ÂÀº 0 ÀÌ»óÀÌ¾î¾ß ÇÕ´Ï´Ù.");
+                    throw new ArgumentException("ì‹œì‘ HPëŠ” 1ë¶€í„° ìµœëŒ€ HP ì‚¬ì´, ê³µê²©ë ¥ì€ 0 ì´ìƒì´ì–´ì•¼ í•©ë‹ˆë‹¤.");
                 EnemyAITurn turn = new EnemyAITurn(definitions, _initialSum, target, _riskProfile, maxRollCount);
                 _turn = turn;
                 _diceNames = names;
@@ -130,11 +140,14 @@ namespace AI
                 _resolved = false;
                 _comboCount = _initialComboCount;
                 _battleHealHpRatio = healRatio;
+                _actionRandom = new System.Random(_useFixedActionSeed ? _actionSeed : Guid.NewGuid().GetHashCode());
+                _lastEnemyAction = EnemyActionType.None;
+                _consecutiveEnemyActions = 0;
                 _dataSummary = summary;
                 _outcome = BattleOutcome.Ongoing;
                 _playerStopped = false;
-                SetReport("ÀüÅõ ½ÃÀÛ", "#67D5FF", "»õ ÀüÅõ ÃÊ±âÈ­ ¡¤ HP¿Í Ä«¿îÅÍ¸¦ ½ÃÀÛ ¼³Á¤°ªÀ¸·Î º¹±¸Çß½À´Ï´Ù.");
-                foreach (string line in summary.Split('\n')) Log("µ¥ÀÌÅÍ", "#67D5FF", line);
+                SetReport("ì „íˆ¬ ì‹œì‘", "#67D5FF", "ìƒˆ ì „íˆ¬ ì´ˆê¸°í™” Â· HPì™€ ì¹´ìš´í„°ë¥¼ ì‹œì‘ ì„¤ì •ê°’ìœ¼ë¡œ ë³µêµ¬í–ˆìŠµë‹ˆë‹¤.");
+                foreach (string line in summary.Split('\n')) Log("ë°ì´í„°", "#67D5FF", line);
             });
         }
 
@@ -144,7 +157,7 @@ namespace AI
             {
                 PrepareRoll();
                 RollStopDecisionResult result = _turn.EvaluateRoll();
-                SetReport("ÆÇ´Ü", "#FFD166", DecisionText(result) + "\nÆò°¡¸¸ ¼öÇàÇß½À´Ï´Ù.");
+                SetReport("íŒë‹¨", "#FFD166", DecisionText(result) + "\ní‰ê°€ë§Œ ìˆ˜í–‰í–ˆìŠµë‹ˆë‹¤.");
             });
         }
 
@@ -157,14 +170,14 @@ namespace AI
                 int[] values = _turn.lastRolledValues;
                 int[] indices = _turn.lastRolledIndices;
                 string text = DecisionText(result);
-                for (int i = 0; i < values.Length; i++) text += $"\n{_diceNames[indices[i]]} ¡¤ ³ª¿Â ´«±İ {values[i]}";
-                text += $"\n¿øº» ÇÕ°è : {_turn.rawTotal} ¡¤ ÆÇÁ¤ ÃÑÇÕ : {_turn.currentSum} ¡¤ {phaseText}";
+                for (int i = 0; i < values.Length; i++) text += $"\n{_diceNames[indices[i]]} Â· ë‚˜ì˜¨ ëˆˆê¸ˆ {values[i]}";
+                text += $"\nì›ë³¸ í•©ê³„ : {_turn.rawTotal} Â· íŒì • ì´í•© : {_turn.currentSum} Â· {phaseText}";
                 if (canReveal) text += $"\n{_turn.stopReason}";
                 _report = text;
-                Log("ÆÇ´Ü", "#FFD166", DecisionText(result).Replace("\n", " | "));
-                for (int i = 0; i < values.Length; i++) Log("±¼¸®±â", "#DCE3ED", $"{_diceNames[indices[i]]} ¡¤ ³ª¿Â ´«±İ {values[i]}");
-                Log("ÃÑÇÕ", "#67D5FF", $"¿øº» ÇÕ°è {_turn.rawTotal} ¡¤ ÆÇÁ¤ ÃÑÇÕ {_turn.currentSum}");
-                if (canReveal) Log("½ºÅ¾", "#FFD166", _turn.stopReason);
+                Log("íŒë‹¨", "#FFD166", DecisionText(result).Replace("\n", " | "));
+                for (int i = 0; i < values.Length; i++) Log("êµ´ë¦¬ê¸°", "#DCE3ED", $"{_diceNames[indices[i]]} Â· ë‚˜ì˜¨ ëˆˆê¸ˆ {values[i]}");
+                Log("ì´í•©", "#67D5FF", $"ì›ë³¸ í•©ê³„ {_turn.rawTotal} Â· íŒì • ì´í•© {_turn.currentSum}");
+                if (canReveal) Log("ìŠ¤íƒ‘", "#FFD166", _turn.stopReason);
             });
         }
 
@@ -172,15 +185,26 @@ namespace AI
         {
             Run(() =>
             {
-                if (!canReveal || !_playerStopped)
-                    throw new InvalidOperationException("Àû°ú ÇÃ·¹ÀÌ¾î°¡ ¸ğµÎ ½ºÅ¾ÇØ¾ß ÇÕ´Ï´Ù.");
-                if (!Enum.IsDefined(typeof(EnemyActionType), _playerAction)) throw new ArgumentException("Çàµ¿ ¼³Á¤À» È®ÀÎÇÏ¼¼¿ä.");
-                int usableCounters = _enemy.counterBanned ? 0 : _enemy.counterCount;
-                EnemyActionDecisionResult result = _turn.RevealAndChooseAction(true, _enemy.hp, _enemy.maxHp, _playerSum, usableCounters, _battleHealHpRatio, _counterSumRatio);
-                _player = _player.Copy(sum: _playerSum);
-                _enemy = _enemy.Copy(sum: _turn.rawTotal);
+                if (!Enum.IsDefined(typeof(EnemyActionType), _playerAction)) throw new ArgumentException("í–‰ë™ ì„¤ì •ì„ í™•ì¸í•˜ì„¸ìš”.");
+                EnemyActionContext context = CreateActionContext();
+                EnemyActionDecisionResult result = _turn.RevealAndChooseAction(context, _actionRandom.NextDouble(), ActionSettings());
+                _player = context.player;
+                _enemy = context.enemy;
                 _confirmedPlayerAction = _playerAction;
-                SetReport("°ø°³¡¤Çàµ¿", "#C792EA", $"ÆÇÁ¤ ÃÑÇÕ ÇÃ·¹ÀÌ¾î {BattleTurnResolver.ClampTotal(_player.sum)} / Àû {_turn.currentSum}\nÀû ¼±ÅÃ : {ActionName(result.action)} ¡¤ {result.reason}\nÄ«¿îÅÍ È½¼ö´Â ÀüÅõ Ã³¸®¿¡¼­¸¸ Â÷°¨ÇÕ´Ï´Ù. ºÒ°¡´ÉÇÑ Ä«¿îÅÍ´Â °ø°İÀ¸·Î º¸Á¤ÇÕ´Ï´Ù.");
+                _report = $"ì  ì„ íƒ : {ActionName(result.action)}\n{result.reason}\n{AnalysisText(result.analysis)}";
+                Log("ê³µê°œ", "#C792EA", $"ì´í•© í”Œë ˆì´ì–´ {context.playerSum} / ì  {context.enemySum}");
+                LogAnalysis(result.analysis);
+                Log("í–‰ë™ í™•ì •", "#80CBC4", $"{ActionName(result.action)} Â· {result.reason}");
+            });
+        }
+
+        public void EvaluateAction()
+        {
+            Run(() =>
+            {
+                EnemyActionAnalysis analysis = EnemyActionDecision.Analyze(CreateActionContext(), ActionSettings());
+                _report = AnalysisText(analysis) + "\ní‰ê°€ë§Œ ìˆ˜í–‰ Â· ì„ íƒ í™•ì •Â·ë‚œìˆ˜ ì†Œë¹„Â·ì´ë ¥ ë³€ê²½ ì—†ìŒ";
+                LogAnalysis(analysis);
             });
         }
 
@@ -188,15 +212,26 @@ namespace AI
         {
             Run(() =>
             {
-                if (!canResolve) throw new InvalidOperationException("Çàµ¿À» È®Á¤ÇØ¾ß ÇÏ¸ç, °°Àº ÅÏÀ» Áßº¹ Ã³¸®ÇÒ ¼ö ¾ø½À´Ï´Ù.");
+                if (!canResolve) throw new InvalidOperationException("í–‰ë™ì„ í™•ì •í•´ì•¼ í•˜ë©°, ê°™ì€ í„´ì„ ì¤‘ë³µ ì²˜ë¦¬í•  ìˆ˜ ì—†ìŠµë‹ˆë‹¤.");
                 BattleTurnResult result = BattleTurnResolver.Resolve(_player, _confirmedPlayerAction, _enemy, _turn.actionResult.action, _turn.targetNumber, _comboCount);
                 _player = result.player;
                 _enemy = result.enemy;
                 _outcome = result.outcome;
                 _resolved = true;
                 _comboCount = result.comboCountAfter;
+                EnemyActionType executed = result.enemyResult.acted || result.enemyResult.counterTriggered ? result.enemyResult.action : EnemyActionType.None;
+                if (executed == EnemyActionType.None)
+                {
+                    _lastEnemyAction = EnemyActionType.None;
+                    _consecutiveEnemyActions = 0;
+                }
+                else
+                {
+                    _consecutiveEnemyActions = executed == _lastEnemyAction ? _consecutiveEnemyActions + 1 : 1;
+                    _lastEnemyAction = executed;
+                }
                 _report = string.Join("\n", result.logs);
-                foreach (string entry in result.logs) Log("ÀüÅõ Ã³¸®", "#80CBC4", entry);
+                foreach (string entry in result.logs) Log("ì „íˆ¬ ì²˜ë¦¬", "#80CBC4", entry);
             });
         }
 
@@ -204,27 +239,55 @@ namespace AI
         {
             Run(() =>
             {
-                if (!canBeginNextTurn) throw new InvalidOperationException("ÅÏ Ã³¸®°¡ ³¡³ª°í ¾çÂÊÀÌ »ıÁ¸ÇßÀ» ¶§¸¸ ´ÙÀ½ ÅÏÀ» ½ÃÀÛÇÒ ¼ö ÀÖ½À´Ï´Ù.");
+                if (!canBeginNextTurn) throw new InvalidOperationException("í„´ ì²˜ë¦¬ê°€ ëë‚˜ê³  ì–‘ìª½ì´ ìƒì¡´í–ˆì„ ë•Œë§Œ ë‹¤ìŒ í„´ì„ ì‹œì‘í•  ìˆ˜ ìˆìŠµë‹ˆë‹¤.");
                 _turn.BeginNextTurn();
                 _player = _player.Copy(sum: 0);
                 _enemy = _enemy.Copy(sum: 0);
                 _playerStopped = false;
                 _resolved = false;
-                SetReport("´ÙÀ½ ÅÏ", "#67D5FF", "ÁÖ»çÀ§¿Í ÃÑÇÕ ÃÊ±âÈ­ ¡¤ HP¡¤Ä«¿îÅÍ¡¤ÄŞº¸ À¯Áö");
+                SetReport("ë‹¤ìŒ í„´", "#67D5FF", "ì£¼ì‚¬ìœ„ì™€ ì´í•© ì´ˆê¸°í™” Â· HPÂ·ì¹´ìš´í„°Â·ì½¤ë³´ ìœ ì§€");
             });
         }
 
         private void PrepareRoll()
         {
-            if (!canRoll) throw new InvalidOperationException("±¼¸®±â ´Ü°è¿¡¼­ ½ÇÇàÇÏ¼¼¿ä.");
+            if (!canRoll) throw new InvalidOperationException("êµ´ë¦¬ê¸° ë‹¨ê³„ì—ì„œ ì‹¤í–‰í•˜ì„¸ìš”.");
             bool lowHp = (float)_enemy.hp / _enemy.maxHp <= _battleHealHpRatio;
             _turn.SetRiskProfile(_aggressiveWhenLowHp && lowHp ? DiceRiskProfile.Aggressive : _riskProfile);
         }
 
+        private EnemyActionContext CreateActionContext()
+        {
+            if (!canReveal || !_playerStopped) throw new InvalidOperationException("ì–‘ìª½ì´ ëª¨ë‘ ìŠ¤íƒ‘í•œ ë’¤ í–‰ë™ì„ í‰ê°€í•˜ì„¸ìš”.");
+            // _playerActionì€ ì „ë‹¬í•˜ì§€ ì•ŠëŠ”ë‹¤. ê³µê°œëœ ìˆ˜ì¹˜ì™€ ì§€ë‚œ ì  í–‰ë™ë§Œ ì „ë‹¬í•œë‹¤.
+            return new EnemyActionContext(_enemy.Copy(sum: _turn.rawTotal), _player.Copy(sum: _playerSum), _turn.targetNumber, _comboCount, true, _lastEnemyAction, _consecutiveEnemyActions);
+        }
+
+        private EnemyActionSettings ActionSettings()
+        {
+            return new EnemyActionSettings(_actionVariety, _actionRepeatPenalty, _counterUseCost, _counterChanceCap);
+        }
+
+        private string AnalysisText(EnemyActionAnalysis analysis)
+        {
+            if (analysis == null) return "í‰ê°€ ì •ë³´ ì—†ìŒ";
+            string text = $"ê³µê°œ ì •ë³´ë¡œ ì¶”ì •í•œ ìƒëŒ€ í–‰ë™: ê³µê²© {analysis.playerAttackEstimate:P0} / í {analysis.playerHealEstimate:P0} / ì¹´ìš´í„° {analysis.playerCounterEstimate:P0}";
+            foreach (EnemyActionOption option in analysis.options) text += $"\n{ActionName(option.action)} Â· ì˜ˆìƒ ì ìˆ˜ {option.score:F2} Â· ì„ íƒ í™•ë¥  {option.probability:P1}";
+            return text + $"\n{analysis.reason}";
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void LogAnalysis(EnemyActionAnalysis analysis)
+        {
+            Log("ìƒëŒ€ ì¶”ì •", "#C792EA", $"ê³µê²© {analysis.playerAttackEstimate:P0} / í {analysis.playerHealEstimate:P0} / ì¹´ìš´í„° {analysis.playerCounterEstimate:P0} Â· ì‹¤ì œ ì„ íƒ ë¯¸ì°¸ì¡°");
+            foreach (EnemyActionOption option in analysis.options) Log("í–‰ë™ í›„ë³´", "#FFD166", $"{ActionName(option.action)} Â· ì˜ˆìƒ ì ìˆ˜ {option.score:F2} Â· ì„ íƒ í™•ë¥  {option.probability:P1}");
+        }
+
         private string DecisionText(RollStopDecisionResult result)
         {
-            string rollScore = result.diceDecision.selectedIndices == null ? "ÈÄº¸ ¾øÀ½" : result.diceDecision.score.ToString("F2");
-            return $"¼ºÇâ : {_turn.riskName}\n½ºÅ¾ {result.stopScore:F2} / ±¼¸®±â {rollScore}\nÆÇ´Ü : {(result.shouldRoll ? "±¼¸®±â" : "½ºÅ¾")} ¡¤ {result.reason}";
+            string rollScore = result.diceDecision.selectedIndices == null ? "í›„ë³´ ì—†ìŒ" : result.diceDecision.score.ToString("F2");
+            return $"ì„±í–¥ : {_turn.riskName}\nìŠ¤íƒ‘ {result.stopScore:F2} / êµ´ë¦¬ê¸° {rollScore}\níŒë‹¨ : {(result.shouldRoll ? "êµ´ë¦¬ê¸°" : "ìŠ¤íƒ‘")} Â· {result.reason}";
         }
 
         private void SetReport(string stage, string color, string text)
@@ -237,7 +300,7 @@ namespace AI
         [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
         private void Log(string stage, string color, string text)
         {
-            Utils.Log($"<color={color}>[{stage}][{turnNumber}ÅÏ] {text}</color>");
+            Utils.Log($"<color={color}>[{stage}][{turnNumber}í„´] {text}</color>");
         }
 
         private void Run(Action action)
@@ -246,7 +309,7 @@ namespace AI
             catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException || exception is OverflowException || exception is NotSupportedException)
             {
                 _report = exception.Message;
-                Utils.LogWarning($"<color=#FFB454>[È®ÀÎ] {exception.Message}</color>");
+                Utils.LogWarning($"<color=#FFB454>[í™•ì¸] {exception.Message}</color>");
             }
         }
 
@@ -254,10 +317,10 @@ namespace AI
         {
             switch (action)
             {
-                case EnemyActionType.Attack: return "°ø°İ";
-                case EnemyActionType.Heal: return "Èú";
-                case EnemyActionType.Counter: return "Ä«¿îÅÍ";
-                default: return "Çàµ¿ ¾øÀ½";
+                case EnemyActionType.Attack: return "ê³µê²©";
+                case EnemyActionType.Heal: return "í";
+                case EnemyActionType.Counter: return "ì¹´ìš´í„°";
+                default: return "í–‰ë™ ì—†ìŒ";
             }
         }
     }

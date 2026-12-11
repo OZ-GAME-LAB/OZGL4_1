@@ -220,32 +220,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11c659ed9f1327141a7f9d5d49994e63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AI.EnemyAIIntegrationTest
+  _useGameData: 1
+  _database: {fileID: 11400000, guid: 4427b2f77230c1e45b40e40068f8093a, type: 2}
+  _monsterId: MON_SLIME
+  _loop: 1
+  _loopPhase: 0
+  _applyLoopScaling: 0
+  _useTestDiceIds: 0
+  _testDiceIds:
+  - DICE_NORMAL
+  - DICE_NORMAL
   _targetNumber: 11
   _initialSum: 0
+  _initialComboCount: 0
   _diceList:
   - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 A"
     faces: 010000000200000003000000040000000500000006000000
+    canChooseValue: 0
+    perBattleLimit: 0
   - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 B"
     faces: 010000000200000003000000040000000500000006000000
+    canChooseValue: 0
+    perBattleLimit: 0
   - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 C"
     faces: 010000000200000003000000040000000500000006000000
+    canChooseValue: 0
+    perBattleLimit: 0
   _enemyHp: 100
   _enemyMaxHp: 100
   _enemyAttackPower: 0
   _remainingCounterCount: 1
+  _enemyCounterBanned: 0
   _playerHp: 100
   _playerMaxHp: 100
   _playerAttackPower: 0
   _playerCounterCount: 1
-  _playerStopped: 1
-  _playerSum: 11
+  _playerCounterBanned: 0
+  _playerStopped: 0
+  _playerSum: 9
   _playerAction: 1
-  _riskProfile: 1
+  _riskProfile: 2
   _aggressiveWhenLowHp: 1
   _healHpRatio: 0.3
-  _counterSumRatio: 0.8
-  _playerBlackjackMultiplier: 2
-  _enemyBlackjackMultiplier: 2
+  _actionVariety: 0.7
+  _actionRepeatPenalty: 8
+  _counterUseCost: 10
+  _counterChanceCap: 0.4
+  _useFixedActionSeed: 0
+  _actionSeed: 1737
   _useFixedFaceIndex: 0
   _fixedFaceIndex: 0
 --- !u!1660057539 &9223372036854775807
