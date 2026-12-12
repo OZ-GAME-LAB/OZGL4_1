@@ -372,7 +372,7 @@ namespace DiceHero.GameSystem.Battle
             int count = 0;
             for (int i = 0; i < e.Slots.Length && i < e.SlotCount; i++) if (e.Slots[i] != null) count++;
 
-            var ids = new int[count];   // 전투당 1회 할당, 이벤트와 공유
+            var ids = new string[count];  // 전투당 1회 할당, 이벤트와 공유
             int n = 0;
             for (int i = 0; i < e.Slots.Length && i < e.SlotCount; i++)
                 if (e.Slots[i] != null) ids[n++] = e.Slots[i].Definition.Id;

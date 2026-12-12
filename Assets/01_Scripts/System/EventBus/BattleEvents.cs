@@ -19,8 +19,8 @@ namespace DiceHero.GameSystem.Events
     {
         public readonly int EnemyId;
         public readonly int Count;
-        public readonly int[] DiceIds;
-        public EnemyDiceInfoEvent(int enemyId, int count, int[] diceIds) { EnemyId = enemyId; Count = count; DiceIds = diceIds; }
+        public readonly string[] DiceIds;   // 슬롯 순서의 주사위 ID (예: "DICE_NORMAL"), 수정 금지
+        public EnemyDiceInfoEvent(int enemyId, int count, string[] diceIds) { EnemyId = enemyId; Count = count; DiceIds = diceIds; }
     }
 
     public readonly struct HpChangedEvent : ISystemEvent

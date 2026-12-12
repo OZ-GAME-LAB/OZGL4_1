@@ -27,6 +27,7 @@ namespace DiceHero.GameSystem.Reward
         public bool AutoSave { get; set; } = true;
 
         public RewardPhase Phase => _phase;
+        public int OfferCount => _offers.Count;
         public bool IsActive => _phase == RewardPhase.Offering || _phase == RewardPhase.AwaitingReplace;
         public RewardOffer GetOffer(int index) => _offers[index];
 

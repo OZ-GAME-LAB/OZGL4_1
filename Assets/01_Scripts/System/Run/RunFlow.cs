@@ -19,7 +19,7 @@ namespace DiceHero.GameSystem.Run
     /// 목표 숫자는 RunState.TargetNumber(TargetStage 탭), 적 주사위 수는 EnemyDiceRate 탭.
     /// 자동 저장(SaveManager.SaveRun): 새 런 시작, 노드 진입(몬스터 확정 후), 노드 클리어, 엔드리스 선택.
     /// 메인 스레드 전용.
-    ///  <summary>
+    /// </summary>
     public sealed class RunFlow
     {
       
@@ -183,12 +183,15 @@ namespace DiceHero.GameSystem.Run
         public bool TryChooseEndless(bool continueEndless)
         {
             if (_phase != RunPhase.Ending) return false;
-
             if (!continueEndless) { EndRun(true); return true; }
 
-            _endless = true;
-            PrepareLoop(_loop + 1);
-            SystemEventBus.Publish(new LoopStartedEvent(_loop, _map.Length));
+            RunState run = State;
+            run.StartEndless();          // 엔드리스 기록 (이어 하기 시 엔딩 화면으로 돌아가지 않음)
+            StartNextLoop(run);          // NextLoop + 새 맵 생성
+            _phase = RunPhase.Map;
+            Save();
+
+            SystemEventBus.Publish(new LoopStartedEvent(run.Loop, run.NodeCount));
             return true;
         }
 
