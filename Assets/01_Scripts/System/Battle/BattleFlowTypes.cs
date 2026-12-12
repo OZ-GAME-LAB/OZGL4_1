@@ -1,5 +1,6 @@
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Inventory;
+using Data;
 
 namespace DiceHero.GameSystem.Battle
 {
