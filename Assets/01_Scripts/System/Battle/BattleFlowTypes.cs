@@ -1,4 +1,3 @@
-using Data;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Inventory;
 

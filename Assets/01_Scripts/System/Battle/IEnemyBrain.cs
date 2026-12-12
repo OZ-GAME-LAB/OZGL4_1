@@ -6,7 +6,7 @@ namespace DiceHero.GameSystem.Battle
     public interface IEnemyBrain
     {
         /// <summary>
-        /// 다음에 굴릴 주사위를 buffer[0..n)에 채우고 n을 반환한다(최대 3). 0이면 스탑.
+        /// 다음에 굴릴 주사위 1개를 buffer[0]에 채우고 1을 반환한다. 0이면 스탑. (한 번에 하나씩, 턴당 최대 3번 — 3번째 굴림 후엔 자동 스탑)
         /// Choose 모드 주사위는 DiceSelection의 ChosenValue를 함께 지정한다. buffer는 매번 재사용되므로 보관 금지.
         /// </summary>
         int DecideRoll(in EnemyRollContext context, DiceSelection[] buffer);

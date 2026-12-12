@@ -11,7 +11,6 @@ namespace DiceHero.Examples
     public sealed class BattleFlowExample : MonoBehaviour
     {
         private readonly BattleFlow _flow = new BattleFlow();
-        private readonly DiceSelection[] _selection = new DiceSelection[DiceRoller.MaxDicePerRoll];
 
         public void StartBattle(BattleSetup setup)
         {
@@ -20,13 +19,9 @@ namespace DiceHero.Examples
         }
 
         // ---- 입력 (버튼) ----
-        public void OnRollButton(int slotA, int slotB = -1)
-        {
-            int n = 0;
-            _selection[n++] = new DiceSelection(slotA);
-            if (slotB >= 0) _selection[n++] = new DiceSelection(slotB);
-            _flow.TryPlayerRoll(new ReadOnlySpan<DiceSelection>(_selection, 0, n), out DiceRollError _);
-        }
+        // 주사위를 하나씩 골라 굴린다 (턴당 최대 3번, 3번째 후 자동 스탑). Choose 주사위는 chosenValue 지정.
+        public void OnRollButton(int slot, int chosenValue = 0)
+            => _flow.TryPlayerRoll(slot, chosenValue, out DiceRollError _);
 
         public void OnStopButton()    => _flow.TryPlayerStop(out BattleFlowError _);
         public void OnAttackButton()  => _flow.TryChooseAction(BattleAction.Attack, out BattleFlowError _);
@@ -38,12 +33,20 @@ namespace DiceHero.Examples
         {
             SystemEventBus.Subscribe<TotalsRevealedEvent>(OnRevealed);
             SystemEventBus.Subscribe<TurnResolvedEvent>(OnResolved);
+            SystemEventBus.Subscribe<EnemyDiceInfoEvent>(OnEnemyDice);
         }
 
         private void OnDisable()
         {
             SystemEventBus.Unsubscribe<TotalsRevealedEvent>(OnRevealed);
             SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnResolved);
+            SystemEventBus.Unsubscribe<EnemyDiceInfoEvent>(OnEnemyDice);
+        }
+
+        // 몬스터 옆 주사위 표시: 개수 = e.Count, 종류 = e.DiceIds[i]로 아이콘 조회 (배열은 읽기 전용)
+        private void OnEnemyDice(in EnemyDiceInfoEvent e)
+        {
+            for (int i = 0; i < e.Count; i++) { /* icon[i].sprite = lookup(e.DiceIds[i]); */ }
         }
 
         private void OnRevealed(in TotalsRevealedEvent e)

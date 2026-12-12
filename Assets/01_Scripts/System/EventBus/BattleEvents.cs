@@ -10,6 +10,19 @@ namespace DiceHero.GameSystem.Events
         public BattleStartedEvent(int enemyId, int targetNumber) { EnemyId = enemyId; TargetNumber = targetNumber; }
     }
 
+    /// <summary>
+    /// 적이 가진 주사위 목록 (전투 시작 직후 1회, BattleStartedEvent 바로 다음). 몬스터 옆 아이콘 표시용.
+    /// DiceIds는 슬롯 순서이며 빈칸은 제외된다. 배열은 전투 동안 유지되는 읽기 전용 공유 배열이므로 수정 금지.
+    /// 주사위 종류는 id로 DiceDefinition/아이콘을 찾아 표시한다 (기본 주사위 id = 0).
+    /// </summary>
+    public readonly struct EnemyDiceInfoEvent : ISystemEvent
+    {
+        public readonly int EnemyId;
+        public readonly int Count;
+        public readonly int[] DiceIds;
+        public EnemyDiceInfoEvent(int enemyId, int count, int[] diceIds) { EnemyId = enemyId; Count = count; DiceIds = diceIds; }
+    }
+
     public readonly struct HpChangedEvent : ISystemEvent
     {
         public readonly bool IsPlayer;

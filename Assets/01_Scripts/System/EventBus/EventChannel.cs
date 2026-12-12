@@ -2,7 +2,6 @@ using System;
 using Core;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Cysharp.Text;
-using UnityEngine;
 #endif
 
 namespace DiceHero.Core.Events
@@ -66,7 +65,7 @@ namespace DiceHero.Core.Events
                 catch (Exception e)
                 {
                     // 한 핸들러의 예외가 나머지 구독자의 실행을 막지 않도록 격리
-                    Debug.LogException(e);
+                    Utils.LogException(e);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                     Utils.LogError(ZString.Format("[EventBus] {0} 핸들러 예외 (구독자 {1}/{2})", typeof(T).Name, i + 1, snapshot.Length));
 #endif

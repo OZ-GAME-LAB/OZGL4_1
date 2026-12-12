@@ -25,7 +25,8 @@ namespace DiceHero.GameSystem.Dice
         AlreadyRolledThisTurn,
         Sealed,
         UsageLimitReached,
-        InvalidChoice
+        InvalidChoice,
+        TooManyRolls     // 이번 턴 굴림 횟수(최대 3회)를 모두 사용
     }
 
     /// <summary>
@@ -59,6 +60,8 @@ namespace DiceHero.GameSystem.Dice
                 if (_faces[i] == value) return i;
             return -1;
         }
+
+       
     }
 
     /// <summary>인벤토리의 한 칸. 같은 종류를 여러 개 가져도 칸마다 독립된 전투별 상태를 가진다.</summary>
@@ -134,7 +137,7 @@ namespace DiceHero.GameSystem.Dice
         public int RawTotal;
         public uint RolledMask;     // bit i = i번 칸은 이번 턴에 이미 굴림 (주사위는 턴당 1회)
         public int RolledDiceCount;
-        public int RollCount;       // 굴리기 횟수 (묶음 수)
+        public int RollCount;       // 굴린 횟수 (턴당 최대 3)
         public int GoldDelta;
         public bool Stopped;
 

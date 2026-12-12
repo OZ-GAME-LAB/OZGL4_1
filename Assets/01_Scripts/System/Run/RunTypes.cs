@@ -33,7 +33,7 @@ namespace DiceHero.GameSystem.Run
         public readonly DropSource RewardSource;   // 보상 등급 확률 (DropRate 탭)
 
         public NodeEncounter(NodeType type, int loopIndex, int nodeIndex, int targetNumber, int enemyDiceCount,
-                             bool afterMidBoss, string monsterId, DropSource rewardSource)
+                              bool afterMidBoss, string monsterId, DropSource rewardSource)
         {
             Type = type; LoopIndex = loopIndex; NodeIndex = nodeIndex; TargetNumber = targetNumber;
             EnemyDiceCount = enemyDiceCount; AfterMidBoss = afterMidBoss; MonsterId = monsterId ?? "";

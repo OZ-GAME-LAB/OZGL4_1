@@ -1,6 +1,7 @@
+
+using DiceHero.Core.Events;
 using System.Collections.Generic;
 using Data;
-using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
 
@@ -9,7 +10,7 @@ namespace DiceHero.GameSystem.Reward
     /// <summary>
     /// 전투 보상 흐름: 후보 3개 제시(Offering) → 1개 선택 → (주사위 보상이고 인벤토리가 꽉 찼으면 교체할 칸 선택: AwaitingReplace) → Done.
     /// 전투가 끝나 인벤토리 잠금이 풀린 뒤(BattleEndedEvent 이후)에 Begin을 호출한다. 메인 스레드 전용.
-    ///
+    /// 
     /// 후보 추첨과 수치 반영은 Data.RewardRoller(시트 Reward / DropRate 탭)가 하고, 플레이어 상태는 Data.RunState에 반영된다.
     /// 후보를 연 순간 보상 후보까지 자동 저장한다(SaveManager.SaveRun) → 껐다 켜도 같은 후보.
     /// </summary>
@@ -27,10 +28,6 @@ namespace DiceHero.GameSystem.Reward
 
         public RewardPhase Phase => _phase;
         public bool IsActive => _phase == RewardPhase.Offering || _phase == RewardPhase.AwaitingReplace;
-
-        /// <summary>지금 후보 목록 (UI 표시 / 저장용). 보통 3개, 후보가 모자라면 더 적을 수 있다.</summary>
-        public IReadOnlyList<RewardOffer> Offers => _offers;
-        public int OfferCount => _offers.Count;
         public RewardOffer GetOffer(int index) => _offers[index];
 
         /// <summary>노드 종류에 맞는 확률(DropRate 탭)로 후보를 뽑아 시작한다.</summary>
@@ -79,7 +76,6 @@ namespace DiceHero.GameSystem.Reward
                 error = RewardError.Unavailable;
                 return false;
             }
-
             // 그 외: 지금 효과가 없으면(카운터·슬롯 최대치 등) 고를 수 없음
             if (!RewardRoller.IsUseful(reward, _run)) { error = RewardError.Unavailable; return false; }
 
@@ -123,7 +119,7 @@ namespace DiceHero.GameSystem.Reward
         // ---------------- 내부 ----------------
 
         private bool CanBegin(RunState run, DiceInventory inventory)
-            => !IsActive && run != null && inventory != null;
+           => !IsActive && run != null && inventory != null;
 
         private bool Open(RunState run, DiceInventory inventory, IReadOnlyList<RewardOffer> offers)
         {
@@ -132,10 +128,8 @@ namespace DiceHero.GameSystem.Reward
             _offers.Clear();
             for (int i = 0; i < offers.Count && i < RewardRules.OfferCount; i++)
                 if (offers[i] != null) _offers.Add(offers[i]);
-
             _pendingIndex = -1;
             _phase = RewardPhase.Offering;   // 단계 전환 후 발행 (핸들러가 바로 선택해도 안전)
-
             if (AutoSave && Data.Run.HasRun && Data.Run.Current == run) SaveManager.SaveRun(_offers);
 
             SystemEventBus.Publish(new RewardOffersGeneratedEvent(_offers));

@@ -17,7 +17,7 @@ namespace DiceHero.GameSystem.Inventory
 
     // 저장은 RunState가 한다 (RunState.DiceSlots). 별도 InventorySaveData는 두지 않는다.
 
-    /// <summary>주사위 ID → 정의 변환. Data 파트 구현: Data.DiceDefinitions.Lookup. 없으면 null.</summary>
+    /// <summary>저장된 id → 정의 변환. Data 파트(시트/ScriptableObject)가 구현한다. 없으면 null.</summary>
     public interface IDiceDefinitionLookup
     {
         DiceDefinition Get(string diceId);

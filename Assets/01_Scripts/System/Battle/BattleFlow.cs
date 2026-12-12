@@ -1,10 +1,10 @@
 using System;
 using Core;
 using Cysharp.Text;
-using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
+using Data;
 
 namespace DiceHero.GameSystem.Battle
 {
@@ -18,15 +18,14 @@ namespace DiceHero.GameSystem.Battle
     /// </summary>
     public sealed class BattleFlow
     {
-        private const int MaxEnemyRollBatches = 8;
-
         private BattleSetup _setup;
         private BattlePhase _phase = BattlePhase.Idle;
         private int _turnIndex;
 
         private DiceTurnState _pTurn;
         private DiceTurnState _eTurn;
-        private readonly DiceSelection[] _enemyBuffer = new DiceSelection[DiceRoller.MaxDicePerRoll];
+        private readonly DiceSelection[] _singleSelection = new DiceSelection[1];
+        private readonly DiceSelection[] _enemyBuffer = new DiceSelection[3];   // 여유 크기: 옛 AI가 여러 칸을 채워도 안전, 실제 사용은 buffer[0] 하나
 
         private int _enemyHp;
         private int _pCounterLeft;
@@ -78,6 +77,7 @@ namespace DiceHero.GameSystem.Battle
             for (int i = 0; i < eSlots.Length; i++) eSlots[i]?.ResetBattleState();
 
             SystemEventBus.Publish(new BattleStartedEvent(setup.Enemy.EnemyId, setup.TargetNumber));
+            PublishEnemyDice(setup.Enemy);
             PublishHp();
 
             StartTurn();
@@ -95,6 +95,13 @@ namespace DiceHero.GameSystem.Battle
         }
 
         // ================= 플레이어 명령 =================
+
+        /// <summary>주사위 1개를 골라 굴린다 (UI 버튼용, 할당 없음). Choose 주사위만 chosenValue를 지정한다.</summary>
+        public bool TryPlayerRoll(int slotIndex, int chosenValue, out DiceRollError error)
+        {
+            _singleSelection[0] = new DiceSelection(slotIndex, chosenValue);
+            return TryPlayerRoll(new ReadOnlySpan<DiceSelection>(_singleSelection, 0, 1), out error);
+        }
 
         /// <param name="error">단계가 맞지 않거나 이미 스탑했으면 Stopped를 반환한다.</param>
         public bool TryPlayerRoll(ReadOnlySpan<DiceSelection> selection, out DiceRollError error)
@@ -230,7 +237,7 @@ namespace DiceHero.GameSystem.Battle
             EnemyBattleData e = _setup.Enemy;
             RunState p = _setup.Player;
 
-            for (int guard = 0; guard < MaxEnemyRollBatches && !_eTurn.Stopped; guard++)
+            for (int guard = 0; guard < DiceRoller.MaxRollsPerTurn && !_eTurn.Stopped; guard++)
             {
                 uint mask = DiceRoller.GetRollableMask(e.Slots, e.SlotCount, in _eTurn);
                 if (mask == 0) break;
@@ -314,7 +321,7 @@ namespace DiceHero.GameSystem.Battle
 
             int prevCombo = _setup.Player.Combo;
             _setup.Player.SetHpFromBattle(r.Player.HpAfter);
-            _setup.Player.SetComboFromBattle(r.ComboCountAfter);
+            _setup.Player.SetComboFromBattle(r.ComboCountAfter); ;
             _enemyHp = r.Enemy.HpAfter;
             _pCounterLeft = r.Player.CounterLeftAfter;
             _eCounterLeft = r.Enemy.CounterLeftAfter;
@@ -358,6 +365,19 @@ namespace DiceHero.GameSystem.Battle
         {
             EnemyBattleData e = _setup.Enemy;
             return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action);
+        }
+
+        private void PublishEnemyDice(EnemyBattleData e)
+        {
+            int count = 0;
+            for (int i = 0; i < e.Slots.Length && i < e.SlotCount; i++) if (e.Slots[i] != null) count++;
+
+            var ids = new int[count];   // 전투당 1회 할당, 이벤트와 공유
+            int n = 0;
+            for (int i = 0; i < e.Slots.Length && i < e.SlotCount; i++)
+                if (e.Slots[i] != null) ids[n++] = e.Slots[i].Definition.Id;
+
+            SystemEventBus.Publish(new EnemyDiceInfoEvent(e.EnemyId, count, ids));
         }
 
         private void PublishHp()

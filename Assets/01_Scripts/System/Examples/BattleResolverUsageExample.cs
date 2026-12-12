@@ -1,3 +1,4 @@
+using Core;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Events;
