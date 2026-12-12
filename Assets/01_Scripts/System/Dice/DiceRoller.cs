@@ -4,12 +4,13 @@ namespace DiceHero.GameSystem.Dice
 {
     /// <summary>
     /// 주사위 굴리기 규칙. 플레이어와 적이 같은 코드를 쓴다(적도 같은 규칙으로 굴림).
-    /// 규칙: 한 번에 최대 3개 / 주사위는 턴당 1회 / 스탑 전까지 여러 번 굴려 눈을 누적.
+    /// 규칙: 한 번에 주사위 1개를 골라 굴림 / 한 턴에 최대 3번 / 주사위는 턴당 1회 / 스탑 전까지 눈을 누적.
     /// 검증을 모두 통과해야만 난수를 소비하고 상태를 바꾼다(실패 시 부작용 없음).
     /// </summary>
     public static class DiceRoller
     {
-        public const int MaxDicePerRoll = 3;
+        public const int MaxDicePerRoll = 1;    // 굴릴 때마다 주사위를 하나씩 선택
+        public const int MaxRollsPerTurn = 3;   // 한 턴에 굴릴 수 있는 최대 횟수
         private const int MaxSlotBits = 32;
 
         public static bool TryRoll(DiceSlot[] slots, int slotCount, ReadOnlySpan<DiceSelection> selection,
@@ -19,6 +20,7 @@ namespace DiceHero.GameSystem.Dice
             batch = default;
 
             if (state.Stopped) return Fail(DiceRollError.Stopped, out error);
+            if (state.RollCount >= MaxRollsPerTurn) return Fail(DiceRollError.TooManyRolls, out error);
             int n = selection.Length;
             if (n == 0) return Fail(DiceRollError.NoSelection, out error);
             if (n > MaxDicePerRoll) return Fail(DiceRollError.TooManyDice, out error);
@@ -85,7 +87,7 @@ namespace DiceHero.GameSystem.Dice
         /// <summary>지금 굴릴 수 있는 칸의 비트마스크. UI 버튼/자동 스탑 판단용.</summary>
         public static uint GetRollableMask(DiceSlot[] slots, int slotCount, in DiceTurnState state)
         {
-            if (state.Stopped || slots == null) return 0;
+            if (state.Stopped || slots == null || state.RollCount >= MaxRollsPerTurn) return 0;
             int limit = Math.Min(slotCount, Math.Min(slots.Length, MaxSlotBits));
             uint mask = 0;
             for (int i = 0; i < limit; i++)
@@ -99,7 +101,7 @@ namespace DiceHero.GameSystem.Dice
             return mask;
         }
 
-        /// <summary>굴릴 주사위가 하나도 안 남았으면 true → 자동 스탑 처리에 사용.</summary>
+        /// <summary>굴릴 주사위가 하나도 안 남았거나 굴림 횟수(3회)를 다 썼으면 true → 자동 스탑 처리에 사용.</summary>
         public static bool IsOutOfDice(DiceSlot[] slots, int slotCount, in DiceTurnState state)
             => GetRollableMask(slots, slotCount, in state) == 0;
 

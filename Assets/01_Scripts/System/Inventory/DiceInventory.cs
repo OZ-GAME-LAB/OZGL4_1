@@ -1,10 +1,11 @@
-using System;
 using Core;
 using Cysharp.Text;
 using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
+using System;
+using UnityEditor.PackageManager;
 
 namespace DiceHero.GameSystem.Inventory
 {
@@ -12,7 +13,6 @@ namespace DiceHero.GameSystem.Inventory
     /// 주사위 인벤토리. 기본 3칸(보상으로 최대 5칸), 일반 주사위도 한 칸을 차지하며 중복 소지 가능.
     /// 최소 1개의 주사위는 항상 남는다. Slots/Capacity를 DiceRoller.TryRoll에 그대로 넘길 수 있다.
     /// 변경에 성공하면 SystemEventBus로 InventoryChangedEvent를 발행한다. 메인 스레드 전용.
-    ///
     /// 저장되는 칸 구성(어느 칸에 어떤 주사위)은 RunState가 들고 있고, 여기는 그걸 게임 중에 다루는 창구다.
     /// - Try* 성공 → RunState에 바로 반영된다 (따로 저장 처리 필요 없음)
     /// - 다른 곳에서 RunState가 바뀌면(보상으로 슬롯 +1, 이어 하기 등) 자동으로 칸을 다시 맞추고 Reset 이벤트를 보낸다
@@ -46,6 +46,7 @@ namespace DiceHero.GameSystem.Inventory
         public int MaxCapacity => GameData.Config.maxSlot;
         public int Count => _run.DiceCount;
         public bool IsFull => _run.IsInventoryFull;
+
         public bool IsLocked => _locked;
         public bool CanExpand => Capacity < MaxCapacity;
 
@@ -55,7 +56,7 @@ namespace DiceHero.GameSystem.Inventory
 
         /// <summary>UI "버리기" 버튼 활성화 판단용.</summary>
         public bool CanDiscard(int index)
-            => !_locked && IsValidSlot(index) && _slots[index] != null && Count > GameData.Config.minDiceInInventory;
+          => !_locked && IsValidSlot(index) && _slots[index] != null && Count > GameData.Config.minDiceInInventory;
 
         // ---------------- 연결 ----------------
 
@@ -88,7 +89,6 @@ namespace DiceHero.GameSystem.Inventory
         {
             slotIndex = -1;
             if (_locked) return Fail(InventoryError.Locked, out error);
-
             DiceDefinition definition = _lookup.Get(diceId);
             if (definition == null) return Fail(InventoryError.NullDefinition, out error);
             if (_run.IsInventoryFull) return Fail(InventoryError.Full, out error);
@@ -108,7 +108,6 @@ namespace DiceHero.GameSystem.Inventory
         public bool TryReplace(int slotIndex, string diceId, out InventoryError error)
         {
             if (_locked) return Fail(InventoryError.Locked, out error);
-
             DiceDefinition definition = _lookup.Get(diceId);
             if (definition == null) return Fail(InventoryError.NullDefinition, out error);
             if (!IsValidSlot(slotIndex)) return Fail(InventoryError.InvalidSlot, out error);
@@ -120,7 +119,6 @@ namespace DiceHero.GameSystem.Inventory
             bool ok = _run.TryReplaceDice(slotIndex, diceId);
             _applying = false;
             if (!ok) return Fail(InventoryError.SlotEmpty, out error);
-
             _slots[slotIndex] = new DiceSlot(definition);   // 새 칸 객체: 전투별 상태 초기화
             error = InventoryError.None;
             Publish(InventoryChangeKind.Replaced, slotIndex, definition.Id, old.Definition.Id);
@@ -142,6 +140,7 @@ namespace DiceHero.GameSystem.Inventory
             if (!ok) return Fail(InventoryError.LastDice, out error);
 
             _slots[slotIndex] = null;
+           
             error = InventoryError.None;
             Publish(InventoryChangeKind.Discarded, slotIndex, null, old.Definition.Id);
             return true;
@@ -160,7 +159,6 @@ namespace DiceHero.GameSystem.Inventory
             bool ok = _run.AddSlot();
             _applying = false;
             if (!ok) return Fail(InventoryError.AtMaxCapacity, out error);
-
             EnsureArraySize();
             _knownCapacity = Capacity;
             error = InventoryError.None;
@@ -220,8 +218,10 @@ namespace DiceHero.GameSystem.Inventory
         }
 
         private static void Publish(InventoryChangeKind kind, int slot, string diceId, string previousId)
-            => SystemEventBus.Publish(new InventoryChangedEvent(kind, slot, diceId, previousId));
+          => SystemEventBus.Publish(new InventoryChangedEvent(kind, slot, diceId, previousId));
 
         private static bool Fail(InventoryError e, out InventoryError error) { error = e; return false; }
+
+      
     }
 }

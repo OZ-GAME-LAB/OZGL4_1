@@ -1,5 +1,5 @@
-using Data;
 using DiceHero.GameSystem.Dice;
+using Data;
 
 namespace DiceHero.GameSystem.Run
 {

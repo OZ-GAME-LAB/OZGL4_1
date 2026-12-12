@@ -8,6 +8,7 @@ using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
 
+
 namespace DiceHero.GameSystem.Run
 {
     /// <summary>
@@ -21,10 +22,16 @@ namespace DiceHero.GameSystem.Run
     /// </summary>
     public sealed class RunFlow
     {
+      
+
         private readonly RunConfig _cfg;
+     
         private readonly DiceInventory _inventory;
+       
+        
 
         private DiceRng _rng = new DiceRng(0);
+      
         private RunPhase _phase = RunPhase.NotStarted;
         private NodeEncounter _current;
 
@@ -34,8 +41,8 @@ namespace DiceHero.GameSystem.Run
             _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
             _cfg = config ?? RunConfig.FromGameData();
             if (!_cfg.IsValid()) throw new ArgumentException("RunConfig 값이 올바르지 않습니다.", nameof(config));
-        }
 
+        }
         /// <summary>진행 시점마다 SaveManager로 자동 저장할지 (테스트에서 끌 수 있다).</summary>
         public bool AutoSave { get; set; } = true;
 
@@ -52,7 +59,9 @@ namespace DiceHero.GameSystem.Run
         public NodeEncounter CurrentEncounter => _current;
         public NodeType GetNodeType(int index) => State.Nodes[index].type;
 
-        // ================= 시작 / 이어 하기 =================
+
+
+        // ================= 시작/이어하기 =================
 
         /// <summary>
         /// 새 런: 이전 런 저장을 지우고 Data.Run.StartNew()로 시작 상태(Config)를 만든 뒤 1루프 맵을 생성한다.
@@ -63,11 +72,9 @@ namespace DiceHero.GameSystem.Run
             RunState run = Data.Run.StartNew();
             _inventory.Bind(run);
             _rng = new DiceRng(seed);
-
             GenerateLoop(run);
             _phase = RunPhase.Map;
             Save();
-
             SystemEventBus.Publish(new RunStartedEvent(seed));
             PublishPlayerState();
             SystemEventBus.Publish(new LoopStartedEvent(run.Loop, run.NodeCount));
@@ -138,6 +145,7 @@ namespace DiceHero.GameSystem.Run
             _phase = RunPhase.InNode;
             Save();   // "진입 직후" 상태 (전투 결과 반영 전)
 
+           
             SystemEventBus.Publish(new NodeEnteredEvent(in encounter));
             return true;
         }
@@ -175,14 +183,14 @@ namespace DiceHero.GameSystem.Run
         public bool TryChooseEndless(bool continueEndless)
         {
             if (_phase != RunPhase.Ending) return false;
-
             if (!continueEndless) { EndRun(true); return true; }
 
             RunState run = State;
-            run.StartEndless();
-            StartNextLoop(run);
+            run.StartEndless();          // 엔드리스 기록 (이어 하기 시 엔딩 화면으로 돌아가지 않음)
+            StartNextLoop(run);          // NextLoop + 새 맵 생성
             _phase = RunPhase.Map;
             Save();
+
             SystemEventBus.Publish(new LoopStartedEvent(run.Loop, run.NodeCount));
             return true;
         }
@@ -200,7 +208,7 @@ namespace DiceHero.GameSystem.Run
         {
             NodeType[] types = RunMapGenerator.Generate(_cfg, _rng);
             var nodes = new List<NodeData>(types.Length);
-            foreach (NodeType type in types)
+            foreach (NodeType type in types) 
             {
                 string monster = type == NodeType.Battle || type == NodeType.MidBoss
                     ? PickMonster(type.ToMonsterTier())

@@ -1,4 +1,3 @@
-using System;
 using Core;
 using Cysharp.Text;
 using Data;
@@ -6,6 +5,7 @@ using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
+using System;
 using UnityEngine;
 
 namespace DiceHero.Examples

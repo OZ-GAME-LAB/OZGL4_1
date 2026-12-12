@@ -9,17 +9,20 @@ namespace DiceHero.GameSystem.Run
     /// </summary>
     public sealed class RunConfig
     {
+        
         public int NormalBattleMin = 6, NormalBattleMax = 7;
         public int MidBossMin = 1, MidBossMax = 2;
         public int ShopMin = 1, ShopMax = 2;
         public int LoopsForEnding = 3;
+
+       
 
         public bool IsValid()
             => NormalBattleMin >= 1 && NormalBattleMax >= NormalBattleMin
                && MidBossMin >= 0 && MidBossMax >= MidBossMin
                && ShopMin >= 0 && ShopMax >= ShopMin
                && NormalBattleMin + MidBossMin + ShopMin >= 3
-               && LoopsForEnding >= 1;
+             && LoopsForEnding >= 1;
 
         /// <summary>시트 Config 탭 값으로 만든다.</summary>
         public static RunConfig FromGameData()
@@ -27,9 +30,12 @@ namespace DiceHero.GameSystem.Run
             var c = GameData.Config;
             return new RunConfig
             {
-                NormalBattleMin = c.normalBattleMin, NormalBattleMax = c.normalBattleMax,
-                MidBossMin = c.midBossMin, MidBossMax = c.midBossMax,
-                ShopMin = c.shopMin, ShopMax = c.shopMax,
+                NormalBattleMin = c.normalBattleMin,
+                NormalBattleMax = c.normalBattleMax,
+                MidBossMin = c.midBossMin,
+                MidBossMax = c.midBossMax,
+                ShopMin = c.shopMin,
+                ShopMax = c.shopMax,
                 LoopsForEnding = c.endingLoop,
             };
         }

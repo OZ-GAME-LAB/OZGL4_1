@@ -1,12 +1,12 @@
 using System;
 using UnityEngine;
-using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
 using DiceHero.GameSystem.Reward;
 using DiceHero.GameSystem.Run;
+using Data;
 
 namespace DiceHero.Examples
 {
@@ -68,7 +68,7 @@ namespace DiceHero.Examples
         {
             if (e.Encounter.Type == NodeType.Shop)
             {
-                // 상점 UI 열기: 품목은 이미 만들어져 있다 (Run.Current.ShopItems). 구매는 ShopGenerator.TryBuy
+                // 상점 UI 열기:품목은 이미 만들어져 있다 (Run.Current.ShopItems). → 구매는 ShopGenerator.TryBuy
                 // 닫을 때 _run.TryCompleteNode(NodeOutcome.Cleared)
                 return;
             }
@@ -82,6 +82,8 @@ namespace DiceHero.Examples
         }
 
         private void OnRewardClaimed(in RewardClaimedEvent e) => _run.TryCompleteNode(NodeOutcome.Cleared);
+
+      
 
         private void OnEnding(in EndingReachedEvent e)
         {
