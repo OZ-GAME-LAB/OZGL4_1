@@ -29,6 +29,8 @@ namespace Data.Test
                 TestRejects();
                 TestGameOver();
                 TestMeta();
+                TestRunInterrupted();
+                TestMetaInterrupted();
             }
             finally
             {
@@ -45,8 +47,7 @@ namespace Data.Test
         private void TestMetaDefaults()
         {
             var m = SaveManager.Meta;
-            Check("메타 파일 없음 → 기본값 (최고 0, 볼륨 1/1, 튜토리얼 X)",
-                m.bestScore == 0 && m.bgmVolume == 1f && m.sfxVolume == 1f && !m.tutorialDone);
+            Check("메타 파일 없음 → 최고 점수 0", m.bestScore == 0);
             Check("런 저장 없음 → HasRunSave false, 불러오기 실패",
                 !SaveManager.HasRunSave && !SaveManager.TryLoadRun(out _));
         }
@@ -151,25 +152,100 @@ namespace Data.Test
             Check("더 낮은 점수(3) → 갱신 안 함", !SaveManager.OnGameOver() && SaveManager.Meta.bestScore == 5);
         }
 
-        // ⑦ 메타 저장
+        // ⑦ 메타 저장 (바로 앞 TestGameOver에서 최고 점수 5를 저장했다)
         private void TestMeta()
         {
-            SaveManager.Meta.bgmVolume = 0.3f;
-            SaveManager.Meta.sfxVolume = 2f;      // 범위 밖 → 1로
-            SaveManager.Meta.tutorialDone = true;
-            SaveManager.SaveMeta();
-
             SaveManager.SetDirectoryForTest(_dir);   // 캐시 비우고 파일에서 다시 읽기
-            var m = SaveManager.Meta;
-            Check("메타 다시 읽기 → 최고 5, BGM 0.3, 효과음 1(보정), 튜토리얼 완료",
-                m.bestScore == 5 && Mathf.Approximately(m.bgmVolume, 0.3f) && m.sfxVolume == 1f && m.tutorialDone);
+            Check("메타 다시 읽기 → 최고 점수 5", SaveManager.Meta.bestScore == 5);
 
-            // 볼륨 칸이 없던 예전 파일 → 기본값으로 채워짐
-            File.WriteAllText(SaveManager.MetaPath, "{\"version\":1,\"bestScore\":7}");
+            // 설정까지 여기에 저장하던 예전 파일 → 없어진 칸은 무시
+            File.WriteAllText(SaveManager.MetaPath,
+                "{\"version\":1,\"bestScore\":7,\"tutorialDone\":true,\"bgmVolume\":0.3,\"resolutionWidth\":1920,\"tutorialAutoSkip\":true}");
             File.Delete(SaveManager.MetaPath + ".bak");
             SaveManager.SetDirectoryForTest(_dir);
-            m = SaveManager.Meta;
-            Check("칸이 없는 예전 메타 파일도 읽힘 (최고 7, 볼륨 기본 1)", m.bestScore == 7 && m.bgmVolume == 1f && m.sfxVolume == 1f);
+            Check("설정이 들어 있던 예전 메타 파일 → 최고 점수 7 그대로", SaveManager.Meta.bestScore == 7);
+        }
+
+        // ⑧ 런 저장 도중 강제 종료. SaveManager.WriteAtomic의 각 단계에서 꺼졌을 때 남는 파일을 똑같이 만들어 확인한다.
+        private void TestRunInterrupted()
+        {
+            string path = SaveManager.RunPath, bak = path + ".bak", tmp = path + ".tmp";
+
+            SaveManager.DeleteRun();
+            Run.StartNew().AddGold(10);
+            SaveManager.SaveRun();
+            string older = File.ReadAllText(path);    // 골드 10
+            Run.Current.AddGold(10);
+            SaveManager.SaveRun();
+            string prev = File.ReadAllText(path);     // 골드 20 = 직전 저장
+            Run.Current.AddGold(10);
+            SaveManager.SaveRun();
+            string next = File.ReadAllText(path);     // 골드 30 = 저장하다 꺼진 내용
+
+            // 첫 저장 (아직 본 파일도 .bak도 없음)
+            SetFiles(path, null, null, Half(next));
+            Check("첫 저장 중 종료 → 저장 없음으로 처리 (이어 하기 안 뜸)", !SaveManager.HasRunSave && LoadGold() == -1);
+
+            SetFiles(path, prev, older, Half(next));
+            Check("임시 파일을 쓰다가 종료 → 직전 저장", LoadGold() == 20);
+
+            SetFiles(path, prev, Half(prev), next);
+            Check(".bak을 만들다가 종료 → 직전 저장", LoadGold() == 20);
+
+            SetFiles(path, null, prev, next);
+            Check("본 파일을 바꾸기 직전 종료 → 이어 하기 표시되고 직전 저장", SaveManager.HasRunSave && LoadGold() == 20);
+
+            SetFiles(path, next, prev, null);
+            Check("저장이 끝난 직후 종료 → 새 저장", LoadGold() == 30);
+
+            // 꺼진 뒤 남은 임시 파일이 다음 저장을 막지 않는지
+            SetFiles(path, prev, older, Half(next));
+            LoadGold();
+            Run.Current.AddGold(5);
+            Check("종료 후 이어서 저장 → 정상, 임시 파일 안 남음",
+                SaveManager.SaveRun() && !File.Exists(tmp) && File.Exists(bak) && LoadGold() == 25);
+        }
+
+        // ⑨ 메타 저장 도중 강제 종료 → 최고 점수가 사라지지 않는지
+        private void TestMetaInterrupted()
+        {
+            string path = SaveManager.MetaPath;
+            const string prev = "{\"version\":1,\"bestScore\":7}", next = "{\"version\":1,\"bestScore\":9}";
+
+            SetFiles(path, prev, null, Half(next));
+            Check("메타: 임시 파일을 쓰다가 종료 → 최고 점수 7 유지", LoadBest() == 7);
+
+            SetFiles(path, null, prev, next);
+            Check("메타: 본 파일을 바꾸기 직전 종료 → 최고 점수 7 유지", LoadBest() == 7);
+        }
+
+        private static string Half(string text) => text.Substring(0, text.Length / 2);
+
+        // null이면 그 파일은 없는 상태
+        private static void SetFiles(string path, string main, string bak, string tmp)
+        {
+            Put(path, main);
+            Put(path + ".bak", bak);
+            Put(path + ".tmp", tmp);
+
+            static void Put(string p, string text)
+            {
+                if (text == null) File.Delete(p);
+                else File.WriteAllText(p, text);
+            }
+        }
+
+        // 게임을 다시 켠 것처럼 불러온다. 실패하면 -1
+        private static int LoadGold()
+        {
+            Run.End();
+            return SaveManager.TryLoadRun(out _) ? Run.Current.Gold : -1;
+        }
+
+        private int LoadBest()
+        {
+            SaveManager.SetDirectoryForTest(_dir);   // 캐시 비우기
+            return SaveManager.Meta.bestScore;
         }
 
         // 본 파일만 남기고 .bak은 지운다 (거부 테스트가 백업으로 넘어가지 않게)

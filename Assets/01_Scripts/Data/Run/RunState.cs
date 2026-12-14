@@ -376,12 +376,13 @@ namespace Data
         }
 
         /// <summary>
-        /// 보스를 잡고 다음 루프로. 노드 번호와 단계가 처음으로 돌아가고 노드 목록이 비워진다.
+        /// 보스를 잡고 다음 루프로. HP가 최대로 회복되고, 노드 번호와 단계가 처음으로 돌아가고, 노드 목록이 비워진다.
         /// 이어서 노드 생성 로직이 SetNodes로 새 루프의 노드를 넣는다.
         /// </summary>
         public void NextLoop()
         {
             loop++;
+            hp = maxHp;
             nodeIndex = 0;
             phase = LoopPhase.Start;
             nodes.Clear();

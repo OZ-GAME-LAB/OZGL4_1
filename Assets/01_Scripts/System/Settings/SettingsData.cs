@@ -1,0 +1,57 @@
+using System;
+using UnityEngine;
+
+namespace DiceHero.GameSystem.Settings
+{
+    public enum AudioChannel : byte { Master = 0, Bgm = 1, Vfx = 2 }
+
+    /// <summary>선택지 목록. 단계를 바꾸고 싶으면 여기 배열만 고친다.</summary>
+    public static class SettingsOptions
+    {
+        /// <summary>해상도 4단계 (16:9, 기준 화면 640x360의 배수 쪽으로). 최대 1920x1080.</summary>
+        public static readonly Vector2Int[] Resolutions =
+        {
+            new Vector2Int(640, 360),
+            new Vector2Int(960, 540),
+            new Vector2Int(1280, 720),
+            new Vector2Int(1920, 1080),
+        };
+
+        /// <summary>게임 배속 4단계.</summary>
+        public static readonly float[] GameSpeeds = { 1f, 1.5f, 2f, 4f };
+
+        public const int UnsetResolution = -1;   // 첫 실행: 모니터에 들어가는 가장 큰 단계로 정한다
+    }
+
+    /// <summary>저장되는 설정 값. JsonUtility로 그대로 저장된다.</summary>
+    [Serializable]
+    public sealed class SettingsData
+    {
+        public int version = 1;
+
+        public float master = 1f;
+        public float bgm = 0.8f;
+        public float vfx = 0.8f;
+
+        public int resolutionIndex = SettingsOptions.UnsetResolution;
+        public bool fullscreen = true;
+
+        public bool tutorialAutoSkip;
+        public int gameSpeedIndex;
+
+        /// <summary>깨졌거나 범위를 벗어난 값을 기본 범위로 되돌린다.</summary>
+        public void Sanitize()
+        {
+            master = Clamp01(master, 1f);
+            bgm = Clamp01(bgm, 0.8f);
+            vfx = Clamp01(vfx, 0.8f);
+
+            if (resolutionIndex < SettingsOptions.UnsetResolution || resolutionIndex >= SettingsOptions.Resolutions.Length)
+                resolutionIndex = SettingsOptions.UnsetResolution;
+            if (gameSpeedIndex < 0 || gameSpeedIndex >= SettingsOptions.GameSpeeds.Length) gameSpeedIndex = 0;
+        }
+
+        private static float Clamp01(float v, float fallback)
+            => float.IsNaN(v) || float.IsInfinity(v) ? fallback : Mathf.Clamp01(v);
+    }
+}

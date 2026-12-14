@@ -7,9 +7,10 @@ using UnityEngine;
 namespace Data
 {
     /// <summary>
-    /// 저장 / 불러오기 창구. 파일 2개를 따로 관리한다 (기획서: 최고 점수·설정은 런과 별도).
+    /// 저장 / 불러오기 창구. 파일 2개를 따로 관리한다 (기획서: 최고 점수는 런과 별도).
     ///   run.json  — 진행 중인 런 (RunSaveData). 게임 오버 / 새로 하기 때 삭제.
-    ///   meta.json — 최고 점수, 튜토리얼, 설정 (MetaSaveData). 삭제하지 않음.
+    ///   meta.json — 최고 점수 (MetaSaveData). 삭제하지 않음.
+    /// 설정(소리, 화면, 배속, 튜토리얼 자동 넘기기)은 GameSettings가 따로 저장한다.
     ///
     ///   // 진행 (메인 시스템)
     ///   SaveManager.SaveRun(offers);          // 전투 승리 직후: 보상 후보까지 저장
@@ -21,8 +22,7 @@ namespace Data
     ///   if (SaveManager.TryLoadRun(out var pending)) { pending이 있으면 보상 화면부터 }
     ///   SaveManager.DeleteRun(); Run.StartNew();   // 새로 하기
     ///
-    ///   // 설정 / 기록
-    ///   SaveManager.Meta.bgmVolume = 0.5f; SaveManager.SaveMeta();
+    ///   // 기록
     ///   int best = SaveManager.Meta.bestScore;
     ///
     /// 파일은 임시 파일에 먼저 쓰고 교체하며, 직전 파일을 .bak으로 남긴다.
@@ -135,16 +135,14 @@ namespace Data
 
         // ───────────────────────── 메타 ─────────────────────────
 
-        /// <summary>최고 점수 / 튜토리얼 / 설정. 처음 접근할 때 파일에서 읽는다 (없으면 기본값).</summary>
+        /// <summary>최고 점수 기록. 처음 접근할 때 파일에서 읽는다 (없으면 기본값).</summary>
         public static MetaSaveData Meta => _meta ??= LoadMeta();
 
-        /// <summary>Meta를 파일에 쓴다. 설정을 바꾼 뒤 호출.</summary>
+        /// <summary>Meta를 파일에 쓴다. 최고 점수는 RecordScore / OnGameOver가 알아서 저장한다.</summary>
         public static bool SaveMeta()
         {
             var meta = Meta;
             meta.version = MetaVersion;
-            meta.bgmVolume = Mathf.Clamp01(meta.bgmVolume);
-            meta.sfxVolume = Mathf.Clamp01(meta.sfxVolume);
             return WriteAtomic(MetaPath, JsonUtility.ToJson(meta));
         }
 
@@ -216,7 +214,8 @@ namespace Data
             }
         }
 
-        // 임시 파일에 쓰고 → 기존 파일을 .bak으로 → 임시 파일을 본 파일로. 도중에 꺼져도 둘 중 하나는 남는다.
+        // 임시 파일에 쓰고 → 기존 파일을 .bak으로 복사 → 본 파일을 지우고 임시 파일의 이름을 본 파일로 바꾼다.
+        // 이름 바꾸기는 중간 상태가 없어서 본 파일이 반만 써지지 않는다. 어느 단계에서 꺼져도 본 파일이나 .bak 중 하나는 온전하다.
         private static bool WriteAtomic(string path, string text)
         {
             string temp = path + TempExt;
@@ -225,9 +224,12 @@ namespace Data
             {
                 System.IO.Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(temp, text);
-                if (File.Exists(path)) File.Copy(path, backup, true);
-                File.Copy(temp, path, true);
-                File.Delete(temp);
+                if (File.Exists(path))
+                {
+                    File.Copy(path, backup, true);
+                    File.Delete(path);
+                }
+                File.Move(temp, path);
                 return true;
             }
             catch (Exception e)
