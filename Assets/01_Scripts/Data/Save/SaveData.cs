@@ -27,7 +27,8 @@ namespace Data
     }
 
     /// <summary>
-    /// 메타 저장 파일(meta.json)의 내용. 런과 상관없이 계속 남는 값 (최고 점수, 튜토리얼, 설정).
+    /// 메타 저장 파일(meta.json)의 내용. 런과 상관없이 계속 남는 기록 (최고 점수).
+    /// 소리·화면·배속·튜토리얼 자동 넘기기 같은 설정은 여기가 아니라 GameSettings가 저장한다.
     /// 나중에 칸을 추가해도 예전 파일은 그대로 읽힌다 (없는 칸은 아래 기본값).
     /// </summary>
     [Serializable]
@@ -35,20 +36,6 @@ namespace Data
     {
         public int version;
 
-        [UnityEngine.Header("기록")]
-        public int bestScore;          // 최고 점수 (클리어한 노드 수)
-
-        [UnityEngine.Header("진행")]
-        public bool tutorialDone;
-
-        [UnityEngine.Header("설정")]
-        public float bgmVolume = 1f;   // 0 ~ 1
-        public float sfxVolume = 1f;   // 0 ~ 1
-        public int resolutionWidth;    // 0 = 아직 고르지 않음 (지금 화면 크기 그대로 사용)
-        public int resolutionHeight;
-        public bool tutorialAutoSkip;  // 튜토리얼 자동 스킵
-
-        /// <summary>플레이어가 해상도를 고른 적이 있는지. false면 Screen.SetResolution을 부르지 말 것.</summary>
-        public bool HasResolution => resolutionWidth > 0 && resolutionHeight > 0;
+        public int bestScore;   // 최고 점수 (클리어한 노드 수)
     }
 }

@@ -29,7 +29,6 @@ namespace Data.Test
                 TestRejects();
                 TestGameOver();
                 TestMeta();
-                TestSettings();
                 TestRunInterrupted();
                 TestMetaInterrupted();
             }
@@ -48,8 +47,7 @@ namespace Data.Test
         private void TestMetaDefaults()
         {
             var m = SaveManager.Meta;
-            Check("메타 파일 없음 → 기본값 (최고 0, 볼륨 1/1, 튜토리얼 X)",
-                m.bestScore == 0 && m.bgmVolume == 1f && m.sfxVolume == 1f && !m.tutorialDone);
+            Check("메타 파일 없음 → 최고 점수 0", m.bestScore == 0);
             Check("런 저장 없음 → HasRunSave false, 불러오기 실패",
                 !SaveManager.HasRunSave && !SaveManager.TryLoadRun(out _));
         }
@@ -154,48 +152,21 @@ namespace Data.Test
             Check("더 낮은 점수(3) → 갱신 안 함", !SaveManager.OnGameOver() && SaveManager.Meta.bestScore == 5);
         }
 
-        // ⑦ 메타 저장
+        // ⑦ 메타 저장 (바로 앞 TestGameOver에서 최고 점수 5를 저장했다)
         private void TestMeta()
         {
-            SaveManager.Meta.bgmVolume = 0.3f;
-            SaveManager.Meta.sfxVolume = 2f;      // 범위 밖 → 1로
-            SaveManager.Meta.tutorialDone = true;
-            SaveManager.SaveMeta();
-
             SaveManager.SetDirectoryForTest(_dir);   // 캐시 비우고 파일에서 다시 읽기
-            var m = SaveManager.Meta;
-            Check("메타 다시 읽기 → 최고 5, BGM 0.3, 효과음 1(보정), 튜토리얼 완료",
-                m.bestScore == 5 && Mathf.Approximately(m.bgmVolume, 0.3f) && m.sfxVolume == 1f && m.tutorialDone);
+            Check("메타 다시 읽기 → 최고 점수 5", SaveManager.Meta.bestScore == 5);
 
-            // 볼륨 칸이 없던 예전 파일 → 기본값으로 채워짐
-            File.WriteAllText(SaveManager.MetaPath, "{\"version\":1,\"bestScore\":7}");
+            // 설정까지 여기에 저장하던 예전 파일 → 없어진 칸은 무시
+            File.WriteAllText(SaveManager.MetaPath,
+                "{\"version\":1,\"bestScore\":7,\"tutorialDone\":true,\"bgmVolume\":0.3,\"resolutionWidth\":1920,\"tutorialAutoSkip\":true}");
             File.Delete(SaveManager.MetaPath + ".bak");
             SaveManager.SetDirectoryForTest(_dir);
-            m = SaveManager.Meta;
-            Check("칸이 없는 예전 메타 파일도 읽힘 (최고 7, 볼륨 기본 1)", m.bestScore == 7 && m.bgmVolume == 1f && m.sfxVolume == 1f);
+            Check("설정이 들어 있던 예전 메타 파일 → 최고 점수 7 그대로", SaveManager.Meta.bestScore == 7);
         }
 
-        // ⑧ 설정 (해상도, 튜토리얼 자동 스킵). 바로 앞 TestMeta가 남긴 예전 형식 파일에서 시작
-        private void TestSettings()
-        {
-            var m = SaveManager.Meta;
-            Check("새 설정 칸이 없는 예전 파일 → 해상도 고르지 않음, 자동 스킵 꺼짐", !m.HasResolution && !m.tutorialAutoSkip);
-
-            m.resolutionWidth = 1920;
-            m.resolutionHeight = 1080;
-            m.tutorialAutoSkip = true;
-            SaveManager.SaveMeta();
-            SaveManager.SetDirectoryForTest(_dir);
-            m = SaveManager.Meta;
-            Check("해상도 1920x1080, 자동 스킵 켜짐 그대로",
-                m.HasResolution && m.resolutionWidth == 1920 && m.resolutionHeight == 1080 && m.tutorialAutoSkip);
-
-            m.resolutionHeight = -1;
-            SaveManager.SaveMeta();
-            Check("잘못된 해상도 → 고르지 않음(0x0)으로 보정", m.resolutionWidth == 0 && m.resolutionHeight == 0);
-        }
-
-        // ⑨ 런 저장 도중 강제 종료. SaveManager.WriteAtomic의 각 단계에서 꺼졌을 때 남는 파일을 똑같이 만들어 확인한다.
+        // ⑧ 런 저장 도중 강제 종료. SaveManager.WriteAtomic의 각 단계에서 꺼졌을 때 남는 파일을 똑같이 만들어 확인한다.
         private void TestRunInterrupted()
         {
             string path = SaveManager.RunPath, bak = path + ".bak", tmp = path + ".tmp";
@@ -235,7 +206,7 @@ namespace Data.Test
                 SaveManager.SaveRun() && !File.Exists(tmp) && File.Exists(bak) && LoadGold() == 25);
         }
 
-        // ⑩ 메타 저장 도중 강제 종료 → 최고 점수가 사라지지 않는지
+        // ⑨ 메타 저장 도중 강제 종료 → 최고 점수가 사라지지 않는지
         private void TestMetaInterrupted()
         {
             string path = SaveManager.MetaPath;
