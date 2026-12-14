@@ -35,6 +35,10 @@ namespace Data
         public int shopMax = 2;
         public int endingLoop = 3;
 
+        [Header("루프별 적 강화 (1루프는 기본값, 2루프부터 적용. 0이면 강화 없음)")]
+        public float loopHpStep = 0.3f;     // 루프마다 늘어나는 HP 배율: 1 → 1.3 → 1.6 …
+        public int loopAtkStep = 2;         // 루프마다 더해지는 공격력: +0 → +2 → +4 …
+
         [Header("적 AI")]
         public float enemyHealHpRatio = 0.3f;
     }

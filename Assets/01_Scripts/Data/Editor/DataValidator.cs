@@ -38,6 +38,8 @@ namespace Data.EditorTools
                 log.Error($"[Config] ShopMin/Max({c.shopMin}/{c.shopMax})가 올바르지 않습니다.");
             if (c.endingLoop < 1)
                 log.Error($"[Config] EndingLoop({c.endingLoop})는 1 이상이어야 합니다.");
+            if (c.loopHpStep < 0f || c.loopAtkStep < 0)
+                log.Error($"[Config] LoopHpStep({c.loopHpStep}) / LoopAtkStep({c.loopAtkStep})은 0 이상이어야 합니다 (음수면 루프마다 적이 약해짐).");
         }
 
         private static void CheckMonsters(GameDatabase db, ImportLog log)

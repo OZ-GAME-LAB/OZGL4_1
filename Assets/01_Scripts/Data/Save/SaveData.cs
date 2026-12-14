@@ -44,5 +44,11 @@ namespace Data
         [UnityEngine.Header("설정")]
         public float bgmVolume = 1f;   // 0 ~ 1
         public float sfxVolume = 1f;   // 0 ~ 1
+        public int resolutionWidth;    // 0 = 아직 고르지 않음 (지금 화면 크기 그대로 사용)
+        public int resolutionHeight;
+        public bool tutorialAutoSkip;  // 튜토리얼 자동 스킵
+
+        /// <summary>플레이어가 해상도를 고른 적이 있는지. false면 Screen.SetResolution을 부르지 말 것.</summary>
+        public bool HasResolution => resolutionWidth > 0 && resolutionHeight > 0;
     }
 }

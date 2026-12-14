@@ -145,6 +145,7 @@ namespace Data
             meta.version = MetaVersion;
             meta.bgmVolume = Mathf.Clamp01(meta.bgmVolume);
             meta.sfxVolume = Mathf.Clamp01(meta.sfxVolume);
+            if (!meta.HasResolution) meta.resolutionWidth = meta.resolutionHeight = 0;   // 한쪽만 있거나 음수면 "고르지 않음"
             return WriteAtomic(MetaPath, JsonUtility.ToJson(meta));
         }
 
@@ -216,7 +217,8 @@ namespace Data
             }
         }
 
-        // 임시 파일에 쓰고 → 기존 파일을 .bak으로 → 임시 파일을 본 파일로. 도중에 꺼져도 둘 중 하나는 남는다.
+        // 임시 파일에 쓰고 → 기존 파일을 .bak으로 복사 → 본 파일을 지우고 임시 파일의 이름을 본 파일로 바꾼다.
+        // 이름 바꾸기는 중간 상태가 없어서 본 파일이 반만 써지지 않는다. 어느 단계에서 꺼져도 본 파일이나 .bak 중 하나는 온전하다.
         private static bool WriteAtomic(string path, string text)
         {
             string temp = path + TempExt;
@@ -225,9 +227,12 @@ namespace Data
             {
                 System.IO.Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(temp, text);
-                if (File.Exists(path)) File.Copy(path, backup, true);
-                File.Copy(temp, path, true);
-                File.Delete(temp);
+                if (File.Exists(path))
+                {
+                    File.Copy(path, backup, true);
+                    File.Delete(path);
+                }
+                File.Move(temp, path);
                 return true;
             }
             catch (Exception e)
