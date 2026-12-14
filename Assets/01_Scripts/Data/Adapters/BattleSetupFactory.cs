@@ -93,7 +93,7 @@ namespace Data
             return slots;
         }
 
-        // 루프별 적 강화 (Config 탭 LoopHpStep / LoopAtkStep). 엔드리스도 같은 폭으로 계속 강해진다.
+        // 루프별 적 강화 (Config 탭 LoopHpStep / LoopAtkStepNormal·MidBoss·Boss). 엔드리스도 같은 폭으로 계속 강해진다.
         // HP는 배율: 기본 × (1 + LoopHpStep × 지난 루프 수), 반올림
         private static int EnemyHp(MonsterData monster, int loop, GameConfig cfg)
         {
@@ -103,7 +103,7 @@ namespace Data
 
         // 공격력은 더하기: 기본값이 0~2로 작아서 배율로는 거의 오르지 않는다
         private static int EnemyAtk(MonsterData monster, int loop, GameConfig cfg)
-            => Math.Max(0, monster.atk + cfg.loopAtkStep * PassedLoops(loop));
+            => Math.Max(0, monster.atk + cfg.GetLoopAtkStep(monster.tier) * PassedLoops(loop));
 
         private static int PassedLoops(int loop) => Math.Max(0, loop - 1);
 

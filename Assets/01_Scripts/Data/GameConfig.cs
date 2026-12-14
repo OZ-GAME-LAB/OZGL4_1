@@ -36,10 +36,20 @@ namespace Data
         public int endingLoop = 3;
 
         [Header("루프별 적 강화 (1루프는 기본값, 2루프부터 적용. 0이면 강화 없음)")]
-        public float loopHpStep = 0.3f;     // 루프마다 늘어나는 HP 배율: 1 → 1.3 → 1.6 …
-        public int loopAtkStep = 2;         // 루프마다 더해지는 공격력: +0 → +2 → +4 …
+        public float loopHpStep = 1f;           // 루프마다 늘어나는 HP 배율: 1 → 2 → 3 …
+        public int loopAtkStepNormal = 3;       // 루프마다 더해지는 공격력 (일반): +0 → +3 → +6 …
+        public int loopAtkStepMidBoss = 5;      // 〃 (중간 보스)
+        public int loopAtkStepBoss = 7;         // 〃 (최종 보스)
 
         [Header("적 AI")]
         public float enemyHealHpRatio = 0.3f;
+
+        /// <summary>루프마다 더해지는 적 공격력. 등급이 높을수록 크게 해서 뒤 루프에서도 보스가 더 아프게 한다.</summary>
+        public int GetLoopAtkStep(MonsterTier tier) => tier switch
+        {
+            MonsterTier.Boss => loopAtkStepBoss,
+            MonsterTier.MidBoss => loopAtkStepMidBoss,
+            _ => loopAtkStepNormal,
+        };
     }
 }

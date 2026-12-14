@@ -33,6 +33,8 @@ MonoBehaviour:
   shopMin: 1
   shopMax: 2
   endingLoop: 3
-  loopHpStep: 0.3
-  loopAtkStep: 2
+  loopHpStep: 1
+  loopAtkStepNormal: 3
+  loopAtkStepMidBoss: 5
+  loopAtkStepBoss: 7
   enemyHealHpRatio: 0.3

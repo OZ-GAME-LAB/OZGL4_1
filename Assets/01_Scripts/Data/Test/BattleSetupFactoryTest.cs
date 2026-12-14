@@ -121,7 +121,9 @@ namespace Data.Test
             {
                 var factory = new BattleSetupFactory(inv);
                 copy.config.loopHpStep = 0.5f;
-                copy.config.loopAtkStep = 2;
+                copy.config.loopAtkStepNormal = 2;
+                copy.config.loopAtkStepMidBoss = 4;
+                copy.config.loopAtkStepBoss = 6;
 
                 var e = Slime(factory, 1);
                 Check("1루프 → 기본 스탯", e != null && e.MaxHp == hp && e.Attack == atk);
@@ -130,8 +132,15 @@ namespace Data.Test
                 e = Slime(factory, 10);
                 Check("10루프(엔드리스) → HP 5.5배, 공격력 +18", e != null && e.MaxHp == Half(hp * 11) && e.Attack == atk + 18);
 
+                var ogre = GameData.GetMonster("MON_MID_OGRE");
+                var boss = GameData.GetMonster("BOSS_ABADDON");
+                var ogre3 = factory.Create(Battle(NodeType.MidBoss, "MON_MID_OGRE", 21, true, 3))?.Enemy;
+                var boss3 = factory.Create(Battle(NodeType.Boss, "BOSS_ABADDON", 21, true, 3))?.Enemy;
+                Check("3루프 공격력: 중간 보스 +8, 최종 보스 +12 (등급별로 다름)",
+                    ogre3 != null && boss3 != null && ogre3.Attack == ogre.atk + 8 && boss3.Attack == boss.atk + 12);
+
                 copy.config.loopHpStep = 0f;
-                copy.config.loopAtkStep = 0;
+                copy.config.loopAtkStepNormal = 0;
                 e = Slime(factory, 10);
                 Check("둘 다 0이면 10루프도 기본 스탯", e != null && e.MaxHp == hp && e.Attack == atk);
                 Check("원본 몬스터 데이터는 그대로", slime.hp == hp && slime.atk == atk);
