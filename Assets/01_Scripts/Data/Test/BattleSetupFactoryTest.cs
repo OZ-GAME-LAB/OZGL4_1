@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection;
 using Core;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
@@ -30,6 +31,7 @@ namespace Data.Test
                 TestBossDebuff(inv);
                 TestReplaceable(inv);
                 TestInvalid(inv);
+                TestLoopScaling(inv);
                 TestFullBattle(run, inv);
             }
             finally
@@ -45,8 +47,8 @@ namespace Data.Test
 
         private void OnBattleEnded(in BattleEndedEvent e) => _battleEnded = true;
 
-        private static NodeEncounter Battle(NodeType type, string monsterId, int target, bool afterMidBoss)
-            => new NodeEncounter(type, 1, 0, target, 0, afterMidBoss, monsterId, type.ToDropSource());
+        private static NodeEncounter Battle(NodeType type, string monsterId, int target, bool afterMidBoss, int loop = 1)
+            => new NodeEncounter(type, loop, 0, target, 0, afterMidBoss, monsterId, type.ToDropSource());
 
         private void TestNormal(RunState run, DiceInventory inv)
         {
@@ -102,6 +104,48 @@ namespace Data.Test
 
             factory.PickEnemyDice = _ => new[] { "DICE_XXX" };
             Check("없는 주사위 ID → null", factory.Create(Battle(NodeType.Battle, "MON_SLIME", 11, false)) == null);
+        }
+
+        // 시트 값과 상관없이 확인하려고 데이터 사본에 테스트용 값을 넣는다. 끝나면 원래 데이터로 되돌린다.
+        private void TestLoopScaling(DiceInventory inv)
+        {
+            var slime = GameData.GetMonster("MON_SLIME");
+            int hp = slime.hp, atk = slime.atk;
+
+            var field = typeof(GameData).GetField("_db", BindingFlags.NonPublic | BindingFlags.Static);
+            var original = (GameDatabase)field.GetValue(null);
+            var copy = Instantiate(original);
+            copy.config = Instantiate(original.config);
+            GameData.Init(copy);
+            try
+            {
+                var factory = new BattleSetupFactory(inv);
+                copy.config.loopHpStep = 0.5f;
+                copy.config.loopAtkStep = 2;
+
+                var e = Slime(factory, 1);
+                Check("1루프 → 기본 스탯", e != null && e.MaxHp == hp && e.Attack == atk);
+                e = Slime(factory, 2);
+                Check("2루프 → HP 1.5배, 공격력 +2", e != null && e.MaxHp == Half(hp * 3) && e.Attack == atk + 2);
+                e = Slime(factory, 10);
+                Check("10루프(엔드리스) → HP 5.5배, 공격력 +18", e != null && e.MaxHp == Half(hp * 11) && e.Attack == atk + 18);
+
+                copy.config.loopHpStep = 0f;
+                copy.config.loopAtkStep = 0;
+                e = Slime(factory, 10);
+                Check("둘 다 0이면 10루프도 기본 스탯", e != null && e.MaxHp == hp && e.Attack == atk);
+                Check("원본 몬스터 데이터는 그대로", slime.hp == hp && slime.atk == atk);
+            }
+            finally
+            {
+                GameData.Init(original);
+                Destroy(copy.config);
+                Destroy(copy);
+            }
+
+            static int Half(int value) => (value + 1) / 2;   // 0.5는 올림
+            static EnemyBattleData Slime(BattleSetupFactory f, int loop)
+                => f.Create(Battle(NodeType.Battle, "MON_SLIME", 11, true, loop))?.Enemy;
         }
 
         // 만든 설정으로 실제 전투를 끝까지 진행
