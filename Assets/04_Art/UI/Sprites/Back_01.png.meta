@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: d9d1259c18037a2408eddefe4e6085c3
+guid: fd75319fdf078024abde5730b810ccc7
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8754907209721881783
-    second: Dice_Background_0
+      213: 6863502789162937848
+    second: Back_01_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Dice_Background_0
+      name: Back_01_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1672
-        height: 941
+        width: 640
+        height: 360
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 94b550b3742508680800000000000000
-      internalID: -8754907209721881783
+      spriteID: 8fda5fe1c6f004f50800000000000000
+      internalID: 6863502789162937848
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Dice_Background_0: -8754907209721881783
+      Back_01_0: 6863502789162937848
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
