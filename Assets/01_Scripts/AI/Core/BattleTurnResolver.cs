@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using Team = DiceHero.GameSystem.Battle;
 
 namespace AI
 {
@@ -30,7 +31,7 @@ namespace AI
         }
     }
 
-    // 팀 SideResult와 대응되는 독립 테스트 결과.
+    // 기존 AI 호출부와 팀 전투 결과 사이의 호환 자료형.
     public struct BattleSideResult
     {
         public BattleFighterState state;
@@ -63,138 +64,252 @@ namespace AI
             playerActedFirst = playerFirst;
             this.comboCountAfter = comboCountAfter;
             this.outcome = outcome;
-            this.logs = logs.AsReadOnly();
+            this.logs = logs == null ? (IReadOnlyList<string>)Array.Empty<string>() : logs.AsReadOnly();
         }
     }
 
-    // 팀 처리기를 호출하지 않는 독립 버전. 계산 기준만 팀 기본 규칙에 맞춘다.
+    // 전투 계산은 팀 BattleResolver에 위임한다.
+    // 이 클래스는 자료형 변환과 표시용 로그만 담당한다.
     public static class BattleTurnResolver
     {
-        public static int ClampTotal(int total) => Math.Max(0, total);
+        private static readonly Team.BattleRuleSet _rules = Team.BattleRuleSet.Default;
 
-        public static int PlayerBlackjackPercent(int comboCount)
-        {
-            return (int)Math.Min(300L, 200L + 25L * Math.Max(0L, (long)comboCount - 1));
-        }
+        public static int ClampTotal(int total) => Team.BattleResolver.ClampTotal(total);
+
+        public static int PlayerBlackjackPercent(int comboCount) => _rules.PlayerBlackjackPercent(comboCount);
 
         public static BattleTurnResult Resolve(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount = 0)
         {
-            if (targetNumber <= 0) throw new ArgumentOutOfRangeException(nameof(targetNumber));
-            if (playerComboCount < 0) throw new ArgumentOutOfRangeException(nameof(playerComboCount));
+            return ResolveCore(player, playerAction, enemy, enemyAction, targetNumber, playerComboCount, true);
+        }
+
+        // AI 가상 계산은 목록과 로그 문자열을 만들지 않는다.
+        public static BattleTurnResult Preview(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount = 0)
+        {
+            return ResolveCore(player, playerAction, enemy, enemyAction, targetNumber, playerComboCount, false);
+        }
+
+        private static BattleTurnResult ResolveCore(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount, bool includeLogs)
+        {
+            if (targetNumber <= 0)
+                throw new ArgumentOutOfRangeException(nameof(targetNumber));
+
+            if (playerComboCount < 0)
+                throw new ArgumentOutOfRangeException(nameof(playerComboCount));
+
             ValidateFighter(player);
             ValidateFighter(enemy);
-            List<string> logs = new List<string>();
-            int pTotal = ClampTotal(player.sum), eTotal = ClampTotal(enemy.sum);
-            bool pBurst = pTotal > targetNumber, eBurst = eTotal > targetNumber;
-            int combo = pTotal == targetNumber ? checked(playerComboCount + 1) : 0;
-            int pPercent = pTotal == targetNumber ? PlayerBlackjackPercent(combo) : 100;
-            int ePercent = eTotal == targetNumber ? 200 : 100;
 
-            BattleSideResult p = Prepare(player, playerAction, pTotal, pBurst, eBurst, pPercent, "플레이어", logs);
-            BattleSideResult e = Prepare(enemy, enemyAction, eTotal, eBurst, pBurst, ePercent, "적", logs);
-            bool playerFirst = pTotal <= eTotal;
-            logs.Add(playerFirst ? "플레이어 선공 · 총합이 낮거나 동점" : "적 선공 · 적 총합이 더 낮음");
+            Team.RollOutcome playerOutcome = Team.BattleResolver.Judge(ClampTotal(player.sum), targetNumber);
+            Team.RollOutcome enemyOutcome = Team.BattleResolver.Judge(ClampTotal(enemy.sum), targetNumber);
 
-            if (playerFirst)
-            {
-                Execute(ref p, ref e, "플레이어", "적", logs);
-                if (p.state.hp > 0 && e.state.hp > 0) Execute(ref e, ref p, "적", "플레이어", logs);
-            }
-            else
-            {
-                Execute(ref e, ref p, "적", "플레이어", logs);
-                if (p.state.hp > 0 && e.state.hp > 0) Execute(ref p, ref e, "플레이어", "적", logs);
-            }
+            Team.SideInput playerInput = CreateInput(player, playerAction, playerOutcome, enemyOutcome);
+            Team.SideInput enemyInput = CreateInput(enemy, enemyAction, enemyOutcome, playerOutcome);
 
-            BattleOutcome outcome = e.state.hp <= 0 ? BattleOutcome.PlayerWin : p.state.hp <= 0 ? BattleOutcome.EnemyWin : BattleOutcome.Ongoing;
-            if (outcome != BattleOutcome.Ongoing) logs.Add("전투 종료 · 아직 실행하지 않은 후공 행동 취소");
-            logs.Add($"플레이어 배율 {p.multiplierPercent}% · 연속 블랙잭 {combo}회");
-            logs.Add($"턴 결과 · 플레이어 HP {p.state.hp}/{p.state.maxHp} · 적 HP {e.state.hp}/{e.state.maxHp} · {GetOutcomeText(outcome)}");
-            return new BattleTurnResult(p, e, playerFirst, combo, outcome, logs);
+            Team.TurnInput input = new Team.TurnInput(in playerInput, in enemyInput, targetNumber, playerComboCount);
+            Team.TurnResult result = Team.BattleResolver.Resolve(in input, in _rules);
+
+            BattleSideResult p = ConvertSide(player, result.Player);
+            BattleSideResult e = ConvertSide(enemy, result.Enemy);
+            BattleOutcome outcome = ConvertOutcome(result.State);
+
+            List<string> logs = includeLogs
+                ? BuildLogs(playerAction, enemyAction, p, e, result.PlayerActedFirst, result.ComboCountAfter, outcome)
+                : null;
+
+            return new BattleTurnResult(p, e, result.PlayerActedFirst, result.ComboCountAfter, outcome, logs);
         }
 
         public static void ValidateFighter(BattleFighterState fighter)
         {
-            if (fighter.maxHp <= 0 || fighter.counterCount < 0) throw new ArgumentException("최대 HP와 카운터 횟수를 확인하세요.");
+            if (fighter.maxHp <= 0 || fighter.counterCount < 0)
+                throw new ArgumentException("최대 HP와 카운터 횟수를 확인하세요.");
         }
 
-        private static BattleSideResult Prepare(BattleFighterState fighter, EnemyActionType requested, int total, bool burst, bool opponentBurst, int percent, string name, List<string> logs)
+        private static Team.SideInput CreateInput(BattleFighterState fighter, EnemyActionType requested, Team.RollOutcome selfOutcome, Team.RollOutcome opponentOutcome)
         {
-            if (!Enum.IsDefined(typeof(EnemyActionType), requested)) throw new ArgumentException("알 수 없는 행동입니다.");
-            BattleSideResult result = new BattleSideResult
+            Team.BattleAction action = ToTeamAction(requested);
+
+            Team.SideInput probe = new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action);
+
+            // 팀의 공개 판정 함수를 사용해 불가능한 행동을 먼저 정리한다.
+            // 가상 계산 중 같은 보정 경고가 콘솔에 반복되는 것을 막는다.
+            if (selfOutcome == Team.RollOutcome.Burst)
             {
-                state = fighter.Copy(hp: Math.Max(0, Math.Min(fighter.hp, fighter.maxHp)), sum: total),
-                action = EnemyActionType.None,
-                burst = burst,
-                multiplierPercent = percent
+                action = Team.BattleAction.None;
+            }
+            else if (action == Team.BattleAction.None ||
+                (action == Team.BattleAction.Counter &&
+                !Team.BattleResolver.CanChooseCounter(in probe, selfOutcome, opponentOutcome)))
+            {
+                action = Team.BattleAction.Attack;
+            }
+
+            return new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action);
+        }
+
+        private static Team.BattleAction ToTeamAction(EnemyActionType action)
+        {
+            switch (action)
+            {
+                case EnemyActionType.None:
+                    return Team.BattleAction.None;
+
+                case EnemyActionType.Attack:
+                    return Team.BattleAction.Attack;
+
+                case EnemyActionType.Heal:
+                    return Team.BattleAction.Heal;
+
+                case EnemyActionType.Counter:
+                    return Team.BattleAction.Counter;
+
+                default:
+                    throw new ArgumentException("알 수 없는 행동입니다.");
+            }
+        }
+
+        private static EnemyActionType FromTeamAction(Team.BattleAction action)
+        {
+            switch (action)
+            {
+                case Team.BattleAction.None:
+                    return EnemyActionType.None;
+
+                case Team.BattleAction.Attack:
+                    return EnemyActionType.Attack;
+
+                case Team.BattleAction.Heal:
+                    return EnemyActionType.Heal;
+
+                case Team.BattleAction.Counter:
+                    return EnemyActionType.Counter;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(action));
+            }
+        }
+
+        private static BattleSideResult ConvertSide(BattleFighterState before, Team.SideResult result)
+        {
+            return new BattleSideResult
+            {
+                state = before.Copy(hp: result.HpAfter, sum: result.Total, counterCount: result.CounterLeftAfter),
+                action = FromTeamAction(result.Action),
+                burst = result.Outcome == Team.RollOutcome.Burst,
+                multiplierPercent = result.MultiplierPercent,
+                power = result.Power,
+                damageDealt = result.DamageDealt,
+                healedAmount = result.HealedAmount,
+                acted = result.Acted,
+                wasBlocked = result.WasBlocked,
+                counterTriggered = result.CounterTriggered
             };
-            if (burst) return result;
-            EnemyActionType action = requested;
-            bool counterAllowed = !opponentBurst && !fighter.counterBanned && fighter.counterCount > 0;
-            if (action == EnemyActionType.None || (action == EnemyActionType.Counter && !counterAllowed))
-            {
-                logs.Add($"{name} 행동 보정 · 미선택 또는 불가능한 카운터 → 공격");
-                action = EnemyActionType.Attack;
-            }
-            if (action == EnemyActionType.Counter)
-            {
-                result.state = result.state.Copy(counterCount: fighter.counterCount - 1);
-                logs.Add($"{name} 카운터 사용 확정 · 남은 횟수 {result.state.counterCount}");
-            }
-            result.action = action;
-            long basePower = (long)total + Math.Max(0, fighter.attackPower);
-            result.power = checked((int)((basePower * percent + 50) / 100));
-            return result;
         }
 
-        private static void Execute(ref BattleSideResult actor, ref BattleSideResult target, string name, string targetName, List<string> logs)
+        private static BattleOutcome ConvertOutcome(Team.BattleState state)
         {
+            switch (state)
+            {
+                case Team.BattleState.Ongoing:
+                    return BattleOutcome.Ongoing;
+
+                case Team.BattleState.PlayerWon:
+                    return BattleOutcome.PlayerWin;
+
+                case Team.BattleState.PlayerLost:
+                    return BattleOutcome.EnemyWin;
+
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(state));
+            }
+        }
+
+        // 피해와 회복을 다시 계산하지 않고 팀이 반환한 결과만 표시한다.
+        private static List<string> BuildLogs(EnemyActionType playerRequested, EnemyActionType enemyRequested, BattleSideResult player, BattleSideResult enemy, bool playerFirst, int comboCount, BattleOutcome outcome)
+        {
+            List<string> logs = new List<string>(12);
+
+            logs.Add("판정 처리 : 팀 BattleResolver");
+
+            AppendPreparationLog(logs, "플레이어", playerRequested, player);
+            AppendPreparationLog(logs, "적", enemyRequested, enemy);
+
+            logs.Add(playerFirst
+                ? "플레이어 선공 · 총합이 낮거나 동점"
+                : "적 선공 · 적 총합이 더 낮음");
+
+            if (playerFirst)
+            {
+                AppendActionLog(logs, "플레이어", "적", player, enemy);
+                AppendActionLog(logs, "적", "플레이어", enemy, player);
+            }
+            else
+            {
+                AppendActionLog(logs, "적", "플레이어", enemy, player);
+                AppendActionLog(logs, "플레이어", "적", player, enemy);
+            }
+
+            if (outcome != BattleOutcome.Ongoing)
+                logs.Add("전투 종료 · 아직 실행하지 않은 후공 행동 취소");
+
+            logs.Add($"플레이어 배율 {player.multiplierPercent}% · 연속 블랙잭 {comboCount}회");
+
+            logs.Add($"턴 결과 · 플레이어 HP {player.state.hp}/{player.state.maxHp} · 적 HP {enemy.state.hp}/{enemy.state.maxHp} · {GetOutcomeText(outcome)}");
+
+            return logs;
+        }
+
+        private static void AppendPreparationLog(List<string> logs, string name, EnemyActionType requested, BattleSideResult result)
+        {
+            if (result.burst)
+                return;
+
+            if (requested != result.action)
+                logs.Add($"{name} 행동 보정 · 미선택 또는 불가능한 카운터 → 공격");
+
+            if (result.action == EnemyActionType.Counter)
+                logs.Add($"{name} 카운터 사용 확정 · 남은 횟수 {result.state.counterCount}");
+        }
+
+        private static void AppendActionLog(List<string> logs, string name, string targetName, BattleSideResult actor, BattleSideResult target)
+        {
+            if (!actor.acted)
+            {
+                logs.Add(actor.burst
+                    ? $"{name} 버스트 · 행동 없음"
+                    : $"{name} 행동 취소 · 선공 처리로 전투 종료");
+
+                return;
+            }
+
             switch (actor.action)
             {
                 case EnemyActionType.Attack:
-                    actor.acted = true;
-                    if (target.action == EnemyActionType.Counter)
-                    {
-                        actor.wasBlocked = true;
-                        target.counterTriggered = true;
-                        int before = actor.state.hp;
-                        target.damageDealt = ApplyDamage(ref actor, target.power);
-                        logs.Add($"{targetName} 카운터 발동 · 받은 피해 0 · 반격 {target.power} · {name} HP {before} → {actor.state.hp}");
-                    }
-                    else
-                    {
-                        int before = target.state.hp;
-                        actor.damageDealt = ApplyDamage(ref target, actor.power);
-                        logs.Add($"{name} 공격 {actor.power} · {targetName} HP {before} → {target.state.hp}");
-                    }
+                    logs.Add(actor.wasBlocked
+                        ? $"{targetName} 카운터 발동 · 공격 차단 · 실제 반격 피해 {target.damageDealt}"
+                        : $"{name} 공격 · 위력 {actor.power} · 실제 피해 {actor.damageDealt}");
                     break;
+
                 case EnemyActionType.Heal:
-                    actor.acted = true;
-                    int healed = Math.Min(actor.power, actor.state.maxHp - actor.state.hp);
-                    actor.state = actor.state.Copy(hp: actor.state.hp + healed);
-                    actor.healedAmount = healed;
-                    logs.Add($"{name} 힐 · 실제 회복 {healed} · HP {actor.state.hp}/{actor.state.maxHp}");
+                    logs.Add($"{name} 힐 · 실제 회복 {actor.healedAmount}");
                     break;
+
                 case EnemyActionType.Counter:
-                    actor.acted = true;
-                    logs.Add(actor.counterTriggered ? $"{name} 카운터 반격 처리 완료" : $"{name} 카운터 태세 · 상대가 공격할 때만 반격");
-                    break;
-                default:
-                    logs.Add($"{name} 버스트 · 행동 없음");
+                    logs.Add($"{name} 카운터 태세 · 결과 {(actor.counterTriggered ? "반격 발동" : "반격 미발동")}");
                     break;
             }
-        }
-
-        private static int ApplyDamage(ref BattleSideResult target, int amount)
-        {
-            int actual = Math.Min(amount, target.state.hp);
-            target.state = target.state.Copy(hp: target.state.hp - actual);
-            return actual;
         }
 
         public static string GetOutcomeText(BattleOutcome outcome)
         {
-            return outcome == BattleOutcome.PlayerWin ? "플레이어 승리" : outcome == BattleOutcome.EnemyWin ? "적 승리" : outcome == BattleOutcome.Draw ? "무승부" : "전투 계속";
+            return outcome == BattleOutcome.PlayerWin
+                ? "플레이어 승리"
+                : outcome == BattleOutcome.EnemyWin
+                    ? "적 승리"
+                    : outcome == BattleOutcome.Draw
+                        ? "무승부"
+                        : "전투 계속";
         }
     }
 }

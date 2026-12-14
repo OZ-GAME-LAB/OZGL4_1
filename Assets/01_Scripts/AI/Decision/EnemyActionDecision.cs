@@ -416,7 +416,7 @@ namespace AI
 
         private static BattleTurnResult Simulate(EnemyActionContext context, EnemyActionType enemyAction, EnemyActionType hypotheticalPlayerAction)
         {
-            return BattleTurnResolver.Resolve(context.player, hypotheticalPlayerAction, context.enemy, enemyAction, context.targetNumber, context.playerComboCount);
+            return BattleTurnResolver.Preview(context.player, hypotheticalPlayerAction, context.enemy, enemyAction, context.targetNumber, context.playerComboCount);
         }
 
         private static double Utility(EnemyActionContext context, BattleTurnResult result, double missingEnemy)
