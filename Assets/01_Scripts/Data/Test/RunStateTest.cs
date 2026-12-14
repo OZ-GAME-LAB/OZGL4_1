@@ -78,6 +78,7 @@ namespace Data.Test
             run.MarkBossUsed("BOSS_ABADDON");
             run.NextLoop();
             Check("2루프 시작 → 노드 0, 목표 숫자 21", run.Loop == 2 && run.NodeIndex == 0 && run.TargetNumber == 21);
+            Check("다음 루프 → HP 83/110에서 110/110으로 회복", run.Hp == 110 && run.MaxHp == 110);
             Check("등장한 보스 기록 유지", run.IsBossUsed("BOSS_ABADDON"));
 
             // 사망
