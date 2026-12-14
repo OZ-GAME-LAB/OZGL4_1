@@ -1,0 +1,135 @@
+using System.Linq;
+using Core;
+using DiceHero.Core.Events;
+using DiceHero.GameSystem.Battle;
+using DiceHero.GameSystem.Events;
+using DiceHero.GameSystem.Inventory;
+using DiceHero.GameSystem.Run;
+using UnityEngine;
+
+namespace Data.Test
+{
+    /// <summary>
+    /// BattleSetupFactory(노드 정보 → 전투 설정) 확인용.
+    /// 빈 오브젝트에 붙이고 Play. 각 줄이 [OK]로 나오면 통과. 저장 파일은 건드리지 않는다. 확인 후 지워도 된다.
+    /// (상점 / 없는 주사위 검사에서 나오는 오류 로그 3줄은 정상)
+    /// </summary>
+    public class BattleSetupFactoryTest : MonoBehaviour
+    {
+        private int _pass, _fail;
+        private bool _battleEnded;
+
+        private void Start()
+        {
+            var run = Run.StartNew();
+            var inv = new DiceInventory(run);
+            SystemEventBus.Subscribe<BattleEndedEvent>(OnBattleEnded);
+            try
+            {
+                TestNormal(run, inv);
+                TestBossDebuff(inv);
+                TestReplaceable(inv);
+                TestInvalid(inv);
+                TestFullBattle(run, inv);
+            }
+            finally
+            {
+                SystemEventBus.Unsubscribe<BattleEndedEvent>(OnBattleEnded);
+                inv.Dispose();
+                Run.End();
+            }
+
+            if (_fail == 0) Utils.Log($"[BattleSetupFactoryTest] 전체 통과 ({_pass}개)");
+            else Utils.LogError($"[BattleSetupFactoryTest] 실패 {_fail}개 / 통과 {_pass}개");
+        }
+
+        private void OnBattleEnded(in BattleEndedEvent e) => _battleEnded = true;
+
+        private static NodeEncounter Battle(NodeType type, string monsterId, int target, bool afterMidBoss)
+            => new NodeEncounter(type, 1, 0, target, 0, afterMidBoss, monsterId, type.ToDropSource());
+
+        private void TestNormal(RunState run, DiceInventory inv)
+        {
+            var factory = new BattleSetupFactory(inv);
+            var slime = GameData.GetMonster("MON_SLIME");
+            var setup = factory.Create(Battle(NodeType.Battle, "MON_SLIME", 11, false));
+
+            Check("일반 몬스터: HP·공격력은 Monster 탭, 목표 숫자는 노드 값",
+                setup != null && setup.Enemy.MaxHp == slime.hp && setup.Enemy.Attack == slime.atk && setup.TargetNumber == 11);
+            Check("플레이어·인벤토리·난수·AI가 모두 채워짐",
+                setup != null && setup.Player == run && setup.Inventory == inv && setup.PlayerRng != null
+                && setup.Enemy.Rng != null && setup.Enemy.Brain != null);
+            Check("콤보 배율이 Config와 같음 (2배 → 2.25배, 최대 3배)",
+                setup != null && setup.Rules.PlayerBlackjackPercent(1) == Percent(GameData.Config.comboBase)
+                && setup.Rules.PlayerBlackjackPercent(2) == Percent(GameData.Config.comboBase + GameData.Config.comboStep)
+                && setup.Rules.PlayerBlackjackPercent(99) == Percent(GameData.Config.comboMax));
+            Check("일반 몬스터는 디버프 없음", setup != null && !setup.PlayerCounterBanned && setup.PlayerAttackPenalty == 0);
+        }
+
+        private void TestBossDebuff(DiceInventory inv)
+        {
+            var factory = new BattleSetupFactory(inv);
+
+            var abaddon = factory.Create(Battle(NodeType.Boss, "BOSS_ABADDON", 21, true));
+            Check("아바돈 → 카운터 금지", abaddon != null && abaddon.PlayerCounterBanned);
+
+            var mammon = factory.Create(Battle(NodeType.Boss, "BOSS_MAMMON", 21, true));
+            Check("마몬 → 공격력 감소 (BossDebuff 탭 Param)",
+                mammon != null && mammon.PlayerAttackPenalty == Mathf.RoundToInt(GameData.GetBossDebuff("BOSS_MAMMON").param)
+                && !mammon.PlayerCounterBanned);
+        }
+
+        private void TestReplaceable(DiceInventory inv)
+        {
+            var brain = new TempEnemyBrain();
+            var factory = new BattleSetupFactory(inv)
+            {
+                PickEnemyDice = _ => new[] { "DICE_GIANT", "DICE_NORMAL", "DICE_666" },
+                CreateBrain = _ => brain,
+            };
+            var setup = factory.Create(Battle(NodeType.Battle, "MON_SLIME", 11, false));
+            Check("주사위 뽑기를 교체하면 그 주사위를 씀",
+                setup != null && setup.Enemy.SlotCount == 3
+                && setup.Enemy.Slots.Select(s => s.Definition.Id).SequenceEqual(new[] { "DICE_GIANT", "DICE_NORMAL", "DICE_666" }));
+            Check("AI를 교체하면 그 AI를 씀", setup != null && setup.Enemy.Brain == brain);
+        }
+
+        private void TestInvalid(DiceInventory inv)
+        {
+            var factory = new BattleSetupFactory(inv);
+            Check("상점 노드 → null",
+                factory.Create(new NodeEncounter(NodeType.Shop, 1, 0, 0, 0, false, "", DropSource.Normal)) == null);
+
+            factory.PickEnemyDice = _ => new[] { "DICE_XXX" };
+            Check("없는 주사위 ID → null", factory.Create(Battle(NodeType.Battle, "MON_SLIME", 11, false)) == null);
+        }
+
+        // 만든 설정으로 실제 전투를 끝까지 진행
+        private void TestFullBattle(RunState run, DiceInventory inv)
+        {
+            run.AddAtk(50);   // 몇 턴 안에 끝나게
+            var factory = new BattleSetupFactory(inv, seed: 7);
+            var battle = new BattleFlow { AutoAdvancePresentation = true };
+
+            _battleEnded = false;
+            Check("전투 시작", battle.Begin(factory.Create(Battle(NodeType.Battle, "MON_SLIME", 11, false))));
+
+            for (int turn = 0; turn < 100 && battle.IsActive; turn++)
+            {
+                battle.TryPlayerRoll(0, 0, out _);
+                battle.TryPlayerStop(out _);
+                battle.TryChooseAction(BattleAction.Attack, out _);
+            }
+            Check($"전투가 끝까지 진행됨 ({battle.TurnIndex}턴)", _battleEnded && battle.Phase == BattlePhase.Ended);
+            if (battle.IsActive) battle.Abort();
+        }
+
+        private static int Percent(float multiplier) => Mathf.RoundToInt(multiplier * 100f);
+
+        private void Check(string label, bool ok)
+        {
+            if (ok) { _pass++; Utils.Log($"[BattleSetupFactoryTest][OK] {label}"); }
+            else { _fail++; Utils.LogError($"[BattleSetupFactoryTest][FAIL] {label}"); }
+        }
+    }
+}
