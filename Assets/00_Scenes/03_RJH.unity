@@ -119,6 +119,69 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &48747806
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 48747808}
+  - component: {fileID: 48747807}
+  m_Layer: 0
+  m_Name: AI_BrainFlowTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &48747807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48747806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efd8e95b1fec6ba4fb39f8178b3724fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AI.EnemyBrainFlowTest
+  _database: {fileID: 11400000, guid: 4427b2f77230c1e45b40e40068f8093a, type: 2}
+  _monsterId: MON_SLIME
+  _loop: 1
+  _phase: 0
+  _useTestDiceIds: 0
+  _testDiceIds:
+  - DICE_NORMAL
+  - DICE_NORMAL
+  _seed: 1737
+  _riskProfile: 1
+  _variety: 0.7
+  _repeatPenalty: 8
+  _counterCost: 10
+  _counterCap: 0.4
+  _enemyCounterCount: 1
+  _playerSlot: 0
+  _chosenValue: 0
+  _playerAction: 1
+  _report: 
+--- !u!4 &48747808
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 48747806}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &541340003
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -192,7 +255,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2117410440
 Transform:
   m_ObjectHideFlags: 0
@@ -284,3 +347,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 541340003}
   - {fileID: 2117410440}
+  - {fileID: 48747808}
