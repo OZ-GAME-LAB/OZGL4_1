@@ -26,12 +26,12 @@ MonoBehaviour:
   comboBase: 2
   comboStep: 0.25
   comboMax: 3
-  normalBattleMin: 6
+  normalBattleMin: 7
   normalBattleMax: 7
   midBossMin: 1
-  midBossMax: 2
+  midBossMax: 1
   shopMin: 1
-  shopMax: 2
+  shopMax: 1
   endingLoop: 3
   loopHpStep: 1
   loopAtkStepNormal: 3
