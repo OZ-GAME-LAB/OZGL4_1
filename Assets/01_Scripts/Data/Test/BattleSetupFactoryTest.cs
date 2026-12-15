@@ -13,7 +13,7 @@ namespace Data.Test
     /// <summary>
     /// BattleSetupFactory(노드 정보 → 전투 설정) 확인용.
     /// 빈 오브젝트에 붙이고 Play. 각 줄이 [OK]로 나오면 통과. 저장 파일은 건드리지 않는다. 확인 후 지워도 된다.
-    /// (상점 / 없는 주사위 검사에서 나오는 오류 로그 3줄은 정상)
+    /// (상점 / 없는 주사위 / 없는 몬스터 ID 검사에서 나오는 오류 로그 4줄은 정상)
     /// </summary>
     public class BattleSetupFactoryTest : MonoBehaviour
     {
@@ -139,11 +139,32 @@ namespace Data.Test
                 Check("3루프 공격력: 중간 보스 +8, 최종 보스 +12 (등급별로 다름)",
                     ogre3 != null && boss3 != null && ogre3.Attack == ogre.atk + 8 && boss3.Attack == boss.atk + 12);
 
+                // EnemyStats(데이터 쪽 계산)와 전투 설정 값이 같은지: 일반 / 중간 보스 / 보스 × 1~3루프
+                bool same = true;
+                foreach (var (type, id) in new[] { (NodeType.Battle, "MON_SLIME"), (NodeType.MidBoss, "MON_MID_OGRE"), (NodeType.Boss, "BOSS_ABADDON") })
+                    for (int loop = 1; loop <= 3; loop++)
+                    {
+                        var en = factory.Create(Battle(type, id, 21, true, loop))?.Enemy;
+                        var m = GameData.GetMonster(id);
+                        if (en == null || en.MaxHp != EnemyStats.Hp(m, loop) || en.Attack != EnemyStats.Atk(m, loop)) same = false;
+                    }
+                Check("EnemyStats 값 = 전투 설정 값 (일반·중간 보스·보스, 1~3루프)", same);
+                Check("몬스터 ID로 불러도 같은 값",
+                    EnemyStats.Hp("MON_MID_OGRE", 3) == EnemyStats.Hp(ogre, 3) && EnemyStats.Atk("MON_MID_OGRE", 3) == EnemyStats.Atk(ogre, 3)
+                    && EnemyStats.Atk(" MON_MID_OGRE ", 3) == ogre.atk + 8);
+
                 copy.config.loopHpStep = 0f;
                 copy.config.loopAtkStepNormal = 0;
                 e = Slime(factory, 10);
                 Check("둘 다 0이면 10루프도 기본 스탯", e != null && e.MaxHp == hp && e.Attack == atk);
                 Check("원본 몬스터 데이터는 그대로", slime.hp == hp && slime.atk == atk);
+
+                copy.config.loopHpStep = 0.5f;
+                copy.config.loopAtkStepNormal = 2;
+                Check("루프 0 이하 → 1루프로 봄",
+                    EnemyStats.Hp(slime, 0) == hp && EnemyStats.Atk(slime, -3) == atk);
+                Check("몬스터 없음 / 없는 ID → 0 (없는 ID는 오류 로그 1줄)",
+                    EnemyStats.Hp((MonsterData)null, 2) == 0 && EnemyStats.Atk("", 2) == 0 && EnemyStats.Hp("MON_XXX", 2) == 0);
             }
             finally
             {

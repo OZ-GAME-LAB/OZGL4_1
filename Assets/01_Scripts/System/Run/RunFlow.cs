@@ -139,6 +139,8 @@ namespace DiceHero.GameSystem.Run
                 run.SetNodeMonster(run.NodeIndex, PickBoss(run));
             if (node.type == NodeType.Shop)
                 ShopGenerator.GetOrCreate(run);
+            if (node.IsBattle)
+                EnemyDiceGenerator.GetOrCreate(run);   // 적 주사위도 진입 때 확정 → 아래 Save()로 저장
 
             encounter = BuildEncounter(run);
             _current = encounter;
