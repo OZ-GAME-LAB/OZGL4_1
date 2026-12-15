@@ -62,8 +62,8 @@ namespace Data
                 Enemy = new EnemyBattleData
                 {
                     // EnemyId(int)는 쓰지 않는다. 몬스터 정보는 NodeEncounter.MonsterId로 찾을 것.
-                    MaxHp = EnemyHp(monster, enc.LoopIndex, GameData.Config),
-                    Attack = EnemyAtk(monster, enc.LoopIndex, GameData.Config),
+                    MaxHp = EnemyStats.Hp(monster, enc.LoopIndex),    // 루프 강화 적용
+                    Attack = EnemyStats.Atk(monster, enc.LoopIndex),
                     Slots = slots,
                     SlotCount = slots.Length,
                     Rng = NextRng(),
@@ -101,20 +101,6 @@ namespace Data
             }
             return slots;
         }
-
-        // 루프별 적 강화 (Config 탭 LoopHpStep / LoopAtkStepNormal·MidBoss·Boss). 엔드리스도 같은 폭으로 계속 강해진다.
-        // HP는 배율: 기본 × (1 + LoopHpStep × 지난 루프 수), 반올림
-        private static int EnemyHp(MonsterData monster, int loop, GameConfig cfg)
-        {
-            double multiplier = 1.0 + (double)cfg.loopHpStep * PassedLoops(loop);
-            return Math.Max(1, (int)Math.Round(monster.hp * multiplier, MidpointRounding.AwayFromZero));
-        }
-
-        // 공격력은 더하기: 기본값이 0~2로 작아서 배율로는 거의 오르지 않는다
-        private static int EnemyAtk(MonsterData monster, int loop, GameConfig cfg)
-            => Math.Max(0, monster.atk + cfg.GetLoopAtkStep(monster.tier) * PassedLoops(loop));
-
-        private static int PassedLoops(int loop) => Math.Max(0, loop - 1);
 
         // Config 탭의 콤보 배율 (2 / 0.25 / 3) → 정수 퍼센트. 적은 콤보 없이 기본 배율 고정 (기획서 8장).
         private static BattleRuleSet BuildRules(GameConfig cfg)
