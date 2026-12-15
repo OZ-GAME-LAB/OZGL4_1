@@ -10,6 +10,7 @@ using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
 using DiceHero.GameSystem.Reward;
 using DiceHero.GameSystem.Run;
+using DiceHero.GameSystem.Settings;
 using DiceHero.GameSystem.Shop;
 using UnityEngine;
 
@@ -35,15 +36,15 @@ namespace DiceHero.GameSystem.Flow
         [Tooltip("true면 연출 대기를 건너뛴다 (BattlePresentationDirector가 없을 때만).")]
         [SerializeField] private bool _autoAdvancePresentation;
         [SerializeField] private bool _autoStart = true;
-        [SerializeField] private string _titleSceneName = "Title";
+        [SerializeField] private string _titleSceneName = "00_TitleScene";
 
         [Header("테스트 옵션 (실제 플레이에서는 기본값 그대로)")]
         [Tooltip("끄면 RunFlow / RewardFlow가 저장하지 않는다 (에디터 테스트용 세이브를 지우지 않으려면 끈다).")]
         [SerializeField] private bool _autoSave = true;
         [Tooltip("보상 화면이 없을 때: 승리하면 보상 없이 바로 노드를 끝낸다.")]
         [SerializeField] private bool _skipReward;
-        [Tooltip("상점 화면이 없을 때: 상점 노드를 열자마자 나간다.")]
-        [SerializeField] private bool _skipShopNodes;
+        [Tooltip("상점 화면이 없을 때: 상점 노드를 열자마자 나간다. 상점 UI가 붙으면 끈다. (이미 씬에 저장된 값은 그대로이니 인스펙터에서 확인)")]
+        [SerializeField] private bool _skipShopNodes = true;
 
         [Header("루프 구성")]
         [SerializeField] private int _expectedNodeCount = 10;
@@ -100,8 +101,13 @@ namespace DiceHero.GameSystem.Flow
             SetupFactory = new BattleSetupFactory(Inventory);
             Shop = new ShopNodeHandler(RunFlow, Inventory, persist: _autoSave ? (Action)(() => SaveManager.SaveRun()) : null);
 
+            // 인스펙터에서 연결하지 않았으면 씬에서 찾는다 (꺼진 오브젝트 포함). 없으면 ROLL / STOP / 행동 버튼이 전투에 전달되지 않는다.
+            if (_battleInput == null)
+                _battleInput = FindFirstObjectByType<BattleInputController>(FindObjectsInactive.Include);
             if (_battleInput != null) _battleInput.Init(BattleFlow);
-            else Utils.LogWarning("[GameFlow] BattleInputController가 비어 있어 전투 버튼 입력이 전달되지 않습니다.");
+            else Utils.LogError("[GameFlow] 씬에 BattleInputController가 없어 전투 버튼 입력이 전달되지 않습니다. 전투 UI 쪽 오브젝트에 붙여 주세요.");
+
+            GameSpeed.Set(GameSettings.GameSpeedMultiplier);   // 타이틀에서 1배로 돌려놓았을 수 있어 설정한 배속을 다시 적용
 
             ValidateConfigNodeCount();
         }
@@ -180,6 +186,7 @@ namespace DiceHero.GameSystem.Flow
         {
             if (BattleFlow != null && BattleFlow.IsActive) BattleFlow.Abort();
             if (Data.Run.HasRun) Data.Run.End();
+            GameSpeed.Set(1f);   // 타이틀 화면이 배속으로 돌지 않게 (설정값은 그대로, 다음 게임 시작 때 다시 적용)
             UnityEngine.SceneManagement.SceneManager.LoadScene(_titleSceneName);
         }
 

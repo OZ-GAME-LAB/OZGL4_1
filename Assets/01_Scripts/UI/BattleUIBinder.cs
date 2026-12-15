@@ -1,4 +1,6 @@
+using System;
 using Core;
+using Cysharp.Threading.Tasks;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Flow;
@@ -22,6 +24,8 @@ namespace DiceHero.UI.Battle
         [SerializeField] private UnityEvent<RewardFlow> _onRewardFlowReady;
         [Tooltip("보상을 받은 뒤 / 상점 이후 다음 노드로 가는 버튼. 비워 두면 버튼 없이 NextNodeReadyEvent만 나간다.")]
         [SerializeField] private Button _nextNodeButton;
+        [Tooltip("버튼이 비어 있을 때 자동으로 다음 노드로 가기 전 기다리는 시간(초). 0이면 한 프레임만 기다린다.")]
+        [SerializeField] private float _autoAdvanceDelay;
 
         private void Start()
         {
@@ -56,7 +60,19 @@ namespace DiceHero.UI.Battle
 
         private void OnNextNodeReady(in NextNodeReadyEvent e)
         {
-            if (_nextNodeButton != null) _nextNodeButton.gameObject.SetActive(true);
+            if (_nextNodeButton != null) { _nextNodeButton.gameObject.SetActive(true); return; }
+            AutoAdvanceAsync().Forget();   // 버튼이 없으면 자동 진행 (시연 / 테스트)
+        }
+
+        // 이벤트 안에서 바로 들어가면 보상 화면이 닫히기 전에 전투가 시작될 수 있어 한 프레임 이상 뒤로 미룬다
+        private async UniTaskVoid AutoAdvanceAsync()
+        {
+            if (_coordinator == null) return;
+            var token = this.GetCancellationTokenOnDestroy();
+            if (_autoAdvanceDelay > 0f) await UniTask.Delay(TimeSpan.FromSeconds(_autoAdvanceDelay), cancellationToken: token);
+            else await UniTask.Yield(PlayerLoopTiming.Update, token);
+
+            if (_coordinator.IsAwaitingNextNode) _coordinator.GoNextNode();
         }
 
         private void OnNodeEntered(in NodeEnteredEvent e)
