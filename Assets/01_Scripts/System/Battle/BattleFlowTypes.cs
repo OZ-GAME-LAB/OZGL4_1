@@ -1,4 +1,4 @@
-using DiceHero.GameSystem.Dice;
+﻿using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Inventory;
 using Data;
 
@@ -80,5 +80,13 @@ namespace DiceHero.GameSystem.Battle
         public int OpponentPower;      // 플레이어가 공격/힐 시 예상 수치
         public bool CanCounter;
         public int SelfCounterLeft;
+
+        // 기대값 계산에 필요한 공개 상태. 실제 플레이어 선택은 전달하지 않는다.
+        public int SelfAttack, OpponentAttack;
+        public int OpponentCounterLeft;
+        public bool SelfCounterBanned, OpponentCounterBanned;
+        public int PlayerComboCount;
+        public BattleRuleSet Rules;
+        public bool HasAiState;
     }
 }

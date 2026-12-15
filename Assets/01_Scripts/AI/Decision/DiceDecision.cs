@@ -1,30 +1,44 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 
 namespace AI
 {
-    // ÁÖ»çÀ§ Á¶ÇÕº° È®·ü°ú Á¡¼ö¸¦ Æò°¡ÇÏ¿© ÃÖÀûÀÇ Á¶ÇÕ ¼±ÅÃ
-
     public static class DiceDecision
     {
-        private const int _maxRollCount = 3;
-
         private const float _blackjackWeight = 100f;
         private const float _burstWeight = 150f;
         private const float _sumWeight = 50f;
 
         public static bool TrySelectBestDice(int[][] diceFaces, int currentSum, int targetNumber, out DiceDecisionResult result)
         {
-            List<DiceDecisionResult> results = EvaluateCombinations(diceFaces, currentSum, targetNumber);
+            DiceProbability.ValidateInput(diceFaces, currentSum, targetNumber, true);
 
             result = default;
 
-            if (results.Count == 0)
-            {
+            if (diceFaces.Length == 0)
                 return false;
+
+            int[][] candidate = new int[1][];
+            int bestIndex = -1;
+            float bestScore = float.NegativeInfinity;
+            DiceProbabilityResult bestProbability = default;
+
+            for (int i = 0; i < diceFaces.Length; i++)
+            {
+                candidate[0] = diceFaces[i];
+
+                DiceProbabilityResult probability = DiceProbability.Calculate(candidate, currentSum, targetNumber);
+                float score = CalculateScore(probability, targetNumber);
+
+                if (bestIndex >= 0 && score <= bestScore)
+                    continue;
+
+                bestIndex = i;
+                bestScore = score;
+                bestProbability = probability;
             }
 
-            result = results[0];
+            result = new DiceDecisionResult(new[] { bestIndex }, bestProbability, bestScore);
 
             return true;
         }
@@ -32,71 +46,39 @@ namespace AI
         public static DiceDecisionResult SelectBestDice(int[][] diceFaces, int currentSum, int targetNumber)
         {
             if (!TrySelectBestDice(diceFaces, currentSum, targetNumber, out DiceDecisionResult result))
-            {
-                throw new InvalidOperationException("±¼¸± ¼ö ÀÖ´Â ÁÖ»çÀ§°¡ ¾ø½À´Ï´Ù. TrySelectBestDice¸¦ »ç¿ëÇØÁÖ¼¼¿ä.");
-            }
+                throw new InvalidOperationException("ì‚¬ìš© ê°€ëŠ¥í•œ ì£¼ì‚¬ìœ„ê°€ ì—†ìŠµë‹ˆë‹¤. TrySelectBestDiceë¥¼ ì‚¬ìš©í•˜ì„¸ìš”.");
 
             return result;
         }
 
+        // ê¸°ì¡´ í˜¸ì¶œ ì´ë¦„ì„ ìœ ì§€í•œë‹¤.
+        // ê° ê²°ê³¼ëŠ” ì£¼ì‚¬ìœ„ í•œ ê°œì— ëŒ€í•œ í‰ê°€ë‹¤.
         public static List<DiceDecisionResult> EvaluateCombinations(int[][] diceFaces, int currentSum, int targetNumber)
         {
             DiceProbability.ValidateInput(diceFaces, currentSum, targetNumber, true);
 
-            List<DiceDecisionResult> results = new List<DiceDecisionResult>();
-            List<int> selectedIndices = new List<int>();
+            List<DiceDecisionResult> results = new List<DiceDecisionResult>(diceFaces.Length);
+            int[][] candidate = new int[1][];
 
-            void Explore(int startIndex)
+            for (int i = 0; i < diceFaces.Length; i++)
             {
-                if (selectedIndices.Count > 0)
-                {
-                    results.Add(Evaluate(diceFaces, selectedIndices.ToArray(), currentSum, targetNumber));
-                }
+                candidate[0] = diceFaces[i];
 
-                if (selectedIndices.Count >= _maxRollCount)
-                {
-                    return;
-                }
+                DiceProbabilityResult probability = DiceProbability.Calculate(candidate, currentSum, targetNumber);
 
-                for (int i = startIndex; i < diceFaces.Length; i++)
-                {
-                    selectedIndices.Add(i);
-
-                    Explore(i + 1);
-
-                    selectedIndices.RemoveAt(selectedIndices.Count - 1);
-                }
+                results.Add(new DiceDecisionResult(
+                    new[] { i },
+                    probability,
+                    CalculateScore(probability, targetNumber)));
             }
-
-            Explore(0);
 
             results.Sort((a, b) =>
             {
                 int comparison = b.score.CompareTo(a.score);
 
-                if (comparison != 0)
-                {
-                    return comparison;
-                }
-
-                comparison = a.selectedIndices.Length.CompareTo(b.selectedIndices.Length);
-
-                if (comparison != 0)
-                {
-                    return comparison;
-                }
-
-                for (int i = 0; i < a.selectedIndices.Length; i++)
-                {
-                    comparison = a.selectedIndices[i].CompareTo(b.selectedIndices[i]);
-
-                    if (comparison != 0)
-                    {
-                        return comparison;
-                    }
-                }
-
-                return 0;
+                return comparison != 0
+                    ? comparison
+                    : a.selectedIndices[0].CompareTo(b.selectedIndices[0]);
             });
 
             return results;
@@ -105,26 +87,11 @@ namespace AI
         public static float CalculateScore(DiceProbabilityResult probability, int targetNumber)
         {
             if (targetNumber <= 0)
-            {
                 throw new ArgumentOutOfRangeException(nameof(targetNumber));
-            }
 
-            return probability.blackjackProbability * _blackjackWeight - probability.burstProbability * _burstWeight + probability.effectiveExpectedSum / targetNumber * _sumWeight;
-        }
-
-        private static DiceDecisionResult Evaluate(int[][] diceFaces, int[] selectedIndices, int currentSum, int targetNumber)
-        {
-            int[][] selectedDice = new int[selectedIndices.Length][];
-
-            for (int i = 0; i < selectedIndices.Length; i++)
-            {
-                selectedDice[i] = diceFaces[selectedIndices[i]];
-            }
-
-            DiceProbabilityResult probability = DiceProbability.Calculate(selectedDice, currentSum, targetNumber);
-            float score = CalculateScore(probability, targetNumber);
-
-            return new DiceDecisionResult(selectedIndices, probability, score);
+            return probability.blackjackProbability * _blackjackWeight -
+                probability.burstProbability * _burstWeight +
+                probability.effectiveExpectedSum / targetNumber * _sumWeight;
         }
     }
 }

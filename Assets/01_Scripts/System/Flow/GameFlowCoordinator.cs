@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Core;
 using Cysharp.Text;
@@ -99,6 +99,8 @@ namespace DiceHero.GameSystem.Flow
             BattleFlow = new BattleFlow { AutoAdvancePresentation = _autoAdvancePresentation };
             RewardFlow = new RewardFlow { AutoSave = _autoSave };
             SetupFactory = new BattleSetupFactory(Inventory);
+            // 임시 AI 사용중이라고해서 현재까지 개발한 AI 로 연동하는 코드
+            BrainFactory = _ => new AI.EnemyBrain(lowHpRatio: GameData.Config.enemyHealHpRatio);
             Shop = new ShopNodeHandler(RunFlow, Inventory, persist: _autoSave ? (Action)(() => SaveManager.SaveRun()) : null);
 
             // 인스펙터에서 연결하지 않았으면 씬에서 찾는다 (꺼진 오브젝트 포함). 없으면 ROLL / STOP / 행동 버튼이 전투에 전달되지 않는다.
