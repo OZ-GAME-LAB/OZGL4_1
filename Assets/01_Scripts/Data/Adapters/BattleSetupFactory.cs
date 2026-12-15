@@ -16,7 +16,7 @@ namespace Data
     ///   battleFlow.Begin(factory.Create(encounter));   // 실패하면 null → Begin이 false
     ///
     /// 다른 파트가 만든 로직으로 갈아 끼우는 곳 (팩토리 코드는 고치지 않아도 된다):
-    ///   factory.PickEnemyDice = enc => 적 주사위 ID 목록;   // 주사위 뽑기 (기본: GameData.GetEnemyDice)
+    ///   factory.PickEnemyDice = enc => 적 주사위 ID 목록;   // 주사위 (기본: 노드에 저장된 목록, EnemyDiceGenerator)
     ///   factory.CreateBrain   = enc => new 실제AI();        // 적 AI (기본: 임시 TempEnemyBrain)
     /// </summary>
     public sealed class BattleSetupFactory
@@ -25,7 +25,7 @@ namespace Data
         private readonly DiceRng _seedRng;
 
         /// <summary>적이 들고 나올 주사위 ID 목록. 전투마다 한 번 호출한다.</summary>
-        public Func<NodeEncounter, IReadOnlyList<string>> PickEnemyDice { get; set; } = DefaultPickEnemyDice;
+        public Func<NodeEncounter, IReadOnlyList<string>> PickEnemyDice { get; set; }
 
         /// <summary>적 AI. 전투마다 한 번 호출한다.</summary>
         public Func<NodeEncounter, IEnemyBrain> CreateBrain { get; set; } = _ => new TempEnemyBrain();
@@ -35,6 +35,7 @@ namespace Data
         {
             _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
             _seedRng = new DiceRng(seed ?? (ulong)DateTime.Now.Ticks);
+            PickEnemyDice = DefaultPickEnemyDice;
         }
 
         /// <summary>전투 설정 생성. 상점 노드이거나 몬스터·주사위 데이터가 잘못됐으면 오류를 남기고 null.</summary>
@@ -76,8 +77,16 @@ namespace Data
 
         // ───────────────────────── 내부 ─────────────────────────
 
-        private static IReadOnlyList<string> DefaultPickEnemyDice(NodeEncounter enc)
-            => GameData.GetEnemyDice(enc.Monster, enc.AfterMidBoss);
+        // 지금 런의 지금 노드면 노드에 저장된 목록 (RunFlow가 진입 때 정해 둠, 없으면 여기서 정해서 넣음).
+        // 런 밖에서 만든 노드 정보(테스트 등)는 그 자리에서 뽑는다. 마이너스 보정은 둘 다 적용.
+        private IReadOnlyList<string> DefaultPickEnemyDice(NodeEncounter enc)
+        {
+            RunState run = _inventory.Run;
+            bool isCurrentNode = run != null && run.Loop == enc.LoopIndex && run.NodeIndex == enc.NodeIndex
+                                 && run.CurrentNode != null && run.CurrentNode.monsterId == enc.MonsterId;
+            return isCurrentNode ? EnemyDiceGenerator.GetOrCreate(run)
+                                 : EnemyDiceGenerator.Generate(enc.Monster, enc.AfterMidBoss);
+        }
 
         private static DiceSlot[] BuildSlots(IReadOnlyList<string> diceIds)
         {

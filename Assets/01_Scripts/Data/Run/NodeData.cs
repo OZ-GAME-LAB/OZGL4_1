@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Data
 {
@@ -14,6 +15,12 @@ namespace Data
         /// <summary>전투 노드의 몬스터 ID (Monster 탭). 상점은 빈칸. 생성 때 정하거나 진입 때 정해도 된다.</summary>
         public string monsterId;
 
+        /// <summary>
+        /// 이 노드의 적이 들고 나올 주사위 ID (마이너스 보정까지 끝난 목록). 노드에 들어갈 때 EnemyDiceGenerator가 채운다.
+        /// 저장해 두므로 이어 하기 때도 같은 주사위. 상점과 아직 안 들어간 노드는 빈 목록.
+        /// </summary>
+        public List<string> enemyDiceIds = new List<string>();
+
         public NodeData() { }
 
         public NodeData(NodeType type, string monsterId = "")
@@ -24,8 +31,21 @@ namespace Data
 
         public bool IsBattle => type != NodeType.Shop;
         public bool HasMonster => !string.IsNullOrEmpty(monsterId);
+        public bool HasEnemyDice => enemyDiceIds != null && enemyDiceIds.Count > 0;
 
-        public override string ToString() => HasMonster ? $"{type}({monsterId})" : type.ToString();
+        /// <summary>복사본 (주사위 목록도 따로 복사).</summary>
+        public NodeData Clone()
+        {
+            var copy = new NodeData(type, monsterId);
+            if (enemyDiceIds != null) copy.enemyDiceIds.AddRange(enemyDiceIds);
+            return copy;
+        }
+
+        public override string ToString()
+        {
+            string text = HasMonster ? $"{type}({monsterId})" : type.ToString();
+            return HasEnemyDice ? $"{text}[{string.Join(",", enemyDiceIds)}]" : text;
+        }
     }
 
     /// <summary>NodeType을 다른 enum으로 바꾸는 도우미.</summary>

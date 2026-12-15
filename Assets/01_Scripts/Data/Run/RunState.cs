@@ -335,7 +335,7 @@ namespace Data
             {
                 foreach (var n in newNodes)
                 {
-                    if (n != null) nodes.Add(new NodeData(n.type, n.monsterId));
+                    if (n != null) nodes.Add(n.Clone());
                 }
             }
             nodeIndex = 0;
@@ -348,6 +348,22 @@ namespace Data
         {
             if (index < 0 || index >= nodes.Count) return;
             nodes[index].monsterId = monsterId ?? "";
+            Changed();
+        }
+
+        /// <summary>노드에 적 주사위 목록 지정. 보통은 EnemyDiceGenerator.GetOrCreate가 부른다. 복사해서 들고 있다.</summary>
+        public void SetNodeEnemyDice(int index, IEnumerable<string> diceIds)
+        {
+            if (index < 0 || index >= nodes.Count) return;
+            var list = nodes[index].enemyDiceIds ??= new List<string>();
+            list.Clear();
+            if (diceIds != null)
+            {
+                foreach (var id in diceIds)
+                {
+                    if (!string.IsNullOrEmpty(id)) list.Add(id);
+                }
+            }
             Changed();
         }
 
@@ -494,8 +510,14 @@ namespace Data
             if (nodes == null || nodeIndex < 0 || (nodes.Count > 0 && nodeIndex > nodes.Count))
                 return Invalid($"노드 번호 {nodeIndex}/{nodes?.Count}", out reason);
             foreach (var n in nodes)
-                if (n != null && n.HasMonster && GameData.Monsters.Get(n.monsterId) == null)
+            {
+                if (n == null) continue;
+                if (n.HasMonster && GameData.Monsters.Get(n.monsterId) == null)
                     return Invalid($"없는 몬스터 '{n.monsterId}'", out reason);
+                if (n.enemyDiceIds != null)
+                    foreach (var id in n.enemyDiceIds)
+                        if (GameData.Dice.Get(id) == null) return Invalid($"없는 적 주사위 '{id}'", out reason);
+            }
 
             if (shopItems != null)
             {

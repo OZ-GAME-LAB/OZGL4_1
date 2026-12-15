@@ -34,6 +34,7 @@ namespace Data.Test
                 TestMapAndProgress();
                 TestResumeSameResult();
                 TestResumeInReward();
+                TestResumeInBattle();
                 TestEnding();
                 TestGameOver();
             }
@@ -81,6 +82,11 @@ namespace Data.Test
             Check("첫 전투: 목표 11, 적 주사위 2개, 몬스터 = 노드 몬스터",
                 enc.TargetNumber == 11 && enc.EnemyDiceCount == 2 && enc.MonsterId == run.Nodes[0].monsterId
                 && enc.Monster != null && flow.Phase == RunPhase.InNode);
+            Check("첫 전투 진입 → 적 주사위가 노드에 저장됨 (개수 = 적 주사위 수, 시트에 있는 ID)",
+                run.CurrentNode.enemyDiceIds.Count == enc.EnemyDiceCount
+                && run.CurrentNode.enemyDiceIds.All(id => GameData.Dice.Get(id) != null));
+            Check("다시 물어도 같은 목록 (새로 뽑지 않음)",
+                EnemyDiceGenerator.GetOrCreate(run).SequenceEqual(run.CurrentNode.enemyDiceIds));
             Check("전투 클리어 → 점수 1, 노드 1",
                 flow.TryCompleteNode(NodeOutcome.Cleared) && run.Score == 1 && run.NodeIndex == 1);
 
@@ -89,10 +95,10 @@ namespace Data.Test
             while (run.CurrentNode.type != NodeType.MidBoss)
             {
                 flow.TryEnterNextNode(out enc);
-                if (enc.Type == NodeType.Shop) shopOk &= run.HasShopItems && enc.MonsterId == "";
+                if (enc.Type == NodeType.Shop) shopOk &= run.HasShopItems && enc.MonsterId == "" && !run.CurrentNode.HasEnemyDice;
                 flow.TryCompleteNode(NodeOutcome.Cleared);
             }
-            Check("상점 진입 → 품목이 그 자리에서 만들어짐", shopOk);
+            Check("상점 진입 → 품목이 그 자리에서 만들어짐 (적 주사위는 없음)", shopOk);
 
             flow.TryEnterNextNode(out enc);
             Check("중간 보스: 목표 16, 적 주사위 3개, 보상 MidBoss",
@@ -113,6 +119,8 @@ namespace Data.Test
             Check("최종 보스: 진입 때 보스 확정 (Boss 구분, 노드·사용 기록에 남음), 목표 21, 디버프",
                 enc.Monster?.tier == MonsterTier.Boss && run.CurrentNode.monsterId == enc.MonsterId
                 && run.IsBossUsed(enc.MonsterId) && enc.TargetNumber == 21 && enc.BossDebuff != null);
+            Check("최종 보스도 진입 때 적 주사위 저장 (보스를 정한 뒤)",
+                run.CurrentNode.enemyDiceIds.Count == enc.EnemyDiceCount);
 
             int scoreBefore = run.Score;
             _loopEvents = 0;
@@ -165,6 +173,30 @@ namespace Data.Test
                 && b.CurrentEncounter.NodeIndex == 0 && b.CurrentEncounter.MonsterId == encA.MonsterId);
             Check("보상 받은 뒤 클리어 → 노드 1, 점수 1",
                 b.TryCompleteNode(NodeOutcome.Cleared) && Run.Current.NodeIndex == 1 && Run.Current.Score == 1);
+
+            inv.Dispose();
+        }
+
+        // ③-2 전투 도중에 껐다 켜기 → 같은 적, 같은 적 주사위
+        private void TestResumeInBattle()
+        {
+            var inv = new DiceInventory(Run.StartNew());
+            var a = new RunFlow(inv);
+            a.Begin(31);
+            a.TryEnterNextNode(out var encA);   // 진입 때 저장됨 (전투 결과 반영 전)
+            var diceA = Run.Current.CurrentNode.enemyDiceIds.ToList();
+
+            bool loaded = SaveManager.TryLoadRun(out _);
+            Check("불러온 저장 파일에 적 주사위가 들어 있음 (다시 뽑은 게 아님)",
+                loaded && Run.Current.CurrentNode.enemyDiceIds.SequenceEqual(diceA));
+            var b = new RunFlow(inv) { AutoSave = false };
+            bool resumed = loaded && b.TryResume() && b.Phase == RunPhase.Map;
+            b.TryEnterNextNode(out var encB);
+            var diceB = Run.Current.CurrentNode.enemyDiceIds;
+
+            Check($"전투 중 껐다 켜기 → 같은 노드·같은 몬스터·같은 적 주사위 [{string.Join(",", diceA)}]",
+                resumed && encB.NodeIndex == encA.NodeIndex && encB.MonsterId == encA.MonsterId
+                && diceA.Count > 0 && diceB.SequenceEqual(diceA));
 
             inv.Dispose();
         }

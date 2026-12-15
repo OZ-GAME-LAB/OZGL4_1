@@ -206,6 +206,8 @@ namespace Data.EditorTools
                                        NodeType node, Dictionary<string, BalanceRow> rows)
         {
             MonsterData monster = PickMonster(run, node);
+            run.SetNodeMonster(run.NodeIndex, monster.id);   // 실제 게임처럼 노드에 몬스터를 넣어야 적 주사위도 노드에 저장된다
+            EnemyDiceGenerator.GetOrCreate(run);
             var encounter = new NodeEncounter(node, run.Loop, run.NodeIndex, run.TargetNumber, 0, run.IsAfterMidBoss,
                                               monster.id, node.ToDropSource());
             BattleSetup setup = factory.Create(encounter);
