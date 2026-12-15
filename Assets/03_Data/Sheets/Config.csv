@@ -11,12 +11,12 @@ StartDice,"DICE_NORMAL,DICE_NORMAL",시작 인벤토리 주사위
 ComboBase,2,블랙잭 기본 배율
 ComboStep,0.25,콤보 1회당 배율 증가
 ComboMax,3,콤보 최대 배율
-NormalBattleMin,6,루프당 일반 전투 최소 수
+NormalBattleMin,7,루프당 일반 전투 최소 수
 NormalBattleMax,7,루프당 일반 전투 최대 수
 MidBossMIn,1,루프당 중간보스 최소 수
-MidBossMax,2,루프당 중간보스 최대 수
+MidBossMax,1,루프당 중간보스 최대 수
 ShopMin,1,루프당 상점 최소 수
-ShopMax,2,루프당 상점 최대 수
+ShopMax,1,루프당 상점 최대 수
 EndingLoop,3,엔딩 조건 루프 수
 EnemyHealHpRatio,0.3,적 AI: HP가 이 비율 이하면 힐 우선 (기획서 8장)
 MaxRollDice,3,한 턴에 굴릴 수 있는 최대 횟수

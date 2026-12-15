@@ -142,14 +142,33 @@ namespace Data.Test
         {
             var run = Run.StartNew();
             for (int i = 0; i < 5; i++) run.ClearNode();
+            run.OnBlackjack(); run.OnBlackjack(); run.ResetCombo();
+            run.TryAddDice("DICE_GIANT");
+            run.AddPlayTimeForTest(100);
             SaveManager.SaveRun();
+
+            // 이어 하기를 거쳐도 기록이 남는지
+            Run.End();
+            SaveManager.TryLoadRun(out _);
+            run = Run.Current;
+            Check("이어 하기 후 기록 유지 (최고 콤보 2, 얻은 주사위, 시간 100초 이상)",
+                run.MaxCombo == 2 && run.ObtainedDiceIds.Count == 1 && run.PlaySeconds >= 100);
 
             Check("게임 오버(점수 5) → 최고 점수 갱신, 런 저장 삭제",
                 SaveManager.OnGameOver() && SaveManager.Meta.bestScore == 5 && !SaveManager.HasRunSave);
+            var r = SaveManager.LastResult;
+            Check("결과: 점수 5, 이전 최고 0, NEW!", r != null && r.Score == 5 && r.PreviousBest == 0 && r.IsNewRecord);
+            Check("결과: 최고 콤보 2, 얻은 주사위 [DICE_GIANT], 시간 100초 이상",
+                r.MaxCombo == 2 && string.Join(",", r.ObtainedDiceIds) == "DICE_GIANT" && r.PlaySeconds >= 100);
+            Check("게임 오버 후 시간이 멈춤", run.PlaySeconds == r.PlaySeconds);
 
             run = Run.StartNew();
             for (int i = 0; i < 3; i++) run.ClearNode();
+            run.TakeDamage(9999);
             Check("더 낮은 점수(3) → 갱신 안 함", !SaveManager.OnGameOver() && SaveManager.Meta.bestScore == 5);
+            r = SaveManager.LastResult;
+            Check("결과: 점수 3, 이전 최고 5, NEW! 아님, 패배, 새 런이라 기록 비어 있음",
+                r.Score == 3 && r.PreviousBest == 5 && !r.IsNewRecord && !r.Completed && r.MaxCombo == 0 && r.ObtainedDiceIds.Count == 0);
         }
 
         // ⑦ 메타 저장 (바로 앞 TestGameOver에서 최고 점수 5를 저장했다)

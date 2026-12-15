@@ -38,6 +38,7 @@ namespace Data
         public static RunState StartNew()
         {
             _current = RunState.CreateNew();
+            _current.ResumeClock();   // 플레이 시간 측정 시작 (게임 오버 화면용)
             Utils.Log($"[Run] 새 런 시작: {_current}");
             OnRunStarted?.Invoke(_current);
             return _current;
@@ -47,6 +48,7 @@ namespace Data
         public static void Load(RunState saved)
         {
             _current = saved ?? throw new ArgumentNullException(nameof(saved));
+            _current.ResumeClock();   // 저장된 시간에 이어서 잰다
             OnRunStarted?.Invoke(_current);
         }
 
