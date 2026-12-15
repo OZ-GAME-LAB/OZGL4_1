@@ -1,4 +1,4 @@
-using DiceHero.GameSystem.Dice;
+﻿using DiceHero.GameSystem.Dice;
 
 namespace DiceHero.GameSystem.Battle
 {
@@ -13,5 +13,13 @@ namespace DiceHero.GameSystem.Battle
 
         /// <summary>총합 공개 후 행동 선택. 불가능한 행동(카운터 등)은 전투 흐름이 공격으로 보정한다.</summary>
         BattleAction DecideAction(in EnemyActionContext context);
+    }
+
+    // 선택적으로 구현한다. 기존 임시 AI의 인터페이스 구현은 그대로 유지된다.
+    public interface IEnemyBattleLifecycle
+    {
+        void OnBattleStarted();
+        void OnRollResolved(in DiceRollBatch batch);
+        void OnTurnResolved(in TurnResult result);
     }
 }

@@ -416,7 +416,7 @@ namespace AI
 
         private static BattleTurnResult Simulate(EnemyActionContext context, EnemyActionType enemyAction, EnemyActionType hypotheticalPlayerAction)
         {
-            return BattleTurnResolver.Preview(context.player, hypotheticalPlayerAction, context.enemy, enemyAction, context.targetNumber, context.playerComboCount);
+            return BattleTurnResolver.Preview(context.player, hypotheticalPlayerAction, context.enemy, enemyAction, context.targetNumber, context.playerComboCount, context.rules);
         }
 
         private static double Utility(EnemyActionContext context, BattleTurnResult result, double missingEnemy)
@@ -440,6 +440,8 @@ namespace AI
 
         private static void Validate(EnemyActionContext c, EnemyActionSettings s)
         {
+            if (c.rules.BlackjackBasePercent <= 0 || c.rules.ComboStepPercent < 0 || c.rules.ComboMaxPercent < c.rules.BlackjackBasePercent || c.rules.EnemyBlackjackPercent <= 0)
+                throw new ArgumentException("AI에 전달된 전투 배율을 확인하세요.");
             if (c.targetNumber <= 0 || c.playerComboCount < 0 || c.consecutiveEnemyActions < 0 || !Enum.IsDefined(typeof(EnemyActionType), c.lastEnemyAction))
                 throw new ArgumentException("행동 판단 문맥을 확인하세요.");
 
@@ -457,3 +459,4 @@ namespace AI
         }
     }
 }
+

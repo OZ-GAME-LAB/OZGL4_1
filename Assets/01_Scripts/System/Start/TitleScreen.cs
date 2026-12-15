@@ -168,7 +168,7 @@ namespace DiceHero.UI.Title
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
-            Application.Quit();
+            GameSettings.QuitGame()
 #endif
         }
 

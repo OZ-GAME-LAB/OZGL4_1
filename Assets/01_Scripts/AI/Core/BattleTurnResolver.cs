@@ -78,18 +78,18 @@ namespace AI
 
         public static int PlayerBlackjackPercent(int comboCount) => _rules.PlayerBlackjackPercent(comboCount);
 
-        public static BattleTurnResult Resolve(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount = 0)
+        public static BattleTurnResult Resolve(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount = 0, Team.BattleRuleSet? rules = null)
         {
-            return ResolveCore(player, playerAction, enemy, enemyAction, targetNumber, playerComboCount, true);
+            return ResolveCore(player, playerAction, enemy, enemyAction, targetNumber, playerComboCount, rules ?? _rules, true);
         }
 
         // AI 가상 계산은 목록과 로그 문자열을 만들지 않는다.
-        public static BattleTurnResult Preview(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount = 0)
+        public static BattleTurnResult Preview(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount = 0, Team.BattleRuleSet? rules = null)
         {
-            return ResolveCore(player, playerAction, enemy, enemyAction, targetNumber, playerComboCount, false);
+            return ResolveCore(player, playerAction, enemy, enemyAction, targetNumber, playerComboCount, rules ?? _rules, false);
         }
 
-        private static BattleTurnResult ResolveCore(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount, bool includeLogs)
+        private static BattleTurnResult ResolveCore(BattleFighterState player, EnemyActionType playerAction, BattleFighterState enemy, EnemyActionType enemyAction, int targetNumber, int playerComboCount, Team.BattleRuleSet rules, bool includeLogs)
         {
             if (targetNumber <= 0)
                 throw new ArgumentOutOfRangeException(nameof(targetNumber));
@@ -107,7 +107,7 @@ namespace AI
             Team.SideInput enemyInput = CreateInput(enemy, enemyAction, enemyOutcome, playerOutcome);
 
             Team.TurnInput input = new Team.TurnInput(in playerInput, in enemyInput, targetNumber, playerComboCount);
-            Team.TurnResult result = Team.BattleResolver.Resolve(in input, in _rules);
+            Team.TurnResult result = Team.BattleResolver.Resolve(in input, in rules);
 
             BattleSideResult p = ConvertSide(player, result.Player);
             BattleSideResult e = ConvertSide(enemy, result.Enemy);
