@@ -225,25 +225,33 @@ MonoBehaviour:
   _monsterId: MON_SLIME
   _loop: 1
   _loopPhase: 0
-  _applyLoopScaling: 0
+  _applyLoopScaling: 1
   _useTestDiceIds: 0
   _testDiceIds:
   - DICE_NORMAL
   - DICE_NORMAL
-  _targetNumber: 11
+  _targetNumber: 21
   _initialSum: 0
   _initialComboCount: 0
   _diceList:
   - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 A"
-    faces: 010000000200000003000000040000000500000006000000
+    faces: 01000000
     canChooseValue: 0
     perBattleLimit: 0
   - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 B"
-    faces: 010000000200000003000000040000000500000006000000
+    faces: 01000000
     canChooseValue: 0
     perBattleLimit: 0
   - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 C"
-    faces: 010000000200000003000000040000000500000006000000
+    faces: 01000000
+    canChooseValue: 0
+    perBattleLimit: 0
+  - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 D"
+    faces: 01000000
+    canChooseValue: 0
+    perBattleLimit: 0
+  - name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704 E"
+    faces: 01000000
     canChooseValue: 0
     perBattleLimit: 0
   _enemyHp: 100
@@ -256,10 +264,10 @@ MonoBehaviour:
   _playerAttackPower: 0
   _playerCounterCount: 1
   _playerCounterBanned: 0
-  _playerStopped: 0
+  _playerStopped: 1
   _playerSum: 9
   _playerAction: 1
-  _riskProfile: 2
+  _riskProfile: 1
   _aggressiveWhenLowHp: 1
   _healHpRatio: 0.3
   _actionVariety: 0.7

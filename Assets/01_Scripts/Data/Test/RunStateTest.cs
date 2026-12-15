@@ -96,6 +96,7 @@ namespace Data.Test
             Utils.Log($"[RunTest] JSON: {json}");
 
             TestNodes();
+            TestRecords();
 
             if (_fail == 0) Utils.Log($"[RunTest] 전체 통과 ({_pass}개)");
             else Utils.LogError($"[RunTest] 실패 {_fail}개 / 통과 {_pass}개");
@@ -151,6 +152,64 @@ namespace Data.Test
             Check("[노드] 2루프부터는 처음부터 주사위 3개 단계", run.Phase == LoopPhase.Start && run.IsAfterMidBoss);
 
             Utils.Log($"[RunTest] 노드 테스트 후 상태: {run}");
+        }
+
+        // 게임 오버 화면용 기록: 최고 콤보, 얻은 주사위, 플레이 시간
+        private void TestRecords()
+        {
+            var run = RunState.CreateNew();
+            Check("[기록] 새 런 → 최고 콤보 0, 얻은 주사위 없음 (시작 주사위 제외)",
+                run.MaxCombo == 0 && run.ObtainedDiceIds.Count == 0 && run.DiceCount == 2);
+
+            // 최고 콤보: 끊겨도 남는다
+            run.OnBlackjack(); run.OnBlackjack(); run.OnBlackjack();
+            run.ResetCombo();
+            run.OnBlackjack();
+            Check("[기록] 3콤보 → 끊김 → 1콤보: 지금 1, 최고 3", run.Combo == 1 && run.MaxCombo == 3);
+            run.SetComboFromBattle(5);
+            run.SetComboFromBattle(0);
+            Check("[기록] 전투 판정 콤보 5 → 0: 최고 5", run.Combo == 0 && run.MaxCombo == 5);
+
+            // 얻은 주사위: 얻은 순서, 교체·버리기 후에도 남음
+            run.TryAddDice("DICE_EVEN");                      // 3칸 꽉 참
+            bool fullFail = !run.TryAddDice("DICE_ODD");      // 실패는 기록 안 함
+            run.TryReplaceDice(0, "DICE_GIANT");              // 교체로 얻은 것도 기록
+            run.TryRemoveDice(2);                             // 버려도 목록에서 안 빠짐
+            Check("[기록] 추가 → 실패 → 교체 → 버리기: [DICE_EVEN, DICE_GIANT]",
+                fullFail && string.Join(",", run.ObtainedDiceIds) == "DICE_EVEN,DICE_GIANT");
+            run.TryAddDice("DICE_EVEN");
+            Check("[기록] 같은 주사위를 또 얻으면 또 기록", run.ObtainedDiceIds.Count == 3 && run.ObtainedDiceIds[2] == "DICE_EVEN");
+
+            // 플레이 시간: 멈춘 상태에서는 그대로, 시계를 켜면 이어서
+            run.AddPlayTimeForTest(65);
+            Check("[기록] 시계를 안 켠 런 → 65초 그대로, \"01:05\"",
+                run.PlaySeconds == 65 && RunResult.FormatTime(run.PlaySeconds) == "01:05");
+            run.ResumeClock();
+            Check("[기록] 시계 켜면 65초부터 늘어남", run.PlaySeconds >= 65);
+            run.StopClock();
+            double stopped = run.PlaySeconds;
+            Check("[기록] 멈추면 더 늘지 않음", run.PlaySeconds == stopped && stopped >= 65);
+            Check("[기록] 1시간 넘으면 \"1:02:03\"", RunResult.FormatTime(3723.9) == "1:02:03");
+
+            // JSON 저장 / 불러오기
+            var loaded = JsonUtility.FromJson<RunState>(JsonUtility.ToJson(run));
+            Check("[기록] JSON 저장 후 최고 콤보·얻은 주사위·시간 유지",
+                loaded.MaxCombo == 5 && loaded.ObtainedDiceIds.Count == 3 && System.Math.Abs(loaded.PlaySeconds - stopped) < 0.001);
+
+            // 기록이 없던 예전 저장 → 0 / 빈 목록, 최고 콤보는 지금 콤보 이상
+            string old = JsonUtility.ToJson(run);
+            old = System.Text.RegularExpressions.Regex.Replace(old, ",\"(maxCombo|playSeconds|obtainedDiceIds)\":(\\[[^\\]]*\\]|[^,}]+)", "");
+            old = old.Replace("\"combo\":0", "\"combo\":2");
+            var legacy = JsonUtility.FromJson<RunState>(old);
+            Check("[기록] 예전 저장 → 시간 0, 얻은 주사위 없음, 최고 콤보 = 지금 콤보(2), 검사 통과",
+                legacy.PlaySeconds == 0 && legacy.ObtainedDiceIds.Count == 0 && legacy.MaxCombo == 2 && legacy.Validate(out _));
+
+            // 결과
+            var result = RunResult.From(run, 4);
+            Check("[기록] 결과: 점수 0 < 이전 최고 4 → NEW! 아님, 패배 아님(HP 남음)",
+                result.PreviousBest == 4 && !result.IsNewRecord && result.Completed && result.MaxCombo == 5);
+            run.TakeDamage(9999);
+            Check("[기록] HP 0 → 결과는 패배", !RunResult.From(run, 0).Completed);
         }
 
         private void Check(string label, bool ok)

@@ -1,0 +1,71 @@
+﻿using System;
+
+namespace AI
+{
+    // 상태와 난수를 변경하지 않는 단일 주사위 평가. 테스트와 실제 전투가 함께 사용한다.
+    public static class EnemyRollPolicy
+    {
+        public const float ScoreTolerance = 0.0001f;
+
+        public static float StopScore(int rawTotal, int targetNumber, DiceRiskProfile profile)
+        {
+            if (targetNumber <= 0) throw new ArgumentOutOfRangeException(nameof(targetNumber));
+            int total = Math.Max(0, rawTotal);
+            bool blackjack = total == targetNumber;
+            bool burst = total > targetNumber;
+            var p = new DiceProbabilityResult(1, !blackjack && !burst ? 1f : 0f, blackjack ? 1f : 0f, burst ? 1f : 0f, 0f, total, burst ? 0f : total);
+            return Score(p, targetNumber, profile);
+        }
+
+        public static float Evaluate(ReadOnlySpan<int> faces, bool choose, int rawTotal, int targetNumber, DiceRiskProfile profile, out int chosenValue, out DiceProbabilityResult probability)
+        {
+            if (targetNumber <= 0) throw new ArgumentOutOfRangeException(nameof(targetNumber));
+            if (faces.Length == 0) throw new ArgumentException("주사위 눈금이 필요합니다.");
+            chosenValue = 0;
+            if (!choose)
+            {
+                probability = Calculate(faces, rawTotal, targetNumber);
+                return Score(probability, targetNumber, profile);
+            }
+
+            probability = default;
+            float best = float.NegativeInfinity;
+            Span<int> fixedFace = stackalloc int[1];
+            for (int i = 0; i < faces.Length; i++)
+            {
+                fixedFace[0] = faces[i];
+                DiceProbabilityResult candidate = Calculate(fixedFace, rawTotal, targetNumber);
+                float score = Score(candidate, targetNumber, profile);
+                if (i > 0 && score <= best + ScoreTolerance) continue;
+                best = score;
+                chosenValue = faces[i];
+                probability = candidate;
+            }
+            return best;
+        }
+
+        private static DiceProbabilityResult Calculate(ReadOnlySpan<int> faces, int rawTotal, int targetNumber)
+        {
+            int normal = 0, blackjack = 0, burst = 0;
+            long faceSum = 0, finalSum = 0, effectiveSum = 0;
+            foreach (int face in faces)
+            {
+                long total = Math.Max(0L, (long)rawTotal + face);
+                faceSum += face;
+                finalSum += total;
+                if (total == targetNumber) { blackjack++; effectiveSum += total; }
+                else if (total > targetNumber) burst++;
+                else { normal++; effectiveSum += total; }
+            }
+            int count = faces.Length;
+            return new DiceProbabilityResult(count, (float)normal / count, (float)blackjack / count, (float)burst / count, (float)faceSum / count, (float)finalSum / count, (float)effectiveSum / count);
+        }
+
+        private static float Score(DiceProbabilityResult p, int targetNumber, DiceRiskProfile profile)
+        {
+            float blackjack = profile == DiceRiskProfile.Aggressive ? 160f : profile == DiceRiskProfile.Balanced ? 120f : 100f;
+            float burst = profile == DiceRiskProfile.Aggressive ? 40f : profile == DiceRiskProfile.Balanced ? 90f : 150f;
+            return p.blackjackProbability * blackjack - p.burstProbability * burst + p.effectiveExpectedSum / targetNumber * 50f;
+        }
+    }
+}

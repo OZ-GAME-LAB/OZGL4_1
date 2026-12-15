@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e57e4446637572489c387f59ed8f40f, type: 3}
+  m_Name: DiceIconLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.DiceIconLibrary
+  _entries: []
+  _fallback: {fileID: 21300000, guid: 56437d2e05b752248bf908a6e3fe64ab, type: 3}

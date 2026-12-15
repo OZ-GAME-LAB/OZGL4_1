@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Core;
 using Cysharp.Text;
 using DiceHero.Core.Events;
@@ -75,6 +75,9 @@ namespace DiceHero.GameSystem.Battle
 
             DiceSlot[] eSlots = setup.Enemy.Slots;
             for (int i = 0; i < eSlots.Length; i++) eSlots[i]?.ResetBattleState();
+
+            if (setup.Enemy.Brain is IEnemyBattleLifecycle lifecycle)
+                lifecycle.OnBattleStarted();
 
             SystemEventBus.Publish(new BattleStartedEvent(setup.Enemy.EnemyId, setup.TargetNumber));
             PublishEnemyDice(setup.Enemy);
@@ -244,9 +247,16 @@ namespace DiceHero.GameSystem.Battle
 
                 var ctx = new EnemyRollContext
                 {
-                    TargetNumber = _setup.TargetNumber, RawTotal = _eTurn.RawTotal, RollCount = _eTurn.RollCount,
-                    RollableMask = mask, Slots = e.Slots, SlotCount = e.SlotCount,
-                    SelfHp = _enemyHp, SelfMaxHp = e.MaxHp, OpponentHp = p.Hp, OpponentMaxHp = p.MaxHp
+                    TargetNumber = _setup.TargetNumber,
+                    RawTotal = _eTurn.RawTotal,
+                    RollCount = _eTurn.RollCount,
+                    RollableMask = mask,
+                    Slots = e.Slots,
+                    SlotCount = e.SlotCount,
+                    SelfHp = _enemyHp,
+                    SelfMaxHp = e.MaxHp,
+                    OpponentHp = p.Hp,
+                    OpponentMaxHp = p.MaxHp
                 };
 
                 int n = e.Brain.DecideRoll(in ctx, _enemyBuffer);
@@ -254,11 +264,14 @@ namespace DiceHero.GameSystem.Battle
                 if (n > DiceRoller.MaxDicePerRoll) n = DiceRoller.MaxDicePerRoll;
 
                 if (!DiceRoller.TryRoll(e.Slots, e.SlotCount, new ReadOnlySpan<DiceSelection>(_enemyBuffer, 0, n),
-                                        ref _eTurn, e.Rng, out _, out DiceRollError error))
+                                        ref _eTurn, e.Rng, out DiceRollBatch batch, out DiceRollError error))
                 {
                     Utils.LogWarning(ZString.Format("[BattleFlow] 적 굴리기 실패(AI 선택 오류): {0}", error));
                     break;
                 }
+
+                if (e.Brain is IEnemyBattleLifecycle lifecycle)
+                    lifecycle.OnRollResolved(in batch);
             }
 
             _eTurn.Stop();
@@ -299,14 +312,26 @@ namespace DiceHero.GameSystem.Battle
                 var ctx = new EnemyActionContext
                 {
                     TargetNumber = _setup.TargetNumber,
-                    SelfTotal = _eTurn.Total, OpponentTotal = _pTurn.Total,
-                    SelfOutcome = _eOutcome, OpponentOutcome = _pOutcome,
-                    SelfHp = _enemyHp, SelfMaxHp = _setup.Enemy.MaxHp,
-                    OpponentHp = p.Hp, OpponentMaxHp = p.MaxHp,
+                    SelfTotal = _eTurn.Total,
+                    OpponentTotal = _pTurn.Total,
+                    SelfOutcome = _eOutcome,
+                    OpponentOutcome = _pOutcome,
+                    SelfHp = _enemyHp,
+                    SelfMaxHp = _setup.Enemy.MaxHp,
+                    OpponentHp = p.Hp,
+                    OpponentMaxHp = p.MaxHp,
                     SelfPower = BattleResolver.ComputePower(_eTurn.Total, eInput.Attack, ePercent),
                     OpponentPower = BattleResolver.ComputePower(_pTurn.Total, pInput.Attack, pPercent),
                     CanCounter = BattleResolver.CanChooseCounter(in eInput, _eOutcome, _pOutcome),
-                    SelfCounterLeft = _eCounterLeft
+                    SelfCounterLeft = _eCounterLeft,
+                    SelfAttack = eInput.Attack,
+                    OpponentAttack = pInput.Attack,
+                    OpponentCounterLeft = _pCounterLeft,
+                    SelfCounterBanned = eInput.CounterBanned,
+                    OpponentCounterBanned = pInput.CounterBanned,
+                    PlayerComboCount = p.Combo,
+                    Rules = _setup.Rules,
+                    HasAiState = true
                 };
                 _eAction = _setup.Enemy.Brain.DecideAction(in ctx);
             }
@@ -326,6 +351,9 @@ namespace DiceHero.GameSystem.Battle
             _pCounterLeft = r.Player.CounterLeftAfter;
             _eCounterLeft = r.Enemy.CounterLeftAfter;
             _lastResult = r;
+
+            if (_setup.Enemy.Brain is IEnemyBattleLifecycle lifecycle)
+                lifecycle.OnTurnResolved(in r);
 
             SetPhase(BattlePhase.Resolving);
 

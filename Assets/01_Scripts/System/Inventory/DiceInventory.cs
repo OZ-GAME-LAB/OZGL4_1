@@ -5,7 +5,7 @@ using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
 using System;
-using UnityEditor.PackageManager;
+
 
 namespace DiceHero.GameSystem.Inventory
 {

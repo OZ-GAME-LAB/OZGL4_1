@@ -33,7 +33,7 @@ namespace AI
             GameConfig config = GameData.Config;
 
             if (config.maxRollDice < 1 || config.maxRollDice > 3)
-                throw new ArgumentException("현재 AI는 한 번에 1~3개 굴리기를 지원합니다. Config의 MaxRollDice를 확인하세요.");
+                throw new ArgumentException("현재 AI는 한 턴에 최대 1~3회 굴리기를 지원합니다. Config의 MaxRollDice를 확인하세요.");
 
             if (!(config.enemyHealHpRatio >= 0f && config.enemyHealHpRatio <= 1f))
                 throw new ArgumentException("Config의 EnemyHealHpRatio를 확인하세요.");
@@ -43,7 +43,8 @@ namespace AI
             if (target <= 0)
                 throw new ArgumentException("목표 숫자는 0보다 커야 합니다.");
 
-            bool afterMidBoss = phase >= LoopPhase.MidBoss;
+            // 실제 RunState.IsAfterMidBoss와 같은 현재 게임 진행 기준을 사용한다.
+            bool afterMidBoss = loop >= 2 || phase >= LoopPhase.MidBoss;
 
             List<string> ids = testDiceIds == null
                 ? GameData.GetEnemyDice(monster, afterMidBoss)
@@ -60,14 +61,34 @@ namespace AI
 
             EnemyDiceDefinition[] definitions = BuildDiceDefinitions(ids, diceData, out string[] diceDescriptions);
 
-            float hpMul = 1f;
-            float atkMul = 1f;
+            int hp = monster.hp;
+            int attack = monster.atk;
 
             if (applyLoopScaling)
-                (hpMul, atkMul) = GameData.GetLoopScaling(loop);
+            {
+                int passedLoops = loop - 1;
+                int attackStep = config.GetLoopAtkStep(monster.tier);
 
-            int hp = ScaleStat(monster.hp, hpMul, true);
-            int attack = ScaleStat(monster.atk, atkMul, false);
+                if (!(config.loopHpStep >= 0f) ||
+                    float.IsInfinity(config.loopHpStep) ||
+                    attackStep < 0)
+                {
+                    throw new ArgumentException("Config의 루프 HP·공격력 증가량을 확인하세요.");
+                }
+
+                double scaledHp = Math.Round(
+                    monster.hp * (1d + (double)config.loopHpStep * passedLoops),
+                    MidpointRounding.AwayFromZero);
+
+                long scaledAttack = (long)monster.atk +
+                    (long)attackStep * passedLoops;
+
+                if (scaledHp > int.MaxValue || scaledAttack > int.MaxValue)
+                    throw new OverflowException("강화된 스탯이 int 범위를 초과했습니다.");
+
+                hp = Math.Max(1, (int)scaledHp);
+                attack = (int)scaledAttack;
+            }
 
             string source = testDiceIds != null
                 ? "테스트용 ID 지정"
@@ -83,7 +104,7 @@ namespace AI
 
             string summary =
                 $"{monster.name} [{monster.id}] · HP {hp} · 공격력 {attack}\n" +
-                $"루프 {loop} / {phaseName} · 목표 {target} · 한 번에 최대 {config.maxRollDice}개 · 굴리기 저체력 기준 {config.enemyHealHpRatio:P0}\n" +
+                $"루프 {loop} / {phaseName} · 목표 {target} · 한 번에 1개 · 턴당 최대 {config.maxRollDice}회 · 강화 {(applyLoopScaling ? "적용" : "미적용")}\n" +
                 $"주사위 구성 : {source}\n" +
                 string.Join("\n", diceDescriptions);
 
@@ -96,7 +117,6 @@ namespace AI
             return new EnemyBattleData(monster.id, monster.name, hp, attack, target, config.maxRollDice, config.enemyHealHpRatio, definitions, summary);
         }
 
-        // 조회와 검증은 주사위마다 한 번만 수행한다.
         private static DiceData[] LoadDiceData(List<string> ids)
         {
             DiceData[] result = new DiceData[ids.Count];
@@ -139,7 +159,6 @@ namespace AI
         }
 
         // 무작위 구성에만 적용한다.
-        // 모든 주사위의 모든 눈금이 음수일 때 하나를 교체한다.
         private static bool RepairAllNegativeDice(List<string> ids, DiceData[] diceData)
         {
             for (int i = 0; i < diceData.Length; i++)
@@ -168,7 +187,7 @@ namespace AI
             if (!hasPositiveFace)
                 throw new ArgumentException("DICE_NORMAL에 양수 눈금이 필요합니다.");
 
-            // GameData에서 반환받은 목록만 변경한다.
+            // 반환받은 목록만 바꾸므로 데이터 에셋은 변경되지 않는다.
             ids[0] = replacement.id;
             diceData[0] = replacement;
 
@@ -187,7 +206,6 @@ namespace AI
                 int duplicates = 0;
                 int occurrence = 0;
 
-                // 소수의 슬롯이므로 별도 사전 생성 없이 중복 이름을 구분한다.
                 for (int j = 0; j < ids.Count; j++)
                 {
                     if (string.Equals(ids[j]?.Trim(), data.id, StringComparison.Ordinal))
@@ -214,19 +232,6 @@ namespace AI
             }
 
             return definitions;
-        }
-
-        private static int ScaleStat(int value, float multiplier, bool hp)
-        {
-            if (!(multiplier > 0f) || float.IsInfinity(multiplier))
-                throw new ArgumentException("루프 강화 배율이 올바르지 않습니다.");
-
-            double scaled = Math.Round(value * (double)multiplier, MidpointRounding.AwayFromZero);
-
-            if (scaled > int.MaxValue)
-                throw new OverflowException("강화된 스탯이 int 범위를 초과했습니다.");
-
-            return Math.Max(hp ? 1 : 0, (int)scaled);
         }
     }
 }

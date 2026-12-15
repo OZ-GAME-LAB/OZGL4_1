@@ -15,7 +15,10 @@ namespace Data
     ///   // 진행 (메인 시스템)
     ///   SaveManager.SaveRun(offers);          // 전투 승리 직후: 보상 후보까지 저장
     ///   SaveManager.SaveRun();                // 노드 클리어 후 (상점 나가기 포함)
-    ///   SaveManager.OnGameOver();             // 최고 점수 갱신 + 런 저장 삭제
+    ///   SaveManager.OnGameOver();             // 결과 기록 + 최고 점수 갱신 + 런 저장 삭제
+    ///
+    ///   // 게임 오버 화면 (RunEndedEvent 뒤)
+    ///   RunResult r = SaveManager.LastResult; // 걸린 시간 / 이전 최고 / 최종 점수 / NEW! / 최고 콤보 / 얻은 주사위
     ///
     ///   // 타이틀
     ///   if (SaveManager.HasRunSave) …"이어 하기" 표시
@@ -70,6 +73,8 @@ namespace Data
                 return false;
             }
 
+            Run.Current.FlushPlayTime();   // 지금까지의 플레이 시간을 저장 값에 반영
+
             var data = new RunSaveData
             {
                 version = RunVersion,
@@ -123,12 +128,27 @@ namespace Data
         }
 
         /// <summary>
-        /// 게임 오버 처리: 최고 점수 갱신 + 런 저장 삭제. 최고 점수를 새로 세웠으면 true.
+        /// 마지막 게임 오버(또는 엔딩 후 마무리)의 기록. 게임 오버 화면이 RunEndedEvent를 받은 뒤 읽는다.
+        /// 아직 게임 오버가 없었으면 null.
+        /// </summary>
+        public static RunResult LastResult { get; private set; }
+
+        /// <summary>
+        /// 게임 오버 처리: 결과 기록(LastResult) + 최고 점수 갱신 + 런 저장 삭제. 최고 점수를 새로 세웠으면 true.
         /// Run.Current는 그대로 둔다 (결과 화면에서 점수 표시용). 타이틀로 갈 때 Run.End().
         /// </summary>
         public static bool OnGameOver()
         {
-            bool newRecord = Run.HasRun && RecordScore(Run.Current.Score);
+            LastResult = null;
+            bool newRecord = false;
+            if (Run.HasRun)
+            {
+                var run = Run.Current;
+                run.StopClock();                                     // 결과 화면을 보는 시간은 빼고 멈춤
+                LastResult = RunResult.From(run, Meta.bestScore);    // 갱신 전의 최고 점수를 "이전 최고"로
+                newRecord = RecordScore(run.Score);
+                Utils.Log($"[SaveManager] 게임 오버 기록: {LastResult}");
+            }
             DeleteRun();
             return newRecord;
         }
@@ -265,6 +285,7 @@ namespace Data
         {
             _directoryOverride = null;
             _meta = null;
+            LastResult = null;
         }
     }
 }

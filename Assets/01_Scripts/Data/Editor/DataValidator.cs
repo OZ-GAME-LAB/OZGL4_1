@@ -36,6 +36,17 @@ namespace Data.EditorTools
                 log.Error($"[Config] MidBossMin/Max({c.midBossMin}/{c.midBossMax})가 올바르지 않습니다.");
             if (c.shopMin < 0 || c.shopMax < c.shopMin)
                 log.Error($"[Config] ShopMin/Max({c.shopMin}/{c.shopMax})가 올바르지 않습니다.");
+
+            // 루프 노드 수는 고정하기로 했다 (12/15, 10개). 각 개수를 따로 뽑아 더하므로 Min과 Max가 모두 같아야 고정된다.
+            // 기대 개수(10)는 GameFlowCoordinator가 들고 있어 여기서는 고정 여부만 보고, 개수는 안내로 남긴다.
+            int minNodes = c.normalBattleMin + c.midBossMin + c.shopMin + 1;   // +1 = 최종 보스
+            int maxNodes = c.normalBattleMax + c.midBossMax + c.shopMax + 1;
+            if (minNodes != maxNodes)
+                log.Warn($"[Config] 루프 노드 수가 {minNodes}~{maxNodes}개로 루프마다 달라집니다. 고정하려면 NormalBattle / MidBoss / Shop의 " +
+                         $"Min과 Max를 같게 하세요 (지금 {c.normalBattleMin}~{c.normalBattleMax} / {c.midBossMin}~{c.midBossMax} / {c.shopMin}~{c.shopMax}).");
+            else
+                log.Info($"[Config] 루프 노드 {minNodes}개 고정 (일반 {c.normalBattleMin} + 중간 보스 {c.midBossMin} + 상점 {c.shopMin} + 최종 보스 1)");
+
             if (c.endingLoop < 1)
                 log.Error($"[Config] EndingLoop({c.endingLoop})는 1 이상이어야 합니다.");
             if (c.loopHpStep < 0f || c.loopAtkStepNormal < 0 || c.loopAtkStepMidBoss < 0 || c.loopAtkStepBoss < 0)

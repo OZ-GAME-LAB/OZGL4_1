@@ -50,6 +50,14 @@ namespace Data
         [Header("상점")]
         [SerializeField] private List<ShopItem> shopItems = new List<ShopItem>();   // 지금 상점의 품목 (나가면 비움)
 
+        [Header("기록 (게임 오버 화면)")]
+        [SerializeField] private int maxCombo;                                      // 이번 판 최고 누적 콤보
+        [SerializeField] private List<string> obtainedDiceIds = new List<string>(); // 얻은 주사위 (얻은 순서, 버린 것 포함, 시작 주사위 제외)
+        [SerializeField] private double playSeconds;                                // 저장 시점까지의 플레이 시간 (초)
+
+        // 플레이 시간 측정 시작 시각 (Time.realtimeSinceStartupAsDouble). 저장하지 않는다. 음수 = 멈춤.
+        [NonSerialized] private double _clockStartedAt = -1;
+
         /// <summary>값이 하나라도 바뀌면 호출. UI는 이걸 듣고 다시 그리면 된다.</summary>
         public event Action OnChanged;
 
@@ -86,6 +94,15 @@ namespace Data
         public LoopPhase Phase => phase;
         public int Combo => combo;
         public int Score => clearedNodes;
+
+        /// <summary>이번 판 최고 누적 콤보 (콤보가 끊겨도 남는다).</summary>
+        public int MaxCombo => Mathf.Max(maxCombo, combo);   // combo와 비교: 기록이 없던 예전 저장 대비
+
+        /// <summary>이번 판에 얻은 주사위 (보상·상점, 얻은 순서, 나중에 버리거나 바꾼 것 포함, 시작 주사위 제외).</summary>
+        public IReadOnlyList<string> ObtainedDiceIds => obtainedDiceIds ??= new List<string>();
+
+        /// <summary>플레이 시간 (초). 껐다 켠 동안은 세지 않는다.</summary>
+        public double PlaySeconds => playSeconds + (_clockStartedAt >= 0 ? Now - _clockStartedAt : 0);
         public IReadOnlyList<string> UsedBossIds => usedBossIds;
 
         /// <summary>이번 루프의 노드 목록 (맵 화면 표시용). 바꿀 때는 SetNodes / SetNodeMonster.</summary>
@@ -259,6 +276,7 @@ namespace Data
             if (GameData.GetDice(diceId) == null) { slotIndex = -1; return false; }   // 없는 ID는 GameData가 오류를 남김
 
             diceSlots[slotIndex] = diceId;
+            RecordObtained(diceId);
             Changed();
             return true;
         }
@@ -281,6 +299,7 @@ namespace Data
             if (GameData.GetDice(newDiceId) == null) return false;
 
             diceSlots[index] = newDiceId;
+            RecordObtained(newDiceId);
             Changed();
             return true;
         }
@@ -298,6 +317,7 @@ namespace Data
         public float OnBlackjack()
         {
             combo++;
+            RecordMaxCombo();
             Changed();
             return ComboMultiplier;
         }
@@ -310,6 +330,7 @@ namespace Data
             value = Mathf.Max(0, value);
             if (value == combo) return;
             combo = value;
+            RecordMaxCombo();
             Changed();
         }
 
@@ -335,7 +356,7 @@ namespace Data
             {
                 foreach (var n in newNodes)
                 {
-                    if (n != null) nodes.Add(new NodeData(n.type, n.monsterId));
+                    if (n != null) nodes.Add(n.Clone());
                 }
             }
             nodeIndex = 0;
@@ -348,6 +369,22 @@ namespace Data
         {
             if (index < 0 || index >= nodes.Count) return;
             nodes[index].monsterId = monsterId ?? "";
+            Changed();
+        }
+
+        /// <summary>노드에 적 주사위 목록 지정. 보통은 EnemyDiceGenerator.GetOrCreate가 부른다. 복사해서 들고 있다.</summary>
+        public void SetNodeEnemyDice(int index, IEnumerable<string> diceIds)
+        {
+            if (index < 0 || index >= nodes.Count) return;
+            var list = nodes[index].enemyDiceIds ??= new List<string>();
+            list.Clear();
+            if (diceIds != null)
+            {
+                foreach (var id in diceIds)
+                {
+                    if (!string.IsNullOrEmpty(id)) list.Add(id);
+                }
+            }
             Changed();
         }
 
@@ -468,6 +505,42 @@ namespace Data
             return ulong.TryParse(rngState, out state) & ulong.TryParse(rngInc, out inc);
         }
 
+        // ───────────────────────── 기록 (게임 오버 화면) ─────────────────────────
+
+        /// <summary>플레이 시간 측정 시작 (Run.StartNew / Run.Load가 부른다).</summary>
+        public void ResumeClock()
+        {
+            if (_clockStartedAt < 0) _clockStartedAt = Now;
+        }
+
+        /// <summary>지금까지 흐른 시간을 playSeconds에 더하고 계속 잰다 (저장 직전에 SaveManager가 부른다).</summary>
+        public void FlushPlayTime()
+        {
+            if (_clockStartedAt < 0) return;
+            double now = Now;
+            playSeconds += Math.Max(0, now - _clockStartedAt);
+            _clockStartedAt = now;
+        }
+
+        /// <summary>시간을 더하고 멈춘다 (게임 오버 / 엔딩 후 마무리). 결과 화면을 보는 동안은 세지 않는다.</summary>
+        public void StopClock()
+        {
+            FlushPlayTime();
+            _clockStartedAt = -1;
+        }
+
+        /// <summary>테스트용: 플레이 시간을 더한다.</summary>
+        internal void AddPlayTimeForTest(double seconds) => playSeconds += seconds;
+
+        private static double Now => Time.realtimeSinceStartupAsDouble;   // 실제 시간 (배속 / 일시 정지 영향 없음)
+
+        private void RecordObtained(string diceId) => (obtainedDiceIds ??= new List<string>()).Add(diceId);
+
+        private void RecordMaxCombo()
+        {
+            if (combo > maxCombo) maxCombo = combo;
+        }
+
         // ───────────────────────── 검사 ─────────────────────────
 
         /// <summary>
@@ -483,6 +556,9 @@ namespace Data
             if (counterCount < 0 || counterCount > cfg.maxCounter) return Invalid($"카운터 {counterCount}", out reason);
             if (gold < 0) return Invalid($"골드 {gold}", out reason);
             if (loop < 1 || combo < 0 || clearedNodes < 0) return Invalid($"루프 {loop} / 콤보 {combo} / 점수 {clearedNodes}", out reason);
+            if (maxCombo < 0 || playSeconds < 0 || double.IsNaN(playSeconds) || double.IsInfinity(playSeconds))
+                return Invalid($"기록 (최고 콤보 {maxCombo} / 플레이 시간 {playSeconds})", out reason);
+            // 얻은 주사위 목록은 표시용이라 시트에서 지워진 ID가 있어도 불러오기를 막지 않는다 (화면에서 건너뜀)
 
             if (diceSlots == null || diceSlots.Count < 1 || diceSlots.Count > cfg.maxSlot)
                 return Invalid($"슬롯 수 {diceSlots?.Count}", out reason);
@@ -494,8 +570,14 @@ namespace Data
             if (nodes == null || nodeIndex < 0 || (nodes.Count > 0 && nodeIndex > nodes.Count))
                 return Invalid($"노드 번호 {nodeIndex}/{nodes?.Count}", out reason);
             foreach (var n in nodes)
-                if (n != null && n.HasMonster && GameData.Monsters.Get(n.monsterId) == null)
+            {
+                if (n == null) continue;
+                if (n.HasMonster && GameData.Monsters.Get(n.monsterId) == null)
                     return Invalid($"없는 몬스터 '{n.monsterId}'", out reason);
+                if (n.enemyDiceIds != null)
+                    foreach (var id in n.enemyDiceIds)
+                        if (GameData.Dice.Get(id) == null) return Invalid($"없는 적 주사위 '{id}'", out reason);
+            }
 
             if (shopItems != null)
             {
@@ -540,7 +622,7 @@ namespace Data
         {
             return $"HP {hp}/{maxHp}, ATK {atk}, 카운터 {counterCount}, 슬롯 {DiceCount}/{SlotCount} " +
                    $"[{string.Join(",", diceSlots.ConvertAll(id => string.IsNullOrEmpty(id) ? "_" : id))}], 골드 {gold}, 루프 {loop} 노드 {nodeIndex}/{nodes.Count} ({phase}), " +
-                   $"콤보 {combo}, 점수 {clearedNodes}" +
+                   $"콤보 {combo}(최고 {MaxCombo}), 점수 {clearedNodes}, 얻은 주사위 {ObtainedDiceIds.Count}개" +
                    (endingShown ? (endless ? ", 엔드리스" : ", 엔딩") : "") +
                    (shopItems.Count > 0 ? $", 상점 [{string.Join(", ", shopItems)}]" : "");
         }

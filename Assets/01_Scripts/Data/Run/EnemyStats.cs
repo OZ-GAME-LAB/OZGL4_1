@@ -1,0 +1,43 @@
+using System;
+
+namespace Data
+{
+    /// <summary>
+    /// 루프 강화를 적용한 적 HP·공격력. 전투 설정(BattleSetupFactory), 밸런스 시뮬레이터, AI 테스트가 모두 이 값을 쓴다.
+    ///
+    ///   int hp  = EnemyStats.Hp(monster, loop);          // MonsterData로
+    ///   int atk = EnemyStats.Atk("MON_SLIME", loop);     // 몬스터 ID로
+    ///
+    /// Config 탭 값으로 계산한다. 엔드리스도 같은 폭으로 계속 강해진다.
+    ///   HP     = 기본 × (1 + LoopHpStep × 지난 루프 수), 반올림, 최소 1
+    ///   공격력 = 기본 + 등급별 증가폭(LoopAtkStepNormal / MidBoss / Boss) × 지난 루프 수, 최소 0
+    ///     (공격력은 기본값이 0~2로 작아서 배율로는 거의 오르지 않아 더하기로 한다)
+    /// 몬스터가 없으면 0. 루프가 1보다 작으면 1루프로 본다. 원본 몬스터 데이터는 바꾸지 않는다.
+    /// </summary>
+    public static class EnemyStats
+    {
+        public static int Hp(MonsterData monster, int loop)
+        {
+            if (monster == null) return 0;
+            double multiplier = 1.0 + (double)GameData.Config.loopHpStep * PassedLoops(loop);
+            return Math.Max(1, (int)Math.Round(monster.hp * multiplier, MidpointRounding.AwayFromZero));
+        }
+
+        public static int Atk(MonsterData monster, int loop)
+        {
+            if (monster == null) return 0;
+            return Math.Max(0, monster.atk + GameData.Config.GetLoopAtkStep(monster.tier) * PassedLoops(loop));
+        }
+
+        /// <summary>몬스터 ID로. 없는 ID면 오류 로그를 남기고 0.</summary>
+        public static int Hp(string monsterId, int loop) => Hp(Find(monsterId), loop);
+
+        /// <summary>몬스터 ID로. 없는 ID면 오류 로그를 남기고 0.</summary>
+        public static int Atk(string monsterId, int loop) => Atk(Find(monsterId), loop);
+
+        private static MonsterData Find(string monsterId)
+            => string.IsNullOrWhiteSpace(monsterId) ? null : GameData.GetMonster(monsterId.Trim());
+
+        private static int PassedLoops(int loop) => Math.Max(0, loop - 1);
+    }
+}
