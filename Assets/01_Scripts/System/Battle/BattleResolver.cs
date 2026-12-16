@@ -1,4 +1,4 @@
-using Core;
+﻿using Core;
 
 namespace DiceHero.GameSystem.Battle
 {
@@ -31,6 +31,10 @@ namespace DiceHero.GameSystem.Battle
             int eTotal = ClampTotal(input.Enemy.Total);
             RollOutcome pOutcome = Judge(pTotal, target);
             RollOutcome eOutcome = Judge(eTotal, target);
+
+            // 추가: 기존 판정 이후 강제 버스트만 반영한다.
+            if (input.Player.ForceBurst)
+                pOutcome = RollOutcome.Burst;
 
             // 콤보: 블랙잭이면 +1, 아니면(미만/버스트) 초기화
             int comboAfter = pOutcome == RollOutcome.Blackjack ? input.PlayerComboCount + 1 : 0;

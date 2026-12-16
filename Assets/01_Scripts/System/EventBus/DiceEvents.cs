@@ -1,4 +1,4 @@
-using DiceHero.Core.Events;
+﻿using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 
 namespace DiceHero.GameSystem.Events
@@ -8,7 +8,18 @@ namespace DiceHero.GameSystem.Events
     {
         public readonly bool IsPlayer;
         public readonly DiceRollBatch Batch;
-        public DiceRolledEvent(bool isPlayer, in DiceRollBatch batch) { IsPlayer = isPlayer; Batch = batch; }
+
+        public readonly bool HideFace;
+        public readonly bool CanStop;
+        public readonly bool ForceBurst;
+        public DiceRolledEvent(bool isPlayer, in DiceRollBatch batch, bool hideFace = false, bool canStop = true, bool forceBurst = false)
+        {
+            IsPlayer = isPlayer;
+            Batch = batch;
+            HideFace = hideFace;
+            CanStop = canStop;
+            ForceBurst = forceBurst;
+        }
     }
 
     public readonly struct RollStoppedEvent : ISystemEvent

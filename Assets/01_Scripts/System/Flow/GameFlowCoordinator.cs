@@ -99,8 +99,33 @@ namespace DiceHero.GameSystem.Flow
             BattleFlow = new BattleFlow { AutoAdvancePresentation = _autoAdvancePresentation };
             RewardFlow = new RewardFlow { AutoSave = _autoSave };
             SetupFactory = new BattleSetupFactory(Inventory);
-            // 임시 AI 사용중이라고해서 현재까지 개발한 AI 로 연동하는 코드
-            BrainFactory = _ => new AI.EnemyBrain(lowHpRatio: GameData.Config.enemyHealHpRatio);
+
+            // 몬스터 등급에 따라 AI의 탐색 수준을 지정한다.
+            BrainFactory = encounter =>
+            {
+                AI.EnemyIntelligence intelligence = AI.EnemyIntelligence.Normal;
+
+                MonsterData monster = encounter.Monster;
+
+                if (monster != null)
+                {
+                    switch (monster.tier)
+                    {
+                        case MonsterTier.MidBoss:
+                            intelligence = AI.EnemyIntelligence.MidBoss;
+                            break;
+
+                        case MonsterTier.Boss:
+                            intelligence = AI.EnemyIntelligence.FinalBoss;
+                            break;
+                    }
+                }
+
+                return new AI.EnemyBrain(
+                    lowHpRatio: GameData.Config.enemyHealHpRatio,
+                    intelligence: intelligence);
+            };
+
             Shop = new ShopNodeHandler(RunFlow, Inventory, persist: _autoSave ? (Action)(() => SaveManager.SaveRun()) : null);
 
             // 인스펙터에서 연결하지 않았으면 씬에서 찾는다 (꺼진 오브젝트 포함). 없으면 ROLL / STOP / 행동 버튼이 전투에 전달되지 않는다.

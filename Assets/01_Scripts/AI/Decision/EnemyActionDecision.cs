@@ -189,7 +189,7 @@ namespace AI
                 reason = "양쪽 총합 공개 전에는 행동하지 않습니다.";
             else if (context.enemy.hp == 0 || context.player.hp == 0)
                 reason = "이미 전투가 종료된 상태입니다.";
-            else if (context.enemySum > context.targetNumber)
+            else if (context.enemy.forceBurst || context.enemySum > context.targetNumber)
                 reason = "적이 버스트하여 행동할 수 없습니다.";
             else
             {
@@ -202,7 +202,7 @@ namespace AI
 
         private static EvaluationState BuildEvaluationState(EnemyActionContext context)
         {
-            bool playerBurst = context.playerSum > context.targetNumber;
+            bool playerBurst = context.player.forceBurst || context.playerSum > context.targetNumber;
             bool playerCounterAllowed = !playerBurst && !context.player.counterBanned && context.player.counterCount > 0;
             bool enemyCounterAllowed = !playerBurst && !context.enemy.counterBanned && context.enemy.counterCount > 0;
 
