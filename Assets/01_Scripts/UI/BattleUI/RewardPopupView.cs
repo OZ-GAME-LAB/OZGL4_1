@@ -16,9 +16,8 @@ namespace DiceHero.UI.Battle
     /// 보상 화면 (UI 가이드 "보상 화면").
     ///  1) RewardOffersGeneratedEvent → 카드 최대 3장 표시, 동시에 뒤집기
     ///  2) 카드 클릭 = 고르기 (고른 카드는 올라가고 나머지는 어두워짐, 다른 카드를 누르면 바로 바뀜)
-    ///  3) [다시 고르기] = 선택 해제
-    ///  4) [다음] = RewardFlow.TryChoose로 확정 → RewardClaimedEvent → 화면 닫힘 (다음 노드 진행은 흐름 관리 코드)
-    ///  5) 슬롯이 꽉 찬 주사위 보상 → RewardReplaceRequiredEvent → 버리기 팝업(DiscardPopupView)
+    ///  3) [다음] = RewardFlow.TryChoose로 확정 → RewardClaimedEvent → 화면 닫힘 (다음 노드 진행은 흐름 관리 코드)
+    ///  4) 슬롯이 꽉 찬 주사위 보상 → RewardReplaceRequiredEvent → 버리기 팝업(DiscardPopupView)
     ///     [예] = TryReplaceSlot (바로 다음 노드), [다시 고르기] = TryCancelReplace (보상 선택으로)
     /// 이 스크립트는 항상 켜져 있는 Reward_Popup에 붙이고, 보이는 부분은 _root로 켜고 끈다.
     /// 작성자: RMS
@@ -29,8 +28,6 @@ namespace DiceHero.UI.Battle
         [SerializeField] private RewardCardView[] _cards;   // 3장
 
         [Header("버튼")]
-        [FormerlySerializedAs("_backButton")]
-        [SerializeField] private Button _resetButton;   // [다시 고르기]
         [FormerlySerializedAs("_skipButton")]
         [SerializeField] private Button _nextButton;    // [다음]
 
@@ -73,11 +70,9 @@ namespace DiceHero.UI.Battle
         private void Awake()
         {
             for (int i = 0; i < _cards.Length; i++) _cards[i].Init(i, OnCardClicked);
-            if (_resetButton == null || _nextButton == null)
-                Utils.LogError("[RewardPopup] 버튼 연결이 비어 있습니다. 각 버튼 오브젝트에 Button 컴포넌트가 있는지 확인하세요.");
             // ?. 는 Unity의 null 검사를 건너뛰므로 쓰지 않는다
-            if (_resetButton != null) _resetButton.onClick.AddListener(ClearPick);
             if (_nextButton != null) _nextButton.onClick.AddListener(OnNext);
+            else Utils.LogError("[RewardPopup] [다음] 버튼 연결이 비어 있습니다. 버튼 오브젝트에 Button 컴포넌트가 있는지 확인하세요.");
             _root.SetActive(false);
         }
 
@@ -172,6 +167,7 @@ namespace DiceHero.UI.Battle
             RefreshButtons();
         }
 
+        /// <summary>선택 해제. 보상을 받을 수 없거나 버리기 팝업에서 [다시 고르기]로 돌아왔을 때.</summary>
         private void ClearPick()
         {
             if (_submitting) return;
@@ -224,9 +220,8 @@ namespace DiceHero.UI.Battle
 
         private void RefreshButtons()
         {
-            bool canAct = !_flipping && !_submitting && _picked >= 0;
-            if (_resetButton != null) _resetButton.interactable = canAct;
-            if (_nextButton != null) _nextButton.interactable = canAct;   // [다음]은 카드를 고른 뒤에만
+            // [다음]은 카드를 고른 뒤에만 (다시 고르려면 다른 카드를 누르면 된다)
+            if (_nextButton != null) _nextButton.interactable = !_flipping && !_submitting && _picked >= 0;
         }
 
         private Sprite IconFor(RewardOffer offer, RewardData reward)
