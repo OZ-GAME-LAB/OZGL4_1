@@ -5,6 +5,7 @@ using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Flow;
 using DiceHero.GameSystem.Reward;
+using DiceHero.GameSystem.Shop;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -22,6 +23,8 @@ namespace DiceHero.UI.Battle
         [Tooltip("보상 화면(UI 담당 스크립트)에 RewardFlow를 넘겨 줄 곳. 인스펙터에서 보상 화면의 Init(RewardFlow)를 연결한다. " +
                  "코드에서 그 클래스를 직접 참조하지 않으므로, 클래스 이름이 바뀌거나 아직 없어도 컴파일 오류가 나지 않는다.")]
         [SerializeField] private UnityEvent<RewardFlow> _onRewardFlowReady;
+        [Tooltip("상점 화면에 ShopNodeHandler를 넘겨 줄 곳. 인스펙터에서 상점 화면(ShopPopupView)의 Init(ShopNodeHandler)를 연결한다.")]
+        [SerializeField] private UnityEvent<ShopNodeHandler> _onShopReady;
         [Tooltip("보상을 받은 뒤 / 상점 이후 다음 노드로 가는 버튼. 비워 두면 버튼 없이 NextNodeReadyEvent만 나간다.")]
         [SerializeField] private Button _nextNodeButton;
         [Tooltip("버튼이 비어 있을 때 자동으로 다음 노드로 가기 전 기다리는 시간(초). 0이면 한 프레임만 기다린다.")]
@@ -38,6 +41,7 @@ namespace DiceHero.UI.Battle
 
             if (_dicePanel != null) _dicePanel.Init(_coordinator.Inventory);
             _onRewardFlowReady?.Invoke(_coordinator.RewardFlow);
+            _onShopReady?.Invoke(_coordinator.Shop);
 
             if (_nextNodeButton != null)
             {
