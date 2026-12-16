@@ -77,7 +77,7 @@ namespace Data.Test
             RewardRoller.Apply(new RewardOffer("RWD_HEAL_C"), a);
             Check("체력 10 회복 (70 → 80)", a.Hp == 80);
             RewardRoller.Apply(new RewardOffer("RWD_HP_R"), a);
-            Check("최대 체력 +10 (80/100 → 90/110)", a.Hp == 90 && a.MaxHp == 110);
+            Check("최대 체력 +10 (80/100 → 80/110, 현재 HP는 그대로)", a.Hp == 80 && a.MaxHp == 110);
             RewardRoller.Apply(new RewardOffer("RWD_COUNTER_R"), a);
             RewardRoller.Apply(new RewardOffer("RWD_SLOT_L"), a);
             Check("카운터 +1, 슬롯 +1", a.CounterCount == 2 && a.SlotCount == 4);
