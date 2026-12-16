@@ -758,8 +758,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42e41667a44731d44b6af7929b00e76c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.ShopItemCardView
-  _button: {fileID: 0}
-  _frame: {fileID: 0}
+  _button: {fileID: 1788242067403321309}
+  _frame: {fileID: 3803903659180430570}
   _frameByGrade:
   - {fileID: 0}
   - {fileID: 0}
@@ -768,13 +768,12 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
-  _icon: {fileID: 0}
-  _nameLabel: {fileID: 0}
-  _descLabel: {fileID: 0}
-  _priceLabel: {fileID: 0}
+  _icon: {fileID: 4463136804626520730}
+  _nameLabel: {fileID: 5237195935444531298}
+  _priceLabel: {fileID: 5738119327266858385}
   _currencySuffix: ' Dopa'
-  _soldMark: {fileID: 0}
-  _dim: {fileID: 0}
+  _soldMark: {fileID: 3825214852712807077}
+  _dim: {fileID: 2126846023294588890}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
   _tooltip: {fileID: 0}
 --- !u!1 &1217731460281259814
@@ -2024,8 +2023,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42e41667a44731d44b6af7929b00e76c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.ShopItemCardView
-  _button: {fileID: 0}
-  _frame: {fileID: 0}
+  _button: {fileID: 6407771716271937672}
+  _frame: {fileID: 1337437075549798064}
   _frameByGrade:
   - {fileID: 0}
   - {fileID: 0}
@@ -2034,13 +2033,12 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
-  _icon: {fileID: 0}
-  _nameLabel: {fileID: 0}
-  _descLabel: {fileID: 0}
-  _priceLabel: {fileID: 0}
+  _icon: {fileID: 1674228046764595168}
+  _nameLabel: {fileID: 2463605771727413840}
+  _priceLabel: {fileID: 76482460515294657}
   _currencySuffix: ' Dopa'
-  _soldMark: {fileID: 0}
-  _dim: {fileID: 0}
+  _soldMark: {fileID: 5369795231094952816}
+  _dim: {fileID: 5907646537568311951}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
   _tooltip: {fileID: 0}
 --- !u!1 &2126846023294588890
@@ -2393,8 +2391,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42e41667a44731d44b6af7929b00e76c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.ShopItemCardView
-  _button: {fileID: 0}
-  _frame: {fileID: 0}
+  _button: {fileID: 3529858789081167378}
+  _frame: {fileID: 3357464406968397050}
   _frameByGrade:
   - {fileID: 0}
   - {fileID: 0}
@@ -2403,13 +2401,12 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
-  _icon: {fileID: 0}
-  _nameLabel: {fileID: 0}
-  _descLabel: {fileID: 0}
-  _priceLabel: {fileID: 0}
+  _icon: {fileID: 3374738369556323830}
+  _nameLabel: {fileID: 6404556720696479645}
+  _priceLabel: {fileID: 2978057142437929803}
   _currencySuffix: ' Dopa'
-  _soldMark: {fileID: 0}
-  _dim: {fileID: 0}
+  _soldMark: {fileID: 5662842840628942186}
+  _dim: {fileID: 9014042660158237805}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
   _tooltip: {fileID: 0}
 --- !u!1 &2298212785405626305
@@ -4379,25 +4376,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d3274c131c136e4bba3609b79537802, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.ShopPopupView
-  _root: {fileID: 0}
-  _cards: []
-  _leaveButton: {fileID: 0}
-  _rerollButton: {fileID: 0}
-  _rerollCostLabel: {fileID: 0}
+  _root: {fileID: 7204772974981208604}
+  _cards:
+  - {fileID: 6763600072551505328}
+  - {fileID: 8762972813141582204}
+  - {fileID: 9054355998839411688}
+  - {fileID: 1111741209008233581}
+  - {fileID: 340380148516932061}
+  - {fileID: 8280124257856207136}
+  _leaveButton: {fileID: 1915275294878676189}
+  _rerollButton: {fileID: 2051757546375011487}
+  _rerollCostLabel: {fileID: 4168062118428533718}
   _rerollCostFormat: ({0} Dopa)
   _dopaLabel: {fileID: 0}
   _dopaFormat: '{0} Dopa'
   _noticeLabel: {fileID: 0}
   _noticeSeconds: 1.5
   _replacePanel: {fileID: 0}
-  _replaceSlotButtons: []
-  _replaceSlotIcons: []
-  _replaceBackButton: {fileID: 0}
-  _discardConfirmPanel: {fileID: 0}
-  _discardConfirmLabel: {fileID: 0}
+  _replaceSlotButtons:
+  - {fileID: 182222325133530248}
+  - {fileID: 5582201428971218017}
+  - {fileID: 8753429268683701124}
+  - {fileID: 8154434214153369013}
+  - {fileID: 3465024484967884425}
+  _replaceSlotIcons:
+  - {fileID: 2294855267560426411}
+  - {fileID: 1491425214799367279}
+  - {fileID: 8213446998353530644}
+  - {fileID: 1159060637203621290}
+  - {fileID: 5086112501546485628}
+  _replaceBackButton: {fileID: 5169912254208256741}
+  _discardConfirmPanel: {fileID: 8256506540344544165}
+  _discardConfirmLabel: {fileID: 4613643603037017391}
   _discardConfirmFormat: "{0}\uB97C \uBC84\uB9AC\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
-  _discardYesButton: {fileID: 0}
-  _discardNoButton: {fileID: 0}
+  _discardYesButton: {fileID: 607293535607339773}
+  _discardNoButton: {fileID: 8030978368336883505}
   _diceIcons: {fileID: 0}
   _typeIcons:
   - label: "Dice (\uBE44\uC6CC \uB460)"
@@ -6697,8 +6710,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42e41667a44731d44b6af7929b00e76c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.ShopItemCardView
-  _button: {fileID: 0}
-  _frame: {fileID: 0}
+  _button: {fileID: 3838024484207840505}
+  _frame: {fileID: 7803683734385862609}
   _frameByGrade:
   - {fileID: 0}
   - {fileID: 0}
@@ -6707,13 +6720,12 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
-  _icon: {fileID: 0}
-  _nameLabel: {fileID: 0}
-  _descLabel: {fileID: 0}
-  _priceLabel: {fileID: 0}
+  _icon: {fileID: 7798004315848026229}
+  _nameLabel: {fileID: 3551507485083415306}
+  _priceLabel: {fileID: 2559823989948026742}
   _currencySuffix: ' Dopa'
-  _soldMark: {fileID: 0}
-  _dim: {fileID: 0}
+  _soldMark: {fileID: 3237394756778927781}
+  _dim: {fileID: 948654367072307162}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
   _tooltip: {fileID: 0}
 --- !u!1 &6963000596463610928
@@ -7092,8 +7104,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42e41667a44731d44b6af7929b00e76c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.ShopItemCardView
-  _button: {fileID: 0}
-  _frame: {fileID: 0}
+  _button: {fileID: 6317008276612023452}
+  _frame: {fileID: 8809668103314408704}
   _frameByGrade:
   - {fileID: 0}
   - {fileID: 0}
@@ -7102,13 +7114,12 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
-  _icon: {fileID: 0}
-  _nameLabel: {fileID: 0}
-  _descLabel: {fileID: 0}
-  _priceLabel: {fileID: 0}
+  _icon: {fileID: 8484834027152106196}
+  _nameLabel: {fileID: 3583204373632313234}
+  _priceLabel: {fileID: 2809847588478544110}
   _currencySuffix: ' Dopa'
-  _soldMark: {fileID: 0}
-  _dim: {fileID: 0}
+  _soldMark: {fileID: 8320516016393869823}
+  _dim: {fileID: 4732915441582788713}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
   _tooltip: {fileID: 0}
 --- !u!1 &7653339905266993112
@@ -8280,8 +8291,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42e41667a44731d44b6af7929b00e76c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.ShopItemCardView
-  _button: {fileID: 0}
-  _frame: {fileID: 0}
+  _button: {fileID: 2937708789629553266}
+  _frame: {fileID: 7953543010246293945}
   _frameByGrade:
   - {fileID: 0}
   - {fileID: 0}
@@ -8290,13 +8301,12 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
-  _icon: {fileID: 0}
-  _nameLabel: {fileID: 0}
-  _descLabel: {fileID: 0}
-  _priceLabel: {fileID: 0}
+  _icon: {fileID: 4271376982993925378}
+  _nameLabel: {fileID: 7158552747900748803}
+  _priceLabel: {fileID: 2294101135688047429}
   _currencySuffix: ' Dopa'
-  _soldMark: {fileID: 0}
-  _dim: {fileID: 0}
+  _soldMark: {fileID: 8243088986928037712}
+  _dim: {fileID: 791193823803382122}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
   _tooltip: {fileID: 0}
 --- !u!1 &8780661322877905552
