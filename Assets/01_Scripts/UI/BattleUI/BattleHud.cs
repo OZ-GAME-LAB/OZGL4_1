@@ -27,7 +27,7 @@ namespace DiceHero.UI.Battle
 
         [Header("중앙 / 하단")]
         [SerializeField] private TMP_Text _targetLabel;
-        [SerializeField] private TMP_Text _comboLabel;
+        [SerializeField] private TMP_Text _comboLabel;   // 콤보 숫자만 (Number_Text)
 
         private bool _playerHpShown, _enemyHpShown;   // 전투 시작 후 첫 HP는 바로 채우고, 이후부터 천천히 줄어든다
 
@@ -59,7 +59,7 @@ namespace DiceHero.UI.Battle
             _maxHpLabel.SetTextFormat("{0}", run.MaxHp);
             _attackLabel.SetTextFormat("{0}", run.Atk);
             _goldLabel.SetTextFormat("{0}", run.Gold);
-            _comboLabel.SetTextFormat("{0} COM", run.Combo);
+            _comboLabel.SetTextFormat("{0}", run.Combo);   // "COMBO" 글자는 옆의 Combo_Text가 따로 표시
             _roundLabel.SetTextFormat("{0:00} ROUND", run.Loop);
         }
 
@@ -85,7 +85,7 @@ namespace DiceHero.UI.Battle
 
         private void OnComboChanged(in ComboChangedEvent e)
         {
-            _comboLabel.SetTextFormat("{0} COM", e.Count);
+            _comboLabel.SetTextFormat("{0}", e.Count);
             _comboLabel.transform.DOKill(true);
             _comboLabel.transform.DOPunchScale(Vector3.one * 0.3f, 0.3f).SetLink(gameObject);   // 누적 콤보 강조
         }
