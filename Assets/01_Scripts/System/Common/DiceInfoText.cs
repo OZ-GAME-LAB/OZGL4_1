@@ -16,13 +16,14 @@ namespace DiceHero.UI.Common
             {
                 sb.AppendLine(data.name);
 
-                sb.Append("눈금 ");
+                sb.Append('[');   // 눈금: [1, 2, 3, 4, 5, 6]
                 int[] faces = data.faces;
                 for (int i = 0; i < faces.Length; i++)
                 {
                     if (i > 0) sb.Append(", ");
                     sb.Append(faces[i]);
                 }
+                sb.Append(']');
                 sb.AppendLine();
 
                 if (data.effectType == DiceEffectType.Choose) sb.AppendLine("굴릴 때 눈을 직접 고릅니다.");

@@ -19,7 +19,10 @@ namespace DiceHero.GameSystem.Battle
         None = 0,
         WrongPhase,       // 지금 단계에서 할 수 없는 명령
         MustRollFirst,    // 최소 굴림 횟수를 채우기 전에는 스탑 불가
-        ActionNotAllowed  // 버스트/카운터 불가 등
+        ActionNotAllowed,  // 버스트/카운터 불가 등
+
+        // 추가
+        StopBlockedByDebuff
     }
 
     // 런 동안 유지되는 플레이어 수치(HP, 공격력, 카운터 횟수, 콤보, 골드)는 Data.RunState가 들고 있다.
@@ -53,6 +56,12 @@ namespace DiceHero.GameSystem.Battle
         public int PlayerAttackPenalty;                  // 탐욕의 징수원 마몬 (최종 공격력은 0 미만으로 내려가지 않음)
 
         public int MinRollsBeforeStop = 1;               // 플레이어는 이 횟수 이상 굴려야 스탑 가능
+
+        // 이번 전투의 보스 디버프 데이터.
+        public BossDebuffData BossDebuff;
+
+        // 보스 디버프 전용 난수기.
+        public DiceRng DebuffRng;
     }
 
     /// <summary>적 굴리기 결정용 정보. 적은 플레이어의 굴림을 알 수 없다(동시 진행).</summary>

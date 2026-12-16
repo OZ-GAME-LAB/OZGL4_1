@@ -16,7 +16,7 @@ MonoBehaviour:
   - id: MON_SLIME
     name: "\uC2AC\uB77C\uC784"
     tier: 0
-    hp: 20
+    hp: 1
     atk: 0
     diceIds: []
     spriteKey: SPR_Slime
@@ -25,7 +25,7 @@ MonoBehaviour:
   - id: MON_GOBLIN
     name: "\uACE0\uBE14\uB9B0"
     tier: 0
-    hp: 30
+    hp: 1
     atk: 0
     diceIds: []
     spriteKey: SPR_Goblin
@@ -34,7 +34,7 @@ MonoBehaviour:
   - id: MON_BAT
     name: "\uBC15\uC950"
     tier: 0
-    hp: 25
+    hp: 1
     atk: 0
     diceIds: []
     spriteKey: SPR_Bat
@@ -43,7 +43,7 @@ MonoBehaviour:
   - id: MON_MID_OGRE
     name: "\uC624\uC6B0\uAC70"
     tier: 1
-    hp: 50
+    hp: 1
     atk: 1
     diceIds: []
     spriteKey: SPR_Ogre
@@ -52,7 +52,7 @@ MonoBehaviour:
   - id: BOSS_MAMMON
     name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
     tier: 2
-    hp: 70
+    hp: 1
     atk: 1
     diceIds: []
     spriteKey: SPR_Mammon
