@@ -442,7 +442,7 @@ MonoBehaviour:
   _autoStart: 1
   _titleSceneName: 00_TitleScene
   _autoSave: 1
-  _skipReward: 1
+  _skipReward: 0
   _skipShopNodes: 1
   _expectedNodeCount: 10
 --- !u!4 &770171885
