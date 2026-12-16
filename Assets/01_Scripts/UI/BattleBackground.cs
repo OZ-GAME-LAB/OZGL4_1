@@ -7,26 +7,51 @@ using DiceHero.GameSystem.Run;
 
 namespace DiceHero.UI
 {
-    /// <summary>루프 진행도에 따라 전투 배경을 바꾼다. 평지 → (절반 지점) 성 외곽 → (최종 보스) 성 내부</summary>
+    /// <summary>루프 진행도에 따라 전투 배경을 바꾼다. 평지 → (절반 지점) 성 외곽 → (최종 보스) 성 내부, 상점이 열려 있는 동안은 상점 배경</summary>
     public sealed class BattleBackground : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer _renderer;
         [SerializeField] private Sprite _plain;
         [SerializeField] private Sprite _outskirts;
         [SerializeField] private Sprite _castle;
+        [Tooltip("상점이 열려 있는 동안 쓸 배경 (비우면 상점에서도 배경을 바꾸지 않음)")]
+        [SerializeField] private Sprite _shop;
 
         private int _mapLength;
+        private bool _inShop;
+        private Sprite _beforeShop;   // 상점을 나가면 돌아갈 배경
 
         private void OnEnable()
         {
             SystemEventBus.Subscribe<LoopStartedEvent>(OnLoopStarted);
             SystemEventBus.Subscribe<NodeEnteredEvent>(OnNodeEntered);
+            SystemEventBus.Subscribe<ShopOpenedEvent>(OnShopOpened);
+            SystemEventBus.Subscribe<ShopClosedEvent>(OnShopClosed);
         }
 
         private void OnDisable()
         {
             SystemEventBus.Unsubscribe<LoopStartedEvent>(OnLoopStarted);
             SystemEventBus.Unsubscribe<NodeEnteredEvent>(OnNodeEntered);
+            SystemEventBus.Unsubscribe<ShopOpenedEvent>(OnShopOpened);
+            SystemEventBus.Unsubscribe<ShopClosedEvent>(OnShopClosed);
+        }
+
+        // 노드 진입 이벤트 없이 열리는 경우(이어 하기)도 있어서 NodeType.Shop이 아니라 상점 이벤트로 바꾼다.
+        private void OnShopOpened(in ShopOpenedEvent e)
+        {
+            if (_shop == null) return;
+            if (!_inShop) _beforeShop = _renderer.sprite;
+            _inShop = true;
+            SetSprite(_shop);
+        }
+
+        private void OnShopClosed(in ShopClosedEvent e)
+        {
+            if (!_inShop) return;
+            _inShop = false;
+            if (_beforeShop != null) SetSprite(_beforeShop);
+            _beforeShop = null;
         }
 
         private void OnLoopStarted(in LoopStartedEvent e)
@@ -37,7 +62,13 @@ namespace DiceHero.UI
 
         private void OnNodeEntered(in NodeEnteredEvent e)
         {
-            SetSprite(PickSprite(e.Encounter));
+            Sprite next = PickSprite(e.Encounter);
+            if (_inShop)   // 상점이 이 이벤트보다 먼저 열렸으면 상점 배경을 유지하고, 나간 뒤 배경만 바꿔 둔다
+            {
+                _beforeShop = next;
+                return;
+            }
+            SetSprite(next);
         }
 
         private Sprite PickSprite(in NodeEncounter node)
