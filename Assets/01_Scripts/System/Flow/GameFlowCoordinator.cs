@@ -269,6 +269,13 @@ namespace DiceHero.GameSystem.Flow
         // Config 탭 값만으로 노드 수가 정해지는지 미리 확인 (최소~최대가 모두 기대값이어야 항상 10개)
         private void ValidateConfigNodeCount()
         {
+            RunConfig rc = RunConfig.FromGameData();
+            if (rc.UseLoopLayouts)
+            {
+                if (rc.TotalNodes != _expectedNodeCount)
+                    Utils.LogWarning(ZString.Format("[GameFlow] 루프 노드 수 {0}개 (기대 {1}개)", rc.TotalNodes, _expectedNodeCount));
+                return;
+            }
             GameConfig c = GameData.Config;
             int min = c.normalBattleMin + c.midBossMin + c.shopMin + 1;   // +1 = 최종 보스
             int max = c.normalBattleMax + c.midBossMax + c.shopMax + 1;

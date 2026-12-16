@@ -37,7 +37,7 @@ namespace DiceHero.GameSystem.Run
         /// 이 라운드(노드 번호, 1부터)부터 중간 보스가 나올 수 있다.
         /// "6라운드 이후부터 등장"을 6라운드를 지난 7라운드부터로 읽었다. 6라운드부터 나오게 하려면 6으로 바꾼다.
         /// </summary>
-        public int MidBossFirstRound = 7;
+        public int MidBossFirstRound = 6;
 
         /// <summary>루프 1, 2, 3의 구성. 4루프 이상(엔드리스)은 마지막 구성을 반복한다.</summary>
         public LoopLayout[] Layouts =
