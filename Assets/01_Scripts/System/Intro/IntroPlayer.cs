@@ -1,4 +1,7 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
 using System.Threading;
 using Core;
 using Cysharp.Text;
@@ -17,12 +20,18 @@ namespace DiceHero.GameSystem.Intro
     /// - 모든 시간은 unscaledTime 기준 → 게임 배속 / timeScale과 무관하게 1배속
     /// - 스킵 버튼을 누르면 즉시 종료 (IntroData.allowSkip가 꺼져 있으면 버튼이 숨겨진다)
     /// - 배경은 이미지 2장을 교차 페이드, 글은 TMP maxVisibleCharacters로 공개 (글자마다 문자열 생성 없음)
-    ///
-    /// 화면 배치(배경 Image 2장, 글, 스킵 버튼)는 UI 담당이 만들고 여기서는 연결만 한다.
     /// </summary>
     public sealed class IntroPlayer : MonoBehaviour
     {
         private const string SeenKey = "dicehero.introSeen";
+
+        private struct StoryEntry
+        {
+            public string Id;
+            public string Type;
+            public int Order;
+            public string Text;
+        }
 
         [Header("루트 (평소엔 꺼 둔다)")]
         [SerializeField] private GameObject _root;
@@ -36,8 +45,14 @@ namespace DiceHero.GameSystem.Intro
         [SerializeField] private TMP_Text _text;
         [SerializeField] private Button _skipButton;
 
-        private Image _front;   // 지금 보이는 배경
-        private Image _back;    // 다음 배경이 올라올 쪽
+        [Header("스토리 테이블 (비워 두면 로드된 ScriptableObject에서 자동 탐색)")]
+        [SerializeField] private ScriptableObject _storyTable;
+
+        private readonly List<string> _activeLines = new List<string>(16);
+        private readonly List<StoryEntry> _storyEntries = new List<StoryEntry>(32);
+
+        private Image _front;
+        private Image _back;
         private CancellationTokenSource _skipCts;
         private bool _playing;
 
@@ -46,8 +61,6 @@ namespace DiceHero.GameSystem.Intro
         /// <summary>끝까지 봤거나 스킵했을 때 (skipped). 이벤트 버스 IntroFinishedEvent와 같은 시점.</summary>
         public event Action<bool> Finished;
 
-        // ───────────────────────── "한 번 본 적 있음" 기록 (선택 사용) ─────────────────────────
-
         public static bool HasSeen => PlayerPrefs.GetInt(SeenKey, 0) == 1;
 
         public static void MarkSeen()
@@ -55,8 +68,6 @@ namespace DiceHero.GameSystem.Intro
             PlayerPrefs.SetInt(SeenKey, 1);
             PlayerPrefs.Save();
         }
-
-        // ───────────────────────── 생명 주기 ─────────────────────────
 
         private void Awake()
         {
@@ -91,8 +102,6 @@ namespace DiceHero.GameSystem.Intro
             if (_skipCts != null && !_skipCts.IsCancellationRequested) _skipCts.Cancel();
         }
 
-        // ───────────────────────── 재생 ─────────────────────────
-
         /// <summary>
         /// 인트로 재생. 끝까지 보면 true, 스킵하면 false. 장면이 없으면 바로 true.
         /// ct는 호출한 쪽(예: 오브젝트 파괴) 취소용이며 스킵과는 구분된다 (ct 취소는 예외로 전달).
@@ -116,7 +125,7 @@ namespace DiceHero.GameSystem.Intro
             catch (OperationCanceledException)
             {
                 if (ct.IsCancellationRequested) hostCancelled = true;
-                else completed = false;   // 스킵
+                else completed = false;
             }
             finally
             {
@@ -180,7 +189,8 @@ namespace DiceHero.GameSystem.Intro
             if (slide.background != null && slide.background != _front.sprite)
                 await CrossFadeBackground(slide.background, slide.backgroundFadeSeconds, ct);
 
-            bool hasLines = slide.lines != null && slide.lines.Length > 0;
+            BuildSlideLines(slide);
+            bool hasLines = _activeLines.Count > 0;
             if (!hasLines)
             {
                 await Wait(data.GetSlideHold(slide), ct);
@@ -196,15 +206,212 @@ namespace DiceHero.GameSystem.Intro
             float cps = data.GetCharsPerSecond(slide);
             float lineHold = data.GetLineHold(slide);
 
-            for (int i = 0; i < slide.lines.Length; i++)
+            for (int i = 0; i < _activeLines.Count; i++)
             {
-                string line = slide.lines[i];
+                string line = _activeLines[i];
                 if (string.IsNullOrEmpty(line)) continue;
                 await TypeLine(line, slide.textMode, cps, ct);
                 await Wait(lineHold, ct);
             }
 
             await Wait(data.GetSlideHold(slide), ct);
+        }
+
+        // ───────────────────────── 스토리 테이블 연동 ─────────────────────────
+
+        private void BuildSlideLines(IntroSlide slide)
+        {
+            _activeLines.Clear();
+
+            if (slide.useStoryTable && TryPopulateFromStoryTable(slide))
+            {
+                return;
+            }
+
+            if (slide.lines != null)
+            {
+                for (int i = 0; i < slide.lines.Length; i++)
+                {
+                    if (!string.IsNullOrEmpty(slide.lines[i]))
+                        _activeLines.Add(slide.lines[i]);
+                }
+            }
+        }
+
+        private bool TryPopulateFromStoryTable(IntroSlide slide)
+        {
+            ScriptableObject table = ResolveStoryTable();
+            if (table == null) return false;
+
+            _storyEntries.Clear();
+            ExtractEntriesFromObject(table, _storyEntries);
+            if (_storyEntries.Count == 0) return false;
+
+            bool filterType = !string.IsNullOrEmpty(slide.storyType);
+            bool filterPrefix = !string.IsNullOrEmpty(slide.storyIdPrefix);
+
+            int matchedCount = 0;
+            for (int i = 0; i < _storyEntries.Count; i++)
+            {
+                StoryEntry entry = _storyEntries[i];
+                if (string.IsNullOrEmpty(entry.Text)) continue;
+                if (filterType && !string.Equals(entry.Type, slide.storyType, StringComparison.OrdinalIgnoreCase)) continue;
+                if (filterPrefix && (string.IsNullOrEmpty(entry.Id) || !entry.Id.StartsWith(slide.storyIdPrefix, StringComparison.Ordinal))) continue;
+
+                _storyEntries[matchedCount++] = entry;
+            }
+
+            if (matchedCount == 0) return false;
+
+            for (int i = 1; i < matchedCount; i++)
+            {
+                StoryEntry key = _storyEntries[i];
+                int j = i - 1;
+                while (j >= 0 && _storyEntries[j].Order > key.Order)
+                {
+                    _storyEntries[j + 1] = _storyEntries[j];
+                    j--;
+                }
+                _storyEntries[j + 1] = key;
+            }
+
+            for (int i = 0; i < matchedCount; i++)
+            {
+                _activeLines.Add(_storyEntries[i].Text);
+            }
+
+            return _activeLines.Count > 0;
+        }
+
+        private ScriptableObject ResolveStoryTable()
+        {
+            if (_storyTable != null) return _storyTable;
+
+            ScriptableObject[] loadedObjects = Resources.FindObjectsOfTypeAll<ScriptableObject>();
+            for (int i = 0; i < loadedObjects.Length; i++)
+            {
+                ScriptableObject obj = loadedObjects[i];
+                if (obj == null) continue;
+                if (string.Equals(obj.GetType().Name, "DT_Story", StringComparison.Ordinal))
+                {
+                    _storyTable = obj;
+                    return _storyTable;
+                }
+            }
+
+            return null;
+        }
+
+        private static void ExtractEntriesFromObject(object target, List<StoryEntry> output)
+        {
+            if (target == null) return;
+
+            if (!(target is string) && target is IEnumerable enumerable)
+            {
+                foreach (object item in enumerable)
+                {
+                    if (item == null) continue;
+                    if (TryReadStoryRow(item, out StoryEntry entry))
+                    {
+                        output.Add(entry);
+                    }
+                }
+                return;
+            }
+
+            Type type = target.GetType();
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+
+            FieldInfo[] fields = type.GetFields(flags);
+            for (int i = 0; i < fields.Length; i++)
+            {
+                FieldInfo field = fields[i];
+                if (field.FieldType == typeof(string)) continue;
+                if (typeof(IEnumerable).IsAssignableFrom(field.FieldType))
+                {
+                    if (field.GetValue(target) is IEnumerable list)
+                    {
+                        foreach (object item in list)
+                        {
+                            if (item != null && TryReadStoryRow(item, out StoryEntry entry))
+                                output.Add(entry);
+                        }
+                    }
+                }
+            }
+
+            PropertyInfo[] props = type.GetProperties(flags);
+            for (int i = 0; i < props.Length; i++)
+            {
+                PropertyInfo prop = props[i];
+                if (!prop.CanRead || prop.PropertyType == typeof(string) || prop.GetIndexParameters().Length > 0) continue;
+                if (typeof(IEnumerable).IsAssignableFrom(prop.PropertyType))
+                {
+                    if (prop.GetValue(target) is IEnumerable list)
+                    {
+                        foreach (object item in list)
+                        {
+                            if (item != null && TryReadStoryRow(item, out StoryEntry entry))
+                                output.Add(entry);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static bool TryReadStoryRow(object row, out StoryEntry entry)
+        {
+            entry = default;
+            if (row == null) return false;
+
+            Type t = row.GetType();
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.IgnoreCase;
+
+            string id = ReadStringMember(row, t, flags, "Id", "ID", "Key");
+            string type = ReadStringMember(row, t, flags, "Type", "Category", "Kind");
+            string text = ReadStringMember(row, t, flags, "Text", "Dialogue", "Line", "Content", "Message");
+            int order = ReadIntMember(row, t, flags, "Order", "Index", "Seq", "Sequence");
+
+            if (text == null && id == null && type == null) return false;
+
+            entry = new StoryEntry
+            {
+                Id = id ?? string.Empty,
+                Type = type ?? string.Empty,
+                Order = order,
+                Text = text ?? string.Empty
+            };
+            return true;
+        }
+
+        private static string ReadStringMember(object obj, Type t, BindingFlags flags, params string[] names)
+        {
+            for (int i = 0; i < names.Length; i++)
+            {
+                FieldInfo f = t.GetField(names[i], flags);
+                if (f != null && f.FieldType == typeof(string))
+                    return f.GetValue(obj) as string;
+
+                PropertyInfo p = t.GetProperty(names[i], flags);
+                if (p != null && p.CanRead && p.PropertyType == typeof(string))
+                    return p.GetValue(obj) as string;
+            }
+            return null;
+        }
+
+        private static int ReadIntMember(object obj, Type t, BindingFlags flags, params string[] names)
+        {
+            for (int i = 0; i < names.Length; i++)
+            {
+                FieldInfo f = t.GetField(names[i], flags);
+                if (f != null && f.FieldType == typeof(int))
+                    return (int)f.GetValue(obj);
+
+                PropertyInfo p = t.GetProperty(names[i], flags);
+                if (p != null && p.CanRead && p.PropertyType == typeof(int))
+                    return (int)p.GetValue(obj);
+            }
+            return 0;
         }
 
         // ───────────────────────── 글 ─────────────────────────
@@ -214,7 +421,7 @@ namespace DiceHero.GameSystem.Intro
             int start = 0;
             if (mode == IntroTextMode.Append && _text.text.Length > 0)
             {
-                start = _text.textInfo.characterCount;   // 앞 줄은 이미 전부 보이는 상태
+                start = _text.textInfo.characterCount;
                 _text.text = ZString.Concat(_text.text, "\n", line);
             }
             else
@@ -230,7 +437,7 @@ namespace DiceHero.GameSystem.Intro
             while (shown < total)
             {
                 await UniTask.Yield(PlayerLoopTiming.Update, ct);
-                shown += cps * Time.unscaledDeltaTime;   // 배속 / timeScale 무관
+                shown += cps * Time.unscaledDeltaTime;
                 int visible = Mathf.Min(total, (int)shown);
                 if (visible != _text.maxVisibleCharacters) _text.maxVisibleCharacters = visible;
             }
@@ -249,7 +456,7 @@ namespace DiceHero.GameSystem.Intro
         {
             _back.sprite = next;
             _back.color = new Color(1f, 1f, 1f, 0f);
-            _back.transform.SetAsLastSibling();   // 새 배경이 위에서 서서히 올라온다
+            _back.transform.SetAsLastSibling();
 
             Image oldFront = _front;
             Image newFront = _back;

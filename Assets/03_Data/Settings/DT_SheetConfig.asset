@@ -46,4 +46,4 @@ MonoBehaviour:
     enabled: 1
   - name: Story
     gid: 572438382
-    enabled: 0
+    enabled: 1

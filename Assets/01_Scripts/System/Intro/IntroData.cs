@@ -18,6 +18,16 @@ namespace DiceHero.GameSystem.Intro
 
         [Min(0f)] public float backgroundFadeSeconds = 0.6f;
 
+        [Header("DT_Story 자동 연동")]
+        [Tooltip("체크하면 DT_Story 테이블에서 조건에 맞는 줄을 Order 순으로 불러온다 (없으면 아래 Lines 사용).")]
+        public bool useStoryTable = true;
+
+        [Tooltip("예: Intro (비워 두면 타입 필터 안 함)")]
+        public string storyType = "Intro";
+
+        [Tooltip("예: INTRO_ 로 시작하는 Id만 가져온다 (비워 두면 Id 접두사 필터 안 함)")]
+        public string storyIdPrefix = "INTRO_";
+
         [Tooltip("한 줄씩 자동으로 출력된다. 리치 텍스트 태그(<b>, <color>)도 사용 가능.")]
         [TextArea(1, 4)] public string[] lines;
 
@@ -34,7 +44,7 @@ namespace DiceHero.GameSystem.Intro
     }
 
     /// <summary>
-    /// 인트로 구성 데이터. Create ▸ DiceHero ▸ Intro Data로 만들고 장면을 추가하기만 하면 된다 (코드 수정 없음).
+    /// 인트로 구성 데이터. Create ▸ DiceHero ▸ Intro Data로 만들고 장면을 추가하기만 하면 된다.
     /// </summary>
     [CreateAssetMenu(fileName = "IntroData", menuName = "DiceHero/Intro Data")]
     public sealed class IntroData : ScriptableObject

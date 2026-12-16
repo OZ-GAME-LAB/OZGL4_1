@@ -22,4 +22,4 @@ MonoBehaviour:
   targetStages: {fileID: 11400000, guid: d1d5ff85c6734764f9e03311bcb8ca60, type: 2}
   loopScaling: {fileID: 0}
   enemyDiceRates: {fileID: 11400000, guid: eb1c402477e936242a1207069f1a0a29, type: 2}
-  story: {fileID: 0}
+  story: {fileID: 11400000, guid: 80cd67baacf62b146a14aa0dd5ae5b71, type: 2}

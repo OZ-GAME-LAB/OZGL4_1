@@ -24,3 +24,5 @@ LoopHpStep,1,루프마다 늘어나는 적 HP 배율
 loopAtkStepNormal,3,루프마다 더해지는 일반 적 공격력
 loopAtkStepMidBoss,5,루프마다 더해지는 중간보스 공격력
 loopAtkStepBoss,7,루프마다 더해지는 보스 공격력
+ShopRerollCost,25,상점 다시 굴리기 첫 비용 (Dopa)
+ShopRerollCostStep,25,다시 굴릴 때마다 오르는 비용 (0이면 고정)
