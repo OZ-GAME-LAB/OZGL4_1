@@ -1076,6 +1076,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Canvas
       objectReference: {fileID: 0}
+    - target: {fileID: 8811724802669916798, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9220476625509258676, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1231,6 +1235,10 @@ PrefabInstance:
     - target: {fileID: 8101327341750514988, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
       propertyPath: m_Name
       value: Background
+      objectReference: {fileID: 0}
+    - target: {fileID: 8101327341750514988, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -2058,7 +2058,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 110, y: 110}
+  m_SizeDelta: {x: 128, y: 128}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8002440235382750030
 CanvasRenderer:
@@ -15984,8 +15984,20 @@ MonoBehaviour:
   _diceImage: {fileID: 4765956339381516751}
   _valueLabel: {fileID: 754453852498205455}
   _icons: {fileID: 11400000, guid: 5a829036510ecc64cac6f81fdef82ac3, type: 2}
-  _rollSeconds: 0.8
+  _rollSeconds: 0.5
   _holdSeconds: 0.4
+  _rollFrames:
+  - {fileID: 2295812315808322524, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  - {fileID: 2291523818761443736, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  - {fileID: 1210400284274108562, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  - {fileID: 7430459613454553634, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  - {fileID: -5937100002101068543, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  - {fileID: -4894728307567201022, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  - {fileID: -3375258862660159364, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  - {fileID: -3292713959453830597, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  - {fileID: 3705286365201277882, guid: 007d821997d45f146956c53ad268f732, type: 3}
+  _framesPerSecond: 60
+  _showIconAfterRoll: 1
 --- !u!1 &7157348929658100850
 GameObject:
   m_ObjectHideFlags: 0
