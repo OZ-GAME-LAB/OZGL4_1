@@ -326,7 +326,8 @@ namespace AI
                 context.SelfAttack,
                 context.SelfTotal,
                 context.SelfCounterLeft,
-                context.SelfCounterBanned);
+                context.SelfCounterBanned,
+                context.SelfOutcome == Team.RollOutcome.Burst);
 
             var player = new BattleFighterState(
                 context.OpponentHp,
@@ -334,7 +335,8 @@ namespace AI
                 context.OpponentAttack,
                 context.OpponentTotal,
                 context.OpponentCounterLeft,
-                context.OpponentCounterBanned);
+                context.OpponentCounterBanned,
+                context.OpponentOutcome == Team.RollOutcome.Burst);
 
             var input = new EnemyActionContext(
                 enemy,
