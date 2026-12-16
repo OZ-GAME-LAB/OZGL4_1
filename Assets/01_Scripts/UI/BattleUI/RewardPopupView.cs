@@ -31,10 +31,27 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Button _backButton;     // [돌아가기]
         [SerializeField] private Button _skipButton;     // [넘어가기]
 
+        /// <summary>보상 종류 하나의 등급별 아이콘. 비어 있는 등급은 Common 아이콘을 쓴다.</summary>
+        [System.Serializable]
+        private struct GradeIcons
+        {
+            public string label;   // 자동으로 채워짐. 인스펙터에서 Element 대신 종류 이름이 보이게
+            public Sprite common;
+            public Sprite rare;
+            public Sprite legend;
+
+            public Sprite Get(Grade grade)
+            {
+                Sprite s = grade == Grade.Legend ? legend : grade == Grade.Rare ? rare : common;
+                return s != null ? s : common;
+            }
+        }
+
         [Header("아이콘")]
+        [Tooltip("주사위 보상은 여기서 주사위 ID별 아이콘을 가져온다.")]
         [SerializeField] private DiceIconLibrary _diceIcons;
-        [Tooltip("RewardType 순서: Dice, SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal")]
-        [SerializeField] private Sprite[] _typeIcons = new Sprite[7];
+        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal. 종류마다 일반/희귀/전설 아이콘.")]
+        [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[7];
 
         private RewardFlow _flow;
         private int _count;
@@ -48,9 +65,12 @@ namespace DiceHero.UI.Battle
         private void Awake()
         {
             for (int i = 0; i < _cards.Length; i++) _cards[i].Init(i, OnCardClicked);
-            _selectButton.onClick.AddListener(OnSelect);
-            _backButton.onClick.AddListener(OnBack);
-            _skipButton.onClick.AddListener(OnSkip);
+            if (_selectButton == null || _backButton == null || _skipButton == null)
+                Utils.LogError("[RewardPopup] 버튼 연결이 비어 있습니다. 각 버튼 오브젝트에 Button 컴포넌트가 있는지 확인하세요.");
+            // ?. 는 Unity의 null 검사를 건너뛰므로 쓰지 않는다
+            if (_selectButton != null) _selectButton.onClick.AddListener(OnSelect);
+            if (_backButton != null) _backButton.onClick.AddListener(OnBack);
+            if (_skipButton != null) _skipButton.onClick.AddListener(OnSkip);
             _root.SetActive(false);
         }
 
@@ -84,7 +104,7 @@ namespace DiceHero.UI.Battle
                 RewardOffer offer = e.Get(i);
                 RewardData reward = offer.Reward;
                 bool available = offer.IsDice || (reward != null && run != null && RewardRoller.IsUseful(reward, run));
-                _cards[i].Bind(reward, IconFor(offer, reward), available);
+                _cards[i].Bind(offer, IconFor(offer, reward), available);
             }
 
             _picked = -1;
@@ -162,6 +182,7 @@ namespace DiceHero.UI.Battle
         private void OnSkip()
         {
             if (!_confirmed || _picked < 0) return;
+            if (_skipButton != null) _skipButton.interactable = false;   // 연타 방지 (실패하면 OnBack이 다시 계산)
             if (_flow == null)
             {
                 Utils.LogWarning("[RewardPopup] RewardFlow가 연결되지 않았습니다 (Init 호출 필요).");
@@ -178,9 +199,9 @@ namespace DiceHero.UI.Battle
 
         private void RefreshButtons()
         {
-            _selectButton.interactable = !_flipping && !_confirmed && _picked >= 0;
-            _backButton.interactable = _confirmed;
-            _skipButton.interactable = _confirmed;   // 가이드: [넘어가기]는 보상을 고른 뒤에만
+            if (_selectButton != null) _selectButton.interactable = !_flipping && !_confirmed && _picked >= 0;
+            if (_backButton != null) _backButton.interactable = _confirmed;
+            if (_skipButton != null) _skipButton.interactable = _confirmed;   // 가이드: [넘어가기]는 보상을 고른 뒤에만
         }
 
         private Sprite IconFor(RewardOffer offer, RewardData reward)
@@ -188,7 +209,18 @@ namespace DiceHero.UI.Battle
             if (offer.IsDice) return _diceIcons != null ? _diceIcons.Get(offer.diceId) : null;
             if (reward == null || _typeIcons == null) return null;
             int t = (int)reward.type;
-            return t >= 0 && t < _typeIcons.Length ? _typeIcons[t] : null;
+            return t >= 0 && t < _typeIcons.Length ? _typeIcons[t].Get(reward.grade) : null;
         }
+
+#if UNITY_EDITOR
+        // 인스펙터에서 각 칸에 종류 이름이 보이도록 (Element 0 → "Dice (비워 둠)")
+        private void OnValidate()
+        {
+            if (_typeIcons == null) return;
+            string[] names = System.Enum.GetNames(typeof(RewardType));
+            for (int i = 0; i < _typeIcons.Length; i++)
+                _typeIcons[i].label = i < names.Length ? (i == 0 ? names[i] + " (비워 둠)" : names[i]) : "(안 씀)";
+        }
+#endif
     }
 }
