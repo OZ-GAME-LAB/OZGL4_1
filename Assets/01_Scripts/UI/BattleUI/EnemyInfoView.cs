@@ -20,6 +20,7 @@ namespace DiceHero.UI.Battle
         [SerializeField] private GameObject _debuffIcon;
 
         private string[] _ids = System.Array.Empty<string>();
+        private string _debuffDesc = "";   // 보스 디버프 설명 (마우스를 올리면 말풍선)
 
         private void Awake()
         {
@@ -30,6 +31,9 @@ namespace DiceHero.UI.Battle
                 if (tip != null) tip.TextProvider = () => index < _ids.Length ? DiceInfoText.Build(_ids[index]) : "";
                 _diceIcons[i].gameObject.SetActive(false);
             }
+            TooltipTarget debuffTip = _debuffIcon.GetComponent<TooltipTarget>();
+            if (debuffTip != null) debuffTip.TextProvider = () => _debuffDesc;
+
             _bossNameLabel.gameObject.SetActive(false);
             _debuffIcon.SetActive(false);
         }
@@ -54,7 +58,9 @@ namespace DiceHero.UI.Battle
             _bossNameLabel.gameObject.SetActive(boss && monster != null);
             if (boss && monster != null) _bossNameLabel.text = monster.name;
 
-            _debuffIcon.SetActive(e.Encounter.Type == NodeType.Boss && e.Encounter.BossDebuff != null);
+            BossDebuffData debuff = e.Encounter.Type == NodeType.Boss ? e.Encounter.BossDebuff : null;
+            _debuffDesc = debuff != null ? debuff.desc : "";
+            _debuffIcon.SetActive(debuff != null);
         }
 
         private void OnEnemyDice(in EnemyDiceInfoEvent e)
