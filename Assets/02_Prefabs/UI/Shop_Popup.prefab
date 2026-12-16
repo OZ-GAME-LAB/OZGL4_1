@@ -85,6 +85,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Blocker
       objectReference: {fileID: 0}
+    - target: {fileID: 5505966854166813410, guid: d2a3a50c927ed3a4fb381ba457a2b67b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5669514832687071640, guid: d2a3a50c927ed3a4fb381ba457a2b67b, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -186,6 +190,10 @@ PrefabInstance:
     - target: {fileID: 2222922278963869152, guid: 0e6ca231a81f9df44941026cca1d4c62, type: 3}
       propertyPath: m_Name
       value: Popup_Frame
+      objectReference: {fileID: 0}
+    - target: {fileID: 2222922278963869152, guid: 0e6ca231a81f9df44941026cca1d4c62, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9212447030258308301, guid: 0e6ca231a81f9df44941026cca1d4c62, type: 3}
       propertyPath: m_Pivot.x

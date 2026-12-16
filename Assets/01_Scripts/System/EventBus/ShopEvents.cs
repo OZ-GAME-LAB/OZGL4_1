@@ -20,7 +20,20 @@ namespace DiceHero.GameSystem.Events
         { ItemIndex = itemIndex; Price = price; GoldAfter = goldAfter; }
     }
 
-    /// <summary>구매 거절. 골드도 RunState도 바뀌지 않았다.</summary>
+    /// <summary>
+    /// 다시 굴리기 성공. 진열이 전부 새로 바뀌었다 (Data.Run.Current.ShopItems를 다시 읽어 그린다).
+    /// NextCost = 다음 다시 굴리기 비용 (버튼 문구 갱신용).
+    /// </summary>
+    public readonly struct ShopRerolledEvent : ISystemEvent
+    {
+        public readonly int Cost;
+        public readonly int GoldAfter;
+        public readonly int NextCost;
+        public ShopRerolledEvent(int cost, int goldAfter, int nextCost)
+        { Cost = cost; GoldAfter = goldAfter; NextCost = nextCost; }
+    }
+
+    /// <summary>구매(또는 다시 굴리기) 거절. 골드도 RunState도 바뀌지 않았다. 다시 굴리기면 ItemIndex = ShopFlow.RerollIndex(-1).</summary>
     public readonly struct ShopPurchaseFailedEvent : ISystemEvent
     {
         public readonly int ItemIndex;

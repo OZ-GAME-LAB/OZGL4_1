@@ -21,7 +21,8 @@ namespace Data
     ///   var items = ShopGenerator.GetOrCreate(Run.Current);            // 상점 입장 → 6품목 (이미 있으면 그대로)
     ///   var result = ShopGenerator.TryBuy(Run.Current, i, out var diceId);
     ///   if (result == BuyResult.Ok && diceId != null) 인벤토리.추가(diceId);  // 주사위는 인벤토리가 처리
-    ///   Run.Current.ClearNode();                                         // 상점 나가기 → 품목도 비워짐
+    ///   ShopGenerator.TryReroll(Run.Current);                            // 다시 굴리기 (비용: RerollCost)
+    ///   Run.Current.ClearNode();                                         // 상점 나가기 → 품목과 굴린 횟수도 비워짐
     ///
     /// 상점 화면, 구매 버튼, 품절·골드 부족 표시, 인벤토리 추가 / 교체는 메인 시스템 / UI 담당.
     /// 여기는 "무엇이 얼마에 나오는지"와 "사면 RunState가 어떻게 바뀌는지"만 한다.
@@ -116,6 +117,46 @@ namespace Data
 
             diceId = RewardRoller.Apply(item.Offer, run);
             run.MarkShopItemSold(index);
+            return BuyResult.Ok;
+        }
+
+        // ───────────────────────── 다시 굴리기 ─────────────────────────
+
+        /// <summary>
+        /// 다음 다시 굴리기 비용 = Config ShopRerollCost + ShopRerollCostStep × 이 상점에서 굴린 횟수 (최소 0).
+        /// 버튼 문구 "(25 Dopa)" 표시용으로도 쓴다.
+        /// </summary>
+        public static int RerollCost(RunState run)
+        {
+            var cfg = GameData.Config;
+            int count = run != null ? run.ShopRerollCount : 0;
+            return Mathf.Max(0, cfg.shopRerollCost + cfg.shopRerollCostStep * count);
+        }
+
+        /// <summary>다시 굴릴 수 있는지만 확인 (버튼 활성화용). Ok / NotEnoughGold / Invalid(상점 품목 없음).</summary>
+        public static BuyResult CanReroll(RunState run)
+        {
+            if (run == null || !run.HasShopItems) return BuyResult.Invalid;
+            if (run.Gold < RerollCost(run)) return BuyResult.NotEnoughGold;
+            return BuyResult.Ok;
+        }
+
+        /// <summary>
+        /// 진열을 전부 새로 뽑는다 (산 품목 포함, 품절 표시 초기화). 등급 구성과 가격 범위는 처음 진열과 같다.
+        /// 성공하면 비용 차감 → 새 진열 → 굴린 횟수 +1 (다음 비용이 오른다). 실패하면 아무것도 바뀌지 않는다.
+        /// 저장과 화면 갱신은 호출 쪽(ShopFlow)이 한다.
+        /// </summary>
+        public static BuyResult TryReroll(RunState run)
+        {
+            var check = CanReroll(run);
+            if (check != BuyResult.Ok) return check;
+
+            var items = Generate(run);   // 먼저 뽑아 보고, 못 뽑으면 비용을 받지 않는다
+            if (items.Count == 0) return BuyResult.Invalid;
+            if (!run.TrySpendGold(RerollCost(run))) return BuyResult.NotEnoughGold;
+
+            run.SetShopItems(items);
+            run.CountShopReroll();
             return BuyResult.Ok;
         }
 

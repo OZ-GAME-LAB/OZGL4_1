@@ -49,6 +49,7 @@ namespace Data
 
         [Header("상점")]
         [SerializeField] private List<ShopItem> shopItems = new List<ShopItem>();   // 지금 상점의 품목 (나가면 비움)
+        [SerializeField] private int shopRerollCount;                               // 지금 상점에서 다시 굴린 횟수 (비용 계산용, 나가면 0)
 
         [Header("기록 (게임 오버 화면)")]
         [SerializeField] private int maxCombo;                                      // 이번 판 최고 누적 콤보
@@ -115,6 +116,9 @@ namespace Data
         /// <summary>지금 상점의 품목 (상점 화면 표시용). 만들기 / 구매는 ShopGenerator.</summary>
         public IReadOnlyList<ShopItem> ShopItems => shopItems;
         public bool HasShopItems => shopItems.Count > 0;
+
+        /// <summary>지금 상점에서 다시 굴린 횟수. 다음 비용은 ShopGenerator.RerollCost.</summary>
+        public int ShopRerollCount => shopRerollCount;
 
         /// <summary>이번 루프의 노드를 모두 클리어했는지 (마지막 보스까지).</summary>
         public bool IsLoopFinished => nodes.Count > 0 && nodeIndex >= nodes.Count;
@@ -397,6 +401,7 @@ namespace Data
             clearedNodes++;
             nodeIndex++;
             shopItems.Clear();
+            shopRerollCount = 0;
             SyncPhaseWithCurrentNode();
             Changed();
         }
@@ -424,6 +429,7 @@ namespace Data
             phase = LoopPhase.Start;
             nodes.Clear();
             shopItems.Clear();
+            shopRerollCount = 0;
             Changed();
         }
 
@@ -448,6 +454,13 @@ namespace Data
         {
             if (index < 0 || index >= shopItems.Count) return;
             shopItems[index].MarkSold();
+            Changed();
+        }
+
+        /// <summary>다시 굴린 횟수 +1. 다시 굴리기는 ShopGenerator.TryReroll을 쓸 것 (비용 차감과 새 진열을 같이 함).</summary>
+        internal void CountShopReroll()
+        {
+            shopRerollCount++;
             Changed();
         }
 
@@ -584,6 +597,7 @@ namespace Data
                 foreach (var item in shopItems)
                     if (!IsValidOffer(item?.Offer)) return Invalid($"상점 품목 '{item?.Offer}'", out reason);
             }
+            if (shopRerollCount < 0) return Invalid($"상점 다시 굴린 횟수 {shopRerollCount}", out reason);
 
             reason = null;
             return true;
@@ -624,7 +638,8 @@ namespace Data
                    $"[{string.Join(",", diceSlots.ConvertAll(id => string.IsNullOrEmpty(id) ? "_" : id))}], 골드 {gold}, 루프 {loop} 노드 {nodeIndex}/{nodes.Count} ({phase}), " +
                    $"콤보 {combo}(최고 {MaxCombo}), 점수 {clearedNodes}, 얻은 주사위 {ObtainedDiceIds.Count}개" +
                    (endingShown ? (endless ? ", 엔드리스" : ", 엔딩") : "") +
-                   (shopItems.Count > 0 ? $", 상점 [{string.Join(", ", shopItems)}]" : "");
+                   (shopItems.Count > 0 ? $", 상점 [{string.Join(", ", shopItems)}]" : "") +
+                   (shopRerollCount > 0 ? $" (다시 굴림 {shopRerollCount}회)" : "");
         }
     }
 }
