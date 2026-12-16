@@ -17,7 +17,9 @@ namespace DiceHero.UI.Battle
     /// 화면 가운데 주사위 굴림 팝업. ROLL을 누르면(= 플레이어의 DiceRolledEvent) 주사위가 굴러가고 나온 눈을 보여 준 뒤 닫히며,
     /// 끝나는 순간 RollAnimationFinishedEvent를 발행한다 (총합 갱신, ROLL/STOP 재활성화, 총합 공개의 기준 시점).
     /// 몬스터의 굴림은 이벤트로 오지 않으므로 이 팝업에도 나타나지 않는다.
-    /// 실제 3D/스프라이트 연출은 UI·VFX 담당이 _diceImage 쪽을 바꿔 끼우면 된다.
+    /// 굴리는 동안은 _rollFrames(스프라이트 시트 프레임)를 스크립트로 바꿔 끼운다.
+    /// Animator를 쓰지 않는 이유: UI에 Animator를 붙이면 재생하지 않을 때도 Canvas를 매 프레임 다시 그리고,
+    /// 이 팝업의 다른 연출과 시간 기준(배속 무시)을 맞추기도 어렵다. (RMS: 프레임 굴림 추가)
     /// </summary>
     public sealed class DiceRollPopup : MonoBehaviour
     {
@@ -27,6 +29,13 @@ namespace DiceHero.UI.Battle
         [SerializeField] private DiceIconLibrary _icons;
         [SerializeField] private float _rollSeconds = 0.8f;
         [SerializeField] private float _holdSeconds = 0.4f;
+
+        [Header("굴림 프레임 (비워 두면 예전처럼 아이콘을 회전)")]
+        [Tooltip("DiceRoll_sprite_0 ~ 12 순서대로")]
+        [SerializeField] private Sprite[] _rollFrames;
+        [SerializeField, Min(1)] private int _framesPerSecond = 16;
+        [Tooltip("굴림이 끝나면 굴린 주사위의 아이콘으로 바꿔 보여 준다. 끄면 마지막 프레임에서 멈춘다.")]
+        [SerializeField] private bool _showIconAfterRoll = true;
 
         public bool IsPlaying { get; private set; }
 
@@ -47,15 +56,35 @@ namespace DiceHero.UI.Battle
             IsPlaying = true;
             _root.SetActive(true);
             _valueLabel.text = "";
-            _diceImage.sprite = _icons != null ? _icons.Get(face.DefinitionId) : null;
+            Sprite icon = _icons != null ? _icons.Get(face.DefinitionId) : null;
 
             Transform dice = _diceImage.transform;
             dice.DOKill(true);
             dice.localRotation = Quaternion.identity;
-            dice.DORotate(new Vector3(0f, 0f, 360f * 3f), _rollSeconds, RotateMode.FastBeyond360)
-                .SetEase(Ease.OutCubic).SetLink(gameObject);
 
-            await UniTask.Delay(TimeSpan.FromSeconds(_rollSeconds), DelayType.UnscaledDeltaTime, cancellationToken: ct);
+            if (_rollFrames != null && _rollFrames.Length > 0)
+            {
+                // 프레임 굴림: 시트 그림이 이미 구르고 있으므로 회전하지 않는다 (회전하면 픽셀이 깨짐)
+                float step = 1f / _framesPerSecond;
+                float elapsed = 0f;
+                int frame = 0;
+                while (elapsed < _rollSeconds)
+                {
+                    _diceImage.sprite = _rollFrames[frame % _rollFrames.Length];
+                    frame++;
+                    await UniTask.Delay(TimeSpan.FromSeconds(step), DelayType.UnscaledDeltaTime, cancellationToken: ct);
+                    elapsed += step;
+                }
+                if (_showIconAfterRoll && icon != null) _diceImage.sprite = icon;
+            }
+            else
+            {
+                // 프레임이 없을 때: 예전 방식 (아이콘 회전)
+                _diceImage.sprite = icon;
+                dice.DORotate(new Vector3(0f, 0f, 360f * 3f), _rollSeconds, RotateMode.FastBeyond360)
+                    .SetEase(Ease.OutCubic).SetLink(gameObject);
+                await UniTask.Delay(TimeSpan.FromSeconds(_rollSeconds), DelayType.UnscaledDeltaTime, cancellationToken: ct);
+            }
 
             _valueLabel.SetTextFormat("{0}", face.Value);
             _valueLabel.transform.DOKill(true);
