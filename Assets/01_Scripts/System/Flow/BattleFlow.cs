@@ -1,10 +1,11 @@
-﻿using System;
+﻿using AI.BossDebuff;
 using Core;
 using Cysharp.Text;
+using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
-using Data;
+using System;
 
 namespace DiceHero.GameSystem.Battle
 {
@@ -18,6 +19,8 @@ namespace DiceHero.GameSystem.Battle
     /// </summary>
     public sealed class BattleFlow
     {
+        private readonly BossDebuffController _bossDebuffs = new BossDebuffController();
+
         private BattleSetup _setup;
         private BattlePhase _phase = BattlePhase.Idle;
         private int _turnIndex;
@@ -47,6 +50,24 @@ namespace DiceHero.GameSystem.Battle
         public TurnResult LastResult => _lastResult;
         public int PlayerRunningTotal => _pTurn.Total;
         public bool IsPlayerStopped => _pTurn.Stopped;
+        public bool PlayerFacesHidden => _bossDebuffs.HidePlayerFaces;
+
+        public bool CanPlayerStop =>
+            _setup != null &&
+            _phase == BattlePhase.Rolling &&
+            !_pTurn.Stopped &&
+            _pTurn.RollCount >= _setup.MinRollsBeforeStop &&
+            _bossDebuffs.CanStop(
+                in _pTurn,
+                HasRollablePlayerDice,
+                _setup.TargetNumber);
+
+        private bool HasRollablePlayerDice =>
+            _setup != null &&
+            DiceRoller.GetRollableMask(
+                _setup.Inventory.Slots,
+                _setup.Inventory.Capacity,
+                in _pTurn) != 0;
 
         // ================= 시작/중단 =================
 
@@ -71,6 +92,10 @@ namespace DiceHero.GameSystem.Battle
             _eCounterLeft = setup.Enemy.CounterCapacity;
 
             setup.Inventory.ResetBattleState();
+
+            // 추가
+            _bossDebuffs.Begin(setup);
+
             setup.Inventory.SetLocked(true);   // 전투 중 인벤토리 변경 차단 (전투 종료/중단 시 자동 해제)
 
             DiceSlot[] eSlots = setup.Enemy.Slots;
@@ -92,6 +117,10 @@ namespace DiceHero.GameSystem.Battle
         public void Abort()
         {
             if (!IsActive) return;
+
+            // 추가
+            _bossDebuffs.End();
+
             _setup.Inventory.SetLocked(false);
             _setup = null;
             SetPhase(BattlePhase.Idle);
@@ -120,7 +149,13 @@ namespace DiceHero.GameSystem.Battle
                                     out DiceRollBatch batch, out error))
                 return false;
 
-            SystemEventBus.Publish(new DiceRolledEvent(true, in batch));
+            // 보스 디버프 추가: 실제 굴림 결과를 전달한 뒤 표시·스탑 정보를 발행한다.
+            _bossDebuffs.OnPlayerRolled(in batch, _setup.TargetNumber);
+            if (_setup.BossDebuff != null)
+                SystemEventBus.Publish(new DiceRolledEvent(true, in batch,
+                    _bossDebuffs.HidePlayerFaces, CanPlayerStop, _bossDebuffs.ForcePlayerBurst));
+            else
+                SystemEventBus.Publish(new DiceRolledEvent(true, in batch));
             if (batch.GoldDelta != 0)
             {
                 // 황금 주사위: 골드는 RunState에 바로 반영 (0 미만 보정 포함)
@@ -129,6 +164,14 @@ namespace DiceHero.GameSystem.Battle
                 p.AddGold(batch.GoldDelta);
                 SystemEventBus.Publish(new GoldDeltaEvent(batch.GoldDelta));
                 if (p.Gold != before) SystemEventBus.Publish(new GoldChangedEvent(p.Gold, p.Gold - before));
+            }
+
+            // 보스 디버프 추가: 강제 버스트는 총합과 관계없이 즉시 턴 굴림을 종료한다.
+            if (_bossDebuffs.ForcePlayerBurst && !_pTurn.Stopped)
+            {
+                StopPlayer();
+                Pump();
+                return true;
             }
 
             if (DiceRoller.IsOutOfDice(inv.Slots, inv.Capacity, in _pTurn))
@@ -142,6 +185,13 @@ namespace DiceHero.GameSystem.Battle
         {
             if (_phase != BattlePhase.Rolling || _pTurn.Stopped) { error = BattleFlowError.WrongPhase; return false; }
             if (_pTurn.RollCount < _setup.MinRollsBeforeStop) { error = BattleFlowError.MustRollFirst; return false; }
+
+            // 보스 디버프 추가: 루시퍼 등 스탑 제한을 같은 규칙으로 검사한다.
+            if (!_bossDebuffs.CanStop(in _pTurn, HasRollablePlayerDice, _setup.TargetNumber))
+            {
+                error = BattleFlowError.StopBlockedByDebuff;
+                return false;
+            }
 
             StopPlayer();
             error = BattleFlowError.None;
@@ -219,6 +269,8 @@ namespace DiceHero.GameSystem.Battle
             _pActionReady = false;
             _presentationAck = false;
 
+            // 보스 디버프 추가: 턴별 버스트·눈금 숨김 상태 갱신.
+            _bossDebuffs.BeginTurn(_turnIndex);
             SetPhase(BattlePhase.Rolling);
 
             RunEnemyRolls();
@@ -285,6 +337,7 @@ namespace DiceHero.GameSystem.Battle
             int eTotal = _eTurn.Total;
             _pOutcome = BattleResolver.Judge(pTotal, target);
             _eOutcome = BattleResolver.Judge(eTotal, target);
+            if (_bossDebuffs.ForcePlayerBurst) _pOutcome = RollOutcome.Burst;
 
             SideInput pInput = PlayerInput(BattleAction.None);
             _pCanCounter = BattleResolver.CanChooseCounter(in pInput, _pOutcome, _eOutcome);
@@ -333,6 +386,8 @@ namespace DiceHero.GameSystem.Battle
                     Rules = _setup.Rules,
                     HasAiState = true
                 };
+                // 강제 버스트로 행동할 수 없는 상대의 위력은 0으로 전달한다.
+                if (_pOutcome == RollOutcome.Burst) ctx.OpponentPower = 0;
                 _eAction = _setup.Enemy.Brain.DecideAction(in ctx);
             }
 
@@ -373,6 +428,9 @@ namespace DiceHero.GameSystem.Battle
                 return;
             }
 
+            // 추가: 승리·패배로 전투가 끝날 때 정리한다.
+            _bossDebuffs.End();
+
             _setup.Inventory.SetLocked(false);
             _setup = null;
             SetPhase(BattlePhase.Ended);
@@ -386,6 +444,10 @@ namespace DiceHero.GameSystem.Battle
             RunState p = _setup.Player;
             int attack = p.Atk - _setup.PlayerAttackPenalty;
             if (attack < 0) attack = 0;
+            // 기존 반환 경로를 유지하고 강제 버스트 경로만 추가한다.
+            if (_bossDebuffs.ForcePlayerBurst)
+                return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft,
+                    _setup.PlayerCounterBanned, action, true);
             return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft, _setup.PlayerCounterBanned, action);
         }
 
