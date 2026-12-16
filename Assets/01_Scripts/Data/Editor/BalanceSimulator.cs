@@ -172,7 +172,7 @@ namespace Data.EditorTools
                 foreach (LoopSummary loop in result.Loops)
                 {
                     if (loop.Loop > 1) run.NextLoop();
-                    run.SetNodes(RunMapGenerator.Generate(map, mapRng).Select(type => new NodeData(type)));
+                    run.SetNodes(RunMapGenerator.Generate(map, mapRng, loop.Loop).Select(type => new NodeData(type)));
                     loop.Reached++;
 
                     while (!run.IsLoopFinished)

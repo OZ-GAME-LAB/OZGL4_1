@@ -208,7 +208,7 @@ namespace DiceHero.GameSystem.Run
         // 노드 종류 배치 + 일반/중간 보스 몬스터는 생성 때 정한다 (맵에 표시 가능). 최종 보스는 진입 때.
         private void GenerateLoop(RunState run)
         {
-            NodeType[] types = RunMapGenerator.Generate(_cfg, _rng);
+            NodeType[] types = RunMapGenerator.Generate(_cfg, _rng, run.Loop);
             var nodes = new List<NodeData>(types.Length);
             foreach (NodeType type in types) 
             {
