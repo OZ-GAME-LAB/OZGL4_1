@@ -11,7 +11,7 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 전투 화면의 숫자 표시: 최대 체력·공격력·골드(상단 왼쪽), 라운드(상단 오른쪽), HP 바, 목표 숫자, 누적 콤보.
     /// 값은 전부 시스템 이벤트로 받는다. 씬이 열릴 때는 Data.Run.Current에서 한 번 읽어 초기화한다.
-    /// 라운드 = 루프 번호로 가정했다 (기획서의 "01 ROUND").
+    /// 상단 오른쪽은 루프 번호("LOOP 01"). 노드 단위 진행은 Node_Progress 아이콘이 보여 준다.
     /// </summary>
     public sealed class BattleHud : MonoBehaviour
     {
@@ -60,7 +60,7 @@ namespace DiceHero.UI.Battle
             _attackLabel.SetTextFormat("{0}", run.Atk);
             _goldLabel.SetTextFormat("{0}", run.Gold);
             _comboLabel.SetTextFormat("{0}", run.Combo);   // "COMBO" 글자는 옆의 Combo_Text가 따로 표시
-            _roundLabel.SetTextFormat("{0:00} ROUND", run.Loop);
+            _roundLabel.SetTextFormat("LOOP {0:00}", run.Loop);
         }
 
         private void OnBattleStarted(in BattleStartedEvent e)
@@ -90,6 +90,6 @@ namespace DiceHero.UI.Battle
             _comboLabel.transform.DOPunchScale(Vector3.one * 0.3f, 0.3f).SetLink(gameObject);   // 누적 콤보 강조
         }
 
-        private void OnLoopStarted(in LoopStartedEvent e) => _roundLabel.SetTextFormat("{0:00} ROUND", e.LoopIndex);
+        private void OnLoopStarted(in LoopStartedEvent e) => _roundLabel.SetTextFormat("LOOP {0:00}", e.LoopIndex);
     }
 }
