@@ -30,6 +30,9 @@ namespace DiceHero.UI.Battle
         [SerializeField] private DiceIconLibrary _icons;
 
         private DiceInventory _inventory;
+
+        /// <summary>지금 연결된 인벤토리 (보상·상점의 주사위 교체 팝업이 칸 목록을 읽는다). Init 전에는 null.</summary>
+        public DiceInventory Inventory => _inventory;
         private BattlePhase _phase = BattlePhase.Idle;
         private int _rollCount;
         private bool _stopped, _animating;
