@@ -153,7 +153,7 @@ MonoBehaviour:
   _autoStart: 1
   _titleSceneName: 00_TitleScene
   _autoSave: 1
-  _skipReward: 1
+  _skipReward: 0
   _skipShopNodes: 1
   _expectedNodeCount: 10
 --- !u!4 &521416985
@@ -733,6 +733,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 79e7caaee41331e4daeb91bc01ad0d1f, type: 3}
+--- !u!114 &2048720639 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7536937924037985944, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 602391906}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25db193d3893aa84d8d2c5e028c98455, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.RewardPopupView
 --- !u!1 &2118667659
 GameObject:
   m_ObjectHideFlags: 0
@@ -766,7 +777,19 @@ MonoBehaviour:
   _dicePanel: {fileID: 602391907}
   _onRewardFlowReady:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2048720639}
+        m_TargetAssemblyTypeName: DiceHero.UI.Battle.RewardPopupView, Assembly-CSharp
+        m_MethodName: Init
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   _nextNodeButton: {fileID: 0}
   _autoAdvanceDelay: 0.5
 --- !u!4 &2118667661
