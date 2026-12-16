@@ -166,7 +166,7 @@ namespace Data
                 hp = cfg.startHP,
                 atk = cfg.startATK,
                 counterCount = cfg.startCounter,
-                gold = 0,
+                gold = Mathf.Max(0, cfg.startGold),
                 loop = 1,
                 nodeIndex = 0,
                 phase = LoopPhase.Start,

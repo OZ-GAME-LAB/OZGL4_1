@@ -22742,6 +22742,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 3460897400486911449}
     m_Modifications:
+    - target: {fileID: 340380148516932061, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _currencySuffix
+      value: ' DP'
+      objectReference: {fileID: 0}
+    - target: {fileID: 1111741209008233581, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _currencySuffix
+      value: ' DP'
+      objectReference: {fileID: 0}
     - target: {fileID: 1409895668538496664, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -22923,6 +22931,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 7776233227398928946}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _diceIcons
+      value: 
+      objectReference: {fileID: 11400000, guid: 5a829036510ecc64cac6f81fdef82ac3, type: 2}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _hideWhileOpen.Array.size
       value: 9
       objectReference: {fileID: 0}
@@ -22962,6 +22974,54 @@ PrefabInstance:
       propertyPath: '_hideWhileOpen.Array.data[8]'
       value: 
       objectReference: {fileID: 6289153631715469714}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[2].rare
+      value: 
+      objectReference: {fileID: 21300000, guid: 396e8241d93e24681ae50bc568107a37, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[3].rare
+      value: 
+      objectReference: {fileID: 21300000, guid: 5d479310253454a7493068bc7bafae8b, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[6].rare
+      value: 
+      objectReference: {fileID: 21300000, guid: 7b5b0cc9be07c4253962468546ce1e53, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[1].common
+      value: 
+      objectReference: {fileID: 21300000, guid: 458c868742fc14081842631e0219002d, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[2].common
+      value: 
+      objectReference: {fileID: 21300000, guid: d7264190383a54321a63da7af20bccbf, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[2].legend
+      value: 
+      objectReference: {fileID: 21300000, guid: ed2917b542be94594b23043cf9364955, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[3].common
+      value: 
+      objectReference: {fileID: 21300000, guid: ae8c547b52a86487294fa5c5abe1adea, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[3].legend
+      value: 
+      objectReference: {fileID: 21300000, guid: 2b3635d2c7e9e4959a159cf4cca625e1, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[4].common
+      value: 
+      objectReference: {fileID: 21300000, guid: 9dcf2d4a2893148b48136a2676b09e9e, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[5].common
+      value: 
+      objectReference: {fileID: 21300000, guid: 96aaf078512c64a17bdef1d8186e6e10, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[6].common
+      value: 
+      objectReference: {fileID: 21300000, guid: 6244898442f1d490aa2d1250624adaac, type: 3}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _typeIcons.Array.data[6].legend
+      value: 
+      objectReference: {fileID: 21300000, guid: 9291cfd17682941f89e1dafb329cec39, type: 3}
     - target: {fileID: 4444266961864572489, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -22989,6 +23049,10 @@ PrefabInstance:
     - target: {fileID: 4753463632333097819, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: m_Name
       value: Shop_Popup
+      objectReference: {fileID: 0}
+    - target: {fileID: 6763600072551505328, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _currencySuffix
+      value: ' DP'
       objectReference: {fileID: 0}
     - target: {fileID: 7204772974981208604, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: m_IsActive
@@ -23018,8 +23082,23 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -90
       objectReference: {fileID: 0}
+    - target: {fileID: 8280124257856207136, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _currencySuffix
+      value: ' DP'
+      objectReference: {fileID: 0}
+    - target: {fileID: 8762972813141582204, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _currencySuffix
+      value: ' DP'
+      objectReference: {fileID: 0}
+    - target: {fileID: 9054355998839411688, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _currencySuffix
+      value: ' DP'
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 1371922096317366739, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+    - {fileID: 2505133117042333323, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+    - {fileID: 6721129258076844904, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}

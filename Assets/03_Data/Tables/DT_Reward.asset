@@ -34,7 +34,7 @@ MonoBehaviour:
     enabled: 1
     desc: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F +1 (\uCD5C\uB300 5\uCE78)"
   - id: RWD_ATK_L
-    name: "\uC2A4\uD0EF"
+    name: "\uACF5\uACA9\uB825"
     type: 2
     amount: 5
     diceGrade: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
     enabled: 1
     desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +5"
   - id: RWD_HP_L
-    name: "\uC2A4\uD0EF"
+    name: "\uCD5C\uB300 \uCCB4\uB825"
     type: 3
     amount: 20
     diceGrade: 0
@@ -52,7 +52,7 @@ MonoBehaviour:
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uD50C\uB808\uC774\uC5B4 \uCCB4\uB825 +20"
+    desc: "\uD50C\uB808\uC774\uC5B4 \uCD5C\uB300 \uCCB4\uB825 +20"
   - id: RWD_GOLD_L
     name: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8"
     type: 4
@@ -84,7 +84,7 @@ MonoBehaviour:
     enabled: 1
     desc: "\uCCB4\uB825 20 \uD68C\uBCF5"
   - id: RWD_ATK_R
-    name: "\uC2A4\uD0EF"
+    name: "\uACF5\uACA9\uB825"
     type: 2
     amount: 3
     diceGrade: 0
@@ -94,7 +94,7 @@ MonoBehaviour:
     enabled: 1
     desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +3"
   - id: RWD_HP_R
-    name: "\uC2A4\uD0EF"
+    name: "\uCD5C\uB300 \uCCB4\uB825"
     type: 3
     amount: 10
     diceGrade: 0
@@ -102,7 +102,7 @@ MonoBehaviour:
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uD50C\uB808\uC774\uC5B4 \uCCB4\uB825 +10"
+    desc: "\uD50C\uB808\uC774\uC5B4 \uCD5C\uB300 \uCCB4\uB825 +10"
   - id: RWD_DICE_R
     name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
     type: 0
@@ -144,7 +144,7 @@ MonoBehaviour:
     enabled: 1
     desc: "\uCCB4\uB825 10 \uD68C\uBCF5"
   - id: RWD_ATK_C
-    name: "\uC2A4\uD0EF"
+    name: "\uACF5\uACA9\uB825"
     type: 2
     amount: 1
     diceGrade: 0
@@ -154,7 +154,7 @@ MonoBehaviour:
     enabled: 1
     desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +1"
   - id: RWD_HP_C
-    name: "\uC2A4\uD0EF"
+    name: "\uCD5C\uB300 \uCCB4\uB825"
     type: 3
     amount: 5
     diceGrade: 0
@@ -162,7 +162,7 @@ MonoBehaviour:
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uD50C\uB808\uC774\uC5B4 \uCCB4\uB825 +5"
+    desc: "\uD50C\uB808\uC774\uC5B4 \uCD5C\uB300 \uCCB4\uB825 +5"
   - id: RWD_GOLD_C
     name: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8"
     type: 4

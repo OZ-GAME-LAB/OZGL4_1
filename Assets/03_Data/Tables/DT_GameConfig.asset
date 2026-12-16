@@ -16,6 +16,7 @@ MonoBehaviour:
   startATK: 0
   startCounter: 1
   maxCounter: 3
+  startGold: 1000
   startSlot: 3
   maxSlot: 5
   minDiceInInventory: 1
