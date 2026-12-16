@@ -61,6 +61,10 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Button _discardYesButton;
         [SerializeField] private Button _discardNoButton;
 
+        [Header("상점이 열려 있는 동안 숨길 HUD (선택 사항)")]
+        [Tooltip("끄지 않고 투명하게 + 클릭 막기만 한다 (HUD 스크립트가 이벤트를 계속 받도록). 위쪽 HUD(설정 버튼 등)는 넣지 않는다.")]
+        [SerializeField] private GameObject[] _hideWhileOpen;
+
         /// <summary>보상 종류 하나의 등급별 아이콘. 비어 있는 등급은 Common 아이콘을 쓴다.</summary>
         [Serializable]
         private struct GradeIcons
@@ -152,6 +156,7 @@ namespace DiceHero.UI.Battle
             SetReplaceVisible(false);
             Refresh();
             _root.SetActive(true);
+            SetHudHidden(true);
         }
 
         private void OnPurchased(in ShopPurchasedEvent e) => Refresh();
@@ -190,6 +195,29 @@ namespace DiceHero.UI.Battle
         {
             SetReplaceVisible(false);
             _root.SetActive(false);
+            SetHudHidden(false);
+        }
+
+        /// <summary>
+        /// HUD를 SetActive로 끄면 HUD 스크립트가 구독을 풀어 상점에서 바뀐 Dopa·HP를 놓친다.
+        /// 그래서 CanvasGroup으로 투명하게 하고 클릭만 막는다 (없으면 붙인다).
+        /// </summary>
+        private void SetHudHidden(bool hidden)
+        {
+            if (_hideWhileOpen == null) return;
+            foreach (GameObject hud in _hideWhileOpen)
+            {
+                if (hud == null) continue;
+                CanvasGroup group = hud.GetComponent<CanvasGroup>();
+                if (group == null)
+                {
+                    if (!hidden) continue;   // 숨긴 적이 없으면 붙일 필요도 없다
+                    group = hud.AddComponent<CanvasGroup>();
+                }
+                group.alpha = hidden ? 0f : 1f;
+                group.blocksRaycasts = !hidden;
+                group.interactable = !hidden;
+            }
         }
 
         // ================= 입력 =================
