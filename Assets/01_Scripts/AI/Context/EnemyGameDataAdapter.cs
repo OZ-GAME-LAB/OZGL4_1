@@ -8,7 +8,7 @@ namespace AI
     // 원본 데이터 에셋은 변경하지 않는다.
     public static class EnemyGameDataAdapter
     {
-        public static EnemyBattleData Load(string monsterId, int loop, LoopPhase phase, bool applyLoopScaling = false, string[] testDiceIds = null)
+        public static EnemyBattleData Load(string monsterId, int loop, LoopPhase phase, bool applyLoopScaling = false, string[] testDiceIds = null, bool allowDisabledMonster = false)
         {
             if (!GameData.IsReady)
                 throw new InvalidOperationException("GameData 초기화가 필요합니다. 테스트의 Database 또는 GameDataLoader를 연결하세요.");
@@ -24,8 +24,11 @@ namespace AI
             if (monster == null)
                 throw new ArgumentException($"몬스터를 찾을 수 없습니다 : {monsterId}");
 
-            if (!monster.enabled)
-                throw new ArgumentException($"비활성 몬스터입니다 : {monster.id}");
+            if (!monster.enabled && !allowDisabledMonster)
+            {
+                throw new ArgumentException(
+                    $"비활성 몬스터입니다 : {monster.id}");
+            }
 
             if (monster.hp <= 0 || monster.atk < 0)
                 throw new ArgumentException("몬스터 HP와 공격력을 확인하세요.");

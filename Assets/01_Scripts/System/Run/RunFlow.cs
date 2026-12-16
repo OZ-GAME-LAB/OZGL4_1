@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Core;
 using Data;
@@ -208,7 +208,7 @@ namespace DiceHero.GameSystem.Run
         // 노드 종류 배치 + 일반/중간 보스 몬스터는 생성 때 정한다 (맵에 표시 가능). 최종 보스는 진입 때.
         private void GenerateLoop(RunState run)
         {
-            NodeType[] types = RunMapGenerator.Generate(_cfg, _rng);
+            NodeType[] types = RunMapGenerator.Generate(_cfg, _rng, run.Loop);
             var nodes = new List<NodeData>(types.Length);
             foreach (NodeType type in types) 
             {
@@ -260,6 +260,8 @@ namespace DiceHero.GameSystem.Run
 
         private static bool MeetsCondition(MonsterData boss, RunState run)
         {
+            if(boss.id == "BOSS_SATAN" && run.Loop != 3) return false;
+
             BossDebuffData debuff = GameData.GetBossDebuff(boss.id);
             if (debuff == null) return true;
             switch (debuff.conditionType)

@@ -119,17 +119,69 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!114 &92600115 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8205997321011469541, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
-  m_PrefabInstance: {fileID: 1713887884}
+--- !u!1 &26318786
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 26318788}
+  - component: {fileID: 26318787}
+  m_Layer: 0
+  m_Name: BattleUIBinder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &26318787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26318786}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bdd3ea38a19efab4ca724c98508aa01d, type: 3}
+  m_Script: {fileID: 11500000, guid: 66e55ed55b5a14c47acce4c0d3ef8a7d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.DiceRollPanel
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.BattleUIBinder
+  _coordinator: {fileID: 770171884}
+  _dicePanel: {fileID: 1920959908}
+  _onRewardFlowReady:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1269192242}
+        m_TargetAssemblyTypeName: DiceHero.UI.Battle.RewardPopupView, Assembly-CSharp
+        m_MethodName: Init
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  _nextNodeButton: {fileID: 0}
+  _autoAdvanceDelay: 0.5
+--- !u!4 &26318788
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26318786}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &450188035
 GameObject:
   m_ObjectHideFlags: 0
@@ -368,6 +420,58 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 79e7caaee41331e4daeb91bc01ad0d1f, type: 3}
+--- !u!1 &770171883
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 770171885}
+  - component: {fileID: 770171884}
+  m_Layer: 0
+  m_Name: GameFlow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &770171884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 770171883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38628646dd6ef0b4dab2fddc4ef2ac73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Flow.GameFlowCoordinator
+  _battleInput: {fileID: 0}
+  _autoAdvancePresentation: 0
+  _autoStart: 1
+  _titleSceneName: 00_TitleScene
+  _autoSave: 1
+  _skipReward: 0
+  _skipShopNodes: 1
+  _expectedNodeCount: 10
+--- !u!4 &770171885
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 770171883}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &904593907
 GameObject:
   m_ObjectHideFlags: 0
@@ -507,7 +611,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 904593907}
   m_CullTransparentMesh: 1
---- !u!1 &1089242465
+--- !u!114 &926759054 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7776233227398928946, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1713887884}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aac3eff1a9ed2864e91ec6932b3966bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.DiscardPopupView
+--- !u!114 &1269192242 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7536937924037985944, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1713887884}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25db193d3893aa84d8d2c5e028c98455, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.RewardPopupView
+--- !u!1 &1452893126
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -515,40 +641,34 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1089242467}
-  - component: {fileID: 1089242466}
+  - component: {fileID: 1452893128}
+  - component: {fileID: 1452893127}
   m_Layer: 0
-  m_Name: TestBootstrap
+  m_Name: BattleInput
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1089242466
+--- !u!114 &1452893127
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1089242465}
+  m_GameObject: {fileID: 1452893126}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d98209e1c8743f54994ac14551b2ee6f, type: 3}
+  m_Script: {fileID: 11500000, guid: c693dc6fb9b961841a100463313cb9a7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.BattleUITestBootstrap
-  _input: {fileID: 1741905599}
-  _dicePanel: {fileID: 92600115}
-  _rewardPopup: {fileID: 0}
-  _seed: 0
-  _autoAdvancePresentation: 0
-  _skipShopNodes: 1
---- !u!4 &1089242467
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Battle.BattleInputController
+--- !u!4 &1452893128
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1089242465}
+  m_GameObject: {fileID: 1452893126}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -645,6 +765,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7536937924037985944, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+      propertyPath: _discard
+      value: 
+      objectReference: {fileID: 926759054}
     - target: {fileID: 8811724802669916798, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
       propertyPath: m_Name
       value: Canvas
@@ -654,50 +778,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
---- !u!1 &1741905598
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1741905600}
-  - component: {fileID: 1741905599}
-  m_Layer: 0
-  m_Name: BattleInput
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1741905599
+--- !u!114 &1920959908 stripped
 MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 8205997321011469541, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1713887884}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1741905598}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c693dc6fb9b961841a100463313cb9a7, type: 3}
+  m_Script: {fileID: 11500000, guid: bdd3ea38a19efab4ca724c98508aa01d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Battle.BattleInputController
---- !u!4 &1741905600
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1741905598}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.DiceRollPanel
 --- !u!1001 &3823115802525455258
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -826,5 +917,6 @@ SceneRoots:
   - {fileID: 450188038}
   - {fileID: 465822224}
   - {fileID: 1713887884}
-  - {fileID: 1089242467}
-  - {fileID: 1741905600}
+  - {fileID: 770171885}
+  - {fileID: 1452893128}
+  - {fileID: 26318788}

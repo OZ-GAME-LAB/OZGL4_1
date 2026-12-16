@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Core;
 using DiceHero.GameSystem.Battle;
@@ -71,7 +71,13 @@ namespace Data
                 },
             };
 
-            ApplyBossDebuff(setup, enc.BossDebuff);
+            // 실제 효과는 BattleFlow가 전투를 시작할 때 적용한다.
+            setup.BossDebuff = enc.BossDebuff;
+
+            // 디버프 종류별 분기 없이 전용 난수기를 준비한다.
+            if (setup.BossDebuff != null)
+                setup.DebuffRng = NextRng();
+
             return setup;
         }
 
@@ -113,17 +119,26 @@ namespace Data
         // BattleSetup에 자리가 있는 디버프만 연결. 나머지(강제 버스트, 봉인, 눈 숨김, 강제 굴림)는 디버프 담당이 구현.
         private static void ApplyBossDebuff(BattleSetup setup, BossDebuffData debuff)
         {
-            if (debuff == null) return;
+            if (debuff == null)
+                return;
+
             switch (debuff.debuffType)
             {
                 case DebuffType.AtkDown:
-                    setup.PlayerAttackPenalty = Mathf.RoundToInt(debuff.param);
+                    // 마몬은 이번 작업에서 기존 처리를 유지한다.
+                    setup.PlayerAttackPenalty =
+                        Mathf.RoundToInt(debuff.param);
                     break;
+
                 case DebuffType.BanCounter:
-                    setup.PlayerCounterBanned = true;
+                case DebuffType.SealRandomDice:
+                    // BossDebuffController가 전투 시작 시 처리한다.
                     break;
+
                 default:
-                    Utils.LogWarning($"[BattleSetupFactory] 디버프 {debuff.debuffType}는 아직 전투에 연결되지 않았습니다.");
+                    Utils.LogWarning(
+                        $"[BattleSetupFactory] 디버프 " +
+                        $"{debuff.debuffType}는 아직 전투에 연결되지 않았습니다.");
                     break;
             }
         }

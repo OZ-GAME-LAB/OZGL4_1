@@ -21,6 +21,7 @@ namespace Data.Test
             TestStoreInRun();
             TestBuy();
             TestSaveRoundTrip();
+            TestReroll();
 
             // 예시 출력
             var sample = RunState.CreateNew();
@@ -169,6 +170,58 @@ namespace Data.Test
             bool same = loaded.ShopItems.Count == run.ShopItems.Count &&
                         loaded.ShopItems.Select(i => i.ToString()).SequenceEqual(run.ShopItems.Select(i => i.ToString()));
             Check("JSON 저장 → 불러오기 후 품목·가격·품절 그대로", same && loaded.ShopItems[0].Sold);
+        }
+
+        // ⑤ 다시 굴리기 (비용은 시트 Config 값 기준이라 숫자를 고정하지 않는다)
+        private void TestReroll()
+        {
+            var cfg = GameData.Config;
+            int baseCost = cfg.shopRerollCost, step = cfg.shopRerollCostStep;
+
+            var run = RunState.CreateNew();
+            Check("상점 품목 없음 → 다시 굴리기 Invalid", ShopGenerator.CanReroll(run) == BuyResult.Invalid);
+
+            ShopGenerator.GetOrCreate(run);
+            Check($"첫 비용 = ShopRerollCost({baseCost}), 굴린 횟수 0", ShopGenerator.RerollCost(run) == baseCost && run.ShopRerollCount == 0);
+
+            string before = string.Join("|", run.ShopItems);
+            if (baseCost > 0)
+            {
+                var fail = ShopGenerator.TryReroll(run);
+                Check("Dopa 부족 → NotEnoughGold, 진열·횟수·Dopa 그대로",
+                    fail == BuyResult.NotEnoughGold && string.Join("|", run.ShopItems) == before && run.ShopRerollCount == 0 && run.Gold == 0);
+            }
+
+            run.AddGold(1000);
+            ShopGenerator.TryBuy(run, 0, out _);   // 품절 하나 만들어 두기
+            int gold = run.Gold;
+
+            var r = ShopGenerator.TryReroll(run);
+            bool gradesOk = run.ShopItems.Count(i => i.Grade == Grade.Common) == GameData.GetShop(Grade.Common).count &&
+                            run.ShopItems.Count(i => i.Grade == Grade.Rare) == GameData.GetShop(Grade.Rare).count &&
+                            run.ShopItems.Count(i => i.Grade == Grade.Legend) == GameData.GetShop(Grade.Legend).count;
+            Check($"1번째 → Dopa -{baseCost}, 굴린 횟수 1",
+                r == BuyResult.Ok && run.Gold == gold - baseCost && run.ShopRerollCount == 1);
+            Check("새 진열: 품절 없음, 등급 구성 그대로", run.ShopItems.All(i => !i.Sold) && gradesOk);
+            Check($"다음 비용 = {baseCost} + {step} = {baseCost + step}", ShopGenerator.RerollCost(run) == baseCost + step);
+
+            gold = run.Gold;
+            ShopGenerator.TryReroll(run);
+            Check($"2번째 → Dopa -{baseCost + step}, 다음 비용 {baseCost + step * 2}",
+                run.Gold == gold - (baseCost + step) && ShopGenerator.RerollCost(run) == baseCost + step * 2);
+
+            var loaded = JsonUtility.FromJson<RunState>(JsonUtility.ToJson(run));
+            Check("JSON 저장 후 굴린 횟수 유지 (이어 하기 후 비용 그대로)",
+                loaded.ShopRerollCount == 2 && ShopGenerator.RerollCost(loaded) == ShopGenerator.RerollCost(run));
+
+            run.ClearNode();
+            Check("상점 나가기 → 굴린 횟수 0, 비용 처음으로", run.ShopRerollCount == 0 && ShopGenerator.RerollCost(run) == baseCost);
+
+            ShopGenerator.GetOrCreate(run);
+            run.AddGold(1000);
+            ShopGenerator.TryReroll(run);
+            run.NextLoop();
+            Check("다음 루프 → 굴린 횟수 0", run.ShopRerollCount == 0);
         }
 
         private void Check(string label, bool ok)

@@ -1,0 +1,7 @@
+Id,Type,Order,Text
+고유 ID,종류,순서,문구
+INTRO_01,Intro,1,트럭에 치여 죽은 주인공이 이세계에서 주사위의 여신을 만난다.
+INTRO_02,Intro,2,주인공은 주사위의 용사로 전생한다.
+ENDING_01,Ending,1,용사가 마왕을 쫓아내 세상을 구해냈다.
+ENDING_02,Ending,2,"마왕을 쫓아내는 것에 성공했지만, 아직 안심하긴 이르다."
+ENDING_Q,Question,1,마왕 성에 쳐들어가 마족들을 전부 해치울 것인가?

@@ -7,6 +7,7 @@ using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Reward;
 using DiceHero.UI.Common;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace DiceHero.UI.Battle
@@ -14,10 +15,10 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 보상 화면 (UI 가이드 "보상 화면").
     ///  1) RewardOffersGeneratedEvent → 카드 최대 3장 표시, 동시에 뒤집기
-    ///  2) 카드 클릭 = 후보 고르기 → [선택] = 고른 카드 강조 + 나머지 어둡게, [넘어가기] 켜짐
-    ///  3) [돌아가기] = 선택 취소, 다시 고르기
-    ///  4) [넘어가기] = RewardFlow.TryChoose로 확정 → RewardClaimedEvent → 화면 닫힘 (다음 노드 진행은 흐름 관리 코드)
-    /// 슬롯이 꽉 찬 주사위 보상(교체)은 아직 화면이 없어서, 지금은 취소하고 다시 고르게 한다.
+    ///  2) 카드 클릭 = 고르기 (고른 카드는 올라가고 나머지는 어두워짐, 다른 카드를 누르면 바로 바뀜)
+    ///  3) [다음] = RewardFlow.TryChoose로 확정 → RewardClaimedEvent → 화면 닫힘 (다음 노드 진행은 흐름 관리 코드)
+    ///  4) 슬롯이 꽉 찬 주사위 보상 → RewardReplaceRequiredEvent → 버리기 팝업(DiscardPopupView)
+    ///     [예] = TryReplaceSlot (바로 다음 노드), [다시 고르기] = TryCancelReplace (보상 선택으로)
     /// 이 스크립트는 항상 켜져 있는 Reward_Popup에 붙이고, 보이는 부분은 _root로 켜고 끈다.
     /// 작성자: RMS
     /// </summary>
@@ -27,20 +28,41 @@ namespace DiceHero.UI.Battle
         [SerializeField] private RewardCardView[] _cards;   // 3장
 
         [Header("버튼")]
-        [SerializeField] private Button _selectButton;   // [선택]
-        [SerializeField] private Button _backButton;     // [돌아가기]
-        [SerializeField] private Button _skipButton;     // [넘어가기]
+        [FormerlySerializedAs("_skipButton")]
+        [SerializeField] private Button _nextButton;    // [다음]
+
+        [Header("주사위 교체 (슬롯이 꽉 찼을 때)")]
+        [SerializeField] private DiscardPopupView _discard;
+        [Tooltip("지금 가진 주사위 목록을 읽는 곳 (L1_HUD의 DiceRollPanel)")]
+        [SerializeField] private DiceRollPanel _dicePanel;
+
+        /// <summary>보상 종류 하나의 등급별 아이콘. 비어 있는 등급은 Common 아이콘을 쓴다.</summary>
+        [System.Serializable]
+        private struct GradeIcons
+        {
+            public string label;   // 자동으로 채워짐. 인스펙터에서 Element 대신 종류 이름이 보이게
+            public Sprite common;
+            public Sprite rare;
+            public Sprite legend;
+
+            public Sprite Get(Grade grade)
+            {
+                Sprite s = grade == Grade.Legend ? legend : grade == Grade.Rare ? rare : common;
+                return s != null ? s : common;
+            }
+        }
 
         [Header("아이콘")]
+        [Tooltip("주사위 보상은 여기서 주사위 ID별 아이콘을 가져온다.")]
         [SerializeField] private DiceIconLibrary _diceIcons;
-        [Tooltip("RewardType 순서: Dice, SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal")]
-        [SerializeField] private Sprite[] _typeIcons = new Sprite[7];
+        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal. 종류마다 일반/희귀/전설 아이콘.")]
+        [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[7];
 
         private RewardFlow _flow;
         private int _count;
         private int _picked = -1;
-        private bool _confirmed;
         private bool _flipping;
+        private bool _submitting;   // [다음]을 누르고 결과를 기다리는 중 (교체 팝업 포함)
 
         /// <summary>보상 흐름(RewardFlow)을 가진 쪽(흐름 관리 코드)이 넘겨 준다.</summary>
         public void Init(RewardFlow flow) => _flow = flow;
@@ -48,9 +70,9 @@ namespace DiceHero.UI.Battle
         private void Awake()
         {
             for (int i = 0; i < _cards.Length; i++) _cards[i].Init(i, OnCardClicked);
-            _selectButton.onClick.AddListener(OnSelect);
-            _backButton.onClick.AddListener(OnBack);
-            _skipButton.onClick.AddListener(OnSkip);
+            // ?. 는 Unity의 null 검사를 건너뛰므로 쓰지 않는다
+            if (_nextButton != null) _nextButton.onClick.AddListener(OnNext);
+            else Utils.LogError("[RewardPopup] [다음] 버튼 연결이 비어 있습니다. 버튼 오브젝트에 Button 컴포넌트가 있는지 확인하세요.");
             _root.SetActive(false);
         }
 
@@ -84,28 +106,35 @@ namespace DiceHero.UI.Battle
                 RewardOffer offer = e.Get(i);
                 RewardData reward = offer.Reward;
                 bool available = offer.IsDice || (reward != null && run != null && RewardRoller.IsUseful(reward, run));
-                _cards[i].Bind(reward, IconFor(offer, reward), available);
+                _cards[i].Bind(offer, IconFor(offer, reward), available);
             }
 
             _picked = -1;
-            _confirmed = false;
+            _submitting = false;
             _root.SetActive(true);
             FlipAllAsync().Forget();
         }
 
         private void OnReplaceRequired(in RewardReplaceRequiredEvent e)
         {
-            // TODO: 슬롯 교체 화면(Discard_Confirm). 지금은 취소하고 다른 보상을 고르게 한다.
-            Utils.LogWarning("[RewardPopup] 주사위 슬롯이 꽉 찼습니다. 교체 화면이 아직 없어 선택을 취소합니다.");
-            _flow?.TryCancelReplace(out RewardError _);
-            OnBack();
+            if (_discard == null || _dicePanel == null || _dicePanel.Inventory == null)
+            {
+                Utils.LogWarning("[RewardPopup] 버리기 팝업 연결이 비어 있어 선택을 취소합니다 (Discard / Dice Panel 확인).");
+                _flow?.TryCancelReplace(out RewardError _);
+                _submitting = false;
+                ClearPick();
+                return;
+            }
+
+            _discard.Open(_dicePanel.Inventory, TryReplace, OnReplaceCancelled);
         }
 
         private void OnClaimed(in RewardClaimedEvent e)
         {
+            if (_discard != null && _discard.IsOpen) _discard.Close();
             _root.SetActive(false);
             _picked = -1;
-            _confirmed = false;
+            _submitting = false;
         }
 
         // ================= 연출 =================
@@ -128,59 +157,71 @@ namespace DiceHero.UI.Battle
 
         private void OnCardClicked(int index)
         {
-            if (_flipping || _confirmed) return;
-            _picked = index;
-            for (int i = 0; i < _count; i++) _cards[i].SetSelected(i == index);
-            RefreshButtons();
-        }
-
-        private void OnSelect()
-        {
-            if (_picked < 0) return;
-            _confirmed = true;
+            if (_flipping || _submitting) return;
+            _picked = index;   // 다른 카드를 누르면 바로 바뀐다
             for (int i = 0; i < _count; i++)
             {
-                _cards[i].SetDimmed(i != _picked);
-                _cards[i].SetInteractable(false);
+                _cards[i].SetSelected(i == index);
+                _cards[i].SetDimmed(i != index);
             }
             RefreshButtons();
         }
 
-        private void OnBack()
+        /// <summary>선택 해제. 보상을 받을 수 없거나 버리기 팝업에서 [다시 고르기]로 돌아왔을 때.</summary>
+        private void ClearPick()
         {
-            _confirmed = false;
+            if (_submitting) return;
             _picked = -1;
             for (int i = 0; i < _count; i++)
             {
                 _cards[i].SetSelected(false);
                 _cards[i].SetDimmed(false);
-                _cards[i].SetInteractable(true);
             }
             RefreshButtons();
         }
 
-        private void OnSkip()
+        private void OnNext()
         {
-            if (!_confirmed || _picked < 0) return;
+            if (_picked < 0 || _submitting) return;
             if (_flow == null)
             {
                 Utils.LogWarning("[RewardPopup] RewardFlow가 연결되지 않았습니다 (Init 호출 필요).");
                 return;
             }
 
+            _submitting = true;   // 연타 방지
+            RefreshButtons();
+
             if (!_flow.TryChoose(_picked, out RewardError error))
             {
                 Utils.LogWarning($"[RewardPopup] 보상을 받을 수 없음: {error}");
-                OnBack();
+                _submitting = false;
+                ClearPick();
             }
-            // 성공하면 RewardClaimedEvent(→ 닫힘) 또는 RewardReplaceRequiredEvent가 온다
+            // 성공하면 RewardClaimedEvent(→ 닫힘) 또는 RewardReplaceRequiredEvent(→ 버리기 팝업)가 온다
+        }
+
+        // ================= 주사위 교체 =================
+
+        private bool TryReplace(int slotIndex)
+        {
+            if (_flow == null) return false;
+            if (_flow.TryReplaceSlot(slotIndex, out RewardError error)) return true;   // RewardClaimedEvent → 닫힘
+            Utils.LogWarning($"[RewardPopup] 교체 실패: {error}");
+            return false;
+        }
+
+        private void OnReplaceCancelled()
+        {
+            _flow?.TryCancelReplace(out RewardError _);
+            _submitting = false;
+            ClearPick();   // 보상 선택으로 돌아가 다시 고르기
         }
 
         private void RefreshButtons()
         {
-            _selectButton.interactable = !_flipping && !_confirmed && _picked >= 0;
-            _backButton.interactable = _confirmed;
-            _skipButton.interactable = _confirmed;   // 가이드: [넘어가기]는 보상을 고른 뒤에만
+            // [다음]은 카드를 고른 뒤에만 (다시 고르려면 다른 카드를 누르면 된다)
+            if (_nextButton != null) _nextButton.interactable = !_flipping && !_submitting && _picked >= 0;
         }
 
         private Sprite IconFor(RewardOffer offer, RewardData reward)
@@ -188,7 +229,18 @@ namespace DiceHero.UI.Battle
             if (offer.IsDice) return _diceIcons != null ? _diceIcons.Get(offer.diceId) : null;
             if (reward == null || _typeIcons == null) return null;
             int t = (int)reward.type;
-            return t >= 0 && t < _typeIcons.Length ? _typeIcons[t] : null;
+            return t >= 0 && t < _typeIcons.Length ? _typeIcons[t].Get(reward.grade) : null;
         }
+
+#if UNITY_EDITOR
+        // 인스펙터에서 각 칸에 종류 이름이 보이도록 (Element 0 → "Dice (비워 둠)")
+        private void OnValidate()
+        {
+            if (_typeIcons == null) return;
+            string[] names = System.Enum.GetNames(typeof(RewardType));
+            for (int i = 0; i < _typeIcons.Length; i++)
+                _typeIcons[i].label = i < names.Length ? (i == 0 ? names[i] + " (비워 둠)" : names[i]) : "(안 씀)";
+        }
+#endif
     }
 }

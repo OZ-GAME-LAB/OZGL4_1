@@ -44,6 +44,10 @@ namespace Data
         [Header("적 AI")]
         public float enemyHealHpRatio = 0.3f;
 
+        [Header("상점 다시 굴리기 (비용 = 첫 비용 + 증가량 × 이 상점에서 굴린 횟수)")]
+        public int shopRerollCost = 25;         // 첫 비용 (Dopa)
+        public int shopRerollCostStep = 25;     // 굴릴 때마다 오르는 비용 (0이면 고정). 상점을 나가면 처음 비용으로
+
         /// <summary>루프마다 더해지는 적 공격력. 등급이 높을수록 크게 해서 뒤 루프에서도 보스가 더 아프게 한다.</summary>
         public int GetLoopAtkStep(MonsterTier tier) => tier switch
         {

@@ -52,6 +52,13 @@ namespace Data.EditorTools
             if (c.loopHpStep < 0f || c.loopAtkStepNormal < 0 || c.loopAtkStepMidBoss < 0 || c.loopAtkStepBoss < 0)
                 log.Error($"[Config] LoopHpStep({c.loopHpStep}), LoopAtkStepNormal/MidBoss/Boss({c.loopAtkStepNormal}/{c.loopAtkStepMidBoss}/{c.loopAtkStepBoss})는 " +
                           "0 이상이어야 합니다 (음수면 루프마다 적이 약해짐).");
+
+            // 상점 다시 굴리기 비용 (첫 비용 + 증가량 × 굴린 횟수)
+            if (c.shopRerollCost < 0 || c.shopRerollCostStep < 0)
+                log.Error($"[Config] ShopRerollCost({c.shopRerollCost}) / ShopRerollCostStep({c.shopRerollCostStep})는 0 이상이어야 합니다.");
+            else if (c.shopRerollCost % ShopGenerator.PriceStep != 0 || c.shopRerollCostStep % ShopGenerator.PriceStep != 0)
+                log.Warn($"[Config] ShopRerollCost({c.shopRerollCost}) / ShopRerollCostStep({c.shopRerollCostStep})가 " +
+                         $"상점 가격 단위({ShopGenerator.PriceStep})의 배수가 아닙니다.");
         }
 
         private static void CheckMonsters(GameDatabase db, ImportLog log)

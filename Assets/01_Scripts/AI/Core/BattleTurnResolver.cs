@@ -14,8 +14,9 @@ namespace AI
         public int sum { get; }
         public int counterCount { get; }
         public bool counterBanned { get; }
+        public bool forceBurst { get; }
 
-        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false)
+        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false)
         {
             this.hp = hp;
             this.maxHp = maxHp;
@@ -23,11 +24,12 @@ namespace AI
             this.sum = sum;
             this.counterCount = counterCount;
             this.counterBanned = counterBanned;
+            this.forceBurst = forceBurst;
         }
 
-        public BattleFighterState Copy(int? hp = null, int? sum = null, int? counterCount = null)
+        public BattleFighterState Copy(int? hp = null, int? sum = null, int? counterCount = null, bool? forceBurst = null)
         {
-            return new BattleFighterState(hp ?? this.hp, maxHp, attackPower, sum ?? this.sum, counterCount ?? this.counterCount, counterBanned);
+            return new BattleFighterState(hp ?? this.hp, maxHp, attackPower, sum ?? this.sum, counterCount ?? this.counterCount, counterBanned, forceBurst ?? this.forceBurst);
         }
     }
 
@@ -100,8 +102,8 @@ namespace AI
             ValidateFighter(player);
             ValidateFighter(enemy);
 
-            Team.RollOutcome playerOutcome = Team.BattleResolver.Judge(ClampTotal(player.sum), targetNumber);
-            Team.RollOutcome enemyOutcome = Team.BattleResolver.Judge(ClampTotal(enemy.sum), targetNumber);
+            Team.RollOutcome playerOutcome = player.forceBurst ? Team.RollOutcome.Burst : Team.BattleResolver.Judge(ClampTotal(player.sum), targetNumber);
+            Team.RollOutcome enemyOutcome = enemy.forceBurst ? Team.RollOutcome.Burst : Team.BattleResolver.Judge(ClampTotal(enemy.sum), targetNumber);
 
             Team.SideInput playerInput = CreateInput(player, playerAction, playerOutcome, enemyOutcome);
             Team.SideInput enemyInput = CreateInput(enemy, enemyAction, enemyOutcome, playerOutcome);
@@ -130,7 +132,7 @@ namespace AI
         {
             Team.BattleAction action = ToTeamAction(requested);
 
-            Team.SideInput probe = new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action);
+            Team.SideInput probe = new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst);
 
             // 팀의 공개 판정 함수를 사용해 불가능한 행동을 먼저 정리한다.
             // 가상 계산 중 같은 보정 경고가 콘솔에 반복되는 것을 막는다.
@@ -145,7 +147,7 @@ namespace AI
                 action = Team.BattleAction.Attack;
             }
 
-            return new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action);
+            return new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst);
         }
 
         private static Team.BattleAction ToTeamAction(EnemyActionType action)

@@ -1,0 +1,119 @@
+using System;
+using Cysharp.Text;
+using Data;
+using DiceHero.UI.Common;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DiceHero.UI.Battle
+{
+    /// <summary>
+    /// 상점 카드 한 장: 아이콘, 이름, 가격, 등급 테두리, 품절 / 살 수 없음 표시 (설명은 카드에 넣지 않음).
+    /// 클릭하면 ShopPopupView에 자기 번호를 알린다 (구매 판단과 처리는 ShopFlow).
+    ///
+    /// 설정
+    ///  - 클릭은 이 카드의 Button이 받는다. 아이콘·글자·장식 그래픽은 Raycast Target을 끈다.
+    ///  - 등급 테두리는 _frame 하나에 등급별 스프라이트를 바꿔 끼운다 (스프라이트가 없으면 색만 바꾼다).
+    ///  - 주사위 품목은 TooltipTarget(같은 오브젝트, 선택)으로 눈 구성을 보여 준다.
+    /// </summary>
+    public sealed class ShopItemCardView : MonoBehaviour
+    {
+        [SerializeField] private Button _button;
+
+        [Header("등급 테두리 (0 = Common 흰색, 1 = Rare 파란색, 2 = Legend 노란색)")]
+        [SerializeField] private Image _frame;
+        [Tooltip("등급별 테두리 스프라이트. 비어 있는 등급은 스프라이트를 바꾸지 않고 아래 색만 입힌다.")]
+        [SerializeField] private Sprite[] _frameByGrade = new Sprite[3];
+        [Tooltip("스프라이트가 없을 때 _frame에 입힐 등급 색 (UI 가이드 '등급' 색, 임시값).")]
+        [SerializeField] private Color[] _gradeColors =
+        {
+            Color.white,
+            new Color32(0x4F, 0xA3, 0xFF, 0xFF),
+            new Color32(0xFF, 0xD2, 0x3F, 0xFF),
+        };
+
+        [Header("내용")]
+        [SerializeField] private Image _icon;
+        [SerializeField] private TMP_Text _nameLabel;
+        [SerializeField] private TMP_Text _priceLabel;
+        [Tooltip("가격 뒤에 붙는 재화 이름. 재화 아이콘 이미지를 따로 두면 비워도 된다.")]
+        [SerializeField] private string _currencySuffix = " Dopa";
+
+        [Header("상태 표시 (선택 사항)")]
+        [SerializeField] private GameObject _soldMark;   // "SOLD OUT"
+        [SerializeField] private GameObject _dim;        // 품절 / 지금 효과 없음일 때 어둡게
+        [Tooltip("Dopa가 모자랄 때 가격 글자 색.")]
+        [SerializeField] private Color _notEnoughPriceColor = new Color32(0xE0, 0x4A, 0x4A, 0xFF);
+
+        [Header("주사위 설명 말풍선 (선택 사항)")]
+        [SerializeField] private TooltipTarget _tooltip;
+
+        private int _index;
+        private Action<int> _onClick;
+        private Color _priceColor = Color.white;
+        private string _diceId;
+
+        private void Awake()
+        {
+            if (_priceLabel != null) _priceColor = _priceLabel.color;
+            if (_button != null) _button.onClick.AddListener(() => _onClick?.Invoke(_index));
+            if (_tooltip != null) _tooltip.TextProvider = BuildTooltip;
+        }
+
+        public void Init(int index, Action<int> onClick)
+        {
+            _index = index;
+            _onClick = onClick;
+        }
+
+        /// <summary>
+        /// 품목을 그린다. state = ShopGenerator.CanBuy 결과
+        /// (Ok / NotEnoughGold = 누를 수 있음, SoldOut / NotUseful / Invalid = 누를 수 없음).
+        /// </summary>
+        public void Bind(ShopItem item, Sprite icon, BuyResult state)
+        {
+            RewardData reward = item != null ? item.Reward : null;
+            DiceData dice = item != null ? item.Dice : null;
+
+            if (_nameLabel != null) _nameLabel.text = dice != null ? dice.name : reward != null ? reward.name : "?";
+            if (_priceLabel != null)
+            {
+                _priceLabel.SetTextFormat("{0}{1}", item != null ? item.Price : 0, _currencySuffix);
+                _priceLabel.color = state == BuyResult.NotEnoughGold ? _notEnoughPriceColor : _priceColor;
+            }
+            _diceId = dice != null ? dice.id : null;
+
+            if (_icon != null)
+            {
+                _icon.sprite = icon;
+                _icon.enabled = icon != null;
+            }
+
+            int grade = item != null ? Mathf.Clamp((int)item.Grade, 0, 2) : 0;
+            if (_frame != null)
+            {
+                Sprite s = _frameByGrade != null && grade < _frameByGrade.Length ? _frameByGrade[grade] : null;
+                if (s != null) { _frame.sprite = s; _frame.color = Color.white; }
+                else if (_gradeColors != null && _gradeColors.Length > 0) _frame.color = _gradeColors[Mathf.Min(grade, _gradeColors.Length - 1)];
+            }
+
+            bool sold = state == BuyResult.SoldOut;
+            bool blocked = sold || state == BuyResult.NotUseful || state == BuyResult.Invalid;
+            if (_soldMark != null) _soldMark.SetActive(sold);
+            if (_dim != null) _dim.SetActive(blocked);
+            // Dopa 부족은 눌러 볼 수 있게 둔다 (누르면 "Dopa가 부족합니다" 안내)
+            if (_button != null) _button.interactable = !blocked;
+        }
+
+        /// <summary>교체 선택 중처럼 상점 전체를 잠글 때.</summary>
+        public void SetLocked(bool locked, BuyResult state)
+        {
+            if (_button == null) return;
+            bool blocked = state == BuyResult.SoldOut || state == BuyResult.NotUseful || state == BuyResult.Invalid;
+            _button.interactable = !locked && !blocked;
+        }
+
+        private string BuildTooltip() => !string.IsNullOrEmpty(_diceId) ? DiceInfoText.Build(_diceId) : null;
+    }
+}

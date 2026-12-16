@@ -31,11 +31,15 @@ namespace DiceHero.GameSystem.Shop
     ///   Closed ──TryOpen──▶ Browsing ──TryBuy(주사위+꽉 참)──▶ ChoosingReplace
     ///      ▲                    │  ▲                               │ TryConfirmReplace / TryCancelReplace
     ///      └──────TryLeave──────┘  └───────────────────────────────┘
+    ///   TryReroll(다시 굴리기)은 Browsing에서만 된다 (Browsing 유지, 진열만 바뀜).
     ///
     /// 단계는 이벤트를 내보내기 전에 바꾼다 (이벤트 처리 중 재진입해도 상태가 맞도록).
     /// </summary>
     public sealed class ShopFlow
     {
+        /// <summary>다시 굴리기가 거절됐을 때 ShopPurchaseFailedEvent.ItemIndex에 들어가는 값.</summary>
+        public const int RerollIndex = -1;
+
         private readonly RunState _run;
         private readonly DiceInventory _inventory;
         private readonly Func<bool> _completeNode;
@@ -145,6 +149,7 @@ namespace DiceHero.GameSystem.Shop
             _purchaseCount++;
             _persist?.Invoke();
             error = ShopError.None;
+            SystemEventBus.Publish(new GoldChangedEvent(_run.Gold, -price));   // HUD 보유 Dopa 갱신
             SystemEventBus.Publish(new ShopPurchasedEvent(index, price, _run.Gold));
             return true;
         }
@@ -156,6 +161,33 @@ namespace DiceHero.GameSystem.Shop
             return replaceSlot < 0
                 ? _inventory.TryAdd(diceId, out _, out err)
                 : _inventory.TryReplace(replaceSlot, diceId, out err);
+        }
+
+        // ───────────────────────── 다시 굴리기 ─────────────────────────
+
+        /// <summary>다음 다시 굴리기 비용 (버튼 문구용).</summary>
+        public int RerollCost => ShopGenerator.RerollCost(_run);
+
+        /// <summary>다시 굴릴 수 있는지만 확인 (버튼 활성화용). 아무것도 바꾸지 않는다.</summary>
+        public bool CanReroll => _phase == ShopPhase.Browsing && ShopGenerator.CanReroll(_run) == BuyResult.Ok;
+
+        /// <summary>
+        /// 진열 전부 다시 뽑기 (비용은 굴릴 때마다 오른다). 교체 선택 중에는 안 된다.
+        /// 성공: 저장 → ShopRerolledEvent. 거절: false + error (ShopPurchaseFailedEvent, ItemIndex = RerollIndex).
+        /// </summary>
+        public bool TryReroll(out ShopError error)
+        {
+            if (_phase != ShopPhase.Browsing) return Fail(RerollIndex, ShopError.WrongPhase, out error);
+
+            int cost = ShopGenerator.RerollCost(_run);
+            BuyResult result = ShopGenerator.TryReroll(_run);
+            if (result != BuyResult.Ok) return Fail(RerollIndex, Map(result), out error);
+
+            _persist?.Invoke();   // 새 진열과 굴린 횟수 저장 (껐다 켜서 다시 뽑기 방지)
+            error = ShopError.None;
+            if (cost != 0) SystemEventBus.Publish(new GoldChangedEvent(_run.Gold, -cost));   // HUD 보유 Dopa 갱신
+            SystemEventBus.Publish(new ShopRerolledEvent(cost, _run.Gold, ShopGenerator.RerollCost(_run)));
+            return true;
         }
 
         // ───────────────────────── 퇴장 ─────────────────────────
