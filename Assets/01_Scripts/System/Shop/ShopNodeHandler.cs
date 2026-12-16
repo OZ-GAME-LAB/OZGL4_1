@@ -27,6 +27,9 @@ namespace DiceHero.GameSystem.Shop
         /// <summary>지금 열려 있는 상점. 상점 노드가 아니면 null.</summary>
         public ShopFlow Flow { get; private set; }
 
+        /// <summary>상점이 쓰는 주사위 인벤토리. 버리기 팝업(DiscardPopupView)에 지금 가진 주사위를 보여 줄 때 쓴다.</summary>
+        public DiceInventory Inventory => _inventory;
+
         public ShopNodeHandler(RunFlow runFlow, DiceInventory inventory, Action persist = null)
         {
             _runFlow = runFlow;

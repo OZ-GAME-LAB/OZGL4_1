@@ -22919,6 +22919,10 @@ PrefabInstance:
       value: -90
       objectReference: {fileID: 0}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _discard
+      value: 
+      objectReference: {fileID: 7776233227398928946}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _hideWhileOpen.Array.size
       value: 9
       objectReference: {fileID: 0}

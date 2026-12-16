@@ -18,8 +18,8 @@ namespace DiceHero.UI.Battle
     /// 상점 화면.
     ///  1) ShopOpenedEvent → Data.Run.Current.ShopItems로 카드 6장을 그리고 Root를 켠다 (이어 하기도 같은 진열)
     ///  2) 카드 클릭 → ShopFlow.TryBuy. 결과는 ShopPurchasedEvent(갱신) / ShopPurchaseFailedEvent(안내)로 온다
-    ///  3) 주사위인데 슬롯이 꽉 참 → ShopReplaceRequiredEvent → 교체 창: 칸 클릭 → "○○ 주사위를 버리시겠습니까?"
-    ///     Yes = TryConfirmReplace(칸), No = 다시 고르기, [돌아가기] = TryCancelReplace
+    ///  3) 주사위인데 슬롯이 꽉 참 → ShopReplaceRequiredEvent → 보상 화면과 같은 버리기 팝업(DiscardPopupView)
+    ///     [예] = TryConfirmReplace(칸), [다시 고르기] = TryCancelReplace
     ///  4) [운명을 다시 굴리기] → ShopFlow.TryReroll → ShopRerolledEvent(진열 전부 다시 그림, 다음 비용 표시)
     ///  5) [상점 떠나기] → ShopFlow.TryLeave → ShopClosedEvent(Root 끔). 다음 노드 진행은 GameFlowCoordinator
     ///
@@ -48,18 +48,9 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _noticeLabel;
         [SerializeField, Min(0.1f)] private float _noticeSeconds = 1.5f;
 
-        [Header("교체 창 (주사위를 샀는데 슬롯이 꽉 찼을 때)")]
-        [SerializeField] private GameObject _replacePanel;
-        [Tooltip("슬롯 칸 버튼. 지금 가진 칸 수만큼만 켜진다 (최대 5).")]
-        [SerializeField] private Button[] _replaceSlotButtons;
-        [SerializeField] private Image[] _replaceSlotIcons;   // 각 칸의 주사위 아이콘 (버튼과 같은 순서)
-        [SerializeField] private Button _replaceBackButton;    // [돌아가기] = 교체 취소
-        [Tooltip("버릴 칸 확인 팝업. 비워 두면 칸을 누르는 즉시 교체한다.")]
-        [SerializeField] private GameObject _discardConfirmPanel;
-        [SerializeField] private TMP_Text _discardConfirmLabel;
-        [SerializeField] private string _discardConfirmFormat = "{0}를 버리시겠습니까?";
-        [SerializeField] private Button _discardYesButton;
-        [SerializeField] private Button _discardNoButton;
+        [Header("버리기 팝업 (주사위를 샀는데 슬롯이 꽉 찼을 때)")]
+        [Tooltip("보상 화면과 같은 Canvas/L3_Popup/Discard_Confirm. 비워 두면 구매를 취소하고 안내만 한다.")]
+        [SerializeField] private DiscardPopupView _discard;
 
         [Header("상점이 열려 있는 동안 숨길 HUD (선택 사항)")]
         [Tooltip("끄지 않고 투명하게 + 클릭 막기만 한다 (HUD 스크립트가 이벤트를 계속 받도록). 위쪽 HUD(설정 버튼 등)는 넣지 않는다.")]
@@ -87,7 +78,6 @@ namespace DiceHero.UI.Battle
         [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[7];
 
         private ShopNodeHandler _shop;
-        private int _pendingDiscardSlot = -1;
         private CancellationTokenSource _noticeCts;
 
         private ShopFlow Flow => _shop != null ? _shop.Flow : null;
@@ -105,18 +95,8 @@ namespace DiceHero.UI.Battle
             // ?. 는 Unity의 null 검사를 건너뛰므로 쓰지 않는다
             if (_leaveButton != null) _leaveButton.onClick.AddListener(OnLeave);
             if (_rerollButton != null) _rerollButton.onClick.AddListener(OnReroll);
-            if (_replaceBackButton != null) _replaceBackButton.onClick.AddListener(OnReplaceBack);
-            if (_discardYesButton != null) _discardYesButton.onClick.AddListener(OnDiscardYes);
-            if (_discardNoButton != null) _discardNoButton.onClick.AddListener(OnDiscardNo);
-            if (_replaceSlotButtons != null)
-                for (int i = 0; i < _replaceSlotButtons.Length; i++)
-                {
-                    int slot = i;
-                    if (_replaceSlotButtons[i] != null) _replaceSlotButtons[i].onClick.AddListener(() => OnReplaceSlotClicked(slot));
-                }
 
             _root.SetActive(false);
-            SetReplaceVisible(false);
             if (_noticeLabel != null) _noticeLabel.gameObject.SetActive(false);
         }
 
@@ -153,7 +133,7 @@ namespace DiceHero.UI.Battle
         private void OnOpened(in ShopOpenedEvent e)
         {
             if (_shop == null) Utils.LogWarning("[ShopPopup] ShopNodeHandler가 연결되지 않았습니다 (BattleUIBinder의 상점 칸에서 Init 연결 필요).");
-            SetReplaceVisible(false);
+            CloseDiscard();
             Refresh();
             _root.SetActive(true);
             SetHudHidden(true);
@@ -172,28 +152,28 @@ namespace DiceHero.UI.Battle
 
         private void OnReplaceRequired(in ShopReplaceRequiredEvent e)
         {
-            if (_replacePanel == null)
+            if (_discard == null || _shop == null || _shop.Inventory == null)
             {
-                // 교체 창이 아직 없으면 취소하고 안내만
-                Utils.LogWarning("[ShopPopup] 교체 창이 연결되지 않아 구매를 취소합니다.");
+                // 버리기 팝업이 연결되지 않았으면 취소하고 안내만
+                Utils.LogWarning("[ShopPopup] 버리기 팝업(Discard) 연결이 비어 있어 구매를 취소합니다.");
                 Flow?.TryCancelReplace();
                 ShowNotice("주사위 칸이 가득 찼습니다.");
                 return;
             }
-            BindReplaceSlots();
-            SetReplaceVisible(true);
-            Refresh();
+            Refresh();   // 카드·버튼 잠금
+            _discard.Open(_shop.Inventory, TryReplace, OnDiscardCancelled);
         }
 
+        // 교체가 끝나거나 취소되면 ShopFlow가 보낸다 → 팝업 닫기
         private void OnReplaceClosed(in ShopReplaceClosedEvent e)
         {
-            SetReplaceVisible(false);
+            CloseDiscard();
             Refresh();
         }
 
         private void OnClosed(in ShopClosedEvent e)
         {
-            SetReplaceVisible(false);
+            CloseDiscard();
             _root.SetActive(false);
             SetHudHidden(false);
         }
@@ -241,40 +221,21 @@ namespace DiceHero.UI.Battle
             if (!Flow.TryLeave()) Refresh();
         }
 
-        private void OnReplaceSlotClicked(int slot)
+        /// <summary>버리기 팝업에서 [예]. 성공하면 ShopReplaceClosedEvent로 팝업이 닫힌다. 실패하면 팝업이 다시 고르게 한다.</summary>
+        private bool TryReplace(int slot)
         {
-            if (!IsReplacing) return;
-            if (_discardConfirmPanel == null) { ConfirmReplace(slot); return; }
-
-            _pendingDiscardSlot = slot;
-            if (_discardConfirmLabel != null)
-            {
-                DiceData dice = Data.Run.HasRun ? GameData.GetDice(Data.Run.Current.GetDiceId(slot)) : null;
-                _discardConfirmLabel.SetTextFormat(_discardConfirmFormat, dice != null ? dice.name : "주사위");
-            }
-            _discardConfirmPanel.SetActive(true);
+            if (Flow == null) return false;
+            if (Flow.TryConfirmReplace(slot, out ShopError error)) return true;
+            Utils.LogWarning($"[ShopPopup] 교체 실패: {error}");   // 실패 안내는 ShopPurchaseFailedEvent로
+            return false;
         }
 
-        private void OnDiscardYes()
-        {
-            int slot = _pendingDiscardSlot;
-            CloseDiscardConfirm();
-            if (slot >= 0) ConfirmReplace(slot);
-        }
+        /// <summary>버리기 팝업에서 [다시 고르기]. 팝업은 스스로 닫혔고, 구매를 취소해 상점으로 돌아간다.</summary>
+        private void OnDiscardCancelled() => Flow?.TryCancelReplace();
 
-        private void OnDiscardNo() => CloseDiscardConfirm();
-
-        private void OnReplaceBack()
+        private void CloseDiscard()
         {
-            CloseDiscardConfirm();
-            Flow?.TryCancelReplace();   // → ShopReplaceClosedEvent → 창 닫힘
-        }
-
-        private void ConfirmReplace(int slot)
-        {
-            if (Flow == null) return;
-            if (!Flow.TryConfirmReplace(slot, out ShopError error))
-                Utils.LogWarning($"[ShopPopup] 교체 실패: {error}");   // 실패 안내는 ShopPurchaseFailedEvent로
+            if (_discard != null && _discard.IsOpen) _discard.Close();
         }
 
         // ================= 그리기 =================
@@ -304,43 +265,6 @@ namespace DiceHero.UI.Battle
             // Dopa 부족이어도 눌러 볼 수 있게 둔다 (누르면 안내). 교체 중에는 잠근다
             if (_rerollButton != null) _rerollButton.interactable = Flow != null && !locked && run != null && run.HasShopItems;
             if (_leaveButton != null) _leaveButton.interactable = Flow != null && !locked;
-        }
-
-        private void BindReplaceSlots()
-        {
-            RunState run = Data.Run.HasRun ? Data.Run.Current : null;
-            if (_replaceSlotButtons == null) return;
-
-            for (int i = 0; i < _replaceSlotButtons.Length; i++)
-            {
-                Button button = _replaceSlotButtons[i];
-                if (button == null) continue;
-
-                bool open = run != null && i < run.SlotCount;
-                button.gameObject.SetActive(open);
-                if (!open) continue;
-
-                bool filled = !run.IsSlotEmpty(i);
-                button.interactable = filled;
-                Image icon = _replaceSlotIcons != null && i < _replaceSlotIcons.Length ? _replaceSlotIcons[i] : null;
-                if (icon != null)
-                {
-                    icon.sprite = filled && _diceIcons != null ? _diceIcons.Get(run.GetDiceId(i)) : null;
-                    icon.enabled = icon.sprite != null;
-                }
-            }
-        }
-
-        private void SetReplaceVisible(bool visible)
-        {
-            if (_replacePanel != null) _replacePanel.SetActive(visible);
-            CloseDiscardConfirm();
-        }
-
-        private void CloseDiscardConfirm()
-        {
-            _pendingDiscardSlot = -1;
-            if (_discardConfirmPanel != null) _discardConfirmPanel.SetActive(false);
         }
 
         private Sprite IconFor(ShopItem item)
