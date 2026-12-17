@@ -20,6 +20,11 @@ namespace AI.MidBoss
         public void OnTurnResolved(in TurnInput input, in TurnResult result)
         {
             if (_rule == null) return;
+            if (_rule is IMidBossTurnEffect)
+            {
+                LogTurnEffect(in input, in result);
+                return;
+            }
             int actionHp = input.Enemy.Hp;
             if (result.PlayerActedFirst && result.Player.Acted && result.Player.Action == BattleAction.Attack)
                 actionHp -= result.Player.DamageDealt;
@@ -48,6 +53,20 @@ namespace AI.MidBoss
         {
             _rule = null;
             _active = false;
+        }
+
+        private void LogTurnEffect(in TurnInput input, in TurnResult result)
+        {
+            int bonus = input.Enemy.AttackBonus;
+            if (bonus > 0)
+            {
+                if (result.Enemy.Acted && result.Enemy.Action == BattleAction.Attack)
+                    Utils.Log($"<color=#FFAA55>[{_rule.EffectName} 적용] {_rule.Name} · 공격력 {input.Enemy.Attack} → {input.Enemy.Attack + bonus} · 위력 {result.Enemy.Power} · 차단 {(result.Enemy.WasBlocked ? "예" : "아니오")}</color>");
+                Utils.Log($"<color=#8DE5A1>[{_rule.EffectName} 종료] 이번 턴 공격력 +{bonus} 종료</color>");
+            }
+            if (result.Enemy.NextTurnAttackBonus > 0)
+                Utils.Log($"<color=#67D5FF>[{_rule.EffectName} 준비] {_rule.Name} · 다음 턴 공격력 +{result.Enemy.NextTurnAttackBonus} · 중첩 없음</color>");
+            _active = result.Enemy.NextTurnAttackBonus > 0;
         }
 
         private void Observe(int hp, int maxHp, string timing)
