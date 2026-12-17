@@ -18,4 +18,16 @@ MonoBehaviour:
   startFadeSeconds: 0.5
   endHoldSeconds: 1
   endFadeSeconds: 0.5
-  entries: []
+  entries:
+  - storyId: INTRO_01
+    background: {fileID: 5902650331669622779, guid: 848bc3c193b31c7489b3ad483cc4a824, type: 3}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_02
+    background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
