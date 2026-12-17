@@ -166,7 +166,7 @@ namespace Data
                 hp = cfg.startHP,
                 atk = cfg.startATK,
                 counterCount = cfg.startCounter,
-                gold = 0,
+                gold = Mathf.Max(0, cfg.startGold),
                 loop = 1,
                 nodeIndex = 0,
                 phase = LoopPhase.Start,
@@ -210,12 +210,11 @@ namespace Data
             Changed();
         }
 
-        /// <summary>최대 HP 증가 (보상). 늘어난 만큼 현재 HP도 같이 오른다.</summary>
+        /// <summary>최대 HP 증가 (보상). 현재 HP는 그대로다 (회복은 Heal 보상이 따로 맡는다).</summary>
         public void AddMaxHp(int amount)
         {
             if (amount <= 0) return;
             maxHp += amount;
-            hp += amount;
             Changed();
         }
 

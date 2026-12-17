@@ -1,4 +1,6 @@
-﻿namespace DiceHero.GameSystem.Battle
+﻿using AI.MidBoss;
+
+namespace DiceHero.GameSystem.Battle
 {
     public enum BattleAction : byte { None = 0, Attack = 1, Heal = 2, Counter = 3 }
 
@@ -20,18 +22,22 @@
 
         // 추가: 총합을 바꾸지 않고 버스트 판정을 전달한다.
         public readonly bool ForceBurst;
+        public readonly IAttackModifier AttackModifier;
+        public readonly int AttackBonus;
 
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IAttackModifier attackModifier = null, int attackBonus = 0)
         {
             Total = total; Hp = hp; MaxHp = maxHp; Attack = attack;
             CounterLeft = counterLeft; CounterBanned = counterBanned; Action = action;
 
             // 추가: 기존 호출은 강제 버스트를 사용하지 않는다.
             ForceBurst = false;
+            AttackModifier = attackModifier;
+            AttackBonus = attackBonus;
         }
 
         // 추가: 강제 버스트 전달용 생성자.
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IAttackModifier attackModifier = null, int attackBonus = 0)
             : this(
                 total,
                 hp,
@@ -39,7 +45,9 @@
                 attack,
                 counterLeft,
                 counterBanned,
-                action)
+                action,
+                attackModifier,
+                attackBonus)
         {
             ForceBurst = forceBurst;
         }
@@ -65,6 +73,7 @@
         public RollOutcome Outcome;
         public BattleAction Action;        // 최종 행동 (버스트=None, 불가 행동은 Attack으로 보정됨)
         public int MultiplierPercent;      // 100 = 등배, 200 = 2배
+        public int NextTurnAttackBonus;
         public int Power;                  // (총합 + 공격력) * 배율. 공격/힐/반사 공통 수치
         public int MaxHp;
         public int HpAfter;

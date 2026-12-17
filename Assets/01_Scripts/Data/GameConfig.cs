@@ -13,6 +13,8 @@ namespace Data
         public int startATK = 0;
         public int startCounter = 1;
         public int maxCounter = 3;
+        [Tooltip("새 런 시작 Dopa. 테스트할 때만 올리고 커밋 전에 되돌린다.")]
+        public int startGold = 0;
 
         [Header("인벤토리")]
         public int startSlot = 3;

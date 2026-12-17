@@ -53,6 +53,11 @@ namespace Data.EditorTools
                 log.Error($"[Config] LoopHpStep({c.loopHpStep}), LoopAtkStepNormal/MidBoss/Boss({c.loopAtkStepNormal}/{c.loopAtkStepMidBoss}/{c.loopAtkStepBoss})는 " +
                           "0 이상이어야 합니다 (음수면 루프마다 적이 약해짐).");
 
+            if (c.startGold < 0)
+                log.Error($"[Config] StartGold({c.startGold})는 0 이상이어야 합니다.");
+            else if (c.startGold > 0)
+                log.Warn($"[Config] StartGold가 {c.startGold}입니다. 테스트용이면 커밋 전에 0으로 되돌려 주세요.");
+
             // 상점 다시 굴리기 비용 (첫 비용 + 증가량 × 굴린 횟수)
             if (c.shopRerollCost < 0 || c.shopRerollCostStep < 0)
                 log.Error($"[Config] ShopRerollCost({c.shopRerollCost}) / ShopRerollCostStep({c.shopRerollCostStep})는 0 이상이어야 합니다.");

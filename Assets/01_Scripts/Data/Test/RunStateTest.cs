@@ -30,7 +30,7 @@ namespace Data.Test
             Check("힐 50 → 최대 100에서 멈춤", run.Hp == 100);
             run.TakeDamage(27);
             run.AddMaxHp(10);
-            Check("73/100에서 최대 HP +10 → 83/110", run.Hp == 83 && run.MaxHp == 110);
+            Check("73/100에서 최대 HP +10 → 73/110 (현재 HP는 그대로)", run.Hp == 73 && run.MaxHp == 110);
 
             // 골드
             run.AddGold(5);

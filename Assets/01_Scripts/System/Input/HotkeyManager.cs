@@ -26,8 +26,16 @@ namespace DiceHero.GameSystem.Hotkey
         private static bool _settingsOpen;
         private static readonly List<Action> CancelStack = new List<Action>(4);
 
+        private const float PointerMoveThreshold = 4f;   // 이 거리(px²)보다 움직이면 마우스 조작으로 본다
+
         private MoveDirection _repeatDir = MoveDirection.None;
         private float _repeatAt;
+
+        private bool _keyboardMode;      // 마지막 조작이 키보드면 true → 선택 대상을 들어 올린다
+        private bool _liftApplied;
+        private GameObject _liftSel;
+        private Vector2 _lastPointer;
+        private bool _pointerInit;
 
         /// <summary>설정창이 열려 있는지 (열기 / 닫기 이벤트로 추적).</summary>
         public static bool SettingsOpen => _settingsOpen;
@@ -93,12 +101,46 @@ namespace DiceHero.GameSystem.Hotkey
 
             if (HotkeyInput.Down(HotkeyAction.Cancel)) HandleCancel();
 
+            UpdateInputMode();
+            HotkeyLiftFx.Tick();
+
             var sel = es.currentSelectedGameObject;
             // 입력 필드에 글자를 치는 중이면 WASD / Enter를 건드리지 않는다
-            if (sel != null && sel.activeInHierarchy && ExecuteEvents.CanHandleEvent<IUpdateSelectedHandler>(sel)) return;
+            if (sel != null && sel.activeInHierarchy && ExecuteEvents.CanHandleEvent<IUpdateSelectedHandler>(sel))
+            {
+                SyncLift(es);
+                return;
+            }
 
             HandleMove(es);
             HandleSubmit(es);
+            SyncLift(es);
+        }
+
+        // 마우스를 움직이거나 누르면 마우스 모드, 이동 / 선택 키를 누르면 키보드 모드 (키보드가 우선)
+        private void UpdateInputMode()
+        {
+            Vector2 p = HotkeyInput.PointerPosition;
+            if (!_pointerInit) { _lastPointer = p; _pointerInit = true; }
+            if ((p - _lastPointer).sqrMagnitude > PointerMoveThreshold || HotkeyInput.PointerPressed) _keyboardMode = false;
+            _lastPointer = p;
+
+            if (HotkeyInput.Down(HotkeyAction.Left) || HotkeyInput.Down(HotkeyAction.Right) ||
+                HotkeyInput.Down(HotkeyAction.Up) || HotkeyInput.Down(HotkeyAction.Down) ||
+                HotkeyInput.Down(HotkeyAction.Submit))
+                _keyboardMode = true;
+        }
+
+        // 키보드 모드에서 선택이 바뀌었거나 모드가 바뀌었을 때만 들어 올림 효과를 갱신한다
+        private void SyncLift(EventSystem es)
+        {
+            var sel = es.currentSelectedGameObject;
+            if (sel != null && !sel.activeInHierarchy) sel = null;
+            if (sel == _liftSel && _liftApplied == _keyboardMode) return;
+
+            _liftSel = sel;
+            _liftApplied = _keyboardMode;
+            HotkeyLiftFx.Apply(_keyboardMode ? sel : null);
         }
 
         private static void HandleCancel()

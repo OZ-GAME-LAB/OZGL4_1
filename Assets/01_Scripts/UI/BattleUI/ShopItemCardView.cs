@@ -15,7 +15,7 @@ namespace DiceHero.UI.Battle
     /// 설정
     ///  - 클릭은 이 카드의 Button이 받는다. 아이콘·글자·장식 그래픽은 Raycast Target을 끈다.
     ///  - 등급 테두리는 _frame 하나에 등급별 스프라이트를 바꿔 끼운다 (스프라이트가 없으면 색만 바꾼다).
-    ///  - 주사위 품목은 TooltipTarget(같은 오브젝트, 선택)으로 눈 구성을 보여 준다.
+    ///  - 마우스를 올리면 TooltipTarget(같은 오브젝트)으로 설명을 띄운다: 주사위는 눈 구성, 그 밖은 시트 설명.
     /// </summary>
     public sealed class ShopItemCardView : MonoBehaviour
     {
@@ -46,18 +46,23 @@ namespace DiceHero.UI.Battle
         [Tooltip("Dopa가 모자랄 때 가격 글자 색.")]
         [SerializeField] private Color _notEnoughPriceColor = new Color32(0xE0, 0x4A, 0x4A, 0xFF);
 
-        [Header("주사위 설명 말풍선 (선택 사항)")]
+        [Header("설명 말풍선 (선택 사항)")]
+        [Tooltip("이 카드에 붙은 TooltipTarget. 카드 자신에 TooltipTarget이 있으면 이 칸보다 그쪽을 쓴다 (다른 카드 것을 잘못 연결해도 안전).")]
         [SerializeField] private TooltipTarget _tooltip;
 
         private int _index;
         private Action<int> _onClick;
         private Color _priceColor = Color.white;
         private string _diceId;
+        private string _rewardDesc;   // 주사위가 아닌 품목 설명 (시트 Reward.Desc)
 
         private void Awake()
         {
             if (_priceLabel != null) _priceColor = _priceLabel.color;
             if (_button != null) _button.onClick.AddListener(() => _onClick?.Invoke(_index));
+
+            TooltipTarget own = GetComponent<TooltipTarget>();
+            if (own != null) _tooltip = own;
             if (_tooltip != null) _tooltip.TextProvider = BuildTooltip;
         }
 
@@ -83,6 +88,7 @@ namespace DiceHero.UI.Battle
                 _priceLabel.color = state == BuyResult.NotEnoughGold ? _notEnoughPriceColor : _priceColor;
             }
             _diceId = dice != null ? dice.id : null;
+            _rewardDesc = dice == null && reward != null ? reward.desc : null;
 
             if (_icon != null)
             {
@@ -114,6 +120,11 @@ namespace DiceHero.UI.Battle
             _button.interactable = !locked && !blocked;
         }
 
-        private string BuildTooltip() => !string.IsNullOrEmpty(_diceId) ? DiceInfoText.Build(_diceId) : null;
+        /// <summary>주사위는 눈 구성(보상 화면과 같은 문구), 그 밖의 품목은 시트 설명. 둘 다 없으면 말풍선을 띄우지 않는다.</summary>
+        private string BuildTooltip()
+        {
+            if (!string.IsNullOrEmpty(_diceId)) return DiceInfoText.Build(_diceId);
+            return string.IsNullOrEmpty(_rewardDesc) ? null : _rewardDesc;
+        }
     }
 }

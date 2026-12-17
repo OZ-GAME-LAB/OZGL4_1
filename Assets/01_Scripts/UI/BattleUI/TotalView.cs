@@ -89,7 +89,7 @@ namespace DiceHero.UI.Battle
                 if (_calcLabel != null)
                 {
                     _calcLabel.gameObject.SetActive(true);
-                    _calcLabel.SetTextFormat("×{0:0.##}", multiplierPercent / 100f);
+                    _calcLabel.SetTextFormat("x{0:0.##}", multiplierPercent / 100f);
                 }
                 _label.SetTextFormat("{0}", finalPower);
                 Punch();

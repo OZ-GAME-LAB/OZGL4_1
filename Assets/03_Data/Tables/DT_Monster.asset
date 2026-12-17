@@ -43,7 +43,7 @@ MonoBehaviour:
   - id: MON_MID_OGRE
     name: "\uC624\uC6B0\uAC70"
     tier: 1
-    hp: 1
+    hp: 30
     atk: 1
     diceIds: []
     spriteKey: SPR_Ogre
