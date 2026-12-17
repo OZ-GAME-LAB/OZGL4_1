@@ -14,6 +14,38 @@ namespace DiceHero.GameSystem.Hotkey
     /// </summary>
     public static class HotkeyInput
     {
+        /// <summary>마우스 커서 화면 좌표 (없으면 zero).</summary>
+        public static Vector2 PointerPosition
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var m = Mouse.current;
+                return m != null ? m.position.ReadValue() : Vector2.zero;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return Input.mousePosition;
+#else
+                return Vector2.zero;
+#endif
+            }
+        }
+
+        /// <summary>이번 프레임에 마우스 버튼을 눌렀는지.</summary>
+        public static bool PointerPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var m = Mouse.current;
+                return m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame);
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1);
+#else
+                return false;
+#endif
+            }
+        }
+
         public static bool Down(HotkeyAction a)
         {
 #if ENABLE_INPUT_SYSTEM
