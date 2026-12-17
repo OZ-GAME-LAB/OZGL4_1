@@ -36,13 +36,23 @@ namespace DiceHero.UI.Battle
         [Header("버튼")]
         [SerializeField] private Button _leaveButton;    // [상점 떠나기]
         [SerializeField] private Button _rerollButton;   // [운명을 다시 굴리기]
-        [Tooltip("다시 굴리기 비용 표시. 예: \"(25 Dopa)\"")]
+        [Tooltip("다시 굴리기 비용 표시. 예: \"25DP\"")]
         [SerializeField] private TMP_Text _rerollCostLabel;
-        [SerializeField] private string _rerollCostFormat = "({0} Dopa)";
+        [SerializeField] private string _rerollPriceFormat = "{0} DP";
+        [Tooltip("DP가 모자랄 때 비용 글자 색 (카드 가격과 같은 빨간색)")]
+        [SerializeField] private Color _notEnoughCostColor = new Color32(0xE0, 0x4A, 0x4A, 0xFF);
 
         [Header("보유 Dopa (선택 사항)")]
         [SerializeField] private TMP_Text _dopaLabel;
-        [SerializeField] private string _dopaFormat = "{0} Dopa";
+        [SerializeField] private string _dopaFormat = "{0} DP";
+
+        [Header("체력 (선택 사항)")]
+        [Tooltip("현재 HP 글자. 구매(회복·최대 HP)하면 바로 갱신된다.")]
+        [SerializeField] private TMP_Text _hpLabel;
+        [SerializeField] private string _currentHpFormat = "{0}";
+        [Tooltip("최대 HP 글자")]
+        [SerializeField] private TMP_Text _maxHpLabel;
+        [SerializeField] private string _maxHpFormat = "{0}";
 
         [Header("안내 문구 (선택 사항)")]
         [SerializeField] private TMP_Text _noticeLabel;
@@ -79,6 +89,7 @@ namespace DiceHero.UI.Battle
 
         private ShopNodeHandler _shop;
         private CancellationTokenSource _noticeCts;
+        private Color _costColor = Color.white;   // 비용 글자의 원래 색 (Inspector에서 정한 색)
 
         private ShopFlow Flow => _shop != null ? _shop.Flow : null;
         private bool IsReplacing => Flow != null && Flow.Phase == ShopPhase.ChoosingReplace;
@@ -95,6 +106,7 @@ namespace DiceHero.UI.Battle
             // ?. 는 Unity의 null 검사를 건너뛰므로 쓰지 않는다
             if (_leaveButton != null) _leaveButton.onClick.AddListener(OnLeave);
             if (_rerollButton != null) _rerollButton.onClick.AddListener(OnReroll);
+            if (_rerollCostLabel != null) _costColor = _rerollCostLabel.color;
 
             _root.SetActive(false);
             if (_noticeLabel != null) _noticeLabel.gameObject.SetActive(false);
@@ -259,9 +271,16 @@ namespace DiceHero.UI.Battle
             }
 
             if (_dopaLabel != null) _dopaLabel.SetTextFormat(_dopaFormat, run != null ? run.Gold : 0);
+            if (_hpLabel != null) _hpLabel.SetTextFormat(_currentHpFormat, run != null ? run.Hp : 0);
+            if (_maxHpLabel != null) _maxHpLabel.SetTextFormat(_maxHpFormat, run != null ? run.MaxHp : 0);
 
             int cost = run != null ? ShopGenerator.RerollCost(run) : 0;
-            if (_rerollCostLabel != null) _rerollCostLabel.SetTextFormat(_rerollCostFormat, cost);
+            if (_rerollCostLabel != null)
+            {
+                _rerollCostLabel.SetTextFormat(_rerollPriceFormat, cost);
+                bool notEnough = run != null && run.Gold < cost;   // 모자라면 비용 글자만 빨갛게 (버튼은 눌러서 안내를 볼 수 있게 둔다)
+                _rerollCostLabel.color = notEnough ? _notEnoughCostColor : _costColor;
+            }
             // Dopa 부족이어도 눌러 볼 수 있게 둔다 (누르면 안내). 교체 중에는 잠근다
             if (_rerollButton != null) _rerollButton.interactable = Flow != null && !locked && run != null && run.HasShopItems;
             if (_leaveButton != null) _leaveButton.interactable = Flow != null && !locked;

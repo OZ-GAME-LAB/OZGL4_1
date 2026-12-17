@@ -22966,12 +22966,24 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 7776233227398928946}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _hpLabel
+      value: 
+      objectReference: {fileID: 7079073232541547305}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _diceIcons
       value: 
       objectReference: {fileID: 11400000, guid: 5a829036510ecc64cac6f81fdef82ac3, type: 2}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _dopaFormat
+      value: '{0} DP'
+      objectReference: {fileID: 0}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: _maxHpLabel
+      value: 
+      objectReference: {fileID: 5982693010341902957}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _hideWhileOpen.Array.size
-      value: 9
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: '_hideWhileOpen.Array.data[0]'
@@ -23009,6 +23021,10 @@ PrefabInstance:
       propertyPath: '_hideWhileOpen.Array.data[8]'
       value: 
       objectReference: {fileID: 6289153631715469714}
+    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+      propertyPath: '_hideWhileOpen.Array.data[9]'
+      value: 
+      objectReference: {fileID: 2074683060141406745}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _typeIcons.Array.data[2].rare
       value: 
@@ -23137,6 +23153,28 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+--- !u!114 &5982693010341902957 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 993593797460693895, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+  m_PrefabInstance: {fileID: 6831749335299467754}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &7079073232541547305 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4391806001764127427, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
+  m_PrefabInstance: {fileID: 6831749335299467754}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &8474930481753785305 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3121627370706545203, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
