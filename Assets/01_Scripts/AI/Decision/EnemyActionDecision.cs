@@ -85,6 +85,9 @@ namespace AI
     {
         private const int _maxActionCount = 3;
         private const float _deterministicThreshold = 0.0001f;
+        private const double _healBaseWeight = 0.75d;
+        private const double _healLowHpBonus = 0.25d;
+        private const double _nextTurnAttackWeight = 0.5d;
 
         private readonly struct PlayerBelief
         {
@@ -178,7 +181,8 @@ namespace AI
 
             int bestIndex = EvaluateScores(context, settings, state, actions, scores, out int counterIndex);
             bool capped = CalculateProbabilities(settings, state.dangerousAttack, scores, probabilities, bestIndex, counterIndex);
-            string reason = GetReason(settings, capped, state.dangerousAttack);
+            string initiative = state.enemyFirst ? "적 선공" : context.enemySum == context.playerSum ? "동점 · 플레이어 선공" : "플레이어 선공";
+            string reason = $"{initiative} · {GetReason(settings, capped, state.dangerousAttack)}";
 
             return BuildAnalysis(actions, scores, probabilities, state.belief, reason);
         }
@@ -308,7 +312,7 @@ namespace AI
                 score -= settings.repeatPenalty * Math.Min(3, context.consecutiveEnemyActions);
 
             if (context.enemy.attackModifier is MidBoss.IMidBoss midBoss)
-                score += midBoss.ActionProfile.GetBias(action, midBoss.IsEffectActive(context.enemy.hp, context.enemy.maxHp));
+                score += midBoss.ActionProfile.GetBias(action, midBoss.IsEffectActive(context.enemy.hp, context.enemy.maxHp) || context.enemy.attackBonus > 0);
 
             return score;
         }
@@ -424,7 +428,9 @@ namespace AI
 
         private static double Utility(EnemyActionContext context, BattleTurnResult result, double missingEnemy)
         {
-            double value = result.enemyResult.damageDealt + result.enemyResult.healedAmount * (1d + 0.8d * missingEnemy) - result.playerResult.damageDealt * 1.1d - result.playerResult.healedAmount * 0.6d;
+            double value = result.enemyResult.damageDealt + result.enemyResult.healedAmount * GetHealWeight(context, result, missingEnemy) - result.playerResult.damageDealt * 1.1d - result.playerResult.healedAmount * 0.6d;
+            if (result.enemy.hp > 0 && result.player.hp > 0)
+                value += result.enemy.attackBonus * _nextTurnAttackWeight;
             value = value / context.targetNumber * 50d;
 
             if (result.enemy.hp == 0)
@@ -434,6 +440,18 @@ namespace AI
                 value += 180d;
 
             return value;
+        }
+
+        private static double GetHealWeight(EnemyActionContext context, BattleTurnResult result, double missingEnemy)
+        {
+            // 선공 힐로 상대 공격을 버틴 가정에서는 생존용 회복 가치를 유지한다.
+            if (!result.playerActedFirst && result.enemyResult.action == EnemyActionType.Heal
+                && result.enemyResult.acted && result.enemyResult.healedAmount > 0
+                && result.playerResult.action == EnemyActionType.Attack && result.playerResult.acted
+                && result.playerResult.power >= context.enemy.hp && result.enemy.hp > 0)
+                return 1d;
+
+            return _healBaseWeight + _healLowHpBonus * missingEnemy;
         }
 
         private static EnemyActionAnalysis Empty(string reason)
@@ -451,7 +469,7 @@ namespace AI
             ValidateFighter(c.enemy);
             ValidateFighter(c.player);
 
-            if (!(s.variety >= 0f && s.variety <= 1f && s.counterCap >= 0f && s.counterCap <= 1f) || !(s.repeatPenalty >= 0f) || float.IsInfinity(s.repeatPenalty) || !(s.counterCost >= 0f) || float.IsInfinity(s.counterCost))
+            if (!(s.variety >= 0f && s.variety <= 1f && s.counterCap >= 0f && s.counterCap <= 1f) || !(s.repeatPenalty >= 0f) || float.IsInfinity(s.repeatPenalty) || !(s.counterCost >= 0f && s.counterCost <= float.MaxValue))
                 throw new ArgumentException("행동 다양성·반복 감점·카운터 비용·상한을 확인하세요.");
         }
 
@@ -462,4 +480,3 @@ namespace AI
         }
     }
 }
-
