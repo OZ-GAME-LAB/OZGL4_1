@@ -33,8 +33,8 @@ MonoBehaviour:
     bossId: BOSS_SATAN
     debuffType: 2
     param: 6
-    conditionType: 0
-    conditionValue: 0
+    conditionType: 2
+    conditionValue: 3
     enabled: 1
     desc: "\uCD1D\uD569 \uB610\uB294 \uC8FC\uC0AC\uC704 \uB208\uC774 6\uC758 \uBC30\uC218\uBA74
       \uAC15\uC81C \uBC84\uC2A4\uD2B8 (0 \uC81C\uC678)"

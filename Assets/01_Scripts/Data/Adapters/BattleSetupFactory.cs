@@ -6,6 +6,7 @@ using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Inventory;
 using DiceHero.GameSystem.Run;
 using UnityEngine;
+using AI.MidBoss;
 
 namespace Data
 {
@@ -64,6 +65,7 @@ namespace Data
                     // EnemyId(int)는 쓰지 않는다. 몬스터 정보는 NodeEncounter.MonsterId로 찾을 것.
                     MaxHp = EnemyStats.Hp(monster, enc.LoopIndex),    // 루프 강화 적용
                     Attack = EnemyStats.Atk(monster, enc.LoopIndex),
+                    AttackModifier = AI.MidBoss.MidBossRegistry.Get(monster.id),
                     Slots = slots,
                     SlotCount = slots.Length,
                     Rng = NextRng(),

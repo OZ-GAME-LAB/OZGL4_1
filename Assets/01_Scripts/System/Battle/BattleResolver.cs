@@ -14,6 +14,13 @@ namespace DiceHero.GameSystem.Battle
         public static int ComputePower(int total, int attack, int percent)
             => Scale(total + (attack > 0 ? attack : 0), percent);
 
+        /// <summary>행동 시점의 체력으로 고유 효과를 계산한다. 원본 공격력은 변경하지 않는다.</summary>
+        public static int ComputeActionPower(in SideInput input, int currentHp, int percent)
+        {
+            int bonus = input.AttackModifier?.GetAttackBonus(input.Action, currentHp, input.MaxHp) ?? 0;
+            return ComputePower(ClampTotal(input.Total), input.Attack + bonus, percent);
+        }
+
         public static RollOutcome Judge(int total, int target)
             => total > target ? RollOutcome.Burst : (total == target ? RollOutcome.Blackjack : RollOutcome.Under);
 
@@ -48,13 +55,13 @@ namespace DiceHero.GameSystem.Battle
             bool playerFirst = pTotal <= eTotal;
             if (playerFirst)
             {
-                Execute(ref p, ref e);
-                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref e, ref p);
+                Execute(ref p, ref e, in input.Player);
+                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref e, ref p, in input.Enemy);
             }
             else
             {
-                Execute(ref e, ref p);
-                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref p, ref e);
+                Execute(ref e, ref p, in input.Enemy);
+                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref p, ref e, in input.Player);
             }
 
             return new TurnResult
@@ -100,13 +107,17 @@ namespace DiceHero.GameSystem.Battle
             if (action == BattleAction.Counter) r.CounterLeftAfter--;
 
             r.Action = action;
-            r.Power = ComputePower(total, s.Attack, percent);
+            var effective = new SideInput(s.Total, s.Hp, s.MaxHp, s.Attack, s.CounterLeft, s.CounterBanned, action, s.ForceBurst, s.AttackModifier);
+            r.Power = ComputeActionPower(in effective, r.HpAfter, percent);
             return r;
         }
 
         // actor의 행동 1회 실행. 카운터는 수동형이라 "공격이 들어왔을 때" 공격자 쪽 실행에서 처리한다.
-        private static void Execute(ref SideResult actor, ref SideResult target)
+        private static void Execute(ref SideResult actor, ref SideResult target, in SideInput input)
         {
+            if (actor.Action == BattleAction.None) return;
+            var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.AttackModifier);
+            actor.Power = ComputeActionPower(in effective, actor.HpAfter, actor.MultiplierPercent);
             switch (actor.Action)
             {
                 case BattleAction.Attack:
