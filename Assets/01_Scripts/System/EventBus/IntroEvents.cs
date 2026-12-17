@@ -1,11 +1,13 @@
+using Data;
 using DiceHero.Core.Events;
 
 namespace DiceHero.UI.Events
 {
-    /// <summary>인트로가 끝났다 (끝까지 봤거나 스킵). 다른 시스템이 알아야 할 때만 구독하면 된다.</summary>
+    /// <summary>스토리(인트로 / 엔딩) 재생이 끝났다 (끝까지 봤거나 스킵).</summary>
     public readonly struct IntroFinishedEvent : IUIEvent
     {
+        public readonly StoryType Type;
         public readonly bool Skipped;
-        public IntroFinishedEvent(bool skipped) { Skipped = skipped; }
+        public IntroFinishedEvent(StoryType type, bool skipped) { Type = type; Skipped = skipped; }
     }
 }
