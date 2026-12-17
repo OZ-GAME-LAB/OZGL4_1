@@ -17,7 +17,7 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 상점 화면.
     ///  1) ShopOpenedEvent → Data.Run.Current.ShopItems로 카드 6장을 그리고 Root를 켠다 (이어 하기도 같은 진열)
-    ///  2) 카드 클릭 → ShopFlow.TryBuy. 결과는 ShopPurchasedEvent(갱신) / ShopPurchaseFailedEvent(안내)로 온다
+    ///  2) 카드 클릭 → (구매 확인 팝업 [예] →) ShopFlow.TryBuy. 결과는 ShopPurchasedEvent(갱신) / ShopPurchaseFailedEvent(안내)로 온다
     ///  3) 주사위인데 슬롯이 꽉 참 → ShopReplaceRequiredEvent → 보상 화면과 같은 버리기 팝업(DiscardPopupView)
     ///     [예] = TryConfirmReplace(칸), [다시 고르기] = TryCancelReplace
     ///  4) [운명을 다시 굴리기] → ShopFlow.TryReroll → ShopRerolledEvent(진열 전부 다시 그림, 다음 비용 표시)
@@ -58,6 +58,14 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _noticeLabel;
         [SerializeField, Min(0.1f)] private float _noticeSeconds = 1.5f;
 
+        [Header("구매 확인 팝업 (선택 사항, 비우면 누르는 즉시 구매)")]
+        [SerializeField] private GameObject _buyConfirmPanel;
+        [SerializeField] private TMP_Text _buyConfirmLabel;
+        [Tooltip("{0} = 품목 이름 + 을/를 (받침 보고 자동), {1} = 가격")]
+        [SerializeField] private string _buyConfirmFormat = "{0} {1}DP에 구매하시겠습니까?";
+        [SerializeField] private Button _buyYesButton;
+        [SerializeField] private Button _buyNoButton;
+
         [Header("버리기 팝업 (주사위를 샀는데 슬롯이 꽉 찼을 때)")]
         [Tooltip("보상 화면과 같은 Canvas/L3_Popup/Discard_Confirm. 비워 두면 구매를 취소하고 안내만 한다.")]
         [SerializeField] private DiscardPopupView _discard;
@@ -90,9 +98,12 @@ namespace DiceHero.UI.Battle
         private ShopNodeHandler _shop;
         private CancellationTokenSource _noticeCts;
         private Color _costColor = Color.white;   // 비용 글자의 원래 색 (Inspector에서 정한 색)
+        private int _pendingBuyIndex = -1;        // 구매 확인 팝업에서 묻고 있는 카드
 
         private ShopFlow Flow => _shop != null ? _shop.Flow : null;
         private bool IsReplacing => Flow != null && Flow.Phase == ShopPhase.ChoosingReplace;
+        private bool IsConfirmingBuy => _pendingBuyIndex >= 0;
+        private bool IsBusy => IsReplacing || IsConfirmingBuy;   // 팝업이 떠 있어 카드·버튼을 막아야 하는 상태
 
         /// <summary>상점 노드 처리기(ShopNodeHandler)를 가진 쪽(BattleUIBinder)이 넘겨 준다.</summary>
         public void Init(ShopNodeHandler shop) => _shop = shop;
@@ -107,8 +118,11 @@ namespace DiceHero.UI.Battle
             if (_leaveButton != null) _leaveButton.onClick.AddListener(OnLeave);
             if (_rerollButton != null) _rerollButton.onClick.AddListener(OnReroll);
             if (_rerollCostLabel != null) _costColor = _rerollCostLabel.color;
+            if (_buyYesButton != null) _buyYesButton.onClick.AddListener(OnBuyYes);
+            if (_buyNoButton != null) _buyNoButton.onClick.AddListener(OnBuyNo);
 
             _root.SetActive(false);
+            if (_buyConfirmPanel != null) _buyConfirmPanel.SetActive(false);
             if (_noticeLabel != null) _noticeLabel.gameObject.SetActive(false);
         }
 
@@ -146,6 +160,7 @@ namespace DiceHero.UI.Battle
         {
             if (_shop == null) Utils.LogWarning("[ShopPopup] ShopNodeHandler가 연결되지 않았습니다 (BattleUIBinder의 상점 칸에서 Init 연결 필요).");
             CloseDiscard();
+            CloseBuyConfirm();
             Refresh();
             _root.SetActive(true);
             SetHudHidden(true);
@@ -186,6 +201,7 @@ namespace DiceHero.UI.Battle
         private void OnClosed(in ShopClosedEvent e)
         {
             CloseDiscard();
+            CloseBuyConfirm();
             _root.SetActive(false);
             SetHudHidden(false);
         }
@@ -216,19 +232,76 @@ namespace DiceHero.UI.Battle
 
         private void OnCardClicked(int index)
         {
-            if (Flow == null || IsReplacing) return;
-            Flow.TryBuy(index, out _);   // 결과는 이벤트로 온다
+            if (Flow == null || IsBusy) return;
+
+            // 확인 팝업이 없거나, 어차피 살 수 없는 품목(DP 부족·품절·효과 없음)이면 묻지 않고 바로 시도 → 실패 안내
+            RunState run = Data.Run.HasRun ? Data.Run.Current : null;
+            if (_buyConfirmPanel == null || run == null || ShopGenerator.CanBuy(run, index) != BuyResult.Ok)
+            {
+                Flow.TryBuy(index, out _);   // 결과는 이벤트로 온다
+                return;
+            }
+            OpenBuyConfirm(run, index);
+        }
+
+        private void OpenBuyConfirm(RunState run, int index)
+        {
+            _pendingBuyIndex = index;
+            if (_buyConfirmLabel != null)
+            {
+                ShopItem item = run.ShopItems[index];
+                _buyConfirmLabel.SetTextFormat(_buyConfirmFormat, WithObjectParticle(ItemName(item)), item.Price);
+            }
+            _buyConfirmPanel.SetActive(true);
+            // 카드·버튼은 잠그지 않는다 (흐려지지 않게). 클릭은 팝업의 Blocker가 막고, 입력 처리도 IsBusy로 한 번 더 막는다
+        }
+
+        private void OnBuyYes()
+        {
+            int index = _pendingBuyIndex;
+            CloseBuyConfirm();
+            if (index >= 0 && Flow != null) Flow.TryBuy(index, out _);   // 슬롯이 꽉 찬 주사위면 이어서 버리기 팝업
+            Refresh();
+        }
+
+        private void OnBuyNo()
+        {
+            CloseBuyConfirm();
+            Refresh();
+        }
+
+        private void CloseBuyConfirm()
+        {
+            _pendingBuyIndex = -1;
+            if (_buyConfirmPanel != null) _buyConfirmPanel.SetActive(false);
+        }
+
+        private static string ItemName(ShopItem item)
+        {
+            if (item == null) return "?";
+            if (item.Dice != null) return item.Dice.name;
+            return item.Reward != null ? item.Reward.name : "?";
+        }
+
+        /// <summary>이름 끝 글자 받침을 보고 "을"/"를"을 붙인다. 한글이 아니면 "을(를)".</summary>
+        private static string WithObjectParticle(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return name;
+            char last = name[name.Length - 1];
+            if (last < '가' || last > '힣') return name + "을(를)";
+            bool hasFinal = (last - '가') % 28 != 0;
+            return name + (hasFinal ? "을" : "를");
         }
 
         private void OnReroll()
         {
-            if (Flow == null || IsReplacing) return;
+            if (Flow == null || IsBusy) return;
             Flow.TryReroll(out _);
         }
 
         private void OnLeave()
         {
-            if (Flow == null || IsReplacing) return;
+            if (Flow == null || IsBusy) return;
             if (_leaveButton != null) _leaveButton.interactable = false;   // 연타 방지 (닫히지 않으면 Refresh가 되돌림)
             if (!Flow.TryLeave()) Refresh();
         }
@@ -256,7 +329,7 @@ namespace DiceHero.UI.Battle
         {
             RunState run = Data.Run.HasRun ? Data.Run.Current : null;
             int count = run != null ? run.ShopItems.Count : 0;
-            bool locked = IsReplacing;
+            bool locked = IsReplacing;   // 버리기 팝업 중에만 잠근다. 구매 확인 중에는 그대로 둔다
 
             for (int i = 0; i < _cards.Length; i++)
             {
