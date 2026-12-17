@@ -4290,6 +4290,9 @@ MonoBehaviour:
   _enterDuration: 0.35
   _enterStagger: 0.08
   _enterOvershoot: 1.4
+  _hoverLift: 4
+  _hoverUpSeconds: 0.12
+  _hoverDownSeconds: 0.1
   _playerFirstMark: {fileID: 4237556455815300293}
   _enemyFirstMark: {fileID: 4885157391851187193}
   _playerFirstText: "\uD50C\uB808\uC774\uC5B4 \uC120\uACF5"
@@ -8061,6 +8064,7 @@ GameObject:
   - component: {fileID: 3254151954538823664}
   - component: {fileID: 7451608623005009309}
   - component: {fileID: 1598950097630163949}
+  - component: {fileID: 7104542299923937624}
   m_Layer: 5
   m_Name: Attack_Card
   m_TagString: Untagged
@@ -8171,6 +8175,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7104542299923937624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3387864174714125742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &3403019222225755121
 GameObject:
   m_ObjectHideFlags: 0
@@ -14740,6 +14757,7 @@ GameObject:
   - component: {fileID: 11602261772970926}
   - component: {fileID: 2963276934890683718}
   - component: {fileID: 6549711278707254173}
+  - component: {fileID: 8369975656179592807}
   m_Layer: 5
   m_Name: Counter_Card
   m_TagString: Untagged
@@ -14851,6 +14869,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8369975656179592807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5869082621336498337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &5919955274389453331
 GameObject:
   m_ObjectHideFlags: 0
@@ -15398,6 +15429,7 @@ GameObject:
   - component: {fileID: 7886011861670375965}
   - component: {fileID: 7058650115140922579}
   - component: {fileID: 5356625158078708926}
+  - component: {fileID: 3841779953434446181}
   m_Layer: 5
   m_Name: Heal_Card
   m_TagString: Untagged
@@ -15508,6 +15540,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3841779953434446181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6359498003348447298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &6434002102147943917
 GameObject:
   m_ObjectHideFlags: 0
