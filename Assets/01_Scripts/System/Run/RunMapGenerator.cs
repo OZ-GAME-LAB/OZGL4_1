@@ -6,12 +6,12 @@ using Data;
 namespace DiceHero.GameSystem.Run
 {
     /// <summary>
-    /// 루프 1회의 일자형 노드 배열 생성. 마지막은 항상 최종 보스, 첫 노드는 항상 일반 전투.
+    /// 루프 1회의 일자형 노드 배열 생성. 마지막은 항상 최종 보스.
     ///
-    /// 루프별 고정 구성(RunConfig.UseLoopLayouts):
-    ///   노드 수는 TotalNodes(10) 고정, 중간 보스 / 상점 개수는 루프마다 정해져 있고 나머지는 일반 전투.
-    ///   중간 보스는 MidBossFirstRound(라운드 = 노드 번호) 이후에만, 서로 붙지 않게 놓는다 (자리가 없으면 붙는 것을 허용).
-    ///   상점은 서로 붙지 않게(자리가 있으면) 일반 전투 자리 아무 곳.
+    /// 루프별 고정 구성(RunConfig.UseLoopLayouts), 노드 번호는 1부터:
+    ///   루프 1 : 중간 보스는 노드 6 고정, 상점은 노드 7~9 중 무작위 1곳, 나머지는 일반 전투
+    ///   루프 2~: 최종 보스(노드 10)를 뺀 노드 1~9 어디든 제한 없이. 중간 보스 / 상점 개수는 Layouts를 따른다
+    ///            (붙어도 되고 첫 노드여도 된다. 첫 노드만 막으려면 RunConfig.KeepFirstNodeBattle)
     /// 꺼져 있으면 예전 방식: 설정 범위 안에서 개수를 무작위로 정하고 중간 보스는 루프 안에 고르게 퍼뜨린다.
     /// </summary>
     public static class RunMapGenerator
@@ -23,54 +23,51 @@ namespace DiceHero.GameSystem.Run
         {
             if (!cfg.UseLoopLayouts) return GenerateByRange(cfg, rng);
 
-            LoopLayout layout = cfg.GetLayout(loop);
             int t = cfg.TotalNodes - 1;                   // 최종 보스 앞의 노드 수
-
             var nodes = new NodeType[t + 1];              // 기본값 Battle (0)
             nodes[t] = NodeType.Boss;
 
-            PlaceMidBosses(nodes, t, layout.MidBosses, cfg.MidBossFirstRound - 1, rng);
-            for (int k = 0; k < layout.Shops; k++) PlaceShop(nodes, t, rng);
+            if (loop <= 1) PlaceFirstLoop(nodes, cfg, rng);
+            else PlaceFree(nodes, t, cfg.GetLayout(loop), cfg.KeepFirstNodeBattle ? 1 : 0, rng);
             return nodes;
         }
 
         // ───────────────────────── 루프별 고정 구성 ─────────────────────────
 
-        // minIndex: 중간 보스가 놓일 수 있는 가장 앞 위치 (0부터). 라운드 N이면 N-1.
-        private static void PlaceMidBosses(NodeType[] nodes, int t, int count, int minIndex, DiceRng rng)
+        // 루프 1: 중간 보스 고정, 상점은 범위 안에서 무작위
+        private static void PlaceFirstLoop(NodeType[] nodes, RunConfig cfg, DiceRng rng)
         {
-            if (count <= 0) return;
+            int mid = cfg.Loop1MidBossNode - 1;           // 노드 번호 → 인덱스
+            nodes[mid] = NodeType.MidBoss;
 
-            int from = minIndex < 1 ? 1 : (minIndex > t - 1 ? t - 1 : minIndex);
-            List<int[]> combos = Combinations(count, from, t - 1, adjacentAllowed: false);
-            if (combos.Count == 0) combos = Combinations(count, from, t - 1, adjacentAllowed: true);
-            if (combos.Count == 0)
+            int min = cfg.Loop1ShopMinNode - 1;
+            int max = cfg.Loop1ShopMaxNode - 1;
+            int span = max - min + 1;
+            for (int guard = 0; guard < 16; guard++)
             {
-                Utils.LogWarning("[RunMapGenerator] 중간 보스를 놓을 자리가 모자라 첫 노드 다음부터 허용합니다.");
-                combos = Combinations(count, 1, t - 1, adjacentAllowed: true);
+                int pos = min + rng.NextInt(span);
+                if (nodes[pos] != NodeType.Battle) continue;   // 중간 보스와 겹치면 다시 (범위가 겹치는 설정일 때만)
+                nodes[pos] = NodeType.Shop;
+                return;
             }
-            if (combos.Count == 0) return;
-
-            foreach (int pos in combos[rng.NextInt(combos.Count)]) nodes[pos] = NodeType.MidBoss;
         }
 
-        // [from, to] 안에서 count개를 오름차순으로 고르는 모든 조합 (노드가 10개라 아주 작다)
-        private static List<int[]> Combinations(int count, int from, int to, bool adjacentAllowed)
+        // 루프 2~: [firstIndex, t-1] 안에서 중간 보스 + 상점 자리를 겹치지 않게 무작위로 뽑는다 (제한 없음)
+        private static void PlaceFree(NodeType[] nodes, int t, LoopLayout layout, int firstIndex, DiceRng rng)
         {
-            var result = new List<int[]>();
-            Collect(result, new int[count], 0, from, to, adjacentAllowed);
-            return result;
-        }
+            int need = layout.MidBosses + layout.Shops;
+            int poolSize = t - firstIndex;
+            if (need > poolSize) need = poolSize;         // 설정 검사(IsValid)를 통과했다면 일어나지 않는다
 
-        private static void Collect(List<int[]> result, int[] picked, int depth, int from, int to, bool adjacentAllowed)
-        {
-            if (depth == picked.Length) { result.Add((int[])picked.Clone()); return; }
+            var pool = new int[poolSize];
+            for (int i = 0; i < poolSize; i++) pool[i] = firstIndex + i;
 
-            int start = depth == 0 ? from : picked[depth - 1] + (adjacentAllowed ? 1 : 2);
-            for (int pos = start; pos <= to; pos++)
+            // 부분 피셔-예이츠: 앞쪽 need개만 섞어 뽑는다
+            for (int i = 0; i < need; i++)
             {
-                picked[depth] = pos;
-                Collect(result, picked, depth + 1, from, to, adjacentAllowed);
+                int j = i + rng.NextInt(poolSize - i);
+                (pool[i], pool[j]) = (pool[j], pool[i]);
+                nodes[pool[i]] = i < layout.MidBosses ? NodeType.MidBoss : NodeType.Shop;
             }
         }
 

@@ -3,7 +3,7 @@ Id,Name,Tier,HP,ATK,DiceIds,SpriteKey,Enabled,Desc
 MON_SLIME,슬라임,Normal,1,0,,SPR_Slime,TRUE,임시 일반 몬스터
 MON_GOBLIN,고블린,Normal,1,0,,SPR_Goblin,TRUE,임시 일반 몬스터
 MON_BAT,박쥐,Normal,1,0,,SPR_Bat,TRUE,임시 일반 몬스터
-MON_MID_OGRE,오우거,MidBoss,1,1,,SPR_Ogre,TRUE,임시 중간보스 (디버프 없음)
+MON_MID_OGRE,오우거,MidBoss,30,1,,SPR_Ogre,TRUE,임시 중간보스 (디버프 없음)
 BOSS_MAMMON,"탐욕의 징수원, 마몬",Boss,70,1,,SPR_Mammon,TRUE,공격력 감소
 BOSS_ABADDON,"침묵의 심판관, 아바돈",Boss,70,1,,SPR_Abaddon,TRUE,카운터 금지
 BOSS_SATAN,"666의 악마, 사탄",Boss,70,1,,SPR_Satan,TRUE,6의 배수 강제 버스트

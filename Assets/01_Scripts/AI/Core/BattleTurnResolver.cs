@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Team = DiceHero.GameSystem.Battle;
 
+
 namespace AI
 {
     public enum BattleOutcome { Ongoing, PlayerWin, EnemyWin, Draw }
@@ -15,8 +16,9 @@ namespace AI
         public int counterCount { get; }
         public bool counterBanned { get; }
         public bool forceBurst { get; }
+        public AI.MidBoss.IAttackModifier attackModifier { get; }
 
-        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false)
+        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false, AI.MidBoss.IAttackModifier attackModifier = null)
         {
             this.hp = hp;
             this.maxHp = maxHp;
@@ -25,11 +27,12 @@ namespace AI
             this.counterCount = counterCount;
             this.counterBanned = counterBanned;
             this.forceBurst = forceBurst;
+            this.attackModifier = attackModifier;
         }
 
         public BattleFighterState Copy(int? hp = null, int? sum = null, int? counterCount = null, bool? forceBurst = null)
         {
-            return new BattleFighterState(hp ?? this.hp, maxHp, attackPower, sum ?? this.sum, counterCount ?? this.counterCount, counterBanned, forceBurst ?? this.forceBurst);
+            return new BattleFighterState(hp ?? this.hp, maxHp, attackPower, sum ?? this.sum, counterCount ?? this.counterCount, counterBanned, forceBurst ?? this.forceBurst, attackModifier);
         }
     }
 
@@ -132,7 +135,7 @@ namespace AI
         {
             Team.BattleAction action = ToTeamAction(requested);
 
-            Team.SideInput probe = new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst);
+            Team.SideInput probe = new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst, fighter.attackModifier);
 
             // 팀의 공개 판정 함수를 사용해 불가능한 행동을 먼저 정리한다.
             // 가상 계산 중 같은 보정 경고가 콘솔에 반복되는 것을 막는다.
@@ -147,7 +150,7 @@ namespace AI
                 action = Team.BattleAction.Attack;
             }
 
-            return new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst);
+            return new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst, fighter.attackModifier);
         }
 
         private static Team.BattleAction ToTeamAction(EnemyActionType action)
