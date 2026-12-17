@@ -49,6 +49,15 @@ MonoBehaviour:
     spriteKey: SPR_Ogre
     enabled: 1
     desc: "\uC784\uC2DC \uC911\uAC04\uBCF4\uC2A4 (\uB514\uBC84\uD504 \uC5C6\uC74C)"
+  - id: MON_MID_TROLL
+    name: "\uD2B8\uB864"
+    tier: 1
+    hp: 32
+    atk: 0
+    diceIds: []
+    spriteKey: SPR_Troll
+    enabled: 1
+    desc: "\uC911\uAC04 \uBCF4\uC2A4 \uD2B8\uB864"
   - id: BOSS_MAMMON
     name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
     tier: 2
