@@ -18,6 +18,7 @@ namespace DiceHero.GameSystem.Battle
         public static int ComputeActionPower(in SideInput input, int currentHp, int percent)
         {
             int bonus = input.AttackModifier?.GetAttackBonus(input.Action, currentHp, input.MaxHp) ?? 0;
+            if (input.Action == BattleAction.Attack) bonus += input.AttackBonus;
             return ComputePower(ClampTotal(input.Total), input.Attack + bonus, percent);
         }
 
@@ -64,6 +65,9 @@ namespace DiceHero.GameSystem.Battle
                 if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref p, ref e, in input.Player);
             }
 
+            ApplyTurnEffect(in input.Player, ref p, in e);
+            ApplyTurnEffect(in input.Enemy, ref e, in p);
+
             return new TurnResult
             {
                 Player = p,
@@ -107,7 +111,7 @@ namespace DiceHero.GameSystem.Battle
             if (action == BattleAction.Counter) r.CounterLeftAfter--;
 
             r.Action = action;
-            var effective = new SideInput(s.Total, s.Hp, s.MaxHp, s.Attack, s.CounterLeft, s.CounterBanned, action, s.ForceBurst, s.AttackModifier);
+            var effective = new SideInput(s.Total, s.Hp, s.MaxHp, s.Attack, s.CounterLeft, s.CounterBanned, action, s.ForceBurst, s.AttackModifier, s.AttackBonus);
             r.Power = ComputeActionPower(in effective, r.HpAfter, percent);
             return r;
         }
@@ -116,7 +120,7 @@ namespace DiceHero.GameSystem.Battle
         private static void Execute(ref SideResult actor, ref SideResult target, in SideInput input)
         {
             if (actor.Action == BattleAction.None) return;
-            var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.AttackModifier);
+            var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.AttackModifier, input.AttackBonus);
             actor.Power = ComputeActionPower(in effective, actor.HpAfter, actor.MultiplierPercent);
             switch (actor.Action)
             {
@@ -146,6 +150,12 @@ namespace DiceHero.GameSystem.Battle
                     actor.Acted = true;
                     break;
             }
+        }
+
+        private static void ApplyTurnEffect(in SideInput input, ref SideResult self, in SideResult opponent)
+        {
+            if (input.AttackModifier is AI.MidBoss.IMidBossTurnEffect effect)
+                effect.OnTurnResolved(in input, ref self, in opponent);
         }
 
         private static int ApplyDamage(ref SideResult victim, int amount)
