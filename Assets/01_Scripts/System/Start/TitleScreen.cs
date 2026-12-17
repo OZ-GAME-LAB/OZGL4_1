@@ -10,6 +10,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using DiceHero.GameSystem.Intro;
 
 namespace DiceHero.UI.Title
 {
@@ -42,7 +43,12 @@ namespace DiceHero.UI.Title
 
         [Header("씬")]
         [SerializeField] private string _gameSceneName = "01_GameScene";   // Build Settings에 등록 필요
-        
+
+        [Header("인트로 (비워 두면 건너뜀)")]
+        [SerializeField] private IntroPlayer _introPlayer;
+        [SerializeField] private StoryVisualSet _introVisuals;
+        [SerializeField] private bool _introOnlyFirstTime;   // 켜면 처음 한 번만 재생
+
         private bool _busy;
 
         private void Awake()
@@ -174,9 +180,20 @@ namespace DiceHero.UI.Title
 
         // ================= 내부 =================
 
-        private void StartNewGame()
-        { 
-            RunLaunch.RequestNewGame();   // 이전 저장 삭제는 게임 씬의 RunFlow.Begin이 한다 (씬 로드 실패 시 저장이 남도록)
+        private void StartNewGame() => StartNewGameAsync().Forget();
+
+        private async UniTaskVoid StartNewGameAsync()
+        {
+            if (_introPlayer != null && !(_introOnlyFirstTime && IntroPlayer.HasSeen))
+            {
+                _busy = true;
+                SetMenuInteractable(false);
+                await _introPlayer.PlayAsync(StoryType.Intro, _introVisuals, this.GetCancellationTokenOnDestroy());
+                IntroPlayer.MarkSeen();
+                _busy = false;
+                Refresh();
+            }
+            RunLaunch.RequestNewGame();
             LoadGameScene().Forget();
         }
 
