@@ -42,7 +42,7 @@ MonoBehaviour:
     usableBy: 1
     effectType: 0
     perBattleLimit: 0
-    inRewardPool: 0
+    inRewardPool: 1
     enabled: 1
     desc: "0 \uB610\uB294 21\uC758 \uAC12\uB9CC \uB098\uC628\uB2E4 (\uC801 \uC804\uC6A9)"
   - id: DICE_ACE
@@ -52,12 +52,12 @@ MonoBehaviour:
     usableBy: 1
     effectType: 2
     perBattleLimit: 0
-    inRewardPool: 0
+    inRewardPool: 1
     enabled: 1
     desc: "1 \uB610\uB294 11 \uC911 \uC120\uD0DD \uD6C4 \uB358\uC9C4\uB2E4 (\uC801
       \uC804\uC6A9)"
   - id: DICE_ONESIX
-    name: "1, 6\uB9CC \uB098\uC624\uB294 \uC8FC\uC0AC\uC704"
+    name: "1, 6 \uC8FC\uC0AC\uC704"
     faces: 010000000600000001000000060000000100000006000000
     grade: 1
     usableBy: 2
@@ -113,7 +113,7 @@ MonoBehaviour:
     usableBy: 2
     effectType: 0
     perBattleLimit: 0
-    inRewardPool: 0
+    inRewardPool: 1
     enabled: 1
     desc: "1~6\uC758 \uAC12\uB9CC \uB098\uC624\uB294 \uAE30\uBCF8 \uC8FC\uC0AC\uC704"
   - id: DICE_EVEN
