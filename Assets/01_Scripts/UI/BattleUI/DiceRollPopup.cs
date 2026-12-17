@@ -55,7 +55,7 @@ namespace DiceHero.UI.Battle
         private void OnDiceRolled(in DiceRolledEvent e)
         {
             if (!e.IsPlayer) return;
-            PlayAsync(e.Batch.R0, e.Batch.RunningTotal).Forget();
+            PlayAsync(e.Batch.R0, e.Batch.RunningRawTotal).Forget();
         }
 
         private async UniTaskVoid PlayAsync(DiceFaceResult face, int runningTotal)
