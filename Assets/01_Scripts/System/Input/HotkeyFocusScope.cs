@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Core;
+using Cysharp.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Events;
@@ -8,11 +10,14 @@ namespace DiceHero.GameSystem.Hotkey
 {
     /// <summary>
     /// "지금 키보드로 조작하는 패널"을 알려주는 표시. 패널 / 팝업 루트에 붙인다.
-    /// - 켜지면 안의 첫 버튼에 포커스, 꺼지면 이전 선택으로 복귀
-    /// - 켜져 있는 스코프 중 우선순위가 가장 높은 것(같으면 나중에 켜진 것)만 활성
+    /// - "화면에 보이는 상태"가 되면 안의 첫 버튼에 포커스, 안 보이게 되면 이전 선택으로 복귀
+    ///   · Content를 연결하면 그 오브젝트가 켜져 있을 때만 보이는 것으로 본다 (권장)
+    ///   · 비워 두면 안쪽에 켜져 있는 Selectable(버튼 등)이 하나라도 있을 때만 보이는 것으로 본다
+    ///     → 항상 켜져 있는 부모에 붙이고 안쪽 Root만 껐다 켜는 구조도 동작한다
+    /// - 보이는 스코프 중 우선순위가 가장 높은 것(같으면 나중에 보인 것)만 키보드 조작 대상
     /// - Modal이면 방향키로 스코프 밖 UI로 나가지 못한다
     /// - _onCancel에 이벤트를 연결하면 Esc가 설정창보다 먼저 이 팝업의 닫기로 쓰인다
-    /// 권장 우선순위: 기본 패널 0 / 행동 카드 10 / 팝업(값 선택·보상·교체) 20 + Modal / 설정창 100 + Modal
+    /// 권장 우선순위: 기본 전투 화면 0 (Modal 끔) / 행동 카드 10 / 팝업(값 선택·보상·상점·확인) 20 + Modal / 게임 오버 30 + Modal / 설정창 100 + Modal
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HotkeyFocusScope : MonoBehaviour
@@ -23,14 +28,20 @@ namespace DiceHero.GameSystem.Hotkey
         [SerializeField] private bool _focusOnEnable = true;
         [Tooltip("비워두면 안쪽 첫 번째 조작 가능한 버튼.")]
         [SerializeField] private Selectable _firstSelected;
+        [Tooltip("이 오브젝트가 켜져 있을 때만 스코프가 활성. 비우면 안쪽에 켜진 버튼이 있을 때 활성.")]
+        [SerializeField] private GameObject _content;
         [Tooltip("연결하면 Esc = 이 팝업 닫기 (설정창이 열려 있지 않을 때).")]
         [SerializeField] private UnityEvent _onCancel;
 
         private static readonly List<HotkeyFocusScope> Scopes = new List<HotkeyFocusScope>(8);
         private static readonly List<Selectable> Buffer = new List<Selectable>(32);
+        private static Selectable[] _all = new Selectable[64];
+        private static int _allCount;
+        private static int _allFrame = -1;
         private static int _orderCounter;
 
         private int _order;
+        private bool _wasShown;
         private bool _needFocus;
         private bool _pushedCancel;
         private GameObject _previous;
@@ -44,9 +55,41 @@ namespace DiceHero.GameSystem.Hotkey
         {
             Scopes.Clear();
             _orderCounter = 0;
+            _allFrame = -1;
         }
 
-        /// <summary>지금 키보드가 조작 중인 스코프. 없으면 null.</summary>
+        // ───────────────────────── 보임 판정 ─────────────────────────
+
+        // 프레임당 한 번만 씬의 켜진 Selectable을 모은다 (할당 없음)
+        private static void RefreshSelectables()
+        {
+            int frame = Time.frameCount;
+            if (_allFrame == frame) return;
+            _allFrame = frame;
+
+            int count = Selectable.allSelectableCount;
+            if (_all.Length < count) _all = new Selectable[count * 2];
+            _allCount = Selectable.AllSelectablesNoAlloc(_all);
+        }
+
+        private bool IsShown
+        {
+            get
+            {
+                if (!isActiveAndEnabled) return false;
+                if (_content != null) return _content.activeInHierarchy;
+
+                RefreshSelectables();
+                for (int i = 0; i < _allCount; i++)
+                {
+                    var s = _all[i];
+                    if (s != null && s.transform.IsChildOf(transform)) return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>지금 키보드가 조작 중인 스코프 (보이는 것 중 우선순위 최상). 없으면 null.</summary>
         public static HotkeyFocusScope Active
         {
             get
@@ -55,6 +98,7 @@ namespace DiceHero.GameSystem.Hotkey
                 for (int i = 0; i < Scopes.Count; i++)
                 {
                     var s = Scopes[i];
+                    if (!s.IsShown) continue;
                     if (best == null || s._priority > best._priority ||
                         (s._priority == best._priority && s._order > best._order))
                         best = s;
@@ -69,37 +113,54 @@ namespace DiceHero.GameSystem.Hotkey
         public static void FocusActive()
         {
             var s = Active;
-            if (s != null) { s.FocusDefault(); return; }
-
-            var all = Selectable.allSelectablesArray;
-            for (int i = 0; i < all.Length; i++)
+            if (s != null)
             {
-                if (Usable(all[i])) { Select(all[i].gameObject); return; }
+                if (!s.FocusDefault())
+                    Utils.LogWarning(ZString.Format("[Hotkey] 스코프 '{0}'(우선순위 {1}) 안에 조작 가능한 버튼이 없습니다.", s.name, s._priority));
+                return;
             }
+
+            RefreshSelectables();
+            for (int i = 0; i < _allCount; i++)
+            {
+                if (Usable(_all[i])) { Select(_all[i].gameObject); return; }
+            }
+            Utils.LogWarning("[Hotkey] 포커스할 버튼이 씬에 없습니다 (Interactable / 활성 상태 확인).");
         }
+
+        // ───────────────────────── 수명 ─────────────────────────
 
         private void OnEnable()
         {
-            _order = ++_orderCounter;
             Scopes.Add(this);
+            _wasShown = false;   // 다음 Update에서 "보임"으로 전환되며 포커스가 잡힌다
+        }
+
+        private void OnDisable()
+        {
+            Scopes.Remove(this);
+            if (_wasShown) OnHidden();
+            _wasShown = false;
+        }
+
+        private void OnShown()
+        {
+            _order = ++_orderCounter;
 
             var es = EventSystem.current;
             _previous = es != null ? es.currentSelectedGameObject : null;
             _last = null;
             _needFocus = _focusOnEnable;
 
-            if (_onCancel != null && _onCancel.GetPersistentEventCount() > 0)
+            if (_onCancel != null && _onCancel.GetPersistentEventCount() > 0 && !_pushedCancel)
             {
                 HotkeyManager.PushCancel(HandleCancel);
                 _pushedCancel = true;
             }
         }
 
-        private void OnDisable()
+        private void OnHidden()
         {
-            bool wasActive = Active == this;
-            Scopes.Remove(this);
-
             if (_pushedCancel)
             {
                 HotkeyManager.PopCancel(HandleCancel);
@@ -107,7 +168,7 @@ namespace DiceHero.GameSystem.Hotkey
             }
 
             var es = EventSystem.current;
-            if (es == null || !wasActive) return;
+            if (es == null) return;
 
             // 내 안에 있던 선택(또는 이미 사라진 선택)만 되돌린다. 다른 곳을 고른 상태면 건드리지 않는다.
             var sel = es.currentSelectedGameObject;
@@ -120,12 +181,18 @@ namespace DiceHero.GameSystem.Hotkey
             }
 
             var next = Active;
-            if (next != null) next._needFocus = true;
+            if (next != null && next != this) next._needFocus = true;
         }
 
         private void Update()
         {
-            if (Active != this) return;
+            bool shown = IsShown;
+            if (shown != _wasShown)
+            {
+                _wasShown = shown;
+                if (shown) OnShown(); else OnHidden();
+            }
+            if (!shown || Active != this) return;
 
             var es = EventSystem.current;
             if (es == null) return;
@@ -142,24 +209,26 @@ namespace DiceHero.GameSystem.Hotkey
             }
             else if (!sel.activeInHierarchy || !IsInteractable(sel))
             {
-                FocusDefault();   // 선택된 버튼이 사라졌다 (품절 등)
+                FocusDefault();   // 선택된 버튼이 사라졌다 (품절 / 비활성 등)
             }
         }
 
         private void HandleCancel() => _onCancel?.Invoke();
 
-        /// <summary>마지막 선택 → 지정한 첫 선택 → 안쪽 첫 조작 가능 버튼 순서.</summary>
-        public void FocusDefault()
+        /// <summary>마지막 선택 → 지정한 첫 선택 → 안쪽 첫 조작 가능 버튼 순서. 대상이 없으면 false.</summary>
+        public bool FocusDefault()
         {
-            if (_last != null && _last.activeInHierarchy && IsInteractable(_last)) { Select(_last); return; }
-            if (Usable(_firstSelected) && Contains(_firstSelected.gameObject)) { Select(_firstSelected.gameObject); return; }
+            if (_last != null && _last.activeInHierarchy && IsInteractable(_last)) { Select(_last); return true; }
+            if (Usable(_firstSelected) && Contains(_firstSelected.gameObject)) { Select(_firstSelected.gameObject); return true; }
 
             GetComponentsInChildren(false, Buffer);
+            bool found = false;
             for (int i = 0; i < Buffer.Count; i++)
             {
-                if (Usable(Buffer[i])) { Select(Buffer[i].gameObject); Buffer.Clear(); return; }
+                if (Usable(Buffer[i])) { Select(Buffer[i].gameObject); found = true; break; }
             }
             Buffer.Clear();
+            return found;
         }
 
         private static bool Usable(Selectable s) => s != null && s.isActiveAndEnabled && s.IsInteractable();
