@@ -4139,6 +4139,10 @@ MonoBehaviour:
   _healCard: {fileID: 5356625158078708926}
   _counterCard: {fileID: 6549711278707254173}
   _counterCountLabel: {fileID: 5972158761287811282}
+  _enterOffset: 220
+  _enterDuration: 0.35
+  _enterStagger: 0.08
+  _enterOvershoot: 1.4
 --- !u!1 &1557139930494310414
 GameObject:
   m_ObjectHideFlags: 0
@@ -6787,7 +6791,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6107782499940204659
 RectTransform:
   m_ObjectHideFlags: 0
