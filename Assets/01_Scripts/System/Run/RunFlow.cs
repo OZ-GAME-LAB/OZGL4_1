@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Core;
 using Data;
@@ -260,6 +260,8 @@ namespace DiceHero.GameSystem.Run
 
         private static bool MeetsCondition(MonsterData boss, RunState run)
         {
+            if(boss.id == "BOSS_SATAN" && run.Loop != 3) return false;
+
             BossDebuffData debuff = GameData.GetBossDebuff(boss.id);
             if (debuff == null) return true;
             switch (debuff.conditionType)

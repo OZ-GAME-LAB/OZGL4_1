@@ -108,3 +108,4 @@ MonoBehaviour:
   _plain: {fileID: 21300000, guid: fd75319fdf078024abde5730b810ccc7, type: 3}
   _outskirts: {fileID: 21300000, guid: 993c83ba00722de4686062c9e8e126cf, type: 3}
   _castle: {fileID: 21300000, guid: 42f035f10ade4b84287e249c8e745e2b, type: 3}
+  _shop: {fileID: 21300000, guid: 00d4a0728948bb94995d9cc893c932e4, type: 3}

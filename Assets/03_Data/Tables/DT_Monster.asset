@@ -52,7 +52,7 @@ MonoBehaviour:
   - id: BOSS_MAMMON
     name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
     tier: 2
-    hp: 1
+    hp: 70
     atk: 1
     diceIds: []
     spriteKey: SPR_Mammon
@@ -92,7 +92,7 @@ MonoBehaviour:
     atk: 1
     diceIds: []
     spriteKey: SPR_Belphegor
-    enabled: 1
+    enabled: 0
     desc: "2\uD134\uC5D0 \uD55C \uBC88 \uB208\uAE08 \uC228\uAE40"
   - id: BOSS_LUCIFER
     name: "\uC138\uB1CC\uC758 \uC545\uB9C8, \uB8E8\uC2DC\uD37C"
