@@ -49,5 +49,6 @@ namespace Data
         ShopNotEnough,   // DP가 모자랄 때 (품목·다시 굴리기)
         ShopSoldOut,     // 품절 품목을 눌렀을 때
         ShopNotUseful,   // 지금 사도 효과 없는 품목을 눌렀을 때 (HP 가득, 카운터·슬롯 최대 등)
+        ShopReroll,      // 다시 굴리기에 성공했을 때
     }
 }

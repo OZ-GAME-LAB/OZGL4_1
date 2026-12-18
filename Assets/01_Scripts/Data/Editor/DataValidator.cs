@@ -24,6 +24,7 @@ namespace Data.EditorTools
         private static readonly StoryType[] ShopTalkTypes =
         {
             StoryType.ShopEnter, StoryType.ShopBuy, StoryType.ShopNotEnough, StoryType.ShopSoldOut, StoryType.ShopNotUseful,
+            StoryType.ShopReroll,
         };
 
         private static void CheckShopTalk(GameDatabase db, ImportLog log)

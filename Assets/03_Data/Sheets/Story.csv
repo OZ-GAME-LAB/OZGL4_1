@@ -21,3 +21,7 @@ SHOP_SOLDOUT_01,ShopSoldOut,1,"그건 이미 팔린
  물건이라네."
 SHOP_NOTUSEFUL_01,ShopNotUseful,1,"지금 자네한텐
 쓸모없는 물건일세."
+SHOP_REROLL_01,ShopReroll,1,"운명의 주사위를
+다시 굴려보지!"
+SHOP_REROLL_02,ShopReroll,2,"새 물건이 들어왔다네.
+천천히 보게."

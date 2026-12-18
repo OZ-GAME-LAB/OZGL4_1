@@ -63,7 +63,11 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _merchantLabel;
         [Tooltip("대사가 바뀔 때 톡 튀게 할 말풍선 (Merchant/Chat). 비우면 글자만 튄다.")]
         [SerializeField] private RectTransform _merchantBubble;
-        // 대사 문장은 구글 시트 Story 탭 (Type = ShopEnter / ShopBuy / ShopNotEnough / ShopSoldOut / ShopNotUseful)
+        [Tooltip("켜면 대사가 한 글자씩 나온다 (타자 효과). 끄면 한 번에 나온다.")]
+        [SerializeField] private bool _typewriter = true;
+        [Tooltip("타자 효과 속도 (초당 글자 수). 배속과 상관없이 같은 속도.")]
+        [SerializeField, Min(1f)] private float _charsPerSecond = 30f;
+        // 대사 문장은 구글 시트 Story 탭 (Type = ShopEnter / ShopBuy / ShopNotEnough / ShopSoldOut / ShopNotUseful / ShopReroll)
         // 같은 Type이 여러 줄이면 무작위 한 줄 (바로 전 대사는 피함). 빠지면 Import 때 DataValidator가 경고
 
         [Header("구매 확인 팝업 (선택 사항, 비우면 누르는 즉시 구매)")]
@@ -129,9 +133,12 @@ namespace DiceHero.UI.Battle
 
         private ShopNodeHandler _shop;
         private string _lastLine;                 // 같은 대사가 연달아 나오지 않게
+        private CancellationTokenSource _typeCts; // 타자 효과 진행 중 (새 대사·닫기 때 취소)
+        private const int AllCharacters = 99999;  // TMP maxVisibleCharacters 기본값 (전부 보임)
         private static readonly StoryType[] SheetLineTypes =
         {
             StoryType.ShopEnter, StoryType.ShopBuy, StoryType.ShopNotEnough, StoryType.ShopSoldOut, StoryType.ShopNotUseful,
+            StoryType.ShopReroll,
         };
         private readonly Dictionary<StoryType, string[]> _sheetLines = new Dictionary<StoryType, string[]>();
         private Color _costColor = Color.white;   // 비용 글자의 원래 색 (Inspector에서 정한 색)
@@ -288,6 +295,7 @@ namespace DiceHero.UI.Battle
             Refresh();
             Punch(_dopaLabel);
             PlayEnter(withReroll: true);   // 새 진열과 [다시 굴리기]가 처음 열릴 때처럼 올라온다
+            Say(PickLine(StoryType.ShopReroll));   // 시트에 없으면 말풍선은 그대로
         }
 
         private void OnPurchaseFailed(in ShopPurchaseFailedEvent e)
@@ -331,6 +339,7 @@ namespace DiceHero.UI.Battle
             CloseDiscard();
             CloseBuyConfirm();
             StopCardFx();
+            StopTyping();
             _root.SetActive(false);
             SetHudHidden(false);
         }
@@ -754,6 +763,48 @@ namespace DiceHero.UI.Battle
             Transform t = _merchantBubble != null ? _merchantBubble : _merchantLabel.transform;
             t.DOKill(true);
             t.DOPunchScale(Vector3.one * (_punchScale * 0.5f), _punchSeconds).SetUpdate(true).SetLink(gameObject);
+
+            StopTyping();
+            if (_typewriter) StartTyping();
+        }
+
+        // ================= 타자 효과 (상점 주인 대사) =================
+
+        private void StartTyping()
+        {
+            _typeCts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
+            TypeAsync(_typeCts.Token).Forget();
+        }
+
+        /// <summary>타자 중이면 멈추고 글자를 전부 보이게 한다 (새 대사·상점 닫기).</summary>
+        private void StopTyping()
+        {
+            if (_typeCts != null)
+            {
+                _typeCts.Cancel();
+                _typeCts.Dispose();
+                _typeCts = null;
+            }
+            if (_merchantLabel != null) _merchantLabel.maxVisibleCharacters = AllCharacters;
+        }
+
+        private async UniTaskVoid TypeAsync(CancellationToken ct)
+        {
+            // 글자 수는 메시를 한 번 만들어야 정확하다 (태그·줄바꿈 제외한 보이는 글자 기준)
+            _merchantLabel.maxVisibleCharacters = 0;
+            _merchantLabel.ForceMeshUpdate();
+            int total = _merchantLabel.textInfo.characterCount;
+            if (total <= 0) { _merchantLabel.maxVisibleCharacters = AllCharacters; return; }
+
+            float shown = 0f;
+            while (shown < total)
+            {
+                if (await UniTask.Yield(PlayerLoopTiming.Update, ct).SuppressCancellationThrow()) return;
+                // 배속과 상관없이 같은 속도. 상점이 열리는 무거운 프레임에 한 번에 다 나오지 않게 한 프레임 최대 0.05초만 진행
+                shown += Mathf.Min(Time.unscaledDeltaTime, 0.05f) * _charsPerSecond;
+                _merchantLabel.maxVisibleCharacters = Mathf.Min(total, Mathf.FloorToInt(shown));
+            }
+            _merchantLabel.maxVisibleCharacters = AllCharacters;
         }
 
 #if UNITY_EDITOR

@@ -71,3 +71,12 @@ MonoBehaviour:
     type: 7
     order: 1
     text: "\uC9C0\uAE08 \uC790\uB124\uD55C\uD150\n\uC4F8\uBAA8\uC5C6\uB294 \uBB3C\uAC74\uC77C\uC138."
+  - id: SHOP_REROLL_01
+    type: 8
+    order: 1
+    text: "\uC6B4\uBA85\uC758 \uC8FC\uC0AC\uC704\uB97C\n\uB2E4\uC2DC \uAD74\uB824\uBCF4\uC9C0!"
+  - id: SHOP_REROLL_02
+    type: 8
+    order: 2
+    text: "\uC0C8 \uBB3C\uAC74\uC774 \uB4E4\uC5B4\uC654\uB2E4\uB124.\n\uCC9C\uCC9C\uD788
+      \uBCF4\uAC8C."
