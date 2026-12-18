@@ -5,3 +5,23 @@ INTRO_02,Intro,2,주인공은 주사위의 용사로 전생한다.
 ENDING_01,Ending,1,용사가 마왕을 쫓아내 세상을 구해냈다.
 ENDING_02,Ending,2,"마왕을 쫓아내는 것에 성공했지만, 아직 안심하긴 이르다."
 ENDING_Q,Question,1,마왕 성에 쳐들어가 마족들을 전부 해치울 것인가?
+SHOP_ENTER_01,ShopEnter,1,"어서 오게,
+용사 양반. 
+좋은 물건 많다네."
+SHOP_ENTER_02,ShopEnter,2,"오, 손님이로군!
+천천히 둘러보게."
+SHOP_BUY_01,ShopBuy,1,탁월한 선택이야!
+SHOP_BUY_02,ShopBuy,2,"고맙네,
+잘 쓰게나."
+SHOP_NOGOLD_01,ShopNotEnough,1,"DP가 모자라군.
+외상은 안 된다네."
+SHOP_NOGOLD_02,ShopNotEnough,2,"돈이 부족하구먼.
+ 다음에 오게."
+SHOP_SOLDOUT_01,ShopSoldOut,1,"그건 이미 팔린
+ 물건이라네."
+SHOP_NOTUSEFUL_01,ShopNotUseful,1,"지금 자네한텐
+쓸모없는 물건일세."
+SHOP_REROLL_01,ShopReroll,1,"운명의 주사위를
+다시 굴려보지!"
+SHOP_REROLL_02,ShopReroll,2,"새 물건이 들어왔다네.
+천천히 보게."

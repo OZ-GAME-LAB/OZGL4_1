@@ -24,6 +24,9 @@ namespace DiceHero.GameSystem.Hotkey
 
         private static HotkeyManager _instance;
         private static bool _settingsOpen;
+
+        /// <summary>true면 단축키 처리를 모두 멈춘다 (테스트 도구 입력칸에 글자를 칠 때 등).</summary>
+        public static bool Suspended;
         private static readonly List<Action> CancelStack = new List<Action>(4);
 
         private const float PointerMoveThreshold = 4f;   // 이 거리(px²)보다 움직이면 마우스 조작으로 본다
@@ -62,6 +65,7 @@ namespace DiceHero.GameSystem.Hotkey
         {
             _instance = null;
             _settingsOpen = false;
+            Suspended = false;
             CancelStack.Clear();
         }
 
@@ -98,6 +102,7 @@ namespace DiceHero.GameSystem.Hotkey
 
             // 기본 입력 모듈과 이중 처리되지 않도록 이동 / 제출은 여기서만 보낸다
             es.sendNavigationEvents = false;
+            if (Suspended) return;
 
             if (HotkeyInput.Down(HotkeyAction.Cancel)) HandleCancel();
 

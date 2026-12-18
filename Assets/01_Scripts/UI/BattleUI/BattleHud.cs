@@ -33,6 +33,7 @@ namespace DiceHero.UI.Battle
 
         private void OnEnable()
         {
+            SystemEventBus.Subscribe<TargetNumberChangedEvent>(OnTargetChanged);
             SystemEventBus.Subscribe<BattleStartedEvent>(OnBattleStarted);
             SystemEventBus.Subscribe<HpChangedEvent>(OnHpChanged);
             SystemEventBus.Subscribe<PlayerStatsChangedEvent>(OnStatsChanged);
@@ -44,6 +45,7 @@ namespace DiceHero.UI.Battle
 
         private void OnDisable()
         {
+            SystemEventBus.Unsubscribe<TargetNumberChangedEvent>(OnTargetChanged);
             SystemEventBus.Unsubscribe<BattleStartedEvent>(OnBattleStarted);
             SystemEventBus.Unsubscribe<HpChangedEvent>(OnHpChanged);
             SystemEventBus.Unsubscribe<PlayerStatsChangedEvent>(OnStatsChanged);
@@ -52,6 +54,8 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Unsubscribe<LoopStartedEvent>(OnLoopStarted);
         }
 
+
+        private void OnTargetChanged(in TargetNumberChangedEvent e) => _targetLabel.SetTextFormat("{0}", e.TargetNumber);
         private void RefreshFromRun()
         {
             if (!Data.Run.HasRun) return;

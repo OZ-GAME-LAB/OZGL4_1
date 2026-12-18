@@ -347,6 +347,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &139045350007286182
 GameObject:
   m_ObjectHideFlags: 0
@@ -614,7 +615,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3949316119045964036
 CanvasRenderer:
@@ -963,7 +964,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3681291065930171615
 CanvasRenderer:
@@ -1135,7 +1136,7 @@ GameObject:
   - component: {fileID: 4900370774562557856}
   - component: {fileID: 275130795415956999}
   m_Layer: 5
-  m_Name: Round_Text
+  m_Name: Loop_Text
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1157,7 +1158,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -80, y: -30}
+  m_AnchoredPosition: {x: -60, y: -30}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4900370774562557856
@@ -1188,7 +1189,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 10 ROUND
+  m_text: LOOP 01
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
   m_sharedMaterial: {fileID: -5575084399131177515, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
@@ -1295,7 +1296,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3109787981173841309
 CanvasRenderer:
@@ -1735,7 +1736,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9021555894801349992
 CanvasRenderer:
@@ -1765,8 +1766,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bc233c8b071004b488ed7d809e554313, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 40b3bd048f4a9f748a6a66b498356339, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2579,8 +2580,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 0}
-  m_SizeDelta: {x: 45, y: 40}
+  m_AnchoredPosition: {x: 56, y: 0}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &842402758764893781
 CanvasRenderer:
@@ -2610,8 +2611,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 6a105da611b62754da033a3aa4e6bfed, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2978,8 +2979,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8908289646775838801}
-  - component: {fileID: 7453560643018227894}
-  - component: {fileID: 8746284240318475248}
   m_Layer: 5
   m_Name: Slot_Frame
   m_TagString: Untagged
@@ -3011,44 +3010,6 @@ RectTransform:
   m_AnchoredPosition: {x: -150, y: 40}
   m_SizeDelta: {x: 250, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &7453560643018227894
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1257856512060442397}
-  m_CullTransparentMesh: 1
---- !u!114 &8746284240318475248
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1257856512060442397}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.23584908, g: 0.23584908, b: 0.23584908, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &1279155215875129373
 GameObject:
   m_ObjectHideFlags: 0
@@ -3084,7 +3045,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8890134457337999094
 CanvasRenderer:
@@ -3328,6 +3289,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1346479702091361539
 GameObject:
   m_ObjectHideFlags: 0
@@ -3491,6 +3453,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1386371372552276396
 GameObject:
   m_ObjectHideFlags: 0
@@ -3526,7 +3489,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 10, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1394994732420561426
@@ -3570,7 +3533,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -150, y: 40}
+  m_AnchoredPosition: {x: -146, y: 40}
   m_SizeDelta: {x: 38, y: 38}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4951822983645736235
@@ -3630,6 +3593,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 3458430937151433021}
   _selectedFrame: {fileID: 2344729158679832207}
   _tooltip: {fileID: 8194811645567871146}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &6950783307176537659
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3686,6 +3655,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1428582735312767121
 GameObject:
   m_ObjectHideFlags: 0
@@ -4280,10 +4250,13 @@ MonoBehaviour:
   _enterDuration: 0.35
   _enterStagger: 0.08
   _enterOvershoot: 1.4
-  _playerFirstMark: {fileID: 0}
-  _enemyFirstMark: {fileID: 0}
-  _playerFirstText: "\uD50C\uB808\uC774\uC5B4\uC758 \uC120\uACF5\uC785\uB2C8\uB2E4."
-  _enemyFirstText: "\uC801\uC758 \uC120\uACF5\uC785\uB2C8\uB2E4."
+  _hoverLift: 4
+  _hoverUpSeconds: 0.12
+  _hoverDownSeconds: 0.1
+  _playerFirstMark: {fileID: 4237556455815300293}
+  _enemyFirstMark: {fileID: 4885157391851187193}
+  _playerFirstText: "\uD50C\uB808\uC774\uC5B4 \uC120\uACF5"
+  _enemyFirstText: "\uBAAC\uC2A4\uD130 \uC120\uACF5"
   _markPopSeconds: 0.25
 --- !u!1 &1557139930494310414
 GameObject:
@@ -4576,6 +4549,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1619940222918055365
 GameObject:
   m_ObjectHideFlags: 0
@@ -4628,6 +4602,9 @@ MonoBehaviour:
   _root: {fileID: 8759563273350200729}
   _label: {fileID: 9108483591045204023}
   _margin: 4
+  _compactPaddingX: 20
+  _compactPaddingY: 6
+  _compactFrame: {fileID: 21300000, guid: 156d9177493b1ad4e96d706121495f09, type: 3}
 --- !u!1 &1649842908407606734
 GameObject:
   m_ObjectHideFlags: 0
@@ -4761,7 +4738,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &9028024841360606668
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5585,6 +5562,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 1279155215875129373}
   _selectedFrame: {fileID: 7991006350557671940}
   _tooltip: {fileID: 2288312190605248053}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &7522975734290645047
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5641,6 +5624,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &2102336038159652899
 GameObject:
   m_ObjectHideFlags: 0
@@ -5675,7 +5659,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -100, y: 50}
+  m_AnchoredPosition: {x: -180, y: 50}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &6500726738838759921
@@ -5701,11 +5685,11 @@ MonoBehaviour:
   _attackColor: {r: 1, g: 1, b: 1, a: 1}
   _healColor: {r: 1, g: 1, b: 1, a: 1}
   _counterColor: {r: 0.81960785, g: 0, b: 0, a: 1}
-  _noneColor: {r: 0.6886792, g: 0.6886792, b: 0.6886792, a: 1}
+  _noneColor: {r: 1, g: 1, b: 1, a: 1}
   _blockedText: "\uB9C9\uC74C!"
-  _blockedColor: {r: 0.2, g: 0.45, b: 1, a: 1}
+  _blockedColor: {r: 0, g: 0, b: 0, a: 1}
   _missedText: "\uBE57\uB098\uAC10!"
-  _missedColor: {r: 0.6901961, g: 0.6901961, b: 0.6901961, a: 1}
+  _missedColor: {r: 0, g: 0, b: 0, a: 1}
   _popSeconds: 0.25
 --- !u!1 &2125489286166556422
 GameObject:
@@ -5908,8 +5892,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -150}
-  m_SizeDelta: {x: 96, y: 84}
+  m_AnchoredPosition: {x: 0, y: -115}
+  m_SizeDelta: {x: 100, y: 85}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &875391096918313843
 CanvasRenderer:
@@ -5940,7 +5924,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: 21300000, guid: f97d3ab39b0d3494e9547ee6758c0cbb, type: 3}
-  m_Type: 0
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -6121,8 +6105,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 45, y: 40}
+  m_AnchoredPosition: {x: 4, y: 0}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7997630072772876205
 CanvasRenderer:
@@ -6152,8 +6136,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 6a105da611b62754da033a3aa4e6bfed, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -6197,7 +6181,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5652305121716566544
 CanvasRenderer:
@@ -6484,7 +6468,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &992640929181611304
 CanvasRenderer:
@@ -6971,6 +6955,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &2719383694172848062
 GameObject:
   m_ObjectHideFlags: 0
@@ -7006,7 +6991,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -100, y: 0}
-  m_SizeDelta: {x: 45, y: 40}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1980739087031117802
 CanvasRenderer:
@@ -7036,8 +7021,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 6a105da611b62754da033a3aa4e6bfed, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -7271,8 +7256,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -50, y: 0}
-  m_SizeDelta: {x: 45, y: 40}
+  m_AnchoredPosition: {x: -48, y: 0}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2482628152197497656
 CanvasRenderer:
@@ -7302,8 +7287,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 6a105da611b62754da033a3aa4e6bfed, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -7558,6 +7543,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &3030452942807800996
 GameObject:
   m_ObjectHideFlags: 0
@@ -7668,7 +7654,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2903133199179691656
 CanvasRenderer:
@@ -7698,8 +7684,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bc233c8b071004b488ed7d809e554313, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 40b3bd048f4a9f748a6a66b498356339, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -7833,6 +7819,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &3290001169165390554
 GameObject:
   m_ObjectHideFlags: 0
@@ -8037,6 +8024,7 @@ GameObject:
   - component: {fileID: 3254151954538823664}
   - component: {fileID: 7451608623005009309}
   - component: {fileID: 1598950097630163949}
+  - component: {fileID: 7104542299923937624}
   m_Layer: 5
   m_Name: Attack_Card
   m_TagString: Untagged
@@ -8147,6 +8135,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7104542299923937624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3387864174714125742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &3403019222225755121
 GameObject:
   m_ObjectHideFlags: 0
@@ -8512,7 +8513,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2207079857173244175
 CanvasRenderer:
@@ -8542,8 +8543,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bc233c8b071004b488ed7d809e554313, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 40b3bd048f4a9f748a6a66b498356339, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -8724,7 +8725,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5690517232119887782
 CanvasRenderer:
@@ -8799,7 +8800,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 10, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &3535432964816184226
@@ -8928,6 +8929,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &3679851453883522245
 GameObject:
   m_ObjectHideFlags: 0
@@ -9172,8 +9174,10 @@ RectTransform:
   m_Children:
   - {fileID: 2698721428101157014}
   - {fileID: 7435337331165887420}
-  - {fileID: 3747263016130193326}
   - {fileID: 1707282336921547400}
+  - {fileID: 3747263016130193326}
+  - {fileID: 3649138864666904009}
+  - {fileID: 4319536144035178463}
   m_Father: {fileID: 6645150137183550868}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
@@ -9617,7 +9621,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -100, y: 40}
+  m_AnchoredPosition: {x: -94, y: 40}
   m_SizeDelta: {x: 38, y: 38}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3161144961399220317
@@ -9677,6 +9681,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 7393819110058706718}
   _selectedFrame: {fileID: 274467360254578749}
   _tooltip: {fileID: 4622633095623823181}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &542895436813453438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9733,6 +9743,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &3997635663245775005
 GameObject:
   m_ObjectHideFlags: 0
@@ -10262,6 +10273,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 1
 --- !u!1 &4247685508712645730
 GameObject:
   m_ObjectHideFlags: 0
@@ -10573,7 +10585,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2847824511994155719
 CanvasRenderer:
@@ -10603,8 +10615,83 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bc233c8b071004b488ed7d809e554313, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 40b3bd048f4a9f748a6a66b498356339, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!1 &4277012494831515943
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6796550415841626971}
+  - component: {fileID: 6190673280349823672}
+  - component: {fileID: 5602057872464121984}
+  m_Layer: 5
+  m_Name: Stat_Frame
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &6796550415841626971
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4277012494831515943}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4176730546753547002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 115, y: -30}
+  m_SizeDelta: {x: 190, y: 35}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &6190673280349823672
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4277012494831515943}
+  m_CullTransparentMesh: 1
+--- !u!114 &5602057872464121984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4277012494831515943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 5598171542990296333, guid: 20cbc6f30d63f5f40a8af70bb44b6726, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -11204,6 +11291,81 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &4704012758756891432
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3649138864666904009}
+  - component: {fileID: 3718634184095283394}
+  - component: {fileID: 1034364036195531589}
+  m_Layer: 5
+  m_Name: PlayerTotal_Frame
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3649138864666904009
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4704012758756891432}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9080079216755534628}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -100, y: -150}
+  m_SizeDelta: {x: 80, y: 75}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &3718634184095283394
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4704012758756891432}
+  m_CullTransparentMesh: 1
+--- !u!114 &1034364036195531589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4704012758756891432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.78431374}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: ff6790a9885ea45fbbdec3c7aeb32d66, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &4718123772628920724
 GameObject:
   m_ObjectHideFlags: 0
@@ -11479,7 +11641,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 81fee773747c74ff0b5ba69b78279f00, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 36cfde2c8f6ef4959bff561dbdd09f6a, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -11645,7 +11807,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 2f2588252b75946358f087376c87f28f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4cdcdc88fee114e4b895b62d93b44b90, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -11696,7 +11858,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -50, y: 40}
+  m_AnchoredPosition: {x: -42, y: 40}
   m_SizeDelta: {x: 38, y: 38}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7799060435872843570
@@ -11756,6 +11918,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 218507183675905525}
   _selectedFrame: {fileID: 7804552947683264162}
   _tooltip: {fileID: 4077896871138717145}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &8723871646670899121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11812,6 +11980,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &4885157391851187193
 GameObject:
   m_ObjectHideFlags: 0
@@ -11862,6 +12031,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 1
 --- !u!1 &4888854734702090004
 GameObject:
   m_ObjectHideFlags: 0
@@ -12034,7 +12204,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -95, y: 20}
+  m_AnchoredPosition: {x: -100, y: 30}
   m_SizeDelta: {x: 100, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8209839315733317501
@@ -12151,6 +12321,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.TotalView
   _label: {fileID: 1571369563469604650}
   _calcLabel: {fileID: 7977527797428061930}
+  _comboLabel: {fileID: 237023887976858555}
+  _popupRise: 14
+  _popupSeconds: 1
+  _popupFadeInSeconds: 0.1
+  _popupFadeOutStart: 0.55
+  _punchScale: 0.5
+  _punchSeconds: 0.35
+  _punchVibrato: 3
+  _punchElasticity: 0.6
   _normal: {r: 1, g: 1, b: 1, a: 1}
   _near: {r: 1, g: 0.92, b: 0.2, a: 1}
   _close: {r: 1, g: 0.55, b: 0.1, a: 1}
@@ -12292,6 +12471,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &5108268988136359553
 GameObject:
   m_ObjectHideFlags: 0
@@ -12426,6 +12606,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &5133584911403111593
 GameObject:
   m_ObjectHideFlags: 0
@@ -12460,7 +12641,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -150}
+  m_AnchoredPosition: {x: 0, y: -115}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5332566733982157124
@@ -13098,7 +13279,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -80}
+  m_AnchoredPosition: {x: 0, y: -185}
   m_SizeDelta: {x: 64, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2198607965111157406
@@ -13129,7 +13310,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e60a37d4560877949ba465d96634a5b9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 20413957132f8244a9689f11cdcd23b9, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -14279,6 +14460,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &5753543730567543917
 GameObject:
   m_ObjectHideFlags: 0
@@ -14696,6 +14878,7 @@ GameObject:
   - component: {fileID: 11602261772970926}
   - component: {fileID: 2963276934890683718}
   - component: {fileID: 6549711278707254173}
+  - component: {fileID: 8369975656179592807}
   m_Layer: 5
   m_Name: Counter_Card
   m_TagString: Untagged
@@ -14807,6 +14990,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8369975656179592807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5869082621336498337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &5919955274389453331
 GameObject:
   m_ObjectHideFlags: 0
@@ -15341,7 +15537,7 @@ MonoBehaviour:
   _revealSeconds: 0.8
   _bannerSeconds: 0.9
   _calcStepSeconds: 0.6
-  _afterResolveSeconds: 0.5
+  _afterResolveSeconds: 1
 --- !u!1 &6359498003348447298
 GameObject:
   m_ObjectHideFlags: 0
@@ -15354,6 +15550,7 @@ GameObject:
   - component: {fileID: 7886011861670375965}
   - component: {fileID: 7058650115140922579}
   - component: {fileID: 5356625158078708926}
+  - component: {fileID: 3841779953434446181}
   m_Layer: 5
   m_Name: Heal_Card
   m_TagString: Untagged
@@ -15464,6 +15661,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3841779953434446181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6359498003348447298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &6434002102147943917
 GameObject:
   m_ObjectHideFlags: 0
@@ -16036,6 +16246,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 6796550415841626971}
   - {fileID: 1123436196491482934}
   m_Father: {fileID: 6645150137183550868}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -17341,7 +17552,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 115, y: -65}
+  m_AnchoredPosition: {x: 115, y: -55}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1944542382936585920
@@ -17967,7 +18178,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6131315588788375809
 CanvasRenderer:
@@ -18291,7 +18502,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 95, y: 20}
+  m_AnchoredPosition: {x: 100, y: 30}
   m_SizeDelta: {x: 100, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5768637570166948935
@@ -18408,6 +18619,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.TotalView
   _label: {fileID: 5877978298219708367}
   _calcLabel: {fileID: 1588666752947923298}
+  _comboLabel: {fileID: 8757581339905429385}
+  _popupRise: 14
+  _popupSeconds: 1
+  _popupFadeInSeconds: 0.1
+  _popupFadeOutStart: 0.55
+  _punchScale: 0.5
+  _punchSeconds: 0.35
+  _punchVibrato: 3
+  _punchElasticity: 0.6
   _normal: {r: 1, g: 1, b: 1, a: 1}
   _near: {r: 1, g: 0.92, b: 0.2, a: 1}
   _close: {r: 1, g: 0.55, b: 0.1, a: 1}
@@ -18415,6 +18635,81 @@ MonoBehaviour:
   _nearDistance: 5
   _closeDistance: 2
   _blinkSeconds: 0.25
+--- !u!1 &7656711837475101360
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4319536144035178463}
+  - component: {fileID: 5315153154010188531}
+  - component: {fileID: 6652815893163707140}
+  m_Layer: 5
+  m_Name: MonsterTotal_Frame
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &4319536144035178463
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7656711837475101360}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9080079216755534628}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 100, y: -150}
+  m_SizeDelta: {x: 80, y: 75}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &5315153154010188531
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7656711837475101360}
+  m_CullTransparentMesh: 1
+--- !u!114 &6652815893163707140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7656711837475101360}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.78431374}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: ff6790a9885ea45fbbdec3c7aeb32d66, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &7736609294002112056
 GameObject:
   m_ObjectHideFlags: 0
@@ -18637,7 +18932,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8123448789375354753
 CanvasRenderer:
@@ -19216,6 +19511,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &7991006350557671940
 GameObject:
   m_ObjectHideFlags: 0
@@ -19251,7 +19547,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1274886745606946781
 CanvasRenderer:
@@ -19379,6 +19675,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &8012791053453482158
 GameObject:
   m_ObjectHideFlags: 0
@@ -19449,8 +19746,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 100, y: 0}
-  m_SizeDelta: {x: 45, y: 40}
+  m_AnchoredPosition: {x: 108, y: 0}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2202427195506316409
 CanvasRenderer:
@@ -19480,8 +19777,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 6a105da611b62754da033a3aa4e6bfed, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -19563,7 +19860,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 20, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &8131748149875720030
@@ -19906,7 +20203,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBE57\uB098\uAC10"
+  m_text: "\uBE57\uB098\uAC10!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
   m_sharedMaterial: {fileID: -5575084399131177515, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
@@ -20345,7 +20642,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -200, y: 40}
+  m_AnchoredPosition: {x: -198, y: 40}
   m_SizeDelta: {x: 38, y: 38}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8496996034086765644
@@ -20405,6 +20702,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 2427223409803288899}
   _selectedFrame: {fileID: 544838232615950800}
   _tooltip: {fileID: 7923057042407064923}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &1140826753332283455
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20461,6 +20764,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &8704804218869093182
 GameObject:
   m_ObjectHideFlags: 0
@@ -21063,7 +21367,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 100, y: 50}
+  m_AnchoredPosition: {x: 180, y: 50}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &5391658739361788662
@@ -21089,11 +21393,11 @@ MonoBehaviour:
   _attackColor: {r: 1, g: 1, b: 1, a: 1}
   _healColor: {r: 1, g: 1, b: 1, a: 1}
   _counterColor: {r: 0.81960785, g: 0, b: 0, a: 1}
-  _noneColor: {r: 0.4245283, g: 0.4245283, b: 0.4245283, a: 1}
+  _noneColor: {r: 1, g: 1, b: 1, a: 1}
   _blockedText: "\uB9C9\uC74C!"
-  _blockedColor: {r: 0.2, g: 0.45, b: 1, a: 1}
+  _blockedColor: {r: 0, g: 0, b: 0, a: 1}
   _missedText: "\uBE57\uB098\uAC10!"
-  _missedColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  _missedColor: {r: 0, g: 0, b: 0, a: 1}
   _popSeconds: 0.25
 --- !u!1 &8897334802503995920
 GameObject:
@@ -21666,7 +21970,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 46, y: 46}
+  m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5643670827105149816
 CanvasRenderer:
@@ -21696,8 +22000,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bc233c8b071004b488ed7d809e554313, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 40b3bd048f4a9f748a6a66b498356339, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -21964,7 +22268,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -115, y: -65}
+  m_AnchoredPosition: {x: -115, y: -55}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6776671178339761610
@@ -22370,6 +22674,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1001 &305048476785931814
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24341,7 +24646,7 @@ PrefabInstance:
       objectReference: {fileID: 5982693010341902957}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _hideWhileOpen.Array.size
-      value: 10
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: '_hideWhileOpen.Array.data[0]'

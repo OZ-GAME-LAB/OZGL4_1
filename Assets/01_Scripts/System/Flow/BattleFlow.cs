@@ -17,7 +17,7 @@ namespace DiceHero.GameSystem.Battle
     /// 모든 이벤트는 단계 전환 이후에 발행되므로, 핸들러 안에서 명령을 다시 호출해도 안전하다(재진입 보호).
     /// 메인 스레드 전용.
     /// </summary>
-    public sealed class BattleFlow
+    public sealed partial class BattleFlow
     {
         private readonly BossDebuffController _bossDebuffs = new BossDebuffController();
 

@@ -150,6 +150,9 @@ namespace DiceHero.GameSystem.Shop
             _persist?.Invoke();
             error = ShopError.None;
             SystemEventBus.Publish(new GoldChangedEvent(_run.Gold, -price));   // HUD 보유 Dopa 갱신
+            // HUD 공격력·최대 HP·체력바 갱신 (보상 화면 RewardFlow.PublishPlayerChanged와 같은 이벤트)
+            SystemEventBus.Publish(new PlayerStatsChangedEvent(_run.Hp, _run.MaxHp, _run.Atk, _run.CounterCount));
+            SystemEventBus.Publish(new HpChangedEvent(true, _run.Hp, _run.MaxHp));
             SystemEventBus.Publish(new ShopPurchasedEvent(index, price, _run.Gold));
             return true;
         }
