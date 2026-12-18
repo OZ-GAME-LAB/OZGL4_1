@@ -38,3 +38,36 @@ MonoBehaviour:
     order: 1
     text: "\uB9C8\uC655 \uC131\uC5D0 \uCCD0\uB4E4\uC5B4\uAC00 \uB9C8\uC871\uB4E4\uC744
       \uC804\uBD80 \uD574\uCE58\uC6B8 \uAC83\uC778\uAC00?"
+  - id: SHOP_ENTER_01
+    type: 3
+    order: 1
+    text: "\uC5B4\uC11C \uC624\uAC8C,\n\uC6A9\uC0AC \uC591\uBC18. \n\uC88B\uC740
+      \uBB3C\uAC74 \uB9CE\uB2E4\uB124."
+  - id: SHOP_ENTER_02
+    type: 3
+    order: 2
+    text: "\uC624, \uC190\uB2D8\uC774\uB85C\uAD70!\n\uCC9C\uCC9C\uD788 \uB458\uB7EC\uBCF4\uAC8C."
+  - id: SHOP_BUY_01
+    type: 4
+    order: 1
+    text: "\uD0C1\uC6D4\uD55C \uC120\uD0DD\uC774\uC57C!"
+  - id: SHOP_BUY_02
+    type: 4
+    order: 2
+    text: "\uACE0\uB9D9\uB124,\n\uC798 \uC4F0\uAC8C\uB098."
+  - id: SHOP_NOGOLD_01
+    type: 5
+    order: 1
+    text: "DP\uAC00 \uBAA8\uC790\uB77C\uAD70.\n\uC678\uC0C1\uC740 \uC548 \uB41C\uB2E4\uB124."
+  - id: SHOP_NOGOLD_02
+    type: 5
+    order: 2
+    text: "\uB3C8\uC774 \uBD80\uC871\uD558\uAD6C\uBA3C.\n \uB2E4\uC74C\uC5D0 \uC624\uAC8C."
+  - id: SHOP_SOLDOUT_01
+    type: 6
+    order: 1
+    text: "\uADF8\uAC74 \uC774\uBBF8 \uD314\uB9B0\n \uBB3C\uAC74\uC774\uB77C\uB124."
+  - id: SHOP_NOTUSEFUL_01
+    type: 7
+    order: 1
+    text: "\uC9C0\uAE08 \uC790\uB124\uD55C\uD150\n\uC4F8\uBAA8\uC5C6\uB294 \uBB3C\uAC74\uC77C\uC138."

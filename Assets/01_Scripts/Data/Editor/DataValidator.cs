@@ -17,6 +17,29 @@ namespace Data.EditorTools
             CheckDropRates(db, log);
             CheckShop(db, log);
             CheckEnemyDiceRates(db, log);
+            CheckShopTalk(db, log);
+        }
+
+        // 상점 주인 대사 (Story 탭 Shop* 종류). 빠지면 그 상황에서 말풍선이 바뀌지 않으므로 경고
+        private static readonly StoryType[] ShopTalkTypes =
+        {
+            StoryType.ShopEnter, StoryType.ShopBuy, StoryType.ShopNotEnough, StoryType.ShopSoldOut, StoryType.ShopNotUseful,
+        };
+
+        private static void CheckShopTalk(GameDatabase db, ImportLog log)
+        {
+            if (db.story == null)
+            {
+                log.Warn("[Story] Story 탭이 임포트되지 않아 상점 주인 대사가 나오지 않습니다 (SheetConfig에서 Story 켜기).");
+                return;
+            }
+
+            var missing = ShopTalkTypes
+                .Where(t => !db.story.Rows.Any(s => s.type == t && !string.IsNullOrWhiteSpace(s.text)))
+                .ToList();
+            if (missing.Count > 0)
+                log.Warn($"[Story] 상점 주인 대사 행이 없습니다: {string.Join(", ", missing)} " +
+                         "(입장·구매는 대사 없이, DP 부족·품절·효과 없음은 코드 기본 문구로 나옵니다)");
         }
 
         private static void CheckConfig(GameDatabase db, ImportLog log)

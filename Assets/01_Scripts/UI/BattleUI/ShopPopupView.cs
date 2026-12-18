@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Core;
 using Cysharp.Text;
@@ -11,6 +12,7 @@ using DiceHero.GameSystem.Shop;
 using DiceHero.UI.Common;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace DiceHero.UI.Battle
@@ -55,9 +57,14 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _maxHpLabel;
         [SerializeField] private string _maxHpFormat = "{0}";
 
-        [Header("안내 문구 (선택 사항)")]
-        [SerializeField] private TMP_Text _noticeLabel;
-        [SerializeField, Min(0.1f)] private float _noticeSeconds = 1.5f;
+        [Header("상점 주인 대사 (안내 문구도 여기에 나온다)")]
+        [Tooltip("Merchant/Chat/Chat_Text. 대사는 다음 대사가 나올 때까지 그대로 둔다.")]
+        [FormerlySerializedAs("_noticeLabel")]
+        [SerializeField] private TMP_Text _merchantLabel;
+        [Tooltip("대사가 바뀔 때 톡 튀게 할 말풍선 (Merchant/Chat). 비우면 글자만 튄다.")]
+        [SerializeField] private RectTransform _merchantBubble;
+        // 대사 문장은 구글 시트 Story 탭 (Type = ShopEnter / ShopBuy / ShopNotEnough / ShopSoldOut / ShopNotUseful)
+        // 같은 Type이 여러 줄이면 무작위 한 줄 (바로 전 대사는 피함). 빠지면 Import 때 DataValidator가 경고
 
         [Header("구매 확인 팝업 (선택 사항, 비우면 누르는 즉시 구매)")]
         [SerializeField] private GameObject _buyConfirmPanel;
@@ -121,7 +128,12 @@ namespace DiceHero.UI.Battle
         [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[7];
 
         private ShopNodeHandler _shop;
-        private CancellationTokenSource _noticeCts;
+        private string _lastLine;                 // 같은 대사가 연달아 나오지 않게
+        private static readonly StoryType[] SheetLineTypes =
+        {
+            StoryType.ShopEnter, StoryType.ShopBuy, StoryType.ShopNotEnough, StoryType.ShopSoldOut, StoryType.ShopNotUseful,
+        };
+        private readonly Dictionary<StoryType, string[]> _sheetLines = new Dictionary<StoryType, string[]>();
         private Color _costColor = Color.white;   // 비용 글자의 원래 색 (Inspector에서 정한 색)
         private int _pendingBuyIndex = -1;        // 구매 확인 팝업에서 묻고 있는 카드
 
@@ -130,7 +142,57 @@ namespace DiceHero.UI.Battle
         private int _hoverIndex = -1;             // 마우스가 올라가 있는 카드 (-1 = 없음)
         private Sequence _enterSeq;
         private bool _entering;                   // 등장 중에는 클릭·들어 올림을 받지 않는다
-        private LayoutGroup _grid;                // 카드 그리드 (등장 중에만 잠시 끈다)
+        private LayoutGroup _grid;                // 카드 그리드 (상점이 열려 있는 동안 끈다)
+
+        private ButtonLift _rerollLift;           // [다시 굴리기] 마우스 올림 (카드와 같은 값)
+        private ButtonLift _leaveLift;            // [나가기] 마우스 올림
+        private bool _rerollEntering;             // [다시 굴리기]도 등장 연출 중 (등장 트윈이 위치를 맡음)
+
+        /// <summary>
+        /// 그리드 밖 버튼(Root 바로 아래)의 마우스 올림. 프리팹에 놓인 자리를 기준으로 위아래로만 움직인다.
+        /// 올릴지 말지는 ShopPopupView.RefreshButtonLifts가 정한다.
+        /// </summary>
+        private sealed class ButtonLift
+        {
+            public readonly Button Button;
+            public readonly RectTransform Rect;
+            public readonly Vector2 Base;
+            public bool Hover;
+            private Tween _tween;
+
+            public ButtonLift(Button button, Action onHoverChanged)
+            {
+                Button = button;
+                Rect = (RectTransform)button.transform;
+                Base = Rect.anchoredPosition;
+                if (!button.TryGetComponent(out PointerHoverRelay relay))
+                    relay = button.gameObject.AddComponent<PointerHoverRelay>();
+                relay.HoverChanged += on => { Hover = on; onHoverChanged(); };
+            }
+
+            public void MoveTo(bool up, float lift, float upSeconds, float downSeconds, GameObject link)
+            {
+                Vector2 target = Base + Vector2.up * (up ? lift : 0f);
+                if (Rect.anchoredPosition == target && (_tween == null || !_tween.IsActive())) return;
+                KillTween();
+                _tween = Rect.DOAnchorPos(target, up ? upSeconds : downSeconds)
+                    .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(link);
+            }
+
+            public void KillTween()
+            {
+                if (_tween != null && _tween.IsActive()) _tween.Kill();
+                _tween = null;
+            }
+
+            /// <summary>상점을 닫을 때: 마우스 상태를 지우고 제자리로 (꺼지는 동안에는 PointerExit가 오지 않을 수 있다).</summary>
+            public void Reset()
+            {
+                Hover = false;
+                KillTween();
+                Rect.anchoredPosition = Base;
+            }
+        }
 
         private ShopFlow Flow => _shop != null ? _shop.Flow : null;
         private bool IsReplacing => Flow != null && Flow.Phase == ShopPhase.ChoosingReplace;
@@ -158,15 +220,22 @@ namespace DiceHero.UI.Battle
                 Utils.LogError("[ShopPopup] [상점 떠나기] / [운명을 다시 굴리기] 버튼 연결이 비어 있습니다.");
 
             // ?. 는 Unity의 null 검사를 건너뛰므로 쓰지 않는다
-            if (_leaveButton != null) _leaveButton.onClick.AddListener(OnLeave);
-            if (_rerollButton != null) _rerollButton.onClick.AddListener(OnReroll);
+            if (_leaveButton != null)
+            {
+                _leaveButton.onClick.AddListener(OnLeave);
+                _leaveLift = new ButtonLift(_leaveButton, RefreshButtonLifts);
+            }
+            if (_rerollButton != null)
+            {
+                _rerollButton.onClick.AddListener(OnReroll);
+                _rerollLift = new ButtonLift(_rerollButton, RefreshButtonLifts);
+            }
             if (_rerollCostLabel != null) _costColor = _rerollCostLabel.color;
             if (_buyYesButton != null) _buyYesButton.onClick.AddListener(OnBuyYes);
             if (_buyNoButton != null) _buyNoButton.onClick.AddListener(OnBuyNo);
 
             _root.SetActive(false);
             if (_buyConfirmPanel != null) _buyConfirmPanel.SetActive(false);
-            if (_noticeLabel != null) _noticeLabel.gameObject.SetActive(false);
         }
 
         private void OnEnable()
@@ -191,12 +260,6 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Unsubscribe<ShopClosedEvent>(OnClosed);
         }
 
-        private void OnDestroy()
-        {
-            _noticeCts?.Cancel();
-            _noticeCts?.Dispose();
-        }
-
         // ================= 이벤트 =================
 
         private void OnOpened(in ShopOpenedEvent e)
@@ -207,12 +270,15 @@ namespace DiceHero.UI.Battle
             Refresh();
             _root.SetActive(true);
             SetHudHidden(true);
-            PlayEnter();
+            PlayEnter(withReroll: true);   // [다시 굴리기]도 마지막 순번으로 올라온다
+            LoadSheetLines();   // 상점에 들어올 때마다 시트 대사를 다시 읽는다 (에디터에서 Import한 내용 바로 반영)
+            Say(PickLine(StoryType.ShopEnter));
         }
 
         private void OnPurchased(in ShopPurchasedEvent e)
         {
             Refresh();
+            Say(PickLine(StoryType.ShopBuy));
             if (e.ItemIndex >= 0 && e.ItemIndex < _cards.Length) _cards[e.ItemIndex].PlayPunch(_punchScale, _punchSeconds);
             Punch(_dopaLabel);   // 줄어든 DP 강조 (TotalView 합계 강조와 같은 방식)
         }
@@ -221,13 +287,21 @@ namespace DiceHero.UI.Battle
         {
             Refresh();
             Punch(_dopaLabel);
-            PlayEnter();   // 새 진열이 처음 열릴 때처럼 올라온다
+            PlayEnter(withReroll: true);   // 새 진열과 [다시 굴리기]가 처음 열릴 때처럼 올라온다
         }
 
         private void OnPurchaseFailed(in ShopPurchaseFailedEvent e)
         {
-            string message = MessageFor(e.Error);
-            if (message != null) ShowNotice(message);
+            // DP 부족·품절·효과 없음은 시트 Story 탭 대사 (시트에 없으면 코드 문구), 그 밖의 드문 오류는 코드 문구
+            string message;
+            switch (e.Error)
+            {
+                case ShopError.NotEnoughGold: message = PickLine(StoryType.ShopNotEnough) ?? MessageFor(e.Error); break;
+                case ShopError.SoldOut: message = PickLine(StoryType.ShopSoldOut) ?? MessageFor(e.Error); break;
+                case ShopError.NotUseful: message = PickLine(StoryType.ShopNotUseful) ?? MessageFor(e.Error); break;
+                default: message = MessageFor(e.Error); break;
+            }
+            if (message != null) Say(message);
             Refresh();
         }
 
@@ -238,7 +312,7 @@ namespace DiceHero.UI.Battle
                 // 버리기 팝업이 연결되지 않았으면 취소하고 안내만
                 Utils.LogWarning("[ShopPopup] 버리기 팝업(Discard) 연결이 비어 있어 구매를 취소합니다.");
                 Flow?.TryCancelReplace();
-                ShowNotice("주사위 칸이 가득 찼습니다.");
+                Say("주사위 칸이 가득 찼구먼.");
                 return;
             }
             Refresh();   // 카드·버튼 잠금
@@ -364,7 +438,8 @@ namespace DiceHero.UI.Battle
 
         private void OnReroll()
         {
-            if (Flow == null || IsBusy) return;
+            // 품목이 올라오는 중에는 누르지 못하게 (버튼은 흐리게 만들지 않고 입력만 막는다)
+            if (Flow == null || IsBusy || _entering) return;
             Flow.TryReroll(out _);
         }
 
@@ -429,12 +504,17 @@ namespace DiceHero.UI.Battle
 
             // 산 카드(품절)·잠긴 카드는 들어 올린 채로 두지 않는다
             if (!_entering && _hoverIndex >= 0) RefreshLift(_hoverIndex);
+            RefreshButtonLifts();
         }
 
         // ================= 연출 =================
 
-        /// <summary>보이는 카드가 아래에서 물결처럼 올라온다 (ActionCardsPanel.PlayEnter와 같은 방식).</summary>
-        private void PlayEnter()
+        /// <summary>
+        /// 보이는 카드가 아래에서 물결처럼 올라온다 (ActionCardsPanel.PlayEnter와 같은 방식).
+        /// withReroll = true면 [다시 굴리기]도 마지막 순번으로 같이 올라온다.
+        /// (지금은 상점이 열릴 때와 다시 굴린 직후 모두 true)
+        /// </summary>
+        private void PlayEnter(bool withReroll)
         {
             KillEnter();
             KillLiftTweens();
@@ -443,13 +523,16 @@ namespace DiceHero.UI.Battle
             if (_cards.Length > 0 && _cards[0].Rect.parent is RectTransform gridRect)
             {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(gridRect);
-                // 등장 중에는 그리드를 잠시 끈다: 켜 두면 프레임 끝 레이아웃 갱신이 카드를 도착 자리로 되돌려
-                // 트윈이 "도착 자리 → 도착 자리"로 시작해 움직이지 않는다. FinishEnter / KillEnter에서 다시 켠다
+                // 자리 계산이 끝나면 그리드를 끈다: 켜 두면 스크립트가 카드를 움직일 때마다 레이아웃이 제자리로 되돌려
+                // 등장·들어 올림이 보이지 않는다. 상점이 열려 있는 동안 꺼 두고, 닫을 때·다음 등장 때 KillEnter에서 다시 켠다
                 _grid = gridRect.GetComponent<LayoutGroup>();
                 if (_grid != null) _grid.enabled = false;
             }
 
             _entering = true;
+            _rerollEntering = withReroll && _rerollLift != null;
+            if (_rerollEntering) _rerollLift.KillTween();   // 등장 트윈이 위치를 맡는다
+            RefreshButtonLifts();                            // 올라오는 동안 [다시 굴리기]는 내려 둔다 (누를 수 없음)
             _enterSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)   // 배속과 상관없이
                 .Pause();   // 시작은 다음 프레임에 (PlayEnterNextFrameAsync)
             int order = 0;
@@ -463,6 +546,13 @@ namespace DiceHero.UI.Battle
                 rect.anchoredPosition = _basePositions[i] + Vector2.down * _enterOffset;
                 _enterSeq.Insert(order++ * _enterStagger,
                     rect.DOAnchorPos(_basePositions[i], _enterDuration).SetEase(Ease.OutBack, _enterOvershoot));
+            }
+            if (_rerollEntering)
+            {
+                // 마지막 카드 다음 순번으로 같은 방식으로 올라온다
+                _rerollLift.Rect.anchoredPosition = _rerollLift.Base + Vector2.down * _enterOffset;
+                _enterSeq.Insert(order * _enterStagger,
+                    _rerollLift.Rect.DOAnchorPos(_rerollLift.Base, _enterDuration).SetEase(Ease.OutBack, _enterOvershoot));
             }
             _enterSeq.OnComplete(FinishEnter);
             PlayEnterNextFrameAsync(_enterSeq).Forget();
@@ -486,12 +576,31 @@ namespace DiceHero.UI.Battle
             KillLiftTweens();
             for (int i = 0; i < _cards.Length; i++)
                 if (_cards[i].gameObject.activeSelf) _cards[i].Rect.anchoredPosition = _basePositions[i];   // 정확히 제자리 (픽셀 맞춤)
+            if (_rerollEntering) _rerollLift.Rect.anchoredPosition = _rerollLift.Base;
+            _rerollEntering = false;
             _enterSeq = null;
             _entering = false;
-            RestoreGrid();   // 카드가 이미 제자리라 다시 켜도 위치가 바뀌지 않는다
+            // 그리드는 다시 켜지 않는다: 켜 두면 들어 올림 트윈으로 카드를 움직일 때마다 레이아웃이 제자리로 되돌린다
+            // (상점을 닫을 때·다음 등장 때 KillEnter가 다시 켠다)
 
-            // 등장 중에 마우스를 올려 두었던 카드는 지금 올린다
+            // 등장 중에 마우스를 올려 두었던 카드·[다시 굴리기]는 지금 올린다
             if (_hoverIndex >= 0) RefreshLift(_hoverIndex);
+            RefreshButtonLifts();
+        }
+
+        /// <summary>
+        /// [다시 굴리기]·[나가기] 들어 올림. 카드와 같은 높이·시간. 팝업 중·잠김이면 내린다.
+        /// [다시 굴리기]는 품목이 올라오는 동안 누를 수 없으니 내려 두고, 자기 등장 중에는 등장 트윈에 맡긴다.
+        /// </summary>
+        private void RefreshButtonLifts()
+        {
+            bool canLift = !IsBusy && _root.activeSelf;
+            if (_rerollLift != null && !_rerollEntering)
+                _rerollLift.MoveTo(_rerollLift.Hover && canLift && !_entering && _rerollButton.interactable,
+                                   _hoverLift, _hoverUpSeconds, _hoverDownSeconds, gameObject);
+            if (_leaveLift != null)
+                _leaveLift.MoveTo(_leaveLift.Hover && canLift && _leaveButton.interactable,
+                                  _hoverLift, _hoverUpSeconds, _hoverDownSeconds, gameObject);
         }
 
         private void OnCardHover(int index, bool entered)
@@ -531,7 +640,9 @@ namespace DiceHero.UI.Battle
             if (_enterSeq != null && _enterSeq.IsActive()) _enterSeq.Kill();
             _enterSeq = null;
             _entering = false;
-            RestoreGrid();   // 다음 등장·닫기 때 그리드가 다시 자리를 잡게
+            if (_rerollEntering && _rerollLift != null) _rerollLift.Rect.anchoredPosition = _rerollLift.Base;   // 등장 도중 끊기면 제자리로
+            _rerollEntering = false;
+            RestoreGrid();   // 닫을 때 / 다음 등장에서 자리를 다시 계산하기 전에 그리드를 켠다
         }
 
         private void RestoreGrid()
@@ -547,6 +658,8 @@ namespace DiceHero.UI.Battle
             KillLiftTweens();
             for (int i = 0; i < _cards.Length; i++) _cards[i].StopPunch();
             // 위치는 되돌리지 않아도 된다: 다음에 열 때 PlayEnter가 그리드를 다시 계산한다
+            _rerollLift?.Reset();   // 버튼은 그리드 밖이라 직접 제자리로
+            _leaveLift?.Reset();
             if (_dopaLabel != null) { _dopaLabel.transform.DOKill(); _dopaLabel.transform.localScale = Vector3.one; }
         }
 
@@ -567,39 +680,80 @@ namespace DiceHero.UI.Battle
             return t >= 0 && t < _typeIcons.Length ? _typeIcons[t].Get(reward.grade) : null;
         }
 
-        // ================= 안내 =================
+        // ================= 상점 주인 대사 / 안내 =================
 
+        /// <summary>시트 Story 탭에 대사가 없을 때 쓰는 실패 안내 (상점 주인 말투).</summary>
         private static string MessageFor(ShopError error)
         {
             switch (error)
             {
-                case ShopError.NotEnoughGold: return "Dopa가 부족합니다.";
-                case ShopError.SoldOut: return "이미 구매한 물건입니다.";
-                case ShopError.NotUseful: return "지금은 효과가 없습니다.";
-                case ShopError.InventoryLocked: return "지금은 주사위를 바꿀 수 없습니다.";
-                case ShopError.InvalidReplaceSlot: return "버릴 주사위를 골라 주세요.";
+                case ShopError.NotEnoughGold: return "DP가 모자라군.";
+                case ShopError.SoldOut: return "그건 이미 팔린 물건이라네.";
+                case ShopError.NotUseful: return "지금 자네한텐 쓸모없는 물건일세.";
+                case ShopError.InventoryLocked: return "지금은 주사위를 바꿀 수 없다네.";
+                case ShopError.InvalidReplaceSlot: return "버릴 주사위를 골라 주게.";
                 case ShopError.WrongPhase: return null;   // 연타 등. 안내하지 않음
-                default: return "구매할 수 없습니다.";
+                default: return "그건 팔 수 없다네.";
             }
         }
 
-        private void ShowNotice(string message)
+        /// <summary>시트 Story 탭의 상점 대사를 종류별로 읽어 둔다. 탭이 없거나 GameData가 준비 전이면 비워 둔다 (입장·구매 대사 없음, 실패 안내는 코드 문구).</summary>
+        private void LoadSheetLines()
         {
-            if (_noticeLabel == null) return;
-            _noticeCts?.Cancel();
-            _noticeCts?.Dispose();
-            _noticeCts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
-            HideNoticeLaterAsync(message, _noticeCts.Token).Forget();
+            _sheetLines.Clear();
+            if (!GameData.IsReady) return;
+            try
+            {
+                foreach (StoryType type in SheetLineTypes)
+                {
+                    List<StoryData> rows = GameData.GetStories(type);
+                    if (rows == null || rows.Count == 0) continue;
+                    var lines = new string[rows.Count];
+                    for (int i = 0; i < rows.Count; i++) lines[i] = rows[i].text;
+                    _sheetLines[type] = lines;
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                // Story 탭이 임포트되지 않음 → 시트 대사 없이 진행
+            }
         }
 
-        private async UniTaskVoid HideNoticeLaterAsync(string message, CancellationToken ct)
+        /// <summary>시트 Story 탭에서 그 종류의 대사 한 줄. 없으면 null (말풍선을 바꾸지 않는다).</summary>
+        private string PickLine(StoryType type)
+            => _sheetLines.TryGetValue(type, out string[] lines) ? PickLine(lines) : null;
+
+        /// <summary>목록에서 무작위 한 줄 (빈 줄 제외, 바로 전 대사는 가능하면 피함). 목록이 비면 null.</summary>
+        private string PickLine(string[] lines)
         {
-            _noticeLabel.text = message;
-            _noticeLabel.gameObject.SetActive(true);
-            // 배속과 상관없이 같은 시간 보이게 (실제 시간 기준)
-            bool canceled = await UniTask.Delay(TimeSpan.FromSeconds(_noticeSeconds), DelayType.Realtime, cancellationToken: ct)
-                                         .SuppressCancellationThrow();
-            if (!canceled && _noticeLabel != null) _noticeLabel.gameObject.SetActive(false);
+            if (lines == null || lines.Length == 0) return null;
+            int valid = 0;
+            for (int i = 0; i < lines.Length; i++) if (!string.IsNullOrWhiteSpace(lines[i])) valid++;
+            if (valid == 0) return null;
+
+            string pick = null;
+            for (int tries = 0; tries < 8; tries++)
+            {
+                string s = lines[UnityEngine.Random.Range(0, lines.Length)];
+                if (string.IsNullOrWhiteSpace(s)) continue;
+                pick = s;
+                if (valid == 1 || s != _lastLine) break;
+            }
+            return pick;
+        }
+
+        /// <summary>상점 주인 말풍선에 대사를 띄우고 톡 튀게 한다. 다음 대사가 올 때까지 그대로 둔다.</summary>
+        private void Say(string line)
+        {
+            if (_merchantLabel == null || string.IsNullOrEmpty(line)) return;
+            _lastLine = line;
+            _merchantLabel.text = line.Replace("\\n", "\n").Replace("\r", "");
+            if (!_merchantLabel.gameObject.activeSelf) _merchantLabel.gameObject.SetActive(true);
+
+            // 구매 강조와 같은 펀치 연출
+            Transform t = _merchantBubble != null ? _merchantBubble : _merchantLabel.transform;
+            t.DOKill(true);
+            t.DOPunchScale(Vector3.one * (_punchScale * 0.5f), _punchSeconds).SetUpdate(true).SetLink(gameObject);
         }
 
 #if UNITY_EDITOR
