@@ -20,7 +20,7 @@ namespace DiceHero.GameSystem.Run
     /// 자동 저장(SaveManager.SaveRun): 새 런 시작, 노드 진입(몬스터 확정 후), 노드 클리어, 엔드리스 선택.
     /// 메인 스레드 전용.
     /// </summary>
-    public sealed class RunFlow
+    public sealed partial class RunFlow
     {
       
 

@@ -47,7 +47,7 @@ MonoBehaviour:
     atk: 1
     diceIds: []
     spriteKey: SPR_Ogre
-    enabled: 1
+    enabled: 0
     desc: "\uC784\uC2DC \uC911\uAC04\uBCF4\uC2A4 (\uB514\uBC84\uD504 \uC5C6\uC74C)"
   - id: MON_MID_TROLL
     name: "\uD2B8\uB864"

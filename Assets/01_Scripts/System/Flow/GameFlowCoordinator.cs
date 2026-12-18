@@ -299,7 +299,7 @@ namespace DiceHero.GameSystem.Flow
             if (e.Type == NodeType.Shop) AdvanceNextFrame();
         }
 
-        private void AnnounceNextNode()
+        public void AnnounceNextNode()
         {
             IsAwaitingNextNode = true;
             SystemEventBus.Publish(new NextNodeReadyEvent(RunFlow.NextNodeIndex));
