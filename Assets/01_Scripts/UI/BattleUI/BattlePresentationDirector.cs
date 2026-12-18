@@ -16,8 +16,10 @@ namespace DiceHero.UI.Battle
     /// 전투 연출 진행자. BattleFlow는 연출이 끝났다는 신호(PresentationFinishedEvent)를 받을 때까지 기다리므로,
     /// 이 클래스가 두 구간의 연출을 재생하고 끝나면 신호를 보낸다.
     ///  1) 총합 공개(Revealing): 굴림 연출이 끝나길 기다린 뒤 몬스터 총합 공개 → BLACK JACK!! / BUST!! 문구
-    ///  2) 결과(Resolving): 행동 공개(양쪽 배지) → 카운터 결과 → 데미지 계산 과정(총합 → +공격력 → ×콤보 배율) → 피해/회복 숫자 요청
+    ///  2) 결과(Resolving), 양쪽 같은 박자로 (RMS):
+    ///     ① 행동 배지 + "+ATK!" 동시에, 총합에 공격력 더함 → ② "x배율", 최종 수치로 → ③ 카운터 결과 문구 + 피해/회복 숫자
     ///  (행동 공개 단계와 배지: RMS. 선공 표시는 ActionCardsPanel이 카드 선택 중에 보여 준다)
+    ///  데미지 계산의 공격력은 양쪽 모두 판정 결과에서 거꾸로 구한다 (RMS)
     /// 플레이어 총합은 굴림 연출이 끝날 때마다 갱신하고, 몬스터 총합은 공개 전까지 "?"로 숨긴다.
     /// 이 오브젝트가 없으면 전투가 연출 대기에서 멈추므로, UI 없이 테스트할 땐 BattleFlow.AutoAdvancePresentation = true.
     /// </summary>
@@ -39,13 +41,15 @@ namespace DiceHero.UI.Battle
         [Header("행동 공개 (선택)")]
         [SerializeField] private ActionBadgeView _playerBadge;
         [SerializeField] private ActionBadgeView _enemyBadge;
-        [Tooltip("배지를 보여 준 뒤 데미지 계산을 시작하기까지 기다리는 시간")]
+        [Tooltip("① 행동 배지 + 공격력 단계를 보여 주는 시간")]
         [SerializeField] private float _actionRevealSeconds = 0.8f;
 
         [Header("시간(초)")]
         [SerializeField] private float _revealSeconds = 0.8f;
         [SerializeField] private float _bannerSeconds = 0.9f;
+        [Tooltip("② 콤보 배율 단계를 보여 주는 시간 (배율이 없으면 건너뜀)")]
         [SerializeField] private float _calcStepSeconds = 0.6f;
+        [Tooltip("③ 결과(막음!/빗나감, 피해 숫자)를 보여 준 뒤 배지를 닫기까지의 시간")]
         [SerializeField] private float _afterResolveSeconds = 0.5f;
 
         private void Awake() => _banner.gameObject.SetActive(false);
@@ -117,25 +121,27 @@ namespace DiceHero.UI.Battle
         private async UniTaskVoid ResolveAsync(TurnResult r)
         {
             CancellationToken ct = this.GetCancellationTokenOnDestroy();
+            bool pActed = r.Player.Acted, eActed = r.Enemy.Acted;
 
-            // 0) 행동 공개: 서로 무엇을 골랐는지 먼저 보여 준다
-            if (_playerBadge != null || _enemyBadge != null)
-            {
-                if (_playerBadge != null) _playerBadge.Show(r.Player.Action);
-                if (_enemyBadge != null) _enemyBadge.Show(r.Enemy.Action);
-                await Wait(_actionRevealSeconds, ct);
+            // 1) 행동 공개 + 공격력: 양쪽 배지와 "+ATK!"가 동시에 뜨고 총합에 공격력이 더해진다 (6 → 8)
+            if (_playerBadge != null) _playerBadge.Show(r.Player.Action);
+            if (_enemyBadge != null) _enemyBadge.Show(r.Enemy.Action);
 
-                if (_playerBadge != null && r.Player.Action == BattleAction.Counter) _playerBadge.ShowCounterResult(r.Player.CounterTriggered);
-                if (_enemyBadge != null && r.Enemy.Action == BattleAction.Counter) _enemyBadge.ShowCounterResult(r.Enemy.CounterTriggered);
-            }
+            if (pActed) _playerTotal.BeginCalculation(r.Player.Total);
+            if (eActed) _enemyTotal.BeginCalculation(r.Enemy.Total);
+            if (pActed) _playerTotal.PlayAttackStep(r.Player.Total, AttackFromResult(r.Player));
+            if (eActed) _enemyTotal.PlayAttackStep(r.Enemy.Total, AttackFromResult(r.Enemy));
+            await Wait(_actionRevealSeconds, ct);
 
-            int playerAttack = Data.Run.HasRun ? Data.Run.Current.Atk : 0;
-            UniTask playerCalc = r.Player.Acted
-                ? _playerTotal.PlayCalculationAsync(r.Player.Total, playerAttack, r.Player.MultiplierPercent, r.Player.Power, _calcStepSeconds, ct)
-                : UniTask.CompletedTask;
-            UniTask enemyCalc = r.Enemy.Acted
-                ? _enemyTotal.PlayCalculationAsync(r.Enemy.Total, EnemyAttack(r.Enemy), r.Enemy.MultiplierPercent, r.Enemy.Power, _calcStepSeconds, ct)
-                : UniTask.CompletedTask;
+            // 2) 콤보 배율: "x2"가 뜨고 최종 수치로 바뀐다 (8 → 16). 어느 쪽도 배율이 없으면 기다리지 않는다
+            bool combo = false;
+            if (pActed) combo |= _playerTotal.PlayComboStep(r.Player.MultiplierPercent, r.Player.Power);
+            if (eActed) combo |= _enemyTotal.PlayComboStep(r.Enemy.MultiplierPercent, r.Enemy.Power);
+            if (combo) await Wait(_calcStepSeconds, ct);
+
+            // 3) 결과: 카운터 결과 문구("막음!" / "빗나감")와 피해/회복 숫자가 함께 나온다
+            if (_playerBadge != null && r.Player.Action == BattleAction.Counter) _playerBadge.ShowCounterResult(r.Player.CounterTriggered);
+            if (_enemyBadge != null && r.Enemy.Action == BattleAction.Counter) _enemyBadge.ShowCounterResult(r.Enemy.CounterTriggered);
 
             // 피해/회복 숫자와 블랙잭 이펙트는 연출 담당(VFX)이 구독하는 UI 이벤트로 요청한다
             if (r.Player.DamageDealt > 0) UIEventBus.Publish(new DamageTextRequestedEvent(false, r.Player.DamageDealt, false));
@@ -145,7 +151,6 @@ namespace DiceHero.UI.Battle
             if (r.Player.Outcome == RollOutcome.Blackjack && r.Player.Acted)
                 UIEventBus.Publish(new BlackjackEffectRequestedEvent(r.Player.MultiplierPercent / 100f));
 
-            await UniTask.WhenAll(playerCalc, enemyCalc);
             await Wait(_afterResolveSeconds, ct);
 
             HideBadges();
@@ -158,8 +163,9 @@ namespace DiceHero.UI.Battle
             if (_enemyBadge != null) _enemyBadge.Hide();
         }
 
-        // 몬스터의 공격력은 판정 결과에 따로 없어서 수치에서 거꾸로 구한다: Power = (총합 + 공격력) × 배율
-        private static int EnemyAttack(in SideResult s)
+        // 판정 결과에는 공격력이 따로 없어서 수치에서 거꾸로 구한다: Power = (총합 + 공격력) × 배율
+        // 플레이어도 같은 방식: Run.Current.Atk를 그대로 쓰면 마몬 디버프(공격력 감소)가 빠진다 (RMS)
+        private static int AttackFromResult(in SideResult s)
         {
             if (s.MultiplierPercent <= 0) return 0;
             int baseValue = (int)Math.Round(s.Power * 100.0 / s.MultiplierPercent);

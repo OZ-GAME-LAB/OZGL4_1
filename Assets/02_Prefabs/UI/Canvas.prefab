@@ -4738,7 +4738,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &9028024841360606668
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5685,7 +5685,7 @@ MonoBehaviour:
   _attackColor: {r: 1, g: 1, b: 1, a: 1}
   _healColor: {r: 1, g: 1, b: 1, a: 1}
   _counterColor: {r: 0.81960785, g: 0, b: 0, a: 1}
-  _noneColor: {r: 0, g: 0, b: 0, a: 1}
+  _noneColor: {r: 1, g: 1, b: 1, a: 1}
   _blockedText: "\uB9C9\uC74C!"
   _blockedColor: {r: 0, g: 0, b: 0, a: 1}
   _missedText: "\uBE57\uB098\uAC10!"
@@ -12321,6 +12321,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.TotalView
   _label: {fileID: 1571369563469604650}
   _calcLabel: {fileID: 7977527797428061930}
+  _comboLabel: {fileID: 237023887976858555}
+  _popupRise: 14
+  _popupSeconds: 1
+  _popupFadeInSeconds: 0.1
+  _popupFadeOutStart: 0.55
+  _punchScale: 0.5
+  _punchSeconds: 0.35
+  _punchVibrato: 3
+  _punchElasticity: 0.6
   _normal: {r: 1, g: 1, b: 1, a: 1}
   _near: {r: 1, g: 0.92, b: 0.2, a: 1}
   _close: {r: 1, g: 0.55, b: 0.1, a: 1}
@@ -15528,7 +15537,7 @@ MonoBehaviour:
   _revealSeconds: 0.8
   _bannerSeconds: 0.9
   _calcStepSeconds: 0.6
-  _afterResolveSeconds: 0.5
+  _afterResolveSeconds: 1
 --- !u!1 &6359498003348447298
 GameObject:
   m_ObjectHideFlags: 0
@@ -17543,7 +17552,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 115, y: -65}
+  m_AnchoredPosition: {x: 115, y: -55}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1944542382936585920
@@ -18610,6 +18619,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.TotalView
   _label: {fileID: 5877978298219708367}
   _calcLabel: {fileID: 1588666752947923298}
+  _comboLabel: {fileID: 8757581339905429385}
+  _popupRise: 14
+  _popupSeconds: 1
+  _popupFadeInSeconds: 0.1
+  _popupFadeOutStart: 0.55
+  _punchScale: 0.5
+  _punchSeconds: 0.35
+  _punchVibrato: 3
+  _punchElasticity: 0.6
   _normal: {r: 1, g: 1, b: 1, a: 1}
   _near: {r: 1, g: 0.92, b: 0.2, a: 1}
   _close: {r: 1, g: 0.55, b: 0.1, a: 1}
@@ -21375,7 +21393,7 @@ MonoBehaviour:
   _attackColor: {r: 1, g: 1, b: 1, a: 1}
   _healColor: {r: 1, g: 1, b: 1, a: 1}
   _counterColor: {r: 0.81960785, g: 0, b: 0, a: 1}
-  _noneColor: {r: 0, g: 0, b: 0, a: 1}
+  _noneColor: {r: 1, g: 1, b: 1, a: 1}
   _blockedText: "\uB9C9\uC74C!"
   _blockedColor: {r: 0, g: 0, b: 0, a: 1}
   _missedText: "\uBE57\uB098\uAC10!"
@@ -22250,7 +22268,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -115, y: -65}
+  m_AnchoredPosition: {x: -115, y: -55}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6776671178339761610
