@@ -347,6 +347,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &139045350007286182
 GameObject:
   m_ObjectHideFlags: 0
@@ -3328,6 +3329,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1346479702091361539
 GameObject:
   m_ObjectHideFlags: 0
@@ -3491,6 +3493,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1386371372552276396
 GameObject:
   m_ObjectHideFlags: 0
@@ -3630,6 +3633,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 3458430937151433021}
   _selectedFrame: {fileID: 2344729158679832207}
   _tooltip: {fileID: 8194811645567871146}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &6950783307176537659
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3686,6 +3695,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1428582735312767121
 GameObject:
   m_ObjectHideFlags: 0
@@ -4280,10 +4290,13 @@ MonoBehaviour:
   _enterDuration: 0.35
   _enterStagger: 0.08
   _enterOvershoot: 1.4
-  _playerFirstMark: {fileID: 0}
-  _enemyFirstMark: {fileID: 0}
-  _playerFirstText: "\uD50C\uB808\uC774\uC5B4\uC758 \uC120\uACF5\uC785\uB2C8\uB2E4."
-  _enemyFirstText: "\uC801\uC758 \uC120\uACF5\uC785\uB2C8\uB2E4."
+  _hoverLift: 4
+  _hoverUpSeconds: 0.12
+  _hoverDownSeconds: 0.1
+  _playerFirstMark: {fileID: 4237556455815300293}
+  _enemyFirstMark: {fileID: 4885157391851187193}
+  _playerFirstText: "\uD50C\uB808\uC774\uC5B4 \uC120\uACF5"
+  _enemyFirstText: "\uBAAC\uC2A4\uD130 \uC120\uACF5"
   _markPopSeconds: 0.25
 --- !u!1 &1557139930494310414
 GameObject:
@@ -4576,6 +4589,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1619940222918055365
 GameObject:
   m_ObjectHideFlags: 0
@@ -4628,6 +4642,9 @@ MonoBehaviour:
   _root: {fileID: 8759563273350200729}
   _label: {fileID: 9108483591045204023}
   _margin: 4
+  _compactPaddingX: 20
+  _compactPaddingY: 6
+  _compactFrame: {fileID: 21300000, guid: 156d9177493b1ad4e96d706121495f09, type: 3}
 --- !u!1 &1649842908407606734
 GameObject:
   m_ObjectHideFlags: 0
@@ -5585,6 +5602,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 1279155215875129373}
   _selectedFrame: {fileID: 7991006350557671940}
   _tooltip: {fileID: 2288312190605248053}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &7522975734290645047
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5641,6 +5664,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &2102336038159652899
 GameObject:
   m_ObjectHideFlags: 0
@@ -5701,11 +5725,11 @@ MonoBehaviour:
   _attackColor: {r: 1, g: 1, b: 1, a: 1}
   _healColor: {r: 1, g: 1, b: 1, a: 1}
   _counterColor: {r: 0.81960785, g: 0, b: 0, a: 1}
-  _noneColor: {r: 0.6886792, g: 0.6886792, b: 0.6886792, a: 1}
+  _noneColor: {r: 0, g: 0, b: 0, a: 1}
   _blockedText: "\uB9C9\uC74C!"
-  _blockedColor: {r: 0.2, g: 0.45, b: 1, a: 1}
+  _blockedColor: {r: 0, g: 0, b: 0, a: 1}
   _missedText: "\uBE57\uB098\uAC10!"
-  _missedColor: {r: 0.6901961, g: 0.6901961, b: 0.6901961, a: 1}
+  _missedColor: {r: 0, g: 0, b: 0, a: 1}
   _popSeconds: 0.25
 --- !u!1 &2125489286166556422
 GameObject:
@@ -6971,6 +6995,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &2719383694172848062
 GameObject:
   m_ObjectHideFlags: 0
@@ -7558,6 +7583,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &3030452942807800996
 GameObject:
   m_ObjectHideFlags: 0
@@ -7833,6 +7859,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &3290001169165390554
 GameObject:
   m_ObjectHideFlags: 0
@@ -8037,6 +8064,7 @@ GameObject:
   - component: {fileID: 3254151954538823664}
   - component: {fileID: 7451608623005009309}
   - component: {fileID: 1598950097630163949}
+  - component: {fileID: 7104542299923937624}
   m_Layer: 5
   m_Name: Attack_Card
   m_TagString: Untagged
@@ -8147,6 +8175,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7104542299923937624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3387864174714125742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &3403019222225755121
 GameObject:
   m_ObjectHideFlags: 0
@@ -8928,6 +8969,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &3679851453883522245
 GameObject:
   m_ObjectHideFlags: 0
@@ -9677,6 +9719,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 7393819110058706718}
   _selectedFrame: {fileID: 274467360254578749}
   _tooltip: {fileID: 4622633095623823181}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &542895436813453438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9733,6 +9781,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &3997635663245775005
 GameObject:
   m_ObjectHideFlags: 0
@@ -10262,6 +10311,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 1
 --- !u!1 &4247685508712645730
 GameObject:
   m_ObjectHideFlags: 0
@@ -11756,6 +11806,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 218507183675905525}
   _selectedFrame: {fileID: 7804552947683264162}
   _tooltip: {fileID: 4077896871138717145}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &8723871646670899121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11812,6 +11868,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &4885157391851187193
 GameObject:
   m_ObjectHideFlags: 0
@@ -11862,6 +11919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 1
 --- !u!1 &4888854734702090004
 GameObject:
   m_ObjectHideFlags: 0
@@ -12292,6 +12350,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &5108268988136359553
 GameObject:
   m_ObjectHideFlags: 0
@@ -12426,6 +12485,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &5133584911403111593
 GameObject:
   m_ObjectHideFlags: 0
@@ -14279,6 +14339,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &5753543730567543917
 GameObject:
   m_ObjectHideFlags: 0
@@ -14696,6 +14757,7 @@ GameObject:
   - component: {fileID: 11602261772970926}
   - component: {fileID: 2963276934890683718}
   - component: {fileID: 6549711278707254173}
+  - component: {fileID: 8369975656179592807}
   m_Layer: 5
   m_Name: Counter_Card
   m_TagString: Untagged
@@ -14807,6 +14869,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8369975656179592807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5869082621336498337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &5919955274389453331
 GameObject:
   m_ObjectHideFlags: 0
@@ -15354,6 +15429,7 @@ GameObject:
   - component: {fileID: 7886011861670375965}
   - component: {fileID: 7058650115140922579}
   - component: {fileID: 5356625158078708926}
+  - component: {fileID: 3841779953434446181}
   m_Layer: 5
   m_Name: Heal_Card
   m_TagString: Untagged
@@ -15464,6 +15540,19 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3841779953434446181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6359498003348447298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f636db80662cb64c8a7e18a52bd12f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.SelectableChildTint
+  _fallbackDisabledColor: {r: 0, g: 0, b: 0, a: 1}
 --- !u!1 &6434002102147943917
 GameObject:
   m_ObjectHideFlags: 0
@@ -19216,6 +19305,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &7991006350557671940
 GameObject:
   m_ObjectHideFlags: 0
@@ -19379,6 +19469,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &8012791053453482158
 GameObject:
   m_ObjectHideFlags: 0
@@ -19906,7 +19997,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBE57\uB098\uAC10"
+  m_text: "\uBE57\uB098\uAC10!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
   m_sharedMaterial: {fileID: -5575084399131177515, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
@@ -20405,6 +20496,12 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 2427223409803288899}
   _selectedFrame: {fileID: 544838232615950800}
   _tooltip: {fileID: 7923057042407064923}
+  _followRange: 3
+  _followStrength: 0.3
+  _followSharpness: 18
+  _hopHeight: 5
+  _hopSeconds: 0.4
+  _punchScale: 0.2
 --- !u!114 &1140826753332283455
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20461,6 +20558,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &8704804218869093182
 GameObject:
   m_ObjectHideFlags: 0
@@ -21089,11 +21187,11 @@ MonoBehaviour:
   _attackColor: {r: 1, g: 1, b: 1, a: 1}
   _healColor: {r: 1, g: 1, b: 1, a: 1}
   _counterColor: {r: 0.81960785, g: 0, b: 0, a: 1}
-  _noneColor: {r: 0.4245283, g: 0.4245283, b: 0.4245283, a: 1}
+  _noneColor: {r: 0, g: 0, b: 0, a: 1}
   _blockedText: "\uB9C9\uC74C!"
-  _blockedColor: {r: 0.2, g: 0.45, b: 1, a: 1}
+  _blockedColor: {r: 0, g: 0, b: 0, a: 1}
   _missedText: "\uBE57\uB098\uAC10!"
-  _missedColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  _missedColor: {r: 0, g: 0, b: 0, a: 1}
   _popSeconds: 0.25
 --- !u!1 &8897334802503995920
 GameObject:
@@ -22370,6 +22468,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1001 &305048476785931814
 PrefabInstance:
   m_ObjectHideFlags: 0
