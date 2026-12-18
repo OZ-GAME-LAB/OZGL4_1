@@ -62,8 +62,8 @@ namespace DiceHero.UI.Battle
         [Header("구매 확인 팝업 (선택 사항, 비우면 누르는 즉시 구매)")]
         [SerializeField] private GameObject _buyConfirmPanel;
         [SerializeField] private TMP_Text _buyConfirmLabel;
-        [Tooltip("{0} = 품목 이름 + 을/를 (받침 보고 자동), {1} = 가격")]
-        [SerializeField] private string _buyConfirmFormat = "{0} {1}DP에 구매하시겠습니까?";
+        [Tooltip("{0} = 품목 이름 + 을/를 (받침 보고 자동), {1} = 가격. Enter로 줄바꿈 (\\n이라고 적어도 줄바꿈).")]
+        [SerializeField, TextArea(2, 4)] private string _buyConfirmFormat = "{0} {1}DP에\n구매하시겠습니까?";
         [SerializeField] private Button _buyYesButton;
         [SerializeField] private Button _buyNoButton;
 
@@ -130,6 +130,7 @@ namespace DiceHero.UI.Battle
         private int _hoverIndex = -1;             // 마우스가 올라가 있는 카드 (-1 = 없음)
         private Sequence _enterSeq;
         private bool _entering;                   // 등장 중에는 클릭·들어 올림을 받지 않는다
+        private LayoutGroup _grid;                // 카드 그리드 (등장 중에만 잠시 끈다)
 
         private ShopFlow Flow => _shop != null ? _shop.Flow : null;
         private bool IsReplacing => Flow != null && Flow.Phase == ShopPhase.ChoosingReplace;
@@ -304,7 +305,9 @@ namespace DiceHero.UI.Battle
             if (_buyConfirmLabel != null)
             {
                 ShopItem item = run.ShopItems[index];
-                _buyConfirmLabel.SetTextFormat(_buyConfirmFormat, WithObjectParticle(ItemName(item)), item.Price);
+                // Inspector에 \n을 글자로 적은 경우도 줄바꿈으로 (Windows에서 Enter로 들어간 \r은 빼서 빈 줄이 안 생기게)
+                string format = _buyConfirmFormat.Replace("\\n", "\n").Replace("\r", "");
+                _buyConfirmLabel.SetTextFormat(format, WithObjectParticle(ItemName(item)), item.Price);
             }
             _buyConfirmPanel.SetActive(true);
             if (_buyConfirmWindow != null)
@@ -437,11 +440,18 @@ namespace DiceHero.UI.Battle
             KillLiftTweens();
 
             // 카드는 그리드(Layout Group) 안에 있어서, 방금 켠 화면은 아직 자리가 계산되지 않았을 수 있다 → 먼저 계산
-            if (_cards.Length > 0 && _cards[0].Rect.parent is RectTransform grid)
-                LayoutRebuilder.ForceRebuildLayoutImmediate(grid);
+            if (_cards.Length > 0 && _cards[0].Rect.parent is RectTransform gridRect)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(gridRect);
+                // 등장 중에는 그리드를 잠시 끈다: 켜 두면 프레임 끝 레이아웃 갱신이 카드를 도착 자리로 되돌려
+                // 트윈이 "도착 자리 → 도착 자리"로 시작해 움직이지 않는다. FinishEnter / KillEnter에서 다시 켠다
+                _grid = gridRect.GetComponent<LayoutGroup>();
+                if (_grid != null) _grid.enabled = false;
+            }
 
             _entering = true;
-            _enterSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);   // 배속과 상관없이
+            _enterSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)   // 배속과 상관없이
+                .Pause();   // 시작은 다음 프레임에 (PlayEnterNextFrameAsync)
             int order = 0;
             for (int i = 0; i < _cards.Length; i++)
             {
@@ -455,6 +465,20 @@ namespace DiceHero.UI.Battle
                     rect.DOAnchorPos(_basePositions[i], _enterDuration).SetEase(Ease.OutBack, _enterOvershoot));
             }
             _enterSeq.OnComplete(FinishEnter);
+            PlayEnterNextFrameAsync(_enterSeq).Forget();
+        }
+
+        /// <summary>
+        /// 상점이 열리는 프레임은 저장·배경 교체·카드 생성으로 무겁다. 실제 시간 기준 트윈은 그 프레임 시간을
+        /// 한 번에 진행시켜 등장이 순식간에 끝나 버리므로, 다음 프레임이 끝날 때 재생을 시작한다.
+        /// </summary>
+        private async UniTaskVoid PlayEnterNextFrameAsync(Sequence seq)
+        {
+            bool canceled = await UniTask.NextFrame(PlayerLoopTiming.PostLateUpdate, this.GetCancellationTokenOnDestroy())
+                                         .SuppressCancellationThrow();
+            // 기다리는 동안 닫히거나 다시 굴려 새 등장이 시작됐으면 이 시퀀스는 버린다
+            if (canceled || seq != _enterSeq || !seq.IsActive()) return;
+            seq.Play();
         }
 
         private void FinishEnter()
@@ -462,7 +486,9 @@ namespace DiceHero.UI.Battle
             KillLiftTweens();
             for (int i = 0; i < _cards.Length; i++)
                 if (_cards[i].gameObject.activeSelf) _cards[i].Rect.anchoredPosition = _basePositions[i];   // 정확히 제자리 (픽셀 맞춤)
+            _enterSeq = null;
             _entering = false;
+            RestoreGrid();   // 카드가 이미 제자리라 다시 켜도 위치가 바뀌지 않는다
 
             // 등장 중에 마우스를 올려 두었던 카드는 지금 올린다
             if (_hoverIndex >= 0) RefreshLift(_hoverIndex);
@@ -505,6 +531,12 @@ namespace DiceHero.UI.Battle
             if (_enterSeq != null && _enterSeq.IsActive()) _enterSeq.Kill();
             _enterSeq = null;
             _entering = false;
+            RestoreGrid();   // 다음 등장·닫기 때 그리드가 다시 자리를 잡게
+        }
+
+        private void RestoreGrid()
+        {
+            if (_grid != null) _grid.enabled = true;
         }
 
         /// <summary>상점을 닫을 때: 연출을 멈추고 카드를 제자리·원래 크기로 (다음에 열 때 그리드가 다시 자리를 잡는다).</summary>

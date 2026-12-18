@@ -3167,7 +3167,7 @@ MonoBehaviour:
   _noticeSeconds: 1.5
   _buyConfirmPanel: {fileID: 6746726627704219660}
   _buyConfirmLabel: {fileID: 2322429879418581262}
-  _buyConfirmFormat: "{0} {1} DP\uC5D0 \uAD6C\uB9E4\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+  _buyConfirmFormat: "{0} {1} DP\uC5D0\n\uAD6C\uB9E4\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
   _buyYesButton: {fileID: 856317422069397792}
   _buyNoButton: {fileID: 8225433063717306098}
   _discard: {fileID: 0}
@@ -3177,7 +3177,7 @@ MonoBehaviour:
   _enterStagger: 0.08
   _enterOvershoot: 1.4
   _hoverLift: 4
-  _hoverUpSeconds: 0.12
+  _hoverUpSeconds: 0.08
   _hoverDownSeconds: 0.1
   _buyConfirmWindow: {fileID: 7439833887213809130}
   _popSeconds: 0.25
