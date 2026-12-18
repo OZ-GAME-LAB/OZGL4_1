@@ -3165,6 +3165,8 @@ MonoBehaviour:
   _maxHpFormat: '{0}'
   _merchantLabel: {fileID: 4308336306956767754}
   _merchantBubble: {fileID: 1307372930777803412}
+  _typewriter: 1
+  _charsPerSecond: 30
   _buyConfirmPanel: {fileID: 6746726627704219660}
   _buyConfirmLabel: {fileID: 2322429879418581262}
   _buyConfirmFormat: "{0} {1} DP\uC5D0\n\uAD6C\uB9E4\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
@@ -5999,7 +6001,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1616022383744709783
 RectTransform:
   m_ObjectHideFlags: 0
