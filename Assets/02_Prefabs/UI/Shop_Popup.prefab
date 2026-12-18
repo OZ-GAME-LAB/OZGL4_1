@@ -576,6 +576,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1217731460281259814
 GameObject:
   m_ObjectHideFlags: 0
@@ -1230,6 +1231,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &2126846023294588890
 GameObject:
   m_ObjectHideFlags: 0
@@ -1610,6 +1612,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &2514785679298233868
 GameObject:
   m_ObjectHideFlags: 0
@@ -3169,6 +3172,17 @@ MonoBehaviour:
   _buyNoButton: {fileID: 8225433063717306098}
   _discard: {fileID: 0}
   _hideWhileOpen: []
+  _enterOffset: 220
+  _enterDuration: 0.35
+  _enterStagger: 0.08
+  _enterOvershoot: 1.4
+  _hoverLift: 4
+  _hoverUpSeconds: 0.12
+  _hoverDownSeconds: 0.1
+  _buyConfirmWindow: {fileID: 7439833887213809130}
+  _popSeconds: 0.25
+  _punchScale: 0.25
+  _punchSeconds: 0.25
   _diceIcons: {fileID: 11400000, guid: 5a829036510ecc64cac6f81fdef82ac3, type: 2}
   _typeIcons:
   - label: "Dice (\uBE44\uC6CC \uB460)"
@@ -4616,6 +4630,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &6963000596463610928
 GameObject:
   m_ObjectHideFlags: 0
@@ -4902,6 +4917,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &7653339905266993112
 GameObject:
   m_ObjectHideFlags: 0
@@ -5830,6 +5846,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &8823736996217432086
 GameObject:
   m_ObjectHideFlags: 0

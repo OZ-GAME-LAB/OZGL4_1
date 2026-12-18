@@ -4,6 +4,7 @@ using Core;
 using Cysharp.Text;
 using Cysharp.Threading.Tasks;
 using Data;
+using DG.Tweening;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Shop;
@@ -74,6 +75,30 @@ namespace DiceHero.UI.Battle
         [Tooltip("끄지 않고 투명하게 + 클릭 막기만 한다 (HUD 스크립트가 이벤트를 계속 받도록). 위쪽 HUD(설정 버튼 등)는 넣지 않는다.")]
         [SerializeField] private GameObject[] _hideWhileOpen;
 
+        // 연출 기본값은 전투 화면(민서님 ActionCardsPanel·선공 마크·TotalView)과 같게 맞춰 둠 → 통일감
+        [Header("카드 등장 연출 (상점 열림·다시 굴리기, 행동 카드와 같은 값)")]
+        [Tooltip("시작 위치: 제자리보다 이만큼 아래에서 올라온다 (640×360 기준 px)")]
+        [SerializeField] private float _enterOffset = 220f;
+        [SerializeField, Min(0.05f)] private float _enterDuration = 0.35f;
+        [Tooltip("카드 사이 시간 차 (초). 클수록 물결이 느리게 퍼진다.")]
+        [SerializeField, Min(0f)] private float _enterStagger = 0.08f;
+        [Tooltip("도착할 때 튀어 오르는 정도. 0이면 튕김 없이 멈춘다.")]
+        [SerializeField, Min(0f)] private float _enterOvershoot = 1.4f;
+
+        [Header("마우스 올림 연출 (살 수 있는 카드만)")]
+        [Tooltip("올라오는 높이 (640×360 기준 px, 정수 권장)")]
+        [SerializeField, Min(0f)] private float _hoverLift = 4f;
+        [SerializeField, Min(0.01f)] private float _hoverUpSeconds = 0.12f;
+        [SerializeField, Min(0.01f)] private float _hoverDownSeconds = 0.10f;
+
+        [Header("팝 / 강조 연출")]
+        [Tooltip("구매 확인 팝업에서 튀어나오게 할 창 (배경 Blocker 말고 가운데 상자). 비우면 연출 없이 켠다.")]
+        [SerializeField] private RectTransform _buyConfirmWindow;
+        [SerializeField, Min(0.05f)] private float _popSeconds = 0.25f;
+        [Tooltip("구매한 카드와 DP 글자가 커졌다 돌아오는 정도")]
+        [SerializeField, Min(0f)] private float _punchScale = 0.25f;
+        [SerializeField, Min(0.05f)] private float _punchSeconds = 0.25f;
+
         /// <summary>보상 종류 하나의 등급별 아이콘. 비어 있는 등급은 Common 아이콘을 쓴다.</summary>
         [Serializable]
         private struct GradeIcons
@@ -100,6 +125,12 @@ namespace DiceHero.UI.Battle
         private Color _costColor = Color.white;   // 비용 글자의 원래 색 (Inspector에서 정한 색)
         private int _pendingBuyIndex = -1;        // 구매 확인 팝업에서 묻고 있는 카드
 
+        private Vector2[] _basePositions;         // 그리드가 정한 카드 자리 (등장·들어 올림의 기준)
+        private Tween[] _liftTweens;
+        private int _hoverIndex = -1;             // 마우스가 올라가 있는 카드 (-1 = 없음)
+        private Sequence _enterSeq;
+        private bool _entering;                   // 등장 중에는 클릭·들어 올림을 받지 않는다
+
         private ShopFlow Flow => _shop != null ? _shop.Flow : null;
         private bool IsReplacing => Flow != null && Flow.Phase == ShopPhase.ChoosingReplace;
         private bool IsConfirmingBuy => _pendingBuyIndex >= 0;
@@ -110,7 +141,18 @@ namespace DiceHero.UI.Battle
 
         private void Awake()
         {
-            for (int i = 0; i < _cards.Length; i++) _cards[i].Init(i, OnCardClicked);
+            _basePositions = new Vector2[_cards.Length];
+            _liftTweens = new Tween[_cards.Length];
+            for (int i = 0; i < _cards.Length; i++)
+            {
+                _cards[i].Init(i, OnCardClicked);
+
+                // 마우스 들어옴/나감 알림 (프리팹에 없으면 여기서 붙인다, 행동 카드와 같은 방식)
+                if (!_cards[i].TryGetComponent(out PointerHoverRelay relay))
+                    relay = _cards[i].gameObject.AddComponent<PointerHoverRelay>();
+                int index = i;
+                relay.HoverChanged += on => OnCardHover(index, on);
+            }
             if (_leaveButton == null || _rerollButton == null)
                 Utils.LogError("[ShopPopup] [상점 떠나기] / [운명을 다시 굴리기] 버튼 연결이 비어 있습니다.");
 
@@ -164,11 +206,22 @@ namespace DiceHero.UI.Battle
             Refresh();
             _root.SetActive(true);
             SetHudHidden(true);
+            PlayEnter();
         }
 
-        private void OnPurchased(in ShopPurchasedEvent e) => Refresh();
+        private void OnPurchased(in ShopPurchasedEvent e)
+        {
+            Refresh();
+            if (e.ItemIndex >= 0 && e.ItemIndex < _cards.Length) _cards[e.ItemIndex].PlayPunch(_punchScale, _punchSeconds);
+            Punch(_dopaLabel);   // 줄어든 DP 강조 (TotalView 합계 강조와 같은 방식)
+        }
 
-        private void OnRerolled(in ShopRerolledEvent e) => Refresh();   // 굴림 연출이 생기면 여기서
+        private void OnRerolled(in ShopRerolledEvent e)
+        {
+            Refresh();
+            Punch(_dopaLabel);
+            PlayEnter();   // 새 진열이 처음 열릴 때처럼 올라온다
+        }
 
         private void OnPurchaseFailed(in ShopPurchaseFailedEvent e)
         {
@@ -202,6 +255,7 @@ namespace DiceHero.UI.Battle
         {
             CloseDiscard();
             CloseBuyConfirm();
+            StopCardFx();
             _root.SetActive(false);
             SetHudHidden(false);
         }
@@ -232,7 +286,7 @@ namespace DiceHero.UI.Battle
 
         private void OnCardClicked(int index)
         {
-            if (Flow == null || IsBusy) return;
+            if (Flow == null || IsBusy || _entering) return;   // 올라오는 중인 카드는 잘못 누르기 쉬워서 막는다
 
             // 확인 팝업이 없거나, 어차피 살 수 없는 품목(DP 부족·품절·효과 없음)이면 묻지 않고 바로 시도 → 실패 안내
             RunState run = Data.Run.HasRun ? Data.Run.Current : null;
@@ -253,6 +307,13 @@ namespace DiceHero.UI.Battle
                 _buyConfirmLabel.SetTextFormat(_buyConfirmFormat, WithObjectParticle(ItemName(item)), item.Price);
             }
             _buyConfirmPanel.SetActive(true);
+            if (_buyConfirmWindow != null)
+            {
+                // 선공 마크·배너와 같은 팝 등장
+                _buyConfirmWindow.DOKill(true);
+                _buyConfirmWindow.localScale = Vector3.zero;
+                _buyConfirmWindow.DOScale(1f, _popSeconds).SetEase(Ease.OutBack).SetUpdate(true).SetLink(gameObject);
+            }
             // 카드·버튼은 잠그지 않는다 (흐려지지 않게). 클릭은 팝업의 Blocker가 막고, 입력 처리도 IsBusy로 한 번 더 막는다
         }
 
@@ -273,6 +334,11 @@ namespace DiceHero.UI.Battle
         private void CloseBuyConfirm()
         {
             _pendingBuyIndex = -1;
+            if (_buyConfirmWindow != null)
+            {
+                _buyConfirmWindow.DOKill();
+                _buyConfirmWindow.localScale = Vector3.one;
+            }
             if (_buyConfirmPanel != null) _buyConfirmPanel.SetActive(false);
         }
 
@@ -357,6 +423,106 @@ namespace DiceHero.UI.Battle
             // Dopa 부족이어도 눌러 볼 수 있게 둔다 (누르면 안내). 교체 중에는 잠근다
             if (_rerollButton != null) _rerollButton.interactable = Flow != null && !locked && run != null && run.HasShopItems;
             if (_leaveButton != null) _leaveButton.interactable = Flow != null && !locked;
+
+            // 산 카드(품절)·잠긴 카드는 들어 올린 채로 두지 않는다
+            if (!_entering && _hoverIndex >= 0) RefreshLift(_hoverIndex);
+        }
+
+        // ================= 연출 =================
+
+        /// <summary>보이는 카드가 아래에서 물결처럼 올라온다 (ActionCardsPanel.PlayEnter와 같은 방식).</summary>
+        private void PlayEnter()
+        {
+            KillEnter();
+            KillLiftTweens();
+
+            // 카드는 그리드(Layout Group) 안에 있어서, 방금 켠 화면은 아직 자리가 계산되지 않았을 수 있다 → 먼저 계산
+            if (_cards.Length > 0 && _cards[0].Rect.parent is RectTransform grid)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(grid);
+
+            _entering = true;
+            _enterSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);   // 배속과 상관없이
+            int order = 0;
+            for (int i = 0; i < _cards.Length; i++)
+            {
+                _cards[i].StopPunch();
+                if (!_cards[i].gameObject.activeSelf) continue;
+
+                RectTransform rect = _cards[i].Rect;
+                _basePositions[i] = rect.anchoredPosition;
+                rect.anchoredPosition = _basePositions[i] + Vector2.down * _enterOffset;
+                _enterSeq.Insert(order++ * _enterStagger,
+                    rect.DOAnchorPos(_basePositions[i], _enterDuration).SetEase(Ease.OutBack, _enterOvershoot));
+            }
+            _enterSeq.OnComplete(FinishEnter);
+        }
+
+        private void FinishEnter()
+        {
+            KillLiftTweens();
+            for (int i = 0; i < _cards.Length; i++)
+                if (_cards[i].gameObject.activeSelf) _cards[i].Rect.anchoredPosition = _basePositions[i];   // 정확히 제자리 (픽셀 맞춤)
+            _entering = false;
+
+            // 등장 중에 마우스를 올려 두었던 카드는 지금 올린다
+            if (_hoverIndex >= 0) RefreshLift(_hoverIndex);
+        }
+
+        private void OnCardHover(int index, bool entered)
+        {
+            if (entered) _hoverIndex = index;
+            else if (_hoverIndex == index) _hoverIndex = -1;
+
+            if (_entering || !_root.activeSelf) return;   // 등장 중에는 위치를 건드리지 않는다 (끝날 때 FinishEnter가 반영)
+            RefreshLift(index);
+        }
+
+        private void RefreshLift(int index)
+        {
+            if (index < 0 || index >= _cards.Length || !_cards[index].gameObject.activeSelf) return;
+            bool up = index == _hoverIndex && _cards[index].CanHover;   // 품절·효과 없음·잠김이면 올리지 않는다
+            Vector2 target = _basePositions[index] + Vector2.up * (up ? _hoverLift : 0f);
+
+            Tween t = _liftTweens[index];
+            if (t != null && t.IsActive()) t.Kill();
+            _liftTweens[index] = _cards[index].Rect
+                .DOAnchorPos(target, up ? _hoverUpSeconds : _hoverDownSeconds)
+                .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
+        }
+
+        private void KillLiftTweens()
+        {
+            if (_liftTweens == null) return;
+            for (int i = 0; i < _liftTweens.Length; i++)
+            {
+                if (_liftTweens[i] != null && _liftTweens[i].IsActive()) _liftTweens[i].Kill();
+                _liftTweens[i] = null;
+            }
+        }
+
+        private void KillEnter()
+        {
+            if (_enterSeq != null && _enterSeq.IsActive()) _enterSeq.Kill();
+            _enterSeq = null;
+            _entering = false;
+        }
+
+        /// <summary>상점을 닫을 때: 연출을 멈추고 카드를 제자리·원래 크기로 (다음에 열 때 그리드가 다시 자리를 잡는다).</summary>
+        private void StopCardFx()
+        {
+            _hoverIndex = -1;   // 꺼지는 동안에는 PointerExit가 오지 않을 수 있어 직접 정리
+            KillEnter();
+            KillLiftTweens();
+            for (int i = 0; i < _cards.Length; i++) _cards[i].StopPunch();
+            // 위치는 되돌리지 않아도 된다: 다음에 열 때 PlayEnter가 그리드를 다시 계산한다
+            if (_dopaLabel != null) { _dopaLabel.transform.DOKill(); _dopaLabel.transform.localScale = Vector3.one; }
+        }
+
+        private void Punch(TMP_Text label)
+        {
+            if (label == null) return;
+            label.transform.DOKill(true);
+            label.transform.DOPunchScale(Vector3.one * _punchScale, _punchSeconds).SetUpdate(true).SetLink(gameObject);
         }
 
         private Sprite IconFor(ShopItem item)

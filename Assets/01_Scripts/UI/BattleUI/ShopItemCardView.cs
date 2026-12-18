@@ -1,6 +1,7 @@
 using System;
 using Cysharp.Text;
 using Data;
+using DG.Tweening;
 using DiceHero.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -55,6 +56,7 @@ namespace DiceHero.UI.Battle
         private Color _priceColor = Color.white;
         private string _diceId;
         private string _rewardDesc;   // 주사위가 아닌 품목 설명 (시트 Reward.Desc)
+        private Tween _punch;
 
         private void Awake()
         {
@@ -118,6 +120,30 @@ namespace DiceHero.UI.Battle
             if (_button == null) return;
             bool blocked = state == BuyResult.SoldOut || state == BuyResult.NotUseful || state == BuyResult.Invalid;
             _button.interactable = !locked && !blocked;
+        }
+
+        // ================= 연출 (움직임은 ShopPopupView가 정하고, 카드는 자기 크기 강조만 맡는다) =================
+
+        public RectTransform Rect => (RectTransform)transform;
+
+        /// <summary>마우스를 올렸을 때 들어 올려도 되는 카드인지 (품절·효과 없음·잠김이면 false).</summary>
+        public bool CanHover => _button != null && _button.interactable;
+
+        /// <summary>구매했을 때 크기 강조. 위치 트윈(등장·들어 올림)과 겹치지 않게 자기 트윈만 정리한다.</summary>
+        public void PlayPunch(float scale, float seconds)
+        {
+            StopPunch();
+            _punch = transform.DOPunchScale(Vector3.one * scale, seconds)
+                .SetUpdate(true)            // 배속과 상관없이 (다른 UI 연출과 같게)
+                .SetLink(gameObject);
+        }
+
+        /// <summary>강조를 멈추고 크기를 원래대로 (상점을 닫을 때·다시 등장할 때).</summary>
+        public void StopPunch()
+        {
+            if (_punch != null && _punch.IsActive()) _punch.Kill();
+            _punch = null;
+            transform.localScale = Vector3.one;
         }
 
         /// <summary>주사위는 눈 구성(보상 화면과 같은 문구), 그 밖의 품목은 시트 설명. 둘 다 없으면 말풍선을 띄우지 않는다.</summary>
