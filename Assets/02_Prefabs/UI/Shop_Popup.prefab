@@ -3181,7 +3181,7 @@ MonoBehaviour:
   _hoverLift: 4
   _hoverUpSeconds: 0.12
   _hoverDownSeconds: 0.1
-  _buyConfirmWindow: {fileID: 0}
+  _buyConfirmWindow: {fileID: 7439833887213809130}
   _popSeconds: 0.25
   _punchScale: 0.25
   _punchSeconds: 0.25
