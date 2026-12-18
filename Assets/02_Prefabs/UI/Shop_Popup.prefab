@@ -576,6 +576,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &1217731460281259814
 GameObject:
   m_ObjectHideFlags: 0
@@ -1230,6 +1231,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &2126846023294588890
 GameObject:
   m_ObjectHideFlags: 0
@@ -1610,6 +1612,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &2514785679298233868
 GameObject:
   m_ObjectHideFlags: 0
@@ -2492,7 +2495,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 30}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 280, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7305563606034936210
@@ -2598,7 +2601,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 777c6904b7500459ca9fd252f3cc6527, type: 3}
+  m_Sprite: {fileID: -6413675589865971967, guid: a096d277f64366944b23ab54342bf9e4, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3160,15 +3163,28 @@ MonoBehaviour:
   _currentHpFormat: '{0}'
   _maxHpLabel: {fileID: 993593797460693895}
   _maxHpFormat: '{0}'
-  _noticeLabel: {fileID: 0}
-  _noticeSeconds: 1.5
+  _merchantLabel: {fileID: 4308336306956767754}
+  _merchantBubble: {fileID: 1307372930777803412}
+  _typewriter: 1
+  _charsPerSecond: 30
   _buyConfirmPanel: {fileID: 6746726627704219660}
   _buyConfirmLabel: {fileID: 2322429879418581262}
-  _buyConfirmFormat: "{0} {1} DP\uC5D0 \uAD6C\uB9E4\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
+  _buyConfirmFormat: "{0} {1} DP\uC5D0\n\uAD6C\uB9E4\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
   _buyYesButton: {fileID: 856317422069397792}
   _buyNoButton: {fileID: 8225433063717306098}
   _discard: {fileID: 0}
   _hideWhileOpen: []
+  _enterOffset: 220
+  _enterDuration: 0.35
+  _enterStagger: 0.08
+  _enterOvershoot: 1.4
+  _hoverLift: 4
+  _hoverUpSeconds: 0.12
+  _hoverDownSeconds: 0.1
+  _buyConfirmWindow: {fileID: 0}
+  _popSeconds: 0.25
+  _punchScale: 0.25
+  _punchSeconds: 0.25
   _diceIcons: {fileID: 11400000, guid: 5a829036510ecc64cac6f81fdef82ac3, type: 2}
   _typeIcons:
   - label: "Dice (\uBE44\uC6CC \uB460)"
@@ -4132,7 +4148,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 110, y: 70}
+  m_SizeDelta: {x: 120, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2467716532128082124
 CanvasRenderer:
@@ -4616,6 +4632,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &6963000596463610928
 GameObject:
   m_ObjectHideFlags: 0
@@ -4902,6 +4919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &7653339905266993112
 GameObject:
   m_ObjectHideFlags: 0
@@ -5830,6 +5848,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 907f606e1e26bb44e9213d154ff8e5ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.TooltipTarget
+  _compact: 0
 --- !u!1 &8823736996217432086
 GameObject:
   m_ObjectHideFlags: 0
@@ -5982,7 +6001,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1616022383744709783
 RectTransform:
   m_ObjectHideFlags: 0

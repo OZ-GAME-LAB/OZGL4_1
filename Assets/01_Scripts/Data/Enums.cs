@@ -37,5 +37,18 @@ namespace Data
     /// <summary>루프 안의 노드 종류 (기획서 3-2).</summary>
     public enum NodeType { Battle, MidBoss, Shop, Boss }
 
-    public enum StoryType { Intro, Ending, Question }
+    /// <summary>
+    /// Story 탭 Type. Intro / Ending / Question = 인트로·엔딩,
+    /// Shop* = 상점 주인 대사 (같은 종류가 여러 줄이면 무작위 한 줄, Order는 쓰지 않음).
+    /// </summary>
+    public enum StoryType
+    {
+        Intro, Ending, Question,
+        ShopEnter,       // 상점에 들어왔을 때
+        ShopBuy,         // 구매에 성공했을 때
+        ShopNotEnough,   // DP가 모자랄 때 (품목·다시 굴리기)
+        ShopSoldOut,     // 품절 품목을 눌렀을 때
+        ShopNotUseful,   // 지금 사도 효과 없는 품목을 눌렀을 때 (HP 가득, 카운터·슬롯 최대 등)
+        ShopReroll,      // 다시 굴리기에 성공했을 때
+    }
 }
