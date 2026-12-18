@@ -6431,6 +6431,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.TotalView
   _label: {fileID: 1571369562786709763}
   _calcLabel: {fileID: 7977527796198351043}
+  _comboLabel: {fileID: 0}
+  _popupRise: 14
+  _popupSeconds: 1
+  _popupFadeInSeconds: 0.1
+  _popupFadeOutStart: 0.55
+  _punchScale: 0.3
+  _punchSeconds: 0.35
+  _punchVibrato: 6
+  _punchElasticity: 0.6
   _normal: {r: 1, g: 1, b: 1, a: 1}
   _near: {r: 1, g: 0.92, b: 0.2, a: 1}
   _close: {r: 1, g: 0.55, b: 0.1, a: 1}
@@ -25406,8 +25415,10 @@ MonoBehaviour:
   _currentHpFormat: '{0}'
   _maxHpLabel: {fileID: 0}
   _maxHpFormat: '{0}'
-  _noticeLabel: {fileID: 0}
-  _noticeSeconds: 1.5
+  _merchantLabel: {fileID: 0}
+  _merchantBubble: {fileID: 0}
+  _typewriter: 1
+  _charsPerSecond: 30
   _buyConfirmPanel: {fileID: 0}
   _buyConfirmLabel: {fileID: 0}
   _buyConfirmFormat: "{0} {1}DP\uC5D0 \uAD6C\uB9E4\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?"
@@ -25424,6 +25435,17 @@ MonoBehaviour:
   - {fileID: 7491867967522376201}
   - {fileID: 1313345697350604503}
   - {fileID: 6289153632415125435}
+  _enterOffset: 220
+  _enterDuration: 0.35
+  _enterStagger: 0.08
+  _enterOvershoot: 1.4
+  _hoverLift: 4
+  _hoverUpSeconds: 0.12
+  _hoverDownSeconds: 0.1
+  _buyConfirmWindow: {fileID: 0}
+  _popSeconds: 0.25
+  _punchScale: 0.25
+  _punchSeconds: 0.25
   _diceIcons: {fileID: 11400000, guid: 5a829036510ecc64cac6f81fdef82ac3, type: 2}
   _typeIcons:
   - label: "Dice (\uBE44\uC6CC \uB460)"
@@ -31591,6 +31613,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.TotalView
   _label: {fileID: 5877978299436833254}
   _calcLabel: {fileID: 1588666754397835083}
+  _comboLabel: {fileID: 0}
+  _popupRise: 14
+  _popupSeconds: 1
+  _popupFadeInSeconds: 0.1
+  _popupFadeOutStart: 0.55
+  _punchScale: 0.3
+  _punchSeconds: 0.35
+  _punchVibrato: 6
+  _punchElasticity: 0.6
   _normal: {r: 1, g: 1, b: 1, a: 1}
   _near: {r: 1, g: 0.92, b: 0.2, a: 1}
   _close: {r: 1, g: 0.55, b: 0.1, a: 1}
