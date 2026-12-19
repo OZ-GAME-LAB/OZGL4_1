@@ -24,6 +24,8 @@ namespace DiceHero.UI.Title
     public sealed class TitleScreen : MonoBehaviour
     {
         private const int GameDataWaitFrames = 300;   // 약 5초 (60fps 기준) 기다려도 준비가 안 되면 안내
+        [Header("연출 (비워 두면 연출 없이 바로 시작)")]
+        [SerializeField] private TitleIntroAnimator _intro;
 
         [Header("메뉴 버튼")]
         [SerializeField] private Button _newGameButton;
@@ -49,6 +51,7 @@ namespace DiceHero.UI.Title
         [SerializeField] private StoryVisualSet _introVisuals;
         [SerializeField] private bool _introOnlyFirstTime;   // 켜면 처음 한 번만 재생
 
+        private bool _introPlaying;
         private bool _busy;
 
         private void Awake()
@@ -92,8 +95,17 @@ namespace DiceHero.UI.Title
             SetMenuInteractable(false);   // 데이터가 준비되기 전에는 누를 수 없게
 
             var token = this.GetCancellationTokenOnDestroy();
+
+            // 연출을 먼저 시작해 두고, 그동안 데이터 준비를 같이 기다린다
+            _introPlaying = _intro != null;
+            UniTask intro = _intro != null ? _intro.PlayAsync(token) : UniTask.CompletedTask;
+
             for (int i = 0; i < GameDataWaitFrames && !GameData.IsReady; i++)
                 await UniTask.Yield(PlayerLoopTiming.Update, token);
+
+            await intro;                  // 버튼이 다 나타난 뒤에야 누를 수 있게
+            _introPlaying = false;
+            if (token.IsCancellationRequested) return;
 
             if (!GameData.IsReady)
             {
@@ -103,13 +115,13 @@ namespace DiceHero.UI.Title
                 return;
             }
 
-            Refresh();
+            Refresh();   // 이때 첫 버튼이 선택되고 단축키 들어올리기도 이때부터 시작
         }
 
         /// <summary>저장 여부에 맞게 버튼 상태를 다시 맞춘다.</summary>
         public void Refresh()
         {
-            if (_busy) return;
+            if (_busy || _introPlaying) return;
 
             bool ready = GameData.IsReady;
             _newGameButton.interactable = ready;
