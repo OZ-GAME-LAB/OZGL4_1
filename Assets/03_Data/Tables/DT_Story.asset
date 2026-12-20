@@ -42,7 +42,7 @@ MonoBehaviour:
     type: 3
     order: 1
     text: "\uC5B4\uC11C \uC624\uAC8C,\n\uC6A9\uC0AC \uC591\uBC18. \n\uC88B\uC740
-      \uBB3C\uAC74 \uB9CE\uB2E4\uB124."
+      \uBB3C\uAC74\uC774 \uB9CE\uB2E4\uB124."
   - id: SHOP_ENTER_02
     type: 3
     order: 2
@@ -62,11 +62,11 @@ MonoBehaviour:
   - id: SHOP_NOGOLD_02
     type: 5
     order: 2
-    text: "\uB3C8\uC774 \uBD80\uC871\uD558\uAD6C\uBA3C.\n \uB2E4\uC74C\uC5D0 \uC624\uAC8C."
+    text: "\uB3C8\uC774 \uBD80\uC871\uD558\uAD6C\uBA3C.\n\uB2E4\uC74C\uC5D0 \uC624\uAC8C."
   - id: SHOP_SOLDOUT_01
     type: 6
     order: 1
-    text: "\uADF8\uAC74 \uC774\uBBF8 \uD314\uB9B0\n \uBB3C\uAC74\uC774\uB77C\uB124."
+    text: "\uADF8\uAC74 \uC774\uBBF8\n\uD314\uB9B0 \uBB3C\uAC74\uC774\uB77C\uB124."
   - id: SHOP_NOTUSEFUL_01
     type: 7
     order: 1
@@ -78,5 +78,5 @@ MonoBehaviour:
   - id: SHOP_REROLL_02
     type: 8
     order: 2
-    text: "\uC0C8 \uBB3C\uAC74\uC774 \uB4E4\uC5B4\uC654\uB2E4\uB124.\n\uCC9C\uCC9C\uD788
+    text: "\uC0C8\uB85C\uC6B4 \uBB3C\uAC74\uC774\n\uB4E4\uC5B4\uC654\uB2E4\uB124.\n\uCC9C\uCC9C\uD788
       \uBCF4\uAC8C."
