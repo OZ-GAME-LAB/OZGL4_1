@@ -48,7 +48,8 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Ogre
     enabled: 0
-    desc: "\uC784\uC2DC \uC911\uAC04\uBCF4\uC2A4 (\uB514\uBC84\uD504 \uC5C6\uC74C)"
+    desc: "\uCCB4\uB825\uC774 \uC808\uBC18 \uC544\uB798\uBA74 \uACF5\uACA9\uB825
+      +2"
   - id: MON_MID_TROLL
     name: "\uD2B8\uB864"
     tier: 1
@@ -57,7 +58,7 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Troll
     enabled: 1
-    desc: "\uC911\uAC04 \uBCF4\uC2A4 \uD2B8\uB864"
+    desc: "\uD68C\uBCF5\uD55C \uB2E4\uC74C \uD134 \uACF5\uACA9\uB825 +3"
   - id: BOSS_MAMMON
     name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
     tier: 2

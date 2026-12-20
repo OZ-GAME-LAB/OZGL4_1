@@ -1,3 +1,4 @@
+using AI.MidBoss;
 using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
@@ -11,6 +12,8 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 몬스터 옆 정보: 가진 주사위의 개수와 종류(마우스를 올리면 설명), 보스 디버프 아이콘, 보스 이름(보스 아래).
     /// 주사위 목록은 EnemyDiceInfoEvent, 이름과 디버프는 NodeEnteredEvent의 몬스터 정보에서 받는다.
+    /// 디버프 아이콘 칸은 중간 보스의 특성에도 쓴다 (RMS):
+    ///   최종 보스 = BossDebuff 탭 Desc / 중간 보스 = "효과 이름(재정비)" + Monster 탭 Desc.
     /// </summary>
     public sealed class EnemyInfoView : MonoBehaviour
     {
@@ -19,8 +22,14 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _bossNameLabel;
         [SerializeField] private GameObject _debuffIcon;
 
+        [Header("중간 보스 특성 (디버프 아이콘 칸을 같이 씀)")]
+        [Tooltip("중간 보스일 때 아이콘 그림. 비우면 보스 디버프 아이콘 그림 그대로")]
+        [SerializeField] private Sprite _midBossTraitSprite;
+
         private string[] _ids = System.Array.Empty<string>();
-        private string _debuffDesc = "";   // 보스 디버프 설명 (마우스를 올리면 말풍선)
+        private string _debuffDesc = "";   // 보스 디버프 / 중간 보스 특성 설명 (마우스를 올리면 말풍선)
+        private Image _debuffImage;
+        private Sprite _debuffSprite;      // 프리팹에 들어 있는 원래 디버프 아이콘 그림
 
         private void Awake()
         {
@@ -33,6 +42,9 @@ namespace DiceHero.UI.Battle
             }
             TooltipTarget debuffTip = _debuffIcon.GetComponent<TooltipTarget>();
             if (debuffTip != null) debuffTip.TextProvider = () => _debuffDesc;
+
+            _debuffImage = _debuffIcon.GetComponent<Image>();
+            if (_debuffImage != null) _debuffSprite = _debuffImage.sprite;
 
             _bossNameLabel.gameObject.SetActive(false);
             _debuffIcon.SetActive(false);
@@ -52,15 +64,42 @@ namespace DiceHero.UI.Battle
 
         private void OnNodeEntered(in NodeEnteredEvent e)
         {
-            bool boss = e.Encounter.Type == NodeType.Boss || e.Encounter.Type == NodeType.MidBoss;
+            NodeType type = e.Encounter.Type;
+            bool boss = type == NodeType.Boss || type == NodeType.MidBoss;
             MonsterData monster = e.Encounter.Monster;
 
             _bossNameLabel.gameObject.SetActive(boss && monster != null);
             if (boss && monster != null) _bossNameLabel.text = monster.name;
 
-            BossDebuffData debuff = e.Encounter.Type == NodeType.Boss ? e.Encounter.BossDebuff : null;
-            _debuffDesc = debuff != null ? debuff.desc : "";
-            _debuffIcon.SetActive(debuff != null);
+            _debuffDesc = "";
+            bool midBossTrait = false;
+
+            if (type == NodeType.Boss)
+            {
+                BossDebuffData debuff = e.Encounter.BossDebuff;
+                if (debuff != null) _debuffDesc = debuff.desc;
+            }
+            else if (type == NodeType.MidBoss && monster != null)
+            {
+                _debuffDesc = MidBossTraitText(monster);
+                midBossTrait = _debuffDesc.Length > 0;
+            }
+
+            if (_debuffImage != null)
+                _debuffImage.sprite = midBossTrait && _midBossTraitSprite != null ? _midBossTraitSprite : _debuffSprite;
+            _debuffIcon.SetActive(_debuffDesc.Length > 0);
+        }
+
+        /// <summary>"재정비\n회복한 다음 턴 공격력 +3" 형태. 규칙이 없으면 Desc만, 둘 다 없으면 빈 문자열.</summary>
+        private static string MidBossTraitText(MonsterData monster)
+        {
+            IMidBoss rule = MidBossRegistry.Get(monster.id);
+            string title = rule != null ? rule.EffectName : "";
+            string desc = monster.desc != null ? monster.desc.Trim() : "";
+
+            if (title.Length == 0) return desc;
+            if (desc.Length == 0) return "[" + title + "]";
+            return "[" + title + "]\n" + desc;
         }
 
         private void OnEnemyDice(in EnemyDiceInfoEvent e)

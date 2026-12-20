@@ -37,7 +37,7 @@ MonoBehaviour:
     conditionType: 2
     conditionValue: 3
     enabled: 1
-    desc: "\uCD1D\uD569 \uB610\uB294 \uC8FC\uC0AC\uC704 \uB208\uC774 6\uC758 \uBC30\uC218\uBA74\n\uAC15\uC81C
+    desc: "\uCD1D\uD569 \uB610\uB294 \uC8FC\uC0AC\uC704 \uB208\uC774\n6\uC758 \uBC30\uC218\uBA74\n\uAC15\uC81C
       \uBC84\uC2A4\uD2B8 \uB41C\uB2E4 (0 \uC81C\uC678)"
   - id: DEBUFF_LILITH
     bossId: BOSS_LILITH
@@ -46,7 +46,7 @@ MonoBehaviour:
     conditionType: 1
     conditionValue: 2
     enabled: 1
-    desc: "\uC804\uD22C \uC2DC\uC791 \uC2DC \uC8FC\uC0AC\uC704 1\uAC1C\uAC00 \uBD09\uC778\uB41C\uB2E4\n(\uC18C\uC9C0
+    desc: "\uC804\uD22C \uC2DC\uC791 \uC2DC\n\uC8FC\uC0AC\uC704 1\uAC1C\uAC00 \uBD09\uC778\uB41C\uB2E4\n(\uC18C\uC9C0
       \uC8FC\uC0AC\uC704\uAC00 2\uAC1C \uC774\uC0C1\uC77C \uB54C\uB9CC \uB4F1\uC7A5)"
   - id: DEBUFF_BELPHEGOR
     bossId: BOSS_BELPHEGOR

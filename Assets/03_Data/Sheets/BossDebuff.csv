@@ -3,9 +3,11 @@ Id,BossId,DebuffType,Param,ConditionType,ConditionValue,Enabled,Desc
 DEBUFF_MAMMON,BOSS_MAMMON,AtkDown,3,None,0,TRUE,"(임시) 플레이어의 공격력을
 -3 만큼 깎는다"
 DEBUFF_ABADDON,BOSS_ABADDON,BanCounter,0,None,0,TRUE,카운터 사용이 금지된다
-DEBUFF_SATAN,BOSS_SATAN,ForceBustOnMultipleOf6,6,MinLoop,3,TRUE,"총합 또는 주사위 눈이 6의 배수면
+DEBUFF_SATAN,BOSS_SATAN,ForceBustOnMultipleOf6,6,MinLoop,3,TRUE,"총합 또는 주사위 눈이
+6의 배수면
 강제 버스트 된다 (0 제외)"
-DEBUFF_LILITH,BOSS_LILITH,SealRandomDice,1,MinDiceCount,2,TRUE,"전투 시작 시 주사위 1개가 봉인된다
+DEBUFF_LILITH,BOSS_LILITH,SealRandomDice,1,MinDiceCount,2,TRUE,"전투 시작 시
+주사위 1개가 봉인된다
 (소지 주사위가 2개 이상일 때만 등장)"
 DEBUFF_BELPHEGOR,BOSS_BELPHEGOR,HideFaces,2,None,0,TRUE,"2턴에 한 번,
 주사위의 눈금을 볼 수 없다 (총합은 보임)"

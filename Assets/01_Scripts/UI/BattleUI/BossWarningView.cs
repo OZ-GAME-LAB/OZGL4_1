@@ -20,6 +20,7 @@ namespace DiceHero.UI.Battle
     /// 이 오브젝트는 항상 켜 두고, 보이는 부분은 _root만 켜고 끈다. 배너 어디를 눌러도 닫힌다.
     /// 작성자: RMS
     /// </summary>
+    
     public sealed class BossWarningView : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] private GameObject _root;
