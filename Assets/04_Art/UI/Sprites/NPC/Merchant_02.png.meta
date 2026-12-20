@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 42b4e72bdd379874bb2ce3bc2bfdc7bc
+guid: 31503b22a87326142884308b7a1148db
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1160923515363888944
-    second: pixellab-Redesign-the-reference-charact-1797486542919_0
+      213: -5310091745519361508
+    second: pixellab-Redesign-the-reference-charact-1797486787365_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -75,7 +75,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: pixellab-Redesign-the-reference-charact-1797486542919_0
+      name: pixellab-Redesign-the-reference-charact-1797486787365_0
       rect:
         serializedVersion: 2
-        x: 19
+        x: 24
         y: 4
-        width: 73
-        height: 90
+        width: 64
+        height: 88
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0d0765fa63293efe0800000000000000
-      internalID: -1160923515363888944
+      spriteID: c12a59701b3ce46b0800000000000000
+      internalID: -5310091745519361508
       vertices: []
       indices: 
       edges: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      pixellab-Redesign-the-reference-charact-1797486542919_0: -1160923515363888944
+      pixellab-Redesign-the-reference-charact-1797486787365_0: -5310091745519361508
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
