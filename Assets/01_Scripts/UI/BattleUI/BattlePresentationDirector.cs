@@ -21,6 +21,7 @@ namespace DiceHero.UI.Battle
     ///  (행동 공개 단계와 배지: RMS. 선공 표시는 ActionCardsPanel이 카드 선택 중에 보여 준다)
     ///  데미지 계산의 공격력은 양쪽 모두 판정 결과에서 거꾸로 구한다 (RMS)
     /// 플레이어 총합은 굴림 연출이 끝날 때마다 갱신하고, 몬스터 총합은 공개 전까지 "?"로 숨긴다.
+    /// 화면의 총합은 음수도 그대로 보여 주고(-3), 행동할 때만 0으로 보정된다 (데미지 계산 시작 때 -3 → 0 튕김, RMS).
     /// 이 오브젝트가 없으면 전투가 연출 대기에서 멈추므로, UI 없이 테스트할 땐 BattleFlow.AutoAdvancePresentation = true.
     /// </summary>
     public sealed class BattlePresentationDirector : MonoBehaviour
@@ -47,6 +48,8 @@ namespace DiceHero.UI.Battle
         [Header("시간(초)")]
         [SerializeField] private float _revealSeconds = 0.8f;
         [SerializeField] private float _bannerSeconds = 0.9f;
+        [Tooltip("① 안에서, 음수 총합이 0으로 바뀌는 걸 보여 주는 시간 (음수가 없으면 건너뜀)")]
+        [SerializeField] private float _clampSeconds = 0.35f;
         [Tooltip("② 콤보 배율 단계를 보여 주는 시간 (배율이 없으면 건너뜀)")]
         [SerializeField] private float _calcStepSeconds = 0.6f;
         [Tooltip("③ 결과(막음!/빗나감, 피해 숫자)를 보여 준 뒤 배지를 닫기까지의 시간")]
@@ -106,8 +109,9 @@ namespace DiceHero.UI.Battle
             // 마지막 굴림 직후 자동으로 스탑되면 공개 이벤트가 굴림 연출보다 먼저 온다 → 연출이 끝나길 기다린다
             while (_rollPopup != null && _rollPopup.IsPlaying) await UniTask.Yield(ct);
 
-            _playerTotal.ShowValue(e.PlayerTotal);   // 목표를 넘으면 TotalView가 회색(버스트)으로 표시
-            _enemyTotal.ShowValue(e.EnemyTotal);
+            // 공개 때는 보정 전 총합(음수 가능)을 그대로 보여 준다. 0 보정은 데미지 계산이 시작될 때 (RMS)
+            _playerTotal.ShowValue(e.PlayerRawTotal);   // 목표를 넘으면 TotalView가 회색(버스트)으로 표시
+            _enemyTotal.ShowValue(e.EnemyRawTotal);
             _playerTotal.Punch();
             _enemyTotal.Punch();
             await Wait(_revealSeconds, ct);
@@ -127,8 +131,12 @@ namespace DiceHero.UI.Battle
             if (_playerBadge != null) _playerBadge.Show(r.Player.Action);
             if (_enemyBadge != null) _enemyBadge.Show(r.Enemy.Action);
 
-            if (pActed) _playerTotal.BeginCalculation(r.Player.Total);
-            if (eActed) _enemyTotal.BeginCalculation(r.Enemy.Total);
+            // 음수 총합은 여기서 0으로 바뀌며 튕긴다 → 잠깐 보여 준 뒤 공격력을 더한다 (RMS)
+            bool clamped = false;
+            if (pActed) clamped |= _playerTotal.BeginCalculation(r.Player.Total);
+            if (eActed) clamped |= _enemyTotal.BeginCalculation(r.Enemy.Total);
+            if (clamped) await Wait(_clampSeconds, ct);
+
             if (pActed) _playerTotal.PlayAttackStep(r.Player.Total, AttackFromResult(r.Player));
             if (eActed) _enemyTotal.PlayAttackStep(r.Enemy.Total, AttackFromResult(r.Enemy));
             await Wait(_actionRevealSeconds, ct);

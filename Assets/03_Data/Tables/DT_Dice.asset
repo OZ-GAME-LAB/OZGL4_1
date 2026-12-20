@@ -22,7 +22,7 @@ MonoBehaviour:
     perBattleLimit: 0
     inRewardPool: 1
     enabled: 1
-    desc: "1~10 \uC911 \uC6D0\uD558\uB294 \uAC12\uC744 \uC9C0\uC815\uD574\uC11C \uB358\uC9C4\uB2E4"
+    desc: "1~10 \uC911 \uC6D0\uD558\uB294 \uB208\uC744 \uACE8\uB77C \uB358\uC9C4\uB2E4"
   - id: DICE_GOLD
     name: "\uD669\uAE08 \uC8FC\uC0AC\uC704"
     faces: fdffffff000000000000000005000000070000000a000000
@@ -32,9 +32,8 @@ MonoBehaviour:
     perBattleLimit: 1
     inRewardPool: 1
     enabled: 1
-    desc: "\uB098\uC628 \uB208\uB9CC\uD07C \uACE8\uB4DC \uD68D\uB4DD, \uB208\uC740
-      \uCD1D\uD569\uC5D0\uB3C4 \uB354\uD574\uC9D0 (\uC18C\uC9C0 \uACE8\uB4DC 0 \uBBF8\uB9CC
-      \uBCF4\uC815)"
+    desc: "\uB098\uC628 \uB208\uB9CC\uD07C DP\uB97C \uD68D\uB4DD\uD558\uBA70, \uAC12\uC740
+      \uCD1D\uD569\uC5D0\uB3C4 \uB354\uD574\uC9C4\uB2E4"
   - id: DICE_JACKPOT
     name: "\uC7AD\uD31F \uC8FC\uC0AC\uC704"
     faces: 000000000000000000000000000000001500000015000000
