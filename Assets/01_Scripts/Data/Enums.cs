@@ -19,7 +19,9 @@ namespace Data
         ForceBustOnMultipleOf6,
         SealRandomDice,
         HideFaces,
-        ForceRollUntilBlackjack
+        ForceRollUntilBlackjack,
+        CounterWeakness,          // 카운터(반사) 외의 피해는 1로 고정되는 적 (Param 사용 안 함)
+        InvertHealAttack            // 공격은 적 회복, 회복은 적 피해가 되는 적 (Param 사용 안 함)
     }
 
     public enum SpawnConditionType { None, MinDiceCount, MinLoop }

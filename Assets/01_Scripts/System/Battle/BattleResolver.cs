@@ -8,6 +8,9 @@ namespace DiceHero.GameSystem.Battle
     /// </summary>
     public static class BattleResolver
     {
+        /// <summary>카운터 약점 특성의 적이 카운터 이외로 입는 피해량.</summary>
+        public const int ChipDamage = 1;
+
         public static int ClampTotal(int total) => total < 0 ? 0 : total;
 
         /// <summary>(총합 + 공격력) x 배율. 판정과 AI 미리보기가 같은 식을 쓰도록 공개. total은 0 보정된 값.</summary>
@@ -56,13 +59,13 @@ namespace DiceHero.GameSystem.Battle
             bool playerFirst = pTotal <= eTotal;
             if (playerFirst)
             {
-                Execute(ref p, ref e, in input.Player);
-                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref e, ref p, in input.Enemy);
+                Execute(ref p, ref e, in input.Player, true, rules.EnemyTrait);
+                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref e, ref p, in input.Enemy, false, rules.EnemyTrait);
             }
             else
             {
-                Execute(ref e, ref p, in input.Enemy);
-                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref p, ref e, in input.Player);
+                Execute(ref e, ref p, in input.Enemy, false, rules.EnemyTrait);
+                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref p, ref e, in input.Player, true, rules.EnemyTrait);
             }
 
             ApplyTurnEffect(in input.Player, ref p, in e);
@@ -117,9 +120,13 @@ namespace DiceHero.GameSystem.Battle
         }
 
         // actor의 행동 1회 실행. 카운터는 수동형이라 "공격이 들어왔을 때" 공격자 쪽 실행에서 처리한다.
-        private static void Execute(ref SideResult actor, ref SideResult target, in SideInput input)
+        // 적 특성은 "플레이어가 행동하고 적이 대상일 때"만 적용된다 (적 자신의 행동과 카운터 반사는 평소대로).
+        private static void Execute(ref SideResult actor, ref SideResult target, in SideInput input, bool actorIsPlayer, EnemyTrait trait)
         {
             if (actor.Action == BattleAction.None) return;
+            EnemyTrait t = actorIsPlayer ? trait : EnemyTrait.None;
+            bool counterOnly = (t & EnemyTrait.CounterWeakness) != 0;
+            bool inverted = (t & EnemyTrait.InvertHealAttack) != 0;
             var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.AttackModifier, input.AttackBonus);
             actor.Power = ComputeActionPower(in effective, actor.HpAfter, actor.MultiplierPercent);
             switch (actor.Action)
@@ -132,6 +139,17 @@ namespace DiceHero.GameSystem.Battle
                         target.CounterTriggered = true;
                         target.DamageDealt = ApplyDamage(ref actor, target.Power);   // 카운터 쪽 수치만큼 반사
                     }
+                    else if (inverted)
+                    {
+                        // 공격이 오히려 적을 회복시킨다 (최대 체력까지)
+                        target.HealedAmount += ApplyHeal(ref target, actor.Power);
+                        actor.EffectReversed = true;
+                    }
+                    else if (counterOnly)
+                    {
+                        actor.EffectReduced = true;   // 카운터가 아닌 공격은 1만 들어간다
+                        actor.DamageDealt = ApplyDamage(ref target, ChipDamage);
+                    }
                     else
                     {
                         actor.DamageDealt = ApplyDamage(ref target, actor.Power);
@@ -140,10 +158,14 @@ namespace DiceHero.GameSystem.Battle
 
                 case BattleAction.Heal:
                     actor.Acted = true;
-                    int room = actor.MaxHp - actor.HpAfter;
-                    int healed = actor.Power < room ? actor.Power : room;
-                    actor.HpAfter += healed;
-                    actor.HealedAmount = healed;
+                    actor.HealedAmount = ApplyHeal(ref actor, actor.Power);   // 내 회복은 평소대로 적용
+                    if (inverted)
+                    {
+                        // 회복이 상대에게 피해로 돌아간다 (카운터와 무관하게 들어간다)
+                        actor.EffectReversed = true;
+                        if (counterOnly) actor.EffectReduced = true;
+                        actor.DamageDealt = ApplyDamage(ref target, counterOnly ? ChipDamage : actor.Power);
+                    }
                     break;
 
                 case BattleAction.Counter:
@@ -156,6 +178,15 @@ namespace DiceHero.GameSystem.Battle
         {
             if (input.AttackModifier is AI.MidBoss.IMidBossTurnEffect effect)
                 effect.OnTurnResolved(in input, ref self, in opponent);
+        }
+
+        private static int ApplyHeal(ref SideResult side, int amount)
+        {
+            int room = side.MaxHp - side.HpAfter;
+            int healed = amount < room ? amount : room;
+            if (healed < 0) healed = 0;
+            side.HpAfter += healed;
+            return healed;
         }
 
         private static int ApplyDamage(ref SideResult victim, int amount)

@@ -22,6 +22,20 @@ namespace DiceHero.GameSystem.Battle
             return true;
         }
 
+        /// <summary>
+        /// 지금 전투의 적 특성을 덮어쓴다 (None이면 해제). 규칙 묶음에 실리므로 판정과 적 AI 계산이 같이 바뀐다.
+        /// 보스 디버프 탭으로 켠 특성은 유지된 채로 이 값이 합쳐진다.
+        /// </summary>
+        public bool DebugSetEnemyTrait(EnemyTrait trait)
+        {
+            if (_setup == null) return false;
+            _setup.Rules = _setup.Rules.WithEnemyTrait(trait);
+            return true;
+        }
+
+        /// <summary>지금 전투의 적 특성.</summary>
+        public EnemyTrait DebugEnemyTrait => _setup != null ? _setup.Rules.EnemyTrait : EnemyTrait.None;
+
         /// <summary>적을 즉시 처치한 것으로 하고 승리로 끝낸다 (보상 → 다음 노드 흐름은 평소와 같다).</summary>
         public bool DebugKillEnemy()
         {

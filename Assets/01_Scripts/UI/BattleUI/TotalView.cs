@@ -49,6 +49,7 @@ namespace DiceHero.UI.Battle
         [SerializeField] private float _blinkSeconds = 0.25f;
 
         private int _target;
+        private int _shown;      // 지금 화면에 보이는 숫자 (음수 → 0 보정 순간을 알기 위해)
         private Tween _blink;
 
         private Popup _atkPopup;
@@ -72,8 +73,10 @@ namespace DiceHero.UI.Battle
             HideCalc();
         }
 
+        /// <summary>총합 표시. 음수도 그대로 보여 준다 (마이너스 주사위).</summary>
         public void ShowValue(int total)
         {
+            _shown = total;
             _label.SetTextFormat("{0}", total);
             HideCalc();
 
@@ -97,13 +100,20 @@ namespace DiceHero.UI.Battle
         // BattlePresentationDirector가 양쪽을 같은 박자로 맞추려고 단계마다 따로 부른다.
         // 예: 6 → (+2 ATK!) 8 → (x2) 16
 
-        /// <summary>계산 시작: 깜빡임을 끄고 총합을 흰색으로 보여 준다.</summary>
-        public void BeginCalculation(int total)
+        /// <summary>
+        /// 계산 시작: 깜빡임을 끄고 총합을 흰색으로 보여 준다. total은 판정용(0 보정) 값.
+        /// 화면에 음수가 떠 있었다면 여기서 0으로 바뀌며 튕기고 true를 돌려준다 (행동할 때만 0 보정).
+        /// </summary>
+        public bool BeginCalculation(int total)
         {
             StopBlink();
             HideCalc();
             _label.color = _normal;
             _label.SetTextFormat("{0}", total);
+            bool clamped = _shown < 0 && total != _shown;
+            if (clamped) Punch();
+            _shown = total;
+            return clamped;
         }
 
         /// <summary>1단계: "+공격력 ATK!"를 띄우고 총합에 더한다. 공격력이 0이면 아무것도 안 하고 false.</summary>

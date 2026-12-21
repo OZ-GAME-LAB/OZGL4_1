@@ -1,7 +1,7 @@
 Id,Name,Faces,Grade,UsableBy,EffectType,PerBattleLimit,InRewardPool,Enabled,Desc
 고유 ID,이름,눈 구성 (쉼표 / a~b),등급,사용 주체,특수 효과,전투당 사용 제한 (0=무제한),보상·상점 등장,사용 여부,설명
-DICE_CHOOSE,내맘대로 주사위,1~10,Legend,Player,Choose,0,TRUE,TRUE,1~10 중 원하는 값을 지정해서 던진다
-DICE_GOLD,황금 주사위,"-3,0,0,5,7,10",Legend,Player,Gold,1,TRUE,TRUE,"나온 눈만큼 골드 획득, 눈은 총합에도 더해짐 (소지 골드 0 미만 보정)"
+DICE_CHOOSE,내맘대로 주사위,1~10,Legend,Player,Choose,0,TRUE,TRUE,1~10 중 원하는 눈을 골라 던진다
+DICE_GOLD,황금 주사위,"-3,0,0,5,7,10",Legend,Player,Gold,1,TRUE,TRUE,"나온 눈만큼 DP를 획득하며, 값은 총합에도 더해진다"
 DICE_JACKPOT,잭팟 주사위,"0,0,0,0,21,21",Legend,Enemy,None,0,TRUE,TRUE,0 또는 21의 값만 나온다 (적 전용)
 DICE_ACE,에이스 주사위,"1,11",Legend,Enemy,Choose,0,TRUE,TRUE,1 또는 11 중 선택 후 던진다 (적 전용)
 DICE_ONESIX,"1, 6 주사위","1,6,1,6,1,6",Rare,Both,None,0,TRUE,TRUE,1 또는 6의 값만 나온다
