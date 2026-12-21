@@ -74,15 +74,22 @@ namespace DiceHero.UI.Battle
             _debuffDesc = "";
             bool midBossTrait = false;
 
+            BossDebuffData debuff = e.Encounter.BossDebuff;   // 최종 보스 디버프, 또는 일반 적·중간 보스의 전투 특성(카운터 약점 등)
+
             if (type == NodeType.Boss)
             {
-                BossDebuffData debuff = e.Encounter.BossDebuff;
                 if (debuff != null) _debuffDesc = debuff.desc;
             }
-            else if (type == NodeType.MidBoss && monster != null)
+            else
             {
-                _debuffDesc = MidBossTraitText(monster);
-                midBossTrait = _debuffDesc.Length > 0;
+                if (type == NodeType.MidBoss && monster != null)
+                {
+                    _debuffDesc = MidBossTraitText(monster);
+                    midBossTrait = _debuffDesc.Length > 0;
+                }
+
+                if (debuff != null && !string.IsNullOrEmpty(debuff.desc))
+                    _debuffDesc = _debuffDesc.Length > 0 ? _debuffDesc + "\n" + debuff.desc : debuff.desc;
             }
 
             if (_debuffImage != null)

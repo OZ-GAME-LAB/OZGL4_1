@@ -34,6 +34,9 @@ namespace DiceHero.GameSystem.DebugTools
         /// <summary>0이 아니면 이후 모든 전투의 목표 숫자를 이 값으로 고정한다 (씬을 넘어도 유지).</summary>
         public static int TargetOverride { get; set; }
 
+        /// <summary>None이 아니면 이후 모든 전투의 적에게 이 특성을 추가로 건다 (씬을 넘어도 유지).</summary>
+        public static EnemyTrait TraitOverride { get; set; }
+
         public DebugCheats(GameFlowCoordinator coordinator)
         {
             _c = coordinator;
@@ -98,6 +101,17 @@ namespace DiceHero.GameSystem.DebugTools
             if (IsReady && _c.BattleFlow.DebugSetTargetNumber(target))
                 return CheatResult.Success(ZString.Format("목표 숫자 {0}{1}", target, keep ? " (이후 전투도 고정)" : ""));
             return keep ? CheatResult.Success(ZString.Format("다음 전투부터 목표 숫자 {0}로 고정", target))
+                        : CheatResult.Fail("전투 중이 아니에요. '이후 전투도 고정'을 켜면 다음 전투부터 적용돼요.");
+        }
+
+        /// <summary>적 특성 테스트. 지금 전투에 바로 걸고, keep이면 이후 전투에도 건다. None이면 해제.</summary>
+        public CheatResult SetEnemyTrait(EnemyTrait trait, bool keep)
+        {
+            TraitOverride = keep ? trait : EnemyTrait.None;
+
+            if (IsReady && _c.BattleFlow.DebugSetEnemyTrait(trait))
+                return CheatResult.Success(ZString.Format("적 특성: {0}{1}", trait, keep ? " (이후 전투도 고정)" : ""));
+            return keep ? CheatResult.Success(ZString.Format("다음 전투부터 적 특성 {0}", trait))
                         : CheatResult.Fail("전투 중이 아니에요. '이후 전투도 고정'을 켜면 다음 전투부터 적용돼요.");
         }
 
@@ -254,6 +268,9 @@ namespace DiceHero.GameSystem.DebugTools
         // HUD가 시작 이벤트의 원래 값으로 라벨을 그릴 수 있어 한 프레임 뒤에 새 값을 한 번 더 알린다.
         private void OnBattleStarted(in BattleStartedEvent e)
         {
+            if (TraitOverride != EnemyTrait.None && _c != null && _c.BattleFlow != null)
+                _c.BattleFlow.DebugSetEnemyTrait(_c.BattleFlow.DebugEnemyTrait | TraitOverride);
+
             int target = TargetOverride;
             if (target <= 0 || target == e.TargetNumber || _c == null || _c.BattleFlow == null) return;
             if (_c.BattleFlow.DebugSetTargetNumber(target)) RepublishTargetAsync(target).Forget();

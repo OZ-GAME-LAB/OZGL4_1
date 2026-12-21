@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Data;
+using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Flow;
 using DiceHero.GameSystem.Hotkey;
 using UnityEngine;
@@ -36,6 +37,7 @@ namespace DiceHero.GameSystem.DebugTools
         // 입력값
         private string _targetText = "21";
         private bool _targetKeep;
+        private bool _traitKeep;
         private string _comboText = "2";
         private string _goldText = "100";
         private string _atkText = "1";
@@ -148,6 +150,14 @@ namespace DiceHero.GameSystem.DebugTools
                 GUILayout.EndHorizontal();
 
                 IntRow("콤보 횟수", ref _comboText, "설정", n => _cheats.SetCombo(n));
+
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("적 특성", GUILayout.Width(80f));
+                _traitKeep = GUILayout.Toggle(_traitKeep, "이후 전투도 고정");
+                GUILayout.EndHorizontal();
+                Row(("카운터 외 피해 1", () => _cheats.SetEnemyTrait(EnemyTrait.CounterWeakness, _traitKeep)),
+                    ("공격·회복 반전", () => _cheats.SetEnemyTrait(EnemyTrait.InvertHealAttack, _traitKeep)),
+                    ("특성 해제", () => _cheats.SetEnemyTrait(EnemyTrait.None, false)));
             }
 
             if (Fold(ref _foldStats, "수치"))

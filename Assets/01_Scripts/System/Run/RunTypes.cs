@@ -45,8 +45,8 @@ namespace DiceHero.GameSystem.Run
         /// <summary>몬스터 데이터 (HP, 공격력, 고정 주사위 …). 상점이거나 없으면 null.</summary>
         public MonsterData Monster => string.IsNullOrEmpty(MonsterId) ? null : GameData.Monsters.Get(MonsterId);
 
-        /// <summary>최종 보스의 디버프. 보스가 아니거나 디버프가 없으면 null.</summary>
-        public BossDebuffData BossDebuff => Type == NodeType.Boss ? GameData.GetBossDebuff(MonsterId) : null;
+        /// <summary>이 몬스터의 디버프/특성 (BossDebuff 탭의 BossId = 몬스터 ID). 상점이거나 없으면 null.</summary>
+        public BossDebuffData BossDebuff => string.IsNullOrEmpty(MonsterId) ? null : GameData.GetBossDebuff(MonsterId);
     }
 
     // 저장은 Data.SaveManager가 맡는다 (런 상태 전체 = Data.RunState).
