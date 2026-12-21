@@ -66,10 +66,10 @@ namespace DiceHero.GameSystem.Run
         /// <summary>
         /// 새 런: 이전 런 저장을 지우고 Data.Run.StartNew()로 시작 상태(Config)를 만든 뒤 1루프 맵을 생성한다.
         /// </summary>
-        public void Begin(ulong seed)
+        public void Begin(ulong seed, CharacterStartStats? character = null)
         {
             SaveManager.DeleteRun();
-            RunState run = Data.Run.StartNew();
+            RunState run = Data.Run.StartNew(character);
             _inventory.Bind(run);
             _rng = new DiceRng(seed);
             GenerateLoop(run);

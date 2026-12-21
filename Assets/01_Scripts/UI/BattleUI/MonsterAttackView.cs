@@ -15,9 +15,12 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 몬스터 공격력 표시. 몬스터 정보 줄(디버프 아이콘 아래)에 아이콘 + 숫자.
     ///  - 기본값: 전투 설정과 같은 식 EnemyStats.Atk(몬스터, 루프) → 루프 강화 포함.
-    ///  - 중간 보스 보너스: 다음 턴에 공격하면 더해질 값을 숫자 옆에 강조 "2 (+3)".
-    ///      트롤 = 판정 결과의 NextTurnAttackBonus (회복한 다음 턴 +3)
-    ///      오우거 = 규칙의 GetAttackBonus (체력 50% 미만이면 +2)
+    ///  - 중간 보스 보너스: 이번 턴에 공격하면 더해질 값을 숫자 옆에 강조 "2 (+3)".
+    ///      턴 보너스 = 규칙의 GetTurnAttackBonus(턴 번호)가 값을 주면 그 값 (마족 주술사: 짝수 턴 +2),
+    ///                  null이면 지난 판정의 NextTurnAttackBonus (마족 재생술사: 회복한 다음 턴 +3)
+    ///                  → BattleFlow.StartTurn과 같은 규칙
+    ///      조건 보너스 = 규칙의 GetAttackBonus (마족 돌격대장: 체력 50% 미만이면 +2)
+    ///      마족 추격자(후공일 때 +2)는 선후공이 정해진 뒤에야 알 수 있어 미리 표시하지 않는다.
     ///    판정 직후가 아니라 다음 턴 굴림 단계가 시작될 때 바꾼다 (결과 연출 중에 숫자가 먼저 바뀌지 않게).
     ///  - 상점 노드에서는 숨긴다.
     /// 마우스를 올리면 툴팁: "공격력 2" / 보너스가 있으면 "[강화] 이번 턴 공격 +3" 줄 추가.
@@ -37,8 +40,9 @@ namespace DiceHero.UI.Battle
         [SerializeField, Min(0.05f)] private float _punchSeconds = 0.3f;
 
         private int _baseAtk;
-        private int _bonus;          // 지금 표시 중인 보너스
-        private int _pendingBonus;   // 다음 턴 굴림 단계에서 표시할 보너스
+        private int _bonus;           // 지금 표시 중인 보너스
+        private int _nextTurnBonus;   // 지난 판정에서 받은 "다음 턴 강화" (재생술사)
+        private int _condBonus;       // 지난 판정 뒤 체력 기준 조건 보너스 (돌격대장)
         private IMidBoss _rule;
         private string _bonusHex;
 
@@ -77,7 +81,7 @@ namespace DiceHero.UI.Battle
 
             _baseAtk = EnemyStats.Atk(monster, enc.LoopIndex);
             _rule = MidBossRegistry.Get(monster.id);
-            _bonus = _pendingBonus = 0;
+            _bonus = _nextTurnBonus = _condBonus = 0;
             _root.SetActive(true);
             Refresh(punch: false);
         }
@@ -86,18 +90,24 @@ namespace DiceHero.UI.Battle
         {
             if (_rule == null) return;
             SideResult enemy = e.Result.Enemy;
-            if (enemy.HpAfter <= 0) { _pendingBonus = 0; return; }
+            if (enemy.HpAfter <= 0) { _nextTurnBonus = _condBonus = 0; return; }
 
-            // 다음 턴에 "공격"하면 더해질 값 (둘 다 공격 행동에만 붙는다)
-            _pendingBonus = enemy.NextTurnAttackBonus
-                          + _rule.GetAttackBonus(BattleAction.Attack, enemy.HpAfter, enemy.MaxHp);
+            // 둘 다 공격 행동에만 붙는다
+            _nextTurnBonus = enemy.NextTurnAttackBonus;
+            _condBonus = _rule.GetAttackBonus(BattleAction.Attack, enemy.HpAfter, enemy.MaxHp);
         }
 
         private void OnPhaseChanged(in BattlePhaseChangedEvent e)
         {
-            if (e.Phase != BattlePhase.Rolling || _pendingBonus == _bonus) return;
-            _bonus = _pendingBonus;
-            Refresh(punch: true);
+            if (e.Phase != BattlePhase.Rolling || _rule == null) return;
+
+            // BattleFlow.StartTurn과 같은 규칙: 턴 보너스가 값을 주면 그 값, null이면 지난 판정의 다음 턴 강화
+            int? turnBonus = _rule.GetTurnAttackBonus(e.TurnIndex);
+            int bonus = (turnBonus ?? _nextTurnBonus) + _condBonus;
+            if (bonus == _bonus) return;
+
+            _bonus = bonus;
+            Refresh(punch: bonus > 0);
         }
 
         // ================= 표시 =================

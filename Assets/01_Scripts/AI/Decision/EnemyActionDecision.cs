@@ -127,7 +127,7 @@ namespace AI
                 this.belief = belief;
 
                 enemyPower = baseline.enemyResult.power;
-                playerPower = baseline.playerResult.power;
+                playerPower = Math.Max(0, baseline.playerResult.power - baseline.enemyResult.damagePrevented);
                 enemyFirst = context.enemySum < context.playerSum;
                 dangerousAttack = !playerBurst && playerPower >= context.enemy.hp * 0.65d;
                 missingEnemy = 1d - (double)context.enemy.hp / context.enemy.maxHp;
@@ -211,7 +211,7 @@ namespace AI
             bool enemyCounterAllowed = !playerBurst && !context.enemy.counterBanned && context.enemy.counterCount > 0;
 
             BattleTurnResult baseline = Simulate(context, EnemyActionType.Attack, playerBurst ? EnemyActionType.None : EnemyActionType.Attack);
-            PlayerBelief belief = EstimatePlayerActions(context, playerBurst, playerCounterAllowed, baseline.enemyResult.power, baseline.playerResult.power);
+            PlayerBelief belief = EstimatePlayerActions(context, playerBurst, playerCounterAllowed, baseline.enemyResult.power, Math.Max(0, baseline.playerResult.power - baseline.enemyResult.damagePrevented));
 
             return new EvaluationState(context, playerBurst, playerCounterAllowed, enemyCounterAllowed, baseline, belief);
         }
@@ -448,7 +448,7 @@ namespace AI
             if (!result.playerActedFirst && result.enemyResult.action == EnemyActionType.Heal
                 && result.enemyResult.acted && result.enemyResult.healedAmount > 0
                 && result.playerResult.action == EnemyActionType.Attack && result.playerResult.acted
-                && result.playerResult.power >= context.enemy.hp && result.enemy.hp > 0)
+                && Math.Max(0, result.playerResult.power - result.enemyResult.damagePrevented) >= context.enemy.hp && result.enemy.hp > 0)
                 return 1d;
 
             return _healBaseWeight + _healLowHpBonus * missingEnemy;

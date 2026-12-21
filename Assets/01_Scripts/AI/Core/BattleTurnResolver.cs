@@ -16,10 +16,10 @@ namespace AI
         public int counterCount { get; }
         public bool counterBanned { get; }
         public bool forceBurst { get; }
-        public AI.MidBoss.IAttackModifier attackModifier { get; }
+        public AI.MidBoss.IMidBoss attackModifier { get; }
         public int attackBonus { get; }
 
-        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false, AI.MidBoss.IAttackModifier attackModifier = null, int attackBonus = 0)
+        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false, AI.MidBoss.IMidBoss attackModifier = null, int attackBonus = 0)
         {
             this.hp = hp;
             this.maxHp = maxHp;
@@ -46,6 +46,7 @@ namespace AI
         public bool burst;
         public int multiplierPercent;
         public int power;
+        public int damagePrevented;
         public int damageDealt;
         public int healedAmount;
         public bool acted;
@@ -206,6 +207,7 @@ namespace AI
                 burst = result.Outcome == Team.RollOutcome.Burst,
                 multiplierPercent = result.MultiplierPercent,
                 power = result.Power,
+                damagePrevented = result.DamagePrevented,
                 damageDealt = result.DamageDealt,
                 healedAmount = result.HealedAmount,
                 acted = result.Acted,

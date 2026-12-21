@@ -12,7 +12,7 @@ namespace DiceHero.GameSystem.Hotkey
     /// <summary>
     /// 단축키 전체 담당. 씬에 넣을 필요 없이 게임 시작 때 자동으로 만들어져 씬이 바뀌어도 유지된다.
     ///   WASD / 방향키 : UI 선택 이동 (슬라이더는 좌우로 값 조절, 꾹 누르면 반복)
-    ///   Enter         : 선택한 버튼 누르기
+    ///   Enter / Space : 선택한 버튼 누르기
     ///   Esc           : 설정창이 열려 있으면 닫기 → 아니면 맨 위 팝업의 취소 → 아니면 설정창 열기
     /// 설정창은 SettingsOpenRequestedEvent를 구독해 열고, 닫을 때 GameSettings.RequestClose()를 불러야 상태가 맞는다.
     /// 반복 입력은 Time.timeScale(게임 배속)과 무관하게 unscaledTime 기준.

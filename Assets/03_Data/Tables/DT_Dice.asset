@@ -38,27 +38,27 @@ MonoBehaviour:
     name: "\uC7AD\uD31F \uC8FC\uC0AC\uC704"
     faces: 000000000000000000000000000000001500000015000000
     grade: 2
-    usableBy: 1
+    usableBy: 2
     effectType: 0
     perBattleLimit: 0
     inRewardPool: 1
     enabled: 1
-    desc: "0 \uB610\uB294 21\uC758 \uAC12\uB9CC \uB098\uC628\uB2E4 (\uC801 \uC804\uC6A9)"
+    desc: "0 \uB610\uB294 21\uC758 \uAC12\uB9CC \uB098\uC628\uB2E4"
   - id: DICE_ACE
     name: "\uC5D0\uC774\uC2A4 \uC8FC\uC0AC\uC704"
     faces: 010000000b000000
     grade: 2
-    usableBy: 1
+    usableBy: 2
     effectType: 2
     perBattleLimit: 0
     inRewardPool: 1
     enabled: 1
-    desc: "1 \uB610\uB294 11 \uC911 \uC120\uD0DD \uD6C4 \uB358\uC9C4\uB2E4 (\uC801
-      \uC804\uC6A9)"
+    desc: "1 \uB610\uB294 11 \uC911 \uC6D0\uD558\uB294 \uB208\uC744 \uACE8\uB77C
+      \uB358\uC9C4\uB2E4"
   - id: DICE_ONESIX
     name: "1, 6 \uC8FC\uC0AC\uC704"
     faces: 010000000600000001000000060000000100000006000000
-    grade: 1
+    grade: 0
     usableBy: 2
     effectType: 0
     perBattleLimit: 0

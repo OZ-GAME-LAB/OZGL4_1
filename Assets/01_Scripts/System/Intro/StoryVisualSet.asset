@@ -20,13 +20,103 @@ MonoBehaviour:
   endFadeSeconds: 0.5
   entries:
   - storyId: INTRO_01
-    background: {fileID: 5902650331669622779, guid: 848bc3c193b31c7489b3ad483cc4a824, type: 3}
+    background: {fileID: -6184050716912831369, guid: 0f8daa5f55026684fa6436e10e04a316, type: 3}
     backgroundFadeSeconds: 0
     appendToPrevious: 0
     charsPerSecond: 0
     holdSeconds: 0
   - storyId: INTRO_02
     background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_03
+    background: {fileID: -3164809056393425246, guid: 3c2612a0445d00e4a8b0256a3703d5bc, type: 3}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_04
+    background: {fileID: -5225540622116197949, guid: 7691cffe25f9c8a4e85ab951403b4c43, type: 3}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_05
+    background: {fileID: 8793915729297761979, guid: 97788a3fc9fae0a468e4edfcdbb3fd7a, type: 3}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_06
+    background: {fileID: 2750298860172458669, guid: c78bce4725b769c4d88e7b1f29cce0a5, type: 3}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_07
+    background: {fileID: -2276259661975475453, guid: 1b28ad8380a73254aa008a66f1f2f89c, type: 3}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_08
+    background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_09
+    background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_10
+    background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_11
+    background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_12
+    background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_13
+    background: {fileID: 141893073332109768, guid: 032b089459581b447b16448863192eaa, type: 3}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_14
+    background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_15
+    background: {fileID: 7336298474659753992, guid: 6199c6d31efff7344a520406c239845c, type: 3}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_16
+    background: {fileID: 0}
+    backgroundFadeSeconds: 0
+    appendToPrevious: 0
+    charsPerSecond: 0
+    holdSeconds: 0
+  - storyId: INTRO_17
+    background: {fileID: -247037112251525876, guid: a8893f57937b53c45b0252e99a120560, type: 3}
     backgroundFadeSeconds: 0
     appendToPrevious: 0
     charsPerSecond: 0

@@ -156,17 +156,21 @@ namespace Data
 
         // ───────────────────────── 생성 ─────────────────────────
 
-        /// <summary>Config 값으로 새 런을 만든다.</summary>
-        public static RunState CreateNew()
+        /// <summary>Config 값으로 새 런을 만든다. character가 있으면 체력 / 공격력 / 시작 Dopa는 그 캐릭터 값을 쓴다.</summary>
+        public static RunState CreateNew(CharacterStartStats? character = null)
         {
             var cfg = GameData.Config;
+            int startHp = character.HasValue ? Mathf.Max(1, character.Value.Hp) : cfg.startHP;
+            int startAtk = character.HasValue ? character.Value.Atk : cfg.startATK;
+            int startGold = character.HasValue ? character.Value.Dp : cfg.startGold;
+
             var run = new RunState
             {
-                maxHp = cfg.startHP,
-                hp = cfg.startHP,
-                atk = cfg.startATK,
+                maxHp = startHp,
+                hp = startHp,
+                atk = startAtk,
                 counterCount = cfg.startCounter,
-                gold = Mathf.Max(0, cfg.startGold),
+                gold = Mathf.Max(0, startGold),
                 loop = 1,
                 nodeIndex = 0,
                 phase = LoopPhase.Start,
@@ -174,9 +178,14 @@ namespace Data
                 clearedNodes = 0,
             };
 
+            // 시작 주사위: 캐릭터가 정해 둔 게 있으면 그것, 없으면 Config 기본값
+            string[] startDice = character.HasValue && character.Value.StartDice != null && character.Value.StartDice.Length > 0
+                ? character.Value.StartDice
+                : cfg.startDice;
+
             for (int i = 0; i < cfg.startSlot; i++) run.diceSlots.Add("");
-            for (int i = 0; i < cfg.startDice.Length && i < run.diceSlots.Count; i++)
-                run.diceSlots[i] = cfg.startDice[i];
+            for (int i = 0; i < startDice.Length && i < run.diceSlots.Count; i++)
+                run.diceSlots[i] = startDice[i];
             return run;
         }
 
@@ -417,13 +426,15 @@ namespace Data
         }
 
         /// <summary>
-        /// 보스를 잡고 다음 루프로. HP가 최대로 회복되고, 노드 번호와 단계가 처음으로 돌아가고, 노드 목록이 비워진다.
+        /// 보스를 잡고 다음 루프로. HP가 최대 체력의 일부(Config.loopHealRatio, 기본 30%)만큼 회복되고,
+        /// 노드 번호와 단계가 처음으로 돌아가고, 노드 목록이 비워진다.
         /// 이어서 노드 생성 로직이 SetNodes로 새 루프의 노드를 넣는다.
         /// </summary>
         public void NextLoop()
         {
             loop++;
-            hp = maxHp;
+            int heal = Mathf.CeilToInt(maxHp * Mathf.Clamp01(GameData.Config.loopHealRatio));
+            hp = Mathf.Min(maxHp, hp + heal);
             nodeIndex = 0;
             phase = LoopPhase.Start;
             nodes.Clear();

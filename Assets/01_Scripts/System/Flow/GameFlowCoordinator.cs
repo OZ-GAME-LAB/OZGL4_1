@@ -171,7 +171,7 @@ namespace DiceHero.GameSystem.Flow
         {
             if (!_initialized) return;
 
-            RunLaunchMode mode = RunLaunch.Consume(out ulong seed, out IReadOnlyList<RewardOffer> pending);
+            RunLaunchMode mode = RunLaunch.Consume(out ulong seed, out IReadOnlyList<RewardOffer> pending, out CharacterStartStats? character);
 
             if (mode == RunLaunchMode.Continue)
             {
@@ -186,7 +186,7 @@ namespace DiceHero.GameSystem.Flow
             }
 
             // 새 게임, 이어 하기 실패, 또는 에디터에서 게임 씬만 바로 실행한 경우
-            RunFlow.Begin(seed != 0 ? seed : (ulong)DateTime.Now.Ticks);
+            RunFlow.Begin(seed != 0 ? seed : (ulong)DateTime.Now.Ticks, character);
             AdvanceNextFrame();   // 첫 노드는 버튼 없이 바로 들어간다
         }
 

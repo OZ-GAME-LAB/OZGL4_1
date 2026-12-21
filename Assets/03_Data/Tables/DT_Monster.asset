@@ -40,25 +40,66 @@ MonoBehaviour:
     spriteKey: SPR_Bat
     enabled: 1
     desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
-  - id: MON_MID_OGRE
-    name: "\uC624\uC6B0\uAC70"
+  - id: MON_MID_VANGUARD
+    name: "\uB9C8\uC871 \uB3CC\uACA9\uB300\uC7A5"
     tier: 1
     hp: 30
     atk: 1
     diceIds: []
-    spriteKey: SPR_Ogre
-    enabled: 0
+    spriteKey: SPR_Vangaurd
+    enabled: 1
     desc: "\uCCB4\uB825\uC774 \uC808\uBC18 \uC544\uB798\uBA74 \uACF5\uACA9\uB825
       +2"
-  - id: MON_MID_TROLL
-    name: "\uD2B8\uB864"
+  - id: MON_MID_REGENERATOR
+    name: "\uB9C8\uC871 \uC7AC\uC0DD\uC220\uC0AC"
     tier: 1
     hp: 32
     atk: 0
     diceIds: []
-    spriteKey: SPR_Troll
+    spriteKey: SPR_Regenerator
     enabled: 1
     desc: "\uD68C\uBCF5\uD55C \uB2E4\uC74C \uD134 \uACF5\uACA9\uB825 +3"
+  - id: MON_MID_PURSUER
+    name: "\uB9C8\uC871 \uCD94\uC801\uC790"
+    tier: 1
+    hp: 28
+    atk: 1
+    diceIds: []
+    spriteKey: SPR_Pursuer
+    enabled: 1
+    desc: "\uD6C4\uACF5\uC73C\uB85C \uACF5\uACA9\uD560 \uB54C \uACF5\uACA9\uB825
+      +2. \uB3D9\uC810 \uD3EC\uD568. \uD790\xB7\uCE74\uC6B4\uD130 \uC81C\uC678"
+  - id: MON_MID_RAIDER
+    name: "\uB9C8\uC871 \uC57D\uD0C8\uC790"
+    tier: 1
+    hp: 28
+    atk: 0
+    diceIds: []
+    spriteKey: SPR_Raider
+    enabled: 1
+    desc: "\uACF5\uACA9\uC73C\uB85C \uC2E4\uC81C \uD53C\uD574\uB97C \uC8FC\uBA74
+      \uC989\uC2DC HP 2 \uD68C\uBCF5. \uCD5C\uB300 HP \uC81C\uD55C. \uCE74\uC6B4\uD130
+      \uBC18\uC0AC \uC81C\uC678"
+  - id: MON_MID_SHAMAN
+    name: "\uB9C8\uC871 \uC8FC\uC220\uC0AC"
+    tier: 1
+    hp: 30
+    atk: 0
+    diceIds: []
+    spriteKey: SPR_Shaman
+    enabled: 1
+    desc: "\uC804\uD22C\uC758 \uC9DD\uC218 \uD134 \uACF5\uACA9\uB825 +2. \uD790\xB7\uCE74\uC6B4\uD130
+      \uC81C\uC678"
+  - id: MON_MID_GATEKEEPER
+    name: "\uB9C8\uC871 \uC218\uBB38\uC7A5"
+    tier: 1
+    hp: 28
+    atk: 1
+    diceIds: []
+    spriteKey: SPR_GateKeeper
+    enabled: 1
+    desc: "\uC77C\uBC18 \uACF5\uACA9 \uD53C\uD574 2 \uAC10\uC18C. \uBE14\uB799\uC7AD\xB7\uCE74\uC6B4\uD130
+      \uBC18\uC0AC \uC81C\uC678"
   - id: BOSS_MAMMON
     name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
     tier: 2

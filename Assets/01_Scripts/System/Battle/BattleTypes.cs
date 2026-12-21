@@ -22,10 +22,10 @@ namespace DiceHero.GameSystem.Battle
 
         // 추가: 총합을 바꾸지 않고 버스트 판정을 전달한다.
         public readonly bool ForceBurst;
-        public readonly IAttackModifier AttackModifier;
+        public readonly IMidBoss AttackModifier;
         public readonly int AttackBonus;
 
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IAttackModifier attackModifier = null, int attackBonus = 0)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IMidBoss attackModifier = null, int attackBonus = 0)
         {
             Total = total; Hp = hp; MaxHp = maxHp; Attack = attack;
             CounterLeft = counterLeft; CounterBanned = counterBanned; Action = action;
@@ -37,7 +37,7 @@ namespace DiceHero.GameSystem.Battle
         }
 
         // 추가: 강제 버스트 전달용 생성자.
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IAttackModifier attackModifier = null, int attackBonus = 0)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IMidBoss attackModifier = null, int attackBonus = 0)
             : this(
                 total,
                 hp,
@@ -77,6 +77,7 @@ namespace DiceHero.GameSystem.Battle
         public int Power;                  // (총합 + 공격력) * 배율. 공격/힐/반사 공통 수치
         public int MaxHp;
         public int HpAfter;
+        public int DamagePrevented;          // 중간 보스 피해 보정으로 막은 위력 (남은 HP로 제한하기 전)
         public int DamageDealt;            // 상대 HP를 실제로 깎은 양 (카운터 반사 포함)
         public int HealedAmount;           // 실제 회복량
         public int CounterLeftAfter;
