@@ -346,8 +346,10 @@ namespace DiceHero.GameSystem.Battle
             _pCanCounter = BattleResolver.CanChooseCounter(in pInput, _pOutcome, _eOutcome);
 
             SetPhase(BattlePhase.Revealing);   // 단계 전환 후 발행: 핸들러가 바로 CompletePresentation을 호출해도 안전
+            // 판정은 0 보정 값, 화면 표시는 보정 전 값(음수 가능)을 함께 보낸다 (RMS)
             SystemEventBus.Publish(new TotalsRevealedEvent(pTotal, eTotal, target, _pOutcome, _eOutcome,
-                                                           _pOutcome != RollOutcome.Burst, _pCanCounter));
+                                                           _pOutcome != RollOutcome.Burst, _pCanCounter,
+                                                           _pTurn.RawTotal, _eTurn.RawTotal));
         }
 
         private void EnterChoosing()

@@ -32,7 +32,7 @@ MonoBehaviour:
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F +1 (\uCD5C\uB300 5\uCE78)"
+    desc: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F +1\n(\uCD5C\uB300 5\uCE78)"
   - id: RWD_ATK_L
     name: "\uACF5\uACA9\uB825"
     type: 2
@@ -72,7 +72,7 @@ MonoBehaviour:
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uCE74\uC6B4\uD130 \uD69F\uC218 +1 (\uCD5C\uB300 3\uD68C)"
+    desc: "\uCE74\uC6B4\uD130 \uD69F\uC218 +1\n(\uCD5C\uB300 3\uD68C)"
   - id: RWD_HEAL_R
     name: "\uCCB4\uB825 \uD68C\uBCF5"
     type: 6

@@ -75,6 +75,36 @@ namespace AI.BossDebuff
                 }
             };
 
+        // 보스 ID와 상관없이 "디버프 종류"만으로 만들어지는 특성 (일반 적·중간 보스에도 붙일 수 있다)
+        private static readonly Dictionary<DebuffType, Func<BossDebuffData, DiceRng, IBossDebuff>> TypeRegistry =
+            new Dictionary<DebuffType, Func<BossDebuffData, DiceRng, IBossDebuff>>
+            {
+                { DebuffType.CounterWeakness, (data, rng) => new EnemyTraitDebuff(EnemyTrait.CounterWeakness) },
+                { DebuffType.InvertHealAttack, (data, rng) => new EnemyTraitDebuff(EnemyTrait.InvertHealAttack) }
+            };
+
+        // 보스 ID 등록이 우선이고, 없으면 종류별 등록을 쓴다.
+        private static bool TryResolve(BossDebuffData data, out Registration entry)
+        {
+            entry = default;
+            if (data == null)
+                return false;
+
+            if (!string.IsNullOrEmpty(data.bossId) &&
+                Registry.TryGetValue(data.bossId, out entry))
+            {
+                return entry.Type == data.debuffType;
+            }
+
+            if (TypeRegistry.TryGetValue(data.debuffType, out var create))
+            {
+                entry = new Registration(data.debuffType, create);
+                return true;
+            }
+
+            return false;
+        }
+
         private IBossDebuff _active;
 
         public bool ForcePlayerBurst =>
@@ -115,11 +145,7 @@ namespace AI.BossDebuff
         {
             return data != null &&
                    data.enabled &&
-                   !string.IsNullOrEmpty(data.bossId) &&
-                   Registry.TryGetValue(
-                       data.bossId,
-                       out Registration entry) &&
-                   entry.Type == data.debuffType;
+                   TryResolve(data, out _);
         }
 
         public static string GetStatus(BossDebuffData data)
@@ -130,17 +156,13 @@ namespace AI.BossDebuff
             if (!data.enabled)
                 return "디버프 비활성";
 
-            if (string.IsNullOrEmpty(data.bossId) ||
-                !Registry.TryGetValue(
-                    data.bossId,
-                    out Registration entry))
-            {
-                return "미구현 · 효과 적용 안 됨";
-            }
+            if (TryResolve(data, out _))
+                return "구현됨";
 
-            return entry.Type == data.debuffType
-                ? "구현됨"
-                : "설정 오류 · 디버프 종류 불일치";
+            return !string.IsNullOrEmpty(data.bossId) &&
+                   Registry.ContainsKey(data.bossId)
+                ? "설정 오류 · 디버프 종류 불일치"
+                : "미구현 · 효과 적용 안 됨";
         }
 
         public void Begin(BattleSetup setup)
@@ -155,11 +177,7 @@ namespace AI.BossDebuff
             if (data == null || !data.enabled)
                 return;
 
-            if (string.IsNullOrEmpty(data.bossId) ||
-                !Registry.TryGetValue(
-                    data.bossId,
-                    out Registration entry) ||
-                entry.Type != data.debuffType)
+            if (!TryResolve(data, out Registration entry))
             {
                 Utils.LogWarning(
                     $"[보스 디버프] {data.bossId} · {GetStatus(data)}");

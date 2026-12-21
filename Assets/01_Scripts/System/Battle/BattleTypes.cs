@@ -83,6 +83,8 @@ namespace DiceHero.GameSystem.Battle
         public bool Acted;                 // 실제로 행동이 실행되었는가 (선공 킬로 취소되면 false)
         public bool WasBlocked;            // 내 공격이 상대 카운터에 막힘
         public bool CounterTriggered;      // 내 카운터가 발동해 반사함 (Counter인데 false면 헛둠)
+        public bool EffectReduced;       // 상대 특성(카운터 약점)으로 내 피해가 1로 고정됨
+        public bool EffectReversed;        // 상대 특성(공격·회복 반전)으로 내 공격이 상대 회복이 되었거나, 내 회복이 상대 피해가 됨
     }
 
     public struct TurnResult
