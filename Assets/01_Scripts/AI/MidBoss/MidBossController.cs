@@ -20,6 +20,11 @@ namespace AI.MidBoss
         public void OnTurnResolved(in TurnInput input, in TurnResult result)
         {
             if (_rule == null) return;
+            if (_rule is IMidBossDamageModifier)
+            {
+                LogDamageEffect(in result);
+                return;
+            }
             if (_rule is IMidBossTurnEffect)
             {
                 LogTurnEffect(in input, in result);
@@ -67,6 +72,21 @@ namespace AI.MidBoss
             if (result.Enemy.NextTurnAttackBonus > 0)
                 Utils.Log($"<color=#67D5FF>[{_rule.EffectName} 준비] {_rule.Name} · 다음 턴 공격력 +{result.Enemy.NextTurnAttackBonus} · 중첩 없음</color>");
             _active = result.Enemy.NextTurnAttackBonus > 0;
+        }
+
+        private void LogDamageEffect(in TurnResult result)
+        {
+            if (!result.Player.Acted || result.Player.Action != BattleAction.Attack) return;
+            if (result.Player.WasBlocked)
+                Utils.Log($"<color=#FFD166>[{_rule.EffectName} 미적용] 카운터가 공격을 차단했습니다.</color>");
+            else if (result.Player.EffectReversed || result.Player.EffectReduced)
+                Utils.Log($"<color=#FFD166>[{_rule.EffectName} 미적용] 기존 적 특성이 우선 처리되었습니다.</color>");
+            else if (result.Player.Outcome == RollOutcome.Blackjack)
+                Utils.Log($"<color=#FFAA55>[{_rule.EffectName} 관통] 블랙잭 · 피해 감소 없음 · 실제 피해 {result.Player.DamageDealt}</color>");
+            else if (result.Enemy.DamagePrevented > 0)
+                Utils.Log($"<color=#67D5FF>[{_rule.EffectName} 적용] {_rule.Name} · 위력 {result.Player.Power} → {result.Player.Power - result.Enemy.DamagePrevented} · 감소 {result.Enemy.DamagePrevented} · 실제 피해 {result.Player.DamageDealt}</color>");
+            else
+                Utils.Log($"<color=#67D5FF>[{_rule.EffectName} 유지] 추가 감소 없음 · 위력 {result.Player.Power} · 실제 피해 {result.Player.DamageDealt}</color>");
         }
 
         private void Observe(int hp, int maxHp, string timing)

@@ -77,6 +77,7 @@ namespace DiceHero.GameSystem.Battle
         public int Power;                  // (총합 + 공격력) * 배율. 공격/힐/반사 공통 수치
         public int MaxHp;
         public int HpAfter;
+        public int DamagePrevented;          // 중간 보스 피해 보정으로 막은 위력 (남은 HP로 제한하기 전)
         public int DamageDealt;            // 상대 HP를 실제로 깎은 양 (카운터 반사 포함)
         public int HealedAmount;           // 실제 회복량
         public int CounterLeftAfter;
