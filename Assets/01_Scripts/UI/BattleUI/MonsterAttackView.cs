@@ -15,7 +15,8 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 몬스터 공격력 표시. 몬스터 정보 줄(디버프 아이콘 아래)에 아이콘 + 숫자.
     ///  - 기본값: 전투 설정과 같은 식 EnemyStats.Atk(몬스터, 루프) → 루프 강화 포함.
-    ///  - 중간 보스 보너스: 이번 턴에 공격하면 더해질 값을 숫자 옆에 강조 "2 (+3)".
+    ///  - 중간 보스 보너스: 이번 턴에 공격하면 더해질 값을 합친 숫자를 노란색으로 "3" (기본 0 + 3).
+    ///    보너스가 없는 턴에는 흰색 기본값으로 돌아온다.
     ///      턴 보너스 = 규칙의 GetTurnAttackBonus(턴 번호)가 값을 주면 그 값 (마족 주술사: 짝수 턴 +2),
     ///                  null이면 지난 판정의 NextTurnAttackBonus (마족 재생술사: 회복한 다음 턴 +3)
     ///                  → BattleFlow.StartTurn과 같은 규칙
@@ -114,7 +115,7 @@ namespace DiceHero.UI.Battle
 
         private void Refresh(bool punch)
         {
-            if (_bonus > 0) _label.SetTextFormat("{0} <color=#{1}>(+{2})</color>", _baseAtk, _bonusHex, _bonus);
+            if (_bonus > 0) _label.SetTextFormat("<color=#{0}>{1}</color>", _bonusHex, _baseAtk + _bonus);
             else _label.SetTextFormat("{0}", _baseAtk);
 
             if (!punch) return;
@@ -126,7 +127,7 @@ namespace DiceHero.UI.Battle
         private string BuildTooltip()
         {
             if (_bonus <= 0 || _rule == null) return ZString.Format("공격력 {0}", _baseAtk);
-            return ZString.Format("공격력 {0}\n[강화] 이번 턴 공격 +{1}", _baseAtk, _bonus);
+            return ZString.Format("공격력 {0}\n[강화] 이번 턴 공격 +{1} (기본 {2})", _baseAtk + _bonus, _bonus, _baseAtk);
         }
     }
 }

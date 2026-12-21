@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5086277785057190748}
   - component: {fileID: 3336098074454306166}
   - component: {fileID: 135977378879296599}
+  - component: {fileID: 922779767769384672}
   m_Layer: 0
   m_Name: Slime
   m_TagString: Untagged
@@ -114,3 +115,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &922779767769384672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3413659496959420546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91ff112225dea0544a4e064957462f2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.SpriteMotionFrames
+  _renderer: {fileID: 0}
+  _jump: {fileID: -1192856051, guid: fc1d67a4622f38e4a97f5152c1977ca9, type: 3}
+  _fall: {fileID: -1108010685, guid: fc1d67a4622f38e4a97f5152c1977ca9, type: 3}
