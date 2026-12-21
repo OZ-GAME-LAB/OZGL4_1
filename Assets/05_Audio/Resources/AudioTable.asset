@@ -433,7 +433,7 @@ MonoBehaviour:
   - pathContains: Settings_Button
     hover: 1
     click: 6
-  - pathContains: Settings_Popup/Root/Close_Button
+  - pathContains: Popup_Frame/Close_Button
     hover: 1
     click: 7
   - pathContains: Slot_Contents_

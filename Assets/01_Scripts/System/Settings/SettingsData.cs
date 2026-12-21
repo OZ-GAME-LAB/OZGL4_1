@@ -8,13 +8,16 @@ namespace DiceHero.GameSystem.Settings
     /// <summary>선택지 목록. 단계를 바꾸고 싶으면 여기 배열만 고친다.</summary>
     public static class SettingsOptions
     {
-        /// <summary>해상도 4단계 (16:9, 기준 화면 640x360의 배수 쪽으로). 최대 1920x1080.</summary>
+        /// <summary>
+        /// 해상도 4단계 (기준 화면 640x360의 정수배만: 1·2·3·4배). 창 모드에서만 쓰인다.
+        /// 모니터보다 큰 단계는 GameSettings.IsResolutionAvailable이 막아 선택지에서 건너뛴다.
+        /// </summary>
         public static readonly Vector2Int[] Resolutions =
         {
             new Vector2Int(640, 360),
-            new Vector2Int(960, 540),
             new Vector2Int(1280, 720),
             new Vector2Int(1920, 1080),
+            new Vector2Int(2560, 1440),
         };
 
         /// <summary>게임 배속 4단계.</summary>

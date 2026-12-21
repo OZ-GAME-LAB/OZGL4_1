@@ -17060,7 +17060,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 7485910141686968801}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 5887054899653250422}
+        m_TargetAssemblyTypeName: DiceHero.UI.Settings.SettingsPopupView, Assembly-CSharp
+        m_MethodName: RequestOpen
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &7491867968758393888
 GameObject:
   m_ObjectHideFlags: 0
@@ -22753,6 +22765,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8366986802728223808, guid: b638e42f0bb266b41bc3bc4d6f469f1d, type: 3}
   m_PrefabInstance: {fileID: 6036827083451577472}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5887054899653250422 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 176795984881826294, guid: b638e42f0bb266b41bc3bc4d6f469f1d, type: 3}
+  m_PrefabInstance: {fileID: 6036827083451577472}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0713f04ad3e9fb147ae3e38d9790006c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Settings.SettingsPopupView
 --- !u!1001 &6549099209343393507
 PrefabInstance:
   m_ObjectHideFlags: 0
