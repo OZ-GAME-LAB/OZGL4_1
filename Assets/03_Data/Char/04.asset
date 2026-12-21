@@ -18,6 +18,9 @@ MonoBehaviour:
   _hp: 100
   _atk: 10
   _dp: 0
+  _startDice:
+  - DICE_BALANCE
+  - DICE_BALANCE
   _unlockKind: 2
   _unlockScore: 0
   _unlockHint: "\uC5D4\uB529\uBCF4\uAE30"

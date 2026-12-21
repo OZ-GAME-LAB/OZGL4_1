@@ -7,10 +7,11 @@ namespace Data
         public readonly int Hp;
         public readonly int Atk;
         public readonly int Dp;   // 시작 Dopa
+        public readonly string[] StartDice;   // 시작 주사위 ID (비었거나 null이면 Config.startDice)
 
-        public CharacterStartStats(string id, int hp, int atk, int dp)
+        public CharacterStartStats(string id, int hp, int atk, int dp, string[] startDice = null)
         {
-            Id = id; Hp = hp; Atk = atk; Dp = dp;
+            Id = id; Hp = hp; Atk = atk; Dp = dp; StartDice = startDice;
         }
     }
 }

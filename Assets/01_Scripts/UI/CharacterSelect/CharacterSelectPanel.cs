@@ -54,6 +54,7 @@ namespace DiceHero.UI.Title
         private readonly List<int> _order = new List<int>(4);         // 연출 순서
         private readonly List<string> _pendingIds = new List<string>(4);
 
+        private string[] _diceTexts;      // 캐릭터별 "시작 주사위" 줄 (열 때 한 번만 만든다)
         private bool[] _shown;            // 지금 화면에서 "열린 모습"인지 (연출 전에는 해금돼 있어도 false)
         private int _center;
         private bool _busy;
@@ -124,12 +125,14 @@ namespace DiceHero.UI.Title
 
             int count = _catalog.Count;
             _shown = new bool[count];
+            _diceTexts = new string[count];
             var sprites = new List<Sprite>(count);
             _targets.Clear();
             for (int i = 0; i < count; i++)
             {
                 CharacterDefinition d = _catalog[i];
                 sprites.Add(d != null ? d.Portrait : null);
+                _diceTexts[i] = BuildDiceText(d);
 
                 bool unlocked = CharacterUnlocks.IsUnlocked(d);
                 bool waiting = unlocked && _pendingIds.Contains(d.Id);   // 해금됐지만 연출 전
@@ -275,7 +278,7 @@ namespace DiceHero.UI.Title
 
             // 3) 능력치로 바뀌며 한 글자씩 나타난다
             _shown[idx] = true;
-            SetStatsText(d);
+            SetStatsText(idx);
             _statsLabel.maxVisibleCharacters = 0;
             await Wait(TypeTween(appear: true), default);
             if (_skipRequested) return;
@@ -367,7 +370,7 @@ namespace DiceHero.UI.Title
 
             if (_nameLabel != null) _nameLabel.SetText(open ? d.DisplayName : "???");
 
-            if (open) SetStatsText(d);
+            if (open) SetStatsText(idx);
             else
             {
                 _statsLabel.color = _lockedTextColor;
@@ -377,10 +380,11 @@ namespace DiceHero.UI.Title
             UpdateButtons();
         }
 
-        private void SetStatsText(CharacterDefinition d)
+        private void SetStatsText(int idx)
         {
+            CharacterDefinition d = _catalog[idx];
             _statsLabel.color = _statsTextColor;
-            _statsLabel.SetTextFormat("체력 : {0}\n공격력 : {1}\nDP : {2}", d.Hp, d.Atk, d.Dp);
+            _statsLabel.SetTextFormat("체력 : {0}\n공격력 : {1}\nDP : {2}\n시작 주사위 : {3}", d.Hp, d.Atk, d.Dp, _diceTexts[idx]);
             _statsLabel.maxVisibleCharacters = int.MaxValue;
         }
 
@@ -393,6 +397,33 @@ namespace DiceHero.UI.Title
             _selectButton.interactable = free && _shown != null && _center < _shown.Length && _shown[_center];
             _backButton.interactable = free;
             if (_skipButton != null) _skipButton.gameObject.SetActive(_revealing);
+        }
+
+        // "일반 주사위 ×2, 황금 주사위" 형태. 이름은 Dice 시트의 name, 없으면 ID 그대로.
+        // 비어 있으면 Config의 기본 시작 주사위를 보여 준다 (실제로 그걸 들고 시작하므로).
+        private static string BuildDiceText(CharacterDefinition d)
+        {
+            if (d == null) return "";
+
+            string[] ids = d.StartDice != null && d.StartDice.Length > 0 ? d.StartDice : GameData.Config.startDice;
+            if (ids == null || ids.Length == 0) return "없음";
+
+            using (Utf16ValueStringBuilder sb = ZString.CreateStringBuilder())
+            {
+                int i = 0;
+                while (i < ids.Length)
+                {
+                    int run = 1;
+                    while (i + run < ids.Length && ids[i + run] == ids[i]) run++;
+
+                    DiceData dice = GameData.GetDice(ids[i]);
+                    if (i > 0) sb.Append(", ");
+                    sb.Append(dice != null && !string.IsNullOrEmpty(dice.name) ? dice.name : ids[i]);
+                    if (run > 1) { sb.Append(" ×"); sb.Append(run); }
+                    i += run;
+                }
+                return sb.ToString();
+            }
         }
 
         private int FirstShownOrZero()

@@ -15,9 +15,12 @@ MonoBehaviour:
   _id: 01
   _displayName: "\uC758\uBB38\uC758 \uC804\uC0AC"
   _portrait: {fileID: 4723107735738678597, guid: 04815f59a97e637469d8522cd5f518fa, type: 3}
-  _hp: 120
+  _hp: 100
   _atk: 0
   _dp: 0
+  _startDice:
+  - DICE_ODD
+  - DICE_EVEN
   _unlockKind: 1
   _unlockScore: 100
   _unlockHint: "\uCD5C\uACE0 \uC810\uC218 100 \uB118\uAE30\uAE30"
