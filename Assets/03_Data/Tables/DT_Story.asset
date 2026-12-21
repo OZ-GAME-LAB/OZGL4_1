@@ -16,13 +16,82 @@ MonoBehaviour:
   - id: INTRO_01
     type: 0
     order: 1
-    text: "\uD2B8\uB7ED\uC5D0 \uCE58\uC5EC \uC8FD\uC740 \uC8FC\uC778\uACF5\uC774
-      \uC774\uC138\uACC4\uC5D0\uC11C \uC8FC\uC0AC\uC704\uC758 \uC5EC\uC2E0\uC744
-      \uB9CC\uB09C\uB2E4."
+    text: "\uB098 : \uC800\uAC83\uC740 \uC774\uC138\uACC4 \uD2B8\uB7ED!!!"
   - id: INTRO_02
     type: 0
     order: 2
-    text: "\uC8FC\uC778\uACF5\uC740 \uC8FC\uC0AC\uC704\uC758 \uC6A9\uC0AC\uB85C \uC804\uC0DD\uD55C\uB2E4."
+    text: "\uB098 : \uB098 \uB3C4 \uD30C\uBBFC \uC774\uC138\uACC4 \uD2B8\uB7ED\uC774
+      \uC5B8\uC81C\uB4E0\uC9C0 \uB4E4\uC774 \uBC15\uC544\uB3C4 \uD53C\uD560 \uC218
+      \uC788\uAC8C \uB298 \uB2E8\uB828\uD574 \uC628 \uB0A8\uC790!!"
+  - id: INTRO_03
+    type: 0
+    order: 3
+    text: "\uB098 : \uD750\uC544\uC544\uC544\uC557!!!! \uD2B8\uB9AC\uD50C \uC545\uC140!!!!"
+  - id: INTRO_04
+    type: 0
+    order: 4
+    text: "\uB098 : \uD734\uC6B0 \uBABB \uB9DE\uD614\uC9C0\uB871~~~~"
+  - id: INTRO_05
+    type: 0
+    order: 5
+    text: "\uB098 : \uC544...."
+  - id: INTRO_06
+    type: 0
+    order: 6
+    text: "- \uC0AC\uB9DD -"
+  - id: INTRO_07
+    type: 0
+    order: 7
+    text: "\uC2E0 : \uC5EC! \uB098\uB294 \uC8FC\uC0AC\uC704\uC758 \uC2E0 \uB2D8 \uBC29\uAE08
+      \uC8FC\uAE08\u314B\u314B\u314B \uC774\uC138\uACC4 \uC804\uC0DD \uCD94\uCE74\uCD94\uCE74"
+  - id: INTRO_08
+    type: 0
+    order: 8
+    text: "\uB098 : \uD06C\uC73D \uC9C0\uAE08\uAE4C\uC9C0\uC758 \uB2E8\uB828\uB4E4\uC774....
+      \uBB34\uB150!!!!!"
+  - id: INTRO_09
+    type: 0
+    order: 9
+    text: "\uC2E0 : \uC774\uC138\uACC4 \uC804\uC0DD\uD55C \uAE40\uC5D0 \uC138\uACC4
+      \uC880 \uAD6C\uC6D0\uD574\uBD10, \uADC0\uCC2E\uC544\uC11C \uAD00\uB9AC \uC548\uD588\uB354\uB2C8
+      \uC138\uACC4 \uB9DD\uD568 \u3147\u3147"
+  - id: INTRO_10
+    type: 0
+    order: 10
+    text: "\uB098 : \uC789? \uC57C\uBC14\uC704 \uB9D0\uACE0\uB294 \uC790\uB791\uD560\uAC8C
+      \uC5C6\uB294 \uB098\uBCF4\uACE0 \uAD6C\uD558\uB77C\uB294 \uAC70\uB0D0!!"
+  - id: INTRO_11
+    type: 0
+    order: 11
+    text: "\uC2E0 : \u3147\u3147 \uC8FC\uC0AC\uC704 \uAD74\uB9AC\uAE30\uB9CC \uD558\uBA74
+      \uB428 \uAC04\uB2E8\uD558\uC9C0? \uBC14\uB85C \u3131\u3131"
+  - id: INTRO_12
+    type: 0
+    order: 12
+    text: "\uB098 : \uC8FC\uC0AC\uC704 \uAD74\uB9AC\uAE30\uB9CC \uD558\uBA74\uB3FC?
+      \u3147\u314B \uC138\uACC4 \uAD6C\uC6D0 \u3131\u3131"
+  - id: INTRO_13
+    type: 0
+    order: 13
+    text: "\uC2E0 : \u3147\u314B \uBC14\uB85C \uAC00\uC148 This is isekai"
+  - id: INTRO_14
+    type: 0
+    order: 14
+    text: "\uB098 : \uD750\uC544\uC544\uC544\uC544\uC544\uC544\uC544"
+  - id: INTRO_15
+    type: 0
+    order: 15
+    text: "\uB098 : \uC5B4.. \uC5EC\uAE30\uB294 \uC5B4\uB514\uC9C0, \uC5B4? \uC774
+      \uCC45\uC740 \uBB50\uC9C0\uC774\uC774EEE222~~~~"
+  - id: INTRO_16
+    type: 0
+    order: 16
+    text: "\uB098 : \uC88B\uC558\uC5B4 \uC815\uBCF4\uB294 \uB4E4\uC5B4\uC654\uB2E4
+      \uBC14\uB85C \uAC00\uBCFC\uAE4C!!!!"
+  - id: INTRO_17
+    type: 0
+    order: 17
+    text: "\uC2E0 :  \uACC4\uD68D\uB300\uB85C!!!"
   - id: ENDING_01
     type: 1
     order: 1
