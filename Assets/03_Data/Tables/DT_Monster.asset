@@ -80,6 +80,16 @@ MonoBehaviour:
     desc: "\uACF5\uACA9\uC73C\uB85C \uC2E4\uC81C \uD53C\uD574\uB97C \uC8FC\uBA74
       \uC989\uC2DC HP 2 \uD68C\uBCF5. \uCD5C\uB300 HP \uC81C\uD55C. \uCE74\uC6B4\uD130
       \uBC18\uC0AC \uC81C\uC678"
+  - id: MON_MID_SHAMAN
+    name: "\uB9C8\uC871 \uC8FC\uC220\uC0AC"
+    tier: 1
+    hp: 30
+    atk: 0
+    diceIds: []
+    spriteKey: SPR_Shaman
+    enabled: 1
+    desc: "\uC804\uD22C\uC758 \uC9DD\uC218 \uD134 \uACF5\uACA9\uB825 +2. \uD790\xB7\uCE74\uC6B4\uD130
+      \uC81C\uC678"
   - id: MON_MID_GATEKEEPER
     name: "\uB9C8\uC871 \uC218\uBB38\uC7A5"
     tier: 1
