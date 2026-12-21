@@ -35,9 +35,9 @@ namespace Data
         }
 
         /// <summary>Config 값으로 새 런 시작 (타이틀 "새로 하기", 게임 오버 후 재시작).</summary>
-        public static RunState StartNew()
+        public static RunState StartNew(CharacterStartStats? character = null)
         {
-            _current = RunState.CreateNew();
+            _current = RunState.CreateNew(character);
             _current.ResumeClock();   // 플레이 시간 측정 시작 (게임 오버 화면용)
             Utils.Log($"[Run] 새 런 시작: {_current}");
             OnRunStarted?.Invoke(_current);

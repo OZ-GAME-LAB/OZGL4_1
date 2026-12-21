@@ -156,17 +156,21 @@ namespace Data
 
         // ───────────────────────── 생성 ─────────────────────────
 
-        /// <summary>Config 값으로 새 런을 만든다.</summary>
-        public static RunState CreateNew()
+        /// <summary>Config 값으로 새 런을 만든다. character가 있으면 체력 / 공격력 / 시작 Dopa는 그 캐릭터 값을 쓴다.</summary>
+        public static RunState CreateNew(CharacterStartStats? character = null)
         {
             var cfg = GameData.Config;
+            int startHp = character.HasValue ? Mathf.Max(1, character.Value.Hp) : cfg.startHP;
+            int startAtk = character.HasValue ? character.Value.Atk : cfg.startATK;
+            int startGold = character.HasValue ? character.Value.Dp : cfg.startGold;
+
             var run = new RunState
             {
-                maxHp = cfg.startHP,
-                hp = cfg.startHP,
-                atk = cfg.startATK,
+                maxHp = startHp,
+                hp = startHp,
+                atk = startAtk,
                 counterCount = cfg.startCounter,
-                gold = Mathf.Max(0, cfg.startGold),
+                gold = Mathf.Max(0, startGold),
                 loop = 1,
                 nodeIndex = 0,
                 phase = LoopPhase.Start,

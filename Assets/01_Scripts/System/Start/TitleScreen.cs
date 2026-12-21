@@ -46,6 +46,9 @@ namespace DiceHero.UI.Title
         [Header("씬")]
         [SerializeField] private string _gameSceneName = "01_GameScene";   // Build Settings에 등록 필요
 
+        [Header("캐릭터 선택 (비워 두면 선택 없이 기본 시작 값으로 시작)")]
+        [SerializeField] private CharacterSelectPanel _characterSelect;
+
         [Header("인트로 (비워 두면 건너뜀)")]
         [SerializeField] private IntroPlayer _introPlayer;
         [SerializeField] private StoryVisualSet _introVisuals;
@@ -186,7 +189,7 @@ namespace DiceHero.UI.Title
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
-            GameSettings.QuitGame()
+            GameSettings.QuitGame();
 #endif
         }
 
@@ -196,6 +199,23 @@ namespace DiceHero.UI.Title
 
         private async UniTaskVoid StartNewGameAsync()
         {
+            // 캐릭터 선택: 선택하기를 누르면 (반짝 연출 뒤에) 결과가 오고, 돌아가기면 null → 타이틀로 복귀.
+            // 이전 런 저장은 RunFlow.Begin에서야 지워지므로, 여기서 돌아가도 기록은 그대로다.
+            CharacterStartStats? character = null;
+            if (_characterSelect != null && _characterSelect.HasCharacters)
+            {
+                _busy = true;
+                SetMenuInteractable(false);
+                character = await _characterSelect.OpenAsync(this.GetCancellationTokenOnDestroy());
+                if (this == null) return;
+                if (character == null)
+                {
+                    _busy = false;
+                    Refresh();
+                    return;
+                }
+            }
+
             if (_introPlayer != null && !(_introOnlyFirstTime && IntroPlayer.HasSeen))
             {
                 _busy = true;
@@ -205,7 +225,7 @@ namespace DiceHero.UI.Title
                 _busy = false;
                 Refresh();
             }
-            RunLaunch.RequestNewGame();
+            RunLaunch.RequestNewGame(character);
             LoadGameScene().Forget();
         }
 
@@ -216,6 +236,9 @@ namespace DiceHero.UI.Title
                 RunLaunch.Clear();
                 Utils.LogError(ZString.Format("[Title] 씬 '{0}'을 불러올 수 없습니다 (Build Settings 등록 확인).", _gameSceneName));
                 ShowNotice("게임 화면을 불러올 수 없습니다.");
+                _busy = false;
+                if (_characterSelect != null) _characterSelect.Close();
+                Refresh();
                 return;
             }
 
