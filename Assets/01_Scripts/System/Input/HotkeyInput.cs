@@ -57,7 +57,7 @@ namespace DiceHero.GameSystem.Hotkey
                 case HotkeyAction.Right:  return k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame;
                 case HotkeyAction.Up:     return k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame;
                 case HotkeyAction.Down:   return k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame;
-                case HotkeyAction.Submit: return k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame;
+                case HotkeyAction.Submit: return k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame;
                 case HotkeyAction.Cancel: return k.escapeKey.wasPressedThisFrame;
             }
             return false;
@@ -68,7 +68,7 @@ namespace DiceHero.GameSystem.Hotkey
                 case HotkeyAction.Right:  return Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow);
                 case HotkeyAction.Up:     return Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
                 case HotkeyAction.Down:   return Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow);
-                case HotkeyAction.Submit: return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+                case HotkeyAction.Submit: return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space);
                 case HotkeyAction.Cancel: return Input.GetKeyDown(KeyCode.Escape);
             }
             return false;
@@ -88,7 +88,7 @@ namespace DiceHero.GameSystem.Hotkey
                 case HotkeyAction.Right:  return k.dKey.isPressed || k.rightArrowKey.isPressed;
                 case HotkeyAction.Up:     return k.wKey.isPressed || k.upArrowKey.isPressed;
                 case HotkeyAction.Down:   return k.sKey.isPressed || k.downArrowKey.isPressed;
-                case HotkeyAction.Submit: return k.enterKey.isPressed || k.numpadEnterKey.isPressed;
+                case HotkeyAction.Submit: return k.enterKey.isPressed || k.numpadEnterKey.isPressed || k.spaceKey.isPressed;
                 case HotkeyAction.Cancel: return k.escapeKey.isPressed;
             }
             return false;
@@ -99,7 +99,7 @@ namespace DiceHero.GameSystem.Hotkey
                 case HotkeyAction.Right:  return Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
                 case HotkeyAction.Up:     return Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow);
                 case HotkeyAction.Down:   return Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
-                case HotkeyAction.Submit: return Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter);
+                case HotkeyAction.Submit: return Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Space);
                 case HotkeyAction.Cancel: return Input.GetKey(KeyCode.Escape);
             }
             return false;
