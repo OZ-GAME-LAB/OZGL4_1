@@ -31,13 +31,31 @@ MonoBehaviour:
     spriteKey: SPR_Goblin
     enabled: 1
     desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
-  - id: MON_BAT
-    name: "\uBC15\uC950"
+  - id: MON_SKELETON
+    name: "\uC2A4\uCF08\uB808\uD1A4"
     tier: 0
     hp: 1
     atk: 0
     diceIds: []
-    spriteKey: SPR_Bat
+    spriteKey: SPR_Skeleton
+    enabled: 1
+    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+  - id: MON_ZOMBIE
+    name: "\uC880\uBE44"
+    tier: 0
+    hp: 1
+    atk: 0
+    diceIds: []
+    spriteKey: SPR_Zombie
+    enabled: 1
+    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+  - id: MON_OGRE
+    name: "\uC624\uC6B0\uAC70"
+    tier: 0
+    hp: 1
+    atk: 0
+    diceIds: []
+    spriteKey: SPR_Ogre
     enabled: 1
     desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
   - id: MON_MID_VANGUARD
