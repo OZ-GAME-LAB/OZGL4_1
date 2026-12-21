@@ -46,6 +46,7 @@ namespace AI
         public bool burst;
         public int multiplierPercent;
         public int power;
+        public int damagePrevented;
         public int damageDealt;
         public int healedAmount;
         public bool acted;
@@ -206,6 +207,7 @@ namespace AI
                 burst = result.Outcome == Team.RollOutcome.Burst,
                 multiplierPercent = result.MultiplierPercent,
                 power = result.Power,
+                damagePrevented = result.DamagePrevented,
                 damageDealt = result.DamageDealt,
                 healedAmount = result.HealedAmount,
                 acted = result.Acted,
