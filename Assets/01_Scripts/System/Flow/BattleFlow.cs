@@ -277,6 +277,9 @@ namespace DiceHero.GameSystem.Battle
 
             // 보스 디버프 추가: 턴별 버스트·눈금 숨김 상태 갱신.
             _bossDebuffs.BeginTurn(_turnIndex);
+            int? turnBonus = _setup.Enemy.AttackModifier?.GetTurnAttackBonus(_turnIndex);
+            if (turnBonus.HasValue) _enemyAttackBonus = turnBonus.Value;
+            _midBoss.BeginTurn(_turnIndex, _enemyAttackBonus);
             SetPhase(BattlePhase.Rolling);
 
             RunEnemyRolls();

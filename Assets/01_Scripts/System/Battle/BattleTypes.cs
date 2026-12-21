@@ -22,10 +22,10 @@ namespace DiceHero.GameSystem.Battle
 
         // 추가: 총합을 바꾸지 않고 버스트 판정을 전달한다.
         public readonly bool ForceBurst;
-        public readonly IAttackModifier AttackModifier;
+        public readonly IMidBoss AttackModifier;
         public readonly int AttackBonus;
 
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IAttackModifier attackModifier = null, int attackBonus = 0)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IMidBoss attackModifier = null, int attackBonus = 0)
         {
             Total = total; Hp = hp; MaxHp = maxHp; Attack = attack;
             CounterLeft = counterLeft; CounterBanned = counterBanned; Action = action;
@@ -37,7 +37,7 @@ namespace DiceHero.GameSystem.Battle
         }
 
         // 추가: 강제 버스트 전달용 생성자.
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IAttackModifier attackModifier = null, int attackBonus = 0)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IMidBoss attackModifier = null, int attackBonus = 0)
             : this(
                 total,
                 hp,

@@ -16,10 +16,10 @@ namespace AI
         public int counterCount { get; }
         public bool counterBanned { get; }
         public bool forceBurst { get; }
-        public AI.MidBoss.IAttackModifier attackModifier { get; }
+        public AI.MidBoss.IMidBoss attackModifier { get; }
         public int attackBonus { get; }
 
-        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false, AI.MidBoss.IAttackModifier attackModifier = null, int attackBonus = 0)
+        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false, AI.MidBoss.IMidBoss attackModifier = null, int attackBonus = 0)
         {
             this.hp = hp;
             this.maxHp = maxHp;

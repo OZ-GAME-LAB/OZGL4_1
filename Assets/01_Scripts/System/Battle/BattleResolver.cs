@@ -129,6 +129,8 @@ namespace DiceHero.GameSystem.Battle
             bool inverted = (t & EnemyTrait.InvertHealAttack) != 0;
             var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.AttackModifier, input.AttackBonus);
             actor.Power = ComputeActionPower(in effective, actor.HpAfter, actor.MultiplierPercent);
+            if (input.AttackModifier != null)
+                input.AttackModifier.OnBeforeAction(in input, in targetInput, ref actor, in target);
             switch (actor.Action)
             {
                 case BattleAction.Attack:
@@ -153,9 +155,9 @@ namespace DiceHero.GameSystem.Battle
                     else
                     {
                         int damage = actor.Power;
-                        if (actorIsPlayer && targetInput.AttackModifier is AI.MidBoss.IMidBossDamageModifier modifier)
+                        if (actorIsPlayer && targetInput.AttackModifier != null)
                         {
-                            damage = modifier.ModifyAttackDamage(damage, actor.Outcome);
+                            damage = targetInput.AttackModifier.ModifyAttackDamage(damage, actor.Outcome);
                             if (damage < 0) damage = 0;
                             if (damage < actor.Power) target.DamagePrevented += actor.Power - damage;
                         }
@@ -179,12 +181,14 @@ namespace DiceHero.GameSystem.Battle
                     actor.Acted = true;
                     break;
             }
+            if (input.AttackModifier != null)
+                input.AttackModifier.OnActionResolved(in input, in targetInput, ref actor, ref target);
         }
 
         private static void ApplyTurnEffect(in SideInput input, ref SideResult self, in SideResult opponent)
         {
-            if (input.AttackModifier is AI.MidBoss.IMidBossTurnEffect effect)
-                effect.OnTurnResolved(in input, ref self, in opponent);
+            if (input.AttackModifier != null)
+                input.AttackModifier.OnTurnResolved(in input, ref self, in opponent);
         }
 
         private static int ApplyHeal(ref SideResult side, int amount)
