@@ -3,8 +3,11 @@ Id,Name,Tier,HP,ATK,DiceIds,SpriteKey,Enabled,Desc
 MON_SLIME,슬라임,Normal,1,0,,SPR_Slime,TRUE,임시 일반 몬스터
 MON_GOBLIN,고블린,Normal,1,0,,SPR_Goblin,TRUE,임시 일반 몬스터
 MON_BAT,박쥐,Normal,1,0,,SPR_Bat,TRUE,임시 일반 몬스터
-MON_MID_OGRE,오우거,MidBoss,30,1,,SPR_Ogre,FALSE,체력이 절반 아래면 공격력 +2
-MON_MID_TROLL,트롤,MidBoss,32,0,,SPR_Troll,TRUE,회복한 다음 턴 공격력 +3
+MON_MID_VANGUARD,마족 돌격대장,MidBoss,30,1,,SPR_Vangaurd,TRUE,체력이 절반 아래면 공격력 +2
+MON_MID_REGENERATOR,마족 재생술사,MidBoss,32,0,,SPR_Regenerator,TRUE,회복한 다음 턴 공격력 +3
+MON_MID_PURSUER,마족 추적자,MidBoss,28,1,,SPR_Pursuer,TRUE,후공으로 공격할 때 공격력 +2. 동점 포함. 힐·카운터 제외
+MON_MID_RAIDER,마족 약탈자,MidBoss,28,0,,SPR_Raider,TRUE,공격으로 실제 피해를 주면 즉시 HP 2 회복. 최대 HP 제한. 카운터 반사 제외
+MON_MID_GATEKEEPER,마족 수문장,MidBoss,28,1,,SPR_GateKeeper,TRUE,일반 공격 피해 2 감소. 블랙잭·카운터 반사 제외
 BOSS_MAMMON,"탐욕의 징수원, 마몬",Boss,70,1,,SPR_Mammon,TRUE,공격력 감소
 BOSS_ABADDON,"침묵의 심판관, 아바돈",Boss,70,1,,SPR_Abaddon,TRUE,카운터 금지
 BOSS_SATAN,"666의 악마, 사탄",Boss,70,1,,SPR_Satan,TRUE,6의 배수 강제 버스트

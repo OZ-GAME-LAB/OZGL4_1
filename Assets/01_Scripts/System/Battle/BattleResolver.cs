@@ -59,13 +59,13 @@ namespace DiceHero.GameSystem.Battle
             bool playerFirst = pTotal <= eTotal;
             if (playerFirst)
             {
-                Execute(ref p, ref e, in input.Player, true, rules.EnemyTrait);
-                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref e, ref p, in input.Enemy, false, rules.EnemyTrait);
+                Execute(ref p, ref e, in input.Player, in input.Enemy, true, rules.EnemyTrait);
+                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref e, ref p, in input.Enemy, in input.Player, false, rules.EnemyTrait);
             }
             else
             {
-                Execute(ref e, ref p, in input.Enemy, false, rules.EnemyTrait);
-                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref p, ref e, in input.Player, true, rules.EnemyTrait);
+                Execute(ref e, ref p, in input.Enemy, in input.Player, false, rules.EnemyTrait);
+                if (p.HpAfter > 0 && e.HpAfter > 0) Execute(ref p, ref e, in input.Player, in input.Enemy, true, rules.EnemyTrait);
             }
 
             ApplyTurnEffect(in input.Player, ref p, in e);
@@ -121,7 +121,7 @@ namespace DiceHero.GameSystem.Battle
 
         // actor의 행동 1회 실행. 카운터는 수동형이라 "공격이 들어왔을 때" 공격자 쪽 실행에서 처리한다.
         // 적 특성은 "플레이어가 행동하고 적이 대상일 때"만 적용된다 (적 자신의 행동과 카운터 반사는 평소대로).
-        private static void Execute(ref SideResult actor, ref SideResult target, in SideInput input, bool actorIsPlayer, EnemyTrait trait)
+        private static void Execute(ref SideResult actor, ref SideResult target, in SideInput input, in SideInput targetInput, bool actorIsPlayer, EnemyTrait trait)
         {
             if (actor.Action == BattleAction.None) return;
             EnemyTrait t = actorIsPlayer ? trait : EnemyTrait.None;
@@ -129,6 +129,8 @@ namespace DiceHero.GameSystem.Battle
             bool inverted = (t & EnemyTrait.InvertHealAttack) != 0;
             var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.AttackModifier, input.AttackBonus);
             actor.Power = ComputeActionPower(in effective, actor.HpAfter, actor.MultiplierPercent);
+            if (input.AttackModifier != null)
+                input.AttackModifier.OnBeforeAction(in input, in targetInput, ref actor, in target);
             switch (actor.Action)
             {
                 case BattleAction.Attack:
@@ -152,7 +154,14 @@ namespace DiceHero.GameSystem.Battle
                     }
                     else
                     {
-                        actor.DamageDealt = ApplyDamage(ref target, actor.Power);
+                        int damage = actor.Power;
+                        if (actorIsPlayer && targetInput.AttackModifier != null)
+                        {
+                            damage = targetInput.AttackModifier.ModifyAttackDamage(damage, actor.Outcome);
+                            if (damage < 0) damage = 0;
+                            if (damage < actor.Power) target.DamagePrevented += actor.Power - damage;
+                        }
+                        actor.DamageDealt = ApplyDamage(ref target, damage);
                     }
                     break;
 
@@ -172,12 +181,14 @@ namespace DiceHero.GameSystem.Battle
                     actor.Acted = true;
                     break;
             }
+            if (input.AttackModifier != null)
+                input.AttackModifier.OnActionResolved(in input, in targetInput, ref actor, ref target);
         }
 
         private static void ApplyTurnEffect(in SideInput input, ref SideResult self, in SideResult opponent)
         {
-            if (input.AttackModifier is AI.MidBoss.IMidBossTurnEffect effect)
-                effect.OnTurnResolved(in input, ref self, in opponent);
+            if (input.AttackModifier != null)
+                input.AttackModifier.OnTurnResolved(in input, ref self, in opponent);
         }
 
         private static int ApplyHeal(ref SideResult side, int amount)

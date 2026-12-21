@@ -32,6 +32,7 @@ namespace DiceHero.GameSystem.Battle
         private readonly DiceSelection[] _enemyBuffer = new DiceSelection[3];   // 여유 크기: 옛 AI가 여러 칸을 채워도 안전, 실제 사용은 buffer[0] 하나
 
         private int _enemyHp;
+        private int _enemyAttackBonus;
         private int _pCounterLeft;
         private int _eCounterLeft;
         private BattleAction _pAction;
@@ -89,6 +90,7 @@ namespace DiceHero.GameSystem.Battle
             _setup = setup;
             _turnIndex = 0;
             _enemyHp = setup.Enemy.MaxHp;
+            _enemyAttackBonus = 0;
             _midBoss.Begin(setup.Enemy);
             _pCounterLeft = setup.Player.CounterCount;
             _eCounterLeft = setup.Enemy.CounterCapacity;
@@ -123,6 +125,7 @@ namespace DiceHero.GameSystem.Battle
             // 추가
             _bossDebuffs.End();
             _midBoss.End();
+            _enemyAttackBonus = 0;
 
             _setup.Inventory.SetLocked(false);
             _setup = null;
@@ -274,6 +277,9 @@ namespace DiceHero.GameSystem.Battle
 
             // 보스 디버프 추가: 턴별 버스트·눈금 숨김 상태 갱신.
             _bossDebuffs.BeginTurn(_turnIndex);
+            int? turnBonus = _setup.Enemy.AttackModifier?.GetTurnAttackBonus(_turnIndex);
+            if (turnBonus.HasValue) _enemyAttackBonus = turnBonus.Value;
+            _midBoss.BeginTurn(_turnIndex, _enemyAttackBonus);
             SetPhase(BattlePhase.Rolling);
 
             RunEnemyRolls();
@@ -384,6 +390,7 @@ namespace DiceHero.GameSystem.Battle
                     SelfCounterLeft = _eCounterLeft,
                     SelfAttack = eInput.Attack,
                     SelfAttackModifier = eInput.AttackModifier,
+                    SelfAttackBonus = eInput.AttackBonus,
                     OpponentAttack = pInput.Attack,
                     OpponentCounterLeft = _pCounterLeft,
                     SelfCounterBanned = eInput.CounterBanned,
@@ -411,6 +418,7 @@ namespace DiceHero.GameSystem.Battle
             _setup.Player.SetHpFromBattle(r.Player.HpAfter);
             _setup.Player.SetComboFromBattle(r.ComboCountAfter); ;
             _enemyHp = r.Enemy.HpAfter;
+            _enemyAttackBonus = r.Enemy.NextTurnAttackBonus;
             _pCounterLeft = r.Player.CounterLeftAfter;
             _eCounterLeft = r.Enemy.CounterLeftAfter;
             _lastResult = r;
@@ -439,6 +447,7 @@ namespace DiceHero.GameSystem.Battle
             // 추가: 승리·패배로 전투가 끝날 때 정리한다.
             _bossDebuffs.End();
             _midBoss.End();
+            _enemyAttackBonus = 0;
 
             _setup.Inventory.SetLocked(false);
             _setup = null;
@@ -463,7 +472,7 @@ namespace DiceHero.GameSystem.Battle
         private SideInput EnemyInput(BattleAction action)
         {
             EnemyBattleData e = _setup.Enemy;
-            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action, false, e.AttackModifier);
+            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action, false, e.AttackModifier, _enemyAttackBonus);
         }
 
         private void PublishEnemyDice(EnemyBattleData e)

@@ -8,8 +8,12 @@ namespace AI.MidBoss
     {
         private static readonly Dictionary<string, IMidBoss> Rules = new Dictionary<string, IMidBoss>(StringComparer.Ordinal)
         {
-            { "MON_MID_OGRE", Ogre.Instance },
-            { "MON_MID_TROLL", Troll.Instance }
+            { "MON_MID_VANGUARD", DemonVanguard.Instance },
+            { "MON_MID_REGENERATOR", DemonRegenerator.Instance },
+            { "MON_MID_GATEKEEPER", Gatekeeper.Instance },
+            { "MON_MID_SHAMAN", DemonShaman.Instance },
+            { "MON_MID_PURSUER", DemonPursuer.Instance },
+            { "MON_MID_RAIDER", DemonRaider.Instance }
         };
 
         public static IMidBoss Get(string monsterId)
