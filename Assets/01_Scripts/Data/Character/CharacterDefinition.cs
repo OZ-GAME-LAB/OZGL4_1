@@ -25,6 +25,10 @@ namespace Data
         [Tooltip("DP = 런 시작 Dopa")]
         [SerializeField, Min(0)] private int _dp = 0;
 
+        [Header("시작 주사위")]
+        [Tooltip("Dice 시트의 ID를 칸 순서대로 (같은 주사위를 두 개 주려면 두 번 적는다). 비우면 GameConfig의 기본 시작 주사위. 시작 슬롯 수(기본 3)를 넘는 것은 무시된다.")]
+        [SerializeField] private string[] _startDice = new string[0];
+
         [Header("해금")]
         [SerializeField] private CharacterUnlockKind _unlockKind = CharacterUnlockKind.Default;
         [Tooltip("BestScore일 때 필요한 최고 점수 (클리어한 노드 수)")]
@@ -38,10 +42,11 @@ namespace Data
         public int Hp => _hp;
         public int Atk => _atk;
         public int Dp => _dp;
+        public string[] StartDice => _startDice;
         public CharacterUnlockKind UnlockKind => _unlockKind;
         public int UnlockScore => _unlockScore;
         public string UnlockHint => _unlockHint;
 
-        public CharacterStartStats ToStartStats() => new CharacterStartStats(Id, _hp, _atk, _dp);
+        public CharacterStartStats ToStartStats() => new CharacterStartStats(Id, _hp, _atk, _dp, _startDice);
     }
 }
