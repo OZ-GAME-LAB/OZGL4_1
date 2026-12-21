@@ -17629,7 +17629,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -150, y: -80}
+  m_AnchoredPosition: {x: -150, y: -95}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1349564335183954656
@@ -17660,7 +17660,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "666\uC758 \uC545\uB9C8\n\"\uC0AC\uD0C4\""
+  m_text: "666\uC758 \uC545\uB9C8, \uC0AC\uD0C4"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
   m_sharedMaterial: {fileID: -5575084399131177515, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
