@@ -37,5 +37,10 @@ namespace Data
         public int version;
 
         public int bestScore;   // 최고 점수 (클리어한 노드 수)
+
+        // 캐릭터 해금 (CharacterUnlocks가 관리). 옛 파일에는 없어도 빈 값으로 읽힌다.
+        public List<string> unlockedCharacters = new List<string>();     // 열린 캐릭터 ID
+        public List<string> unrevealedCharacters = new List<string>();   // 열렸지만 해금 연출을 아직 안 본 ID
+        public string lastCharacterId = "";                              // 마지막으로 고른 캐릭터
     }
 }

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 562307ff0e964db47a8f7bc8213014d8, type: 3}
+  m_Name: 03
+  m_EditorClassIdentifier: Assembly-CSharp::Data.CharacterDefinition
+  _id: 03
+  _displayName: "\uC758\uBB38\uC758 \uC544\uCC98"
+  _portrait: {fileID: 4723107735738678597, guid: dcac718852e99f44aa49750464b0528d, type: 3}
+  _hp: 60
+  _atk: 5
+  _dp: 0
+  _unlockKind: 2
+  _unlockScore: 0
+  _unlockHint: "\uD55C\uBC88\uC5D0 40\uC774\uC0C1 \uB370\uBBF8\uC9C0 \uC8FC\uAE30"
