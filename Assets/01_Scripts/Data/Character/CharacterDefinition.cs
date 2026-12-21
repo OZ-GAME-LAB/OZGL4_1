@@ -1,0 +1,47 @@
+using UnityEngine;
+
+namespace Data
+{
+    public enum CharacterUnlockKind : byte
+    {
+        Default = 0,     // 처음부터 열려 있음
+        BestScore = 1,   // 최고 점수가 UnlockScore 이상이면 열림 (타이틀 패널을 열 때 확인)
+        Manual = 2       // 코드에서 CharacterUnlocks.Unlock(id)를 불러 열어 줌 (엔딩, 보스 처치 등 원하는 곳에서)
+    }
+
+    /// <summary>플레이 가능한 캐릭터 1명. Project 창 우클릭 → Create → DiceHero → Character 로 만든다.</summary>
+    [CreateAssetMenu(menuName = "DiceHero/Character", fileName = "Character_New")]
+    public sealed class CharacterDefinition : ScriptableObject
+    {
+        [Header("기본")]
+        [Tooltip("저장·해금에 쓰는 고유 ID. 한 번 정하면 바꾸지 않는다. 비우면 에셋 이름을 쓴다.")]
+        [SerializeField] private string _id = "";
+        [SerializeField] private string _displayName = "이름";
+        [SerializeField] private Sprite _portrait;
+
+        [Header("시작 능력치")]
+        [SerializeField, Min(1)] private int _hp = 100;
+        [SerializeField, Min(0)] private int _atk = 0;
+        [Tooltip("DP = 런 시작 Dopa")]
+        [SerializeField, Min(0)] private int _dp = 0;
+
+        [Header("해금")]
+        [SerializeField] private CharacterUnlockKind _unlockKind = CharacterUnlockKind.Default;
+        [Tooltip("BestScore일 때 필요한 최고 점수 (클리어한 노드 수)")]
+        [SerializeField, Min(0)] private int _unlockScore = 0;
+        [Tooltip("잠겨 있을 때 빨간 글씨로 보여 줄 해금 조건 문구")]
+        [SerializeField, TextArea(1, 3)] private string _unlockHint = "";
+
+        public string Id => string.IsNullOrEmpty(_id) ? name : _id;
+        public string DisplayName => _displayName;
+        public Sprite Portrait => _portrait;
+        public int Hp => _hp;
+        public int Atk => _atk;
+        public int Dp => _dp;
+        public CharacterUnlockKind UnlockKind => _unlockKind;
+        public int UnlockScore => _unlockScore;
+        public string UnlockHint => _unlockHint;
+
+        public CharacterStartStats ToStartStats() => new CharacterStartStats(Id, _hp, _atk, _dp);
+    }
+}
