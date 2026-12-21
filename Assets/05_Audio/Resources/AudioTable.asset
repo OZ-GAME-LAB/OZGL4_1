@@ -186,8 +186,8 @@ MonoBehaviour:
   - label: "\uC0C1\uC810: \uB2E4\uC2DC \uAD74\uB9AC\uAE30"
     id: 23
     clips:
-    - {fileID: 8300000, guid: 2e88e33b7a6200744889e976dee33f76, type: 3}
-    volume: 0.4
+    - {fileID: 8300000, guid: 9c982afdef81c074081880d30cf685aa, type: 3}
+    volume: 0.1
     pitchRandom: 0
     minInterval: 0.05
     delay: 0
