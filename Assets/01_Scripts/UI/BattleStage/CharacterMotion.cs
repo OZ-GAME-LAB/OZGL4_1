@@ -96,7 +96,12 @@ namespace DiceHero.UI.Battle
         private Dictionary<string, float> _clipSeconds;   // Pixem: 트리거 이름 → 클립 길이 (처음 찾을 때 저장)
         private static readonly int SpumIdleState = Animator.StringToHash("IDLE");   // SPUMController의 대기 상태 이름
 
+        private float _centerY;   // 발밑(바깥 오브젝트)에서 그림 가운데까지의 높이, 크기 배율 적용 전
+
         public bool IsDead { get; private set; }
+
+        /// <summary>캐릭터 가운데의 월드 좌표 (이펙트를 띄울 자리). 돌진·밀림에는 흔들리지 않는다.</summary>
+        public Vector3 CenterWorld => transform.TransformPoint(0f, _centerY, 0f);
 
         /// <summary>공격을 시작해서 상대에게 닿기까지 걸리는 시간. 상대의 피격을 이 시간 뒤에 맞춘다.</summary>
         public float AttackImpactSeconds => HasJumpAttack ? _s.jumpSeconds : _s.lungeOutSeconds;
@@ -123,8 +128,46 @@ namespace DiceHero.UI.Battle
             _renderers = body.GetComponentsInChildren<SpriteRenderer>(true);
             _baseColors = new Color[_renderers.Length];
             for (int i = 0; i < _renderers.Length; i++) _baseColors[i] = _renderers[i].color;
+            _centerY = MeasureCenterY();
 
             StartIdleLoop();
+        }
+
+        // 그림의 가운데 높이. 처음 세울 때 한 번만 잰다 (공격 모션 중에는 무기 때문에 달라져서).
+        //  - Pixem: 그림 한 장이 64×64인데 캐릭터는 그 아래쪽 21픽셀 정도라, 투명 여백을 뺀 외곽선(메시)으로 잰다
+        //  - 그 밖: 보이는 그림 전체를 감싸는 상자로 잰다
+        private float MeasureCenterY()
+        {
+            if (_kind == Kind.Pixem) return MeasureOutlineCenterY();
+
+            bool found = false;
+            Bounds bounds = default;
+            for (int i = 0; i < _renderers.Length; i++)
+            {
+                SpriteRenderer r = _renderers[i];
+                if (r.sprite == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                if (!found) { bounds = r.bounds; found = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            return found ? transform.InverseTransformPoint(bounds.center).y : 0f;
+        }
+
+        private float MeasureOutlineCenterY()
+        {
+            float min = float.MaxValue, max = float.MinValue;
+            for (int i = 0; i < _renderers.Length; i++)
+            {
+                SpriteRenderer r = _renderers[i];
+                if (r.sprite == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                Vector2[] outline = r.sprite.vertices;
+                for (int k = 0; k < outline.Length; k++)
+                {
+                    float y = transform.InverseTransformPoint(r.transform.TransformPoint(outline[k].x, outline[k].y, 0f)).y;
+                    if (y < min) min = y;
+                    if (y > max) max = y;
+                }
+            }
+            return max >= min ? (min + max) * 0.5f : 0f;
         }
 
         // ================= 동작 =================

@@ -22,7 +22,7 @@ namespace DiceHero.GameSystem.Battle
         private readonly BossDebuffController _bossDebuffs = new BossDebuffController();
 
         private BattleSetup _setup;
-        private readonly AI.MidBoss.MidBossController _midBoss = new AI.MidBoss.MidBossController();
+        private readonly AI.MonsterEffect.MonsterEffectController _monsterEffect = new AI.MonsterEffect.MonsterEffectController();
         private BattlePhase _phase = BattlePhase.Idle;
         private int _turnIndex;
 
@@ -33,6 +33,7 @@ namespace DiceHero.GameSystem.Battle
 
         private int _enemyHp;
         private int _enemyAttackBonus;
+        private int _enemyEffectState;
         private int _pCounterLeft;
         private int _eCounterLeft;
         private BattleAction _pAction;
@@ -91,7 +92,8 @@ namespace DiceHero.GameSystem.Battle
             _turnIndex = 0;
             _enemyHp = setup.Enemy.MaxHp;
             _enemyAttackBonus = 0;
-            _midBoss.Begin(setup.Enemy);
+            _enemyEffectState = 0;
+            _monsterEffect.Begin(setup.Enemy);
             _pCounterLeft = setup.Player.CounterCount;
             _eCounterLeft = setup.Enemy.CounterCapacity;
 
@@ -124,8 +126,9 @@ namespace DiceHero.GameSystem.Battle
 
             // 추가
             _bossDebuffs.End();
-            _midBoss.End();
+            _monsterEffect.End();
             _enemyAttackBonus = 0;
+            _enemyEffectState = 0;
 
             _setup.Inventory.SetLocked(false);
             _setup = null;
@@ -277,9 +280,9 @@ namespace DiceHero.GameSystem.Battle
 
             // 보스 디버프 추가: 턴별 버스트·눈금 숨김 상태 갱신.
             _bossDebuffs.BeginTurn(_turnIndex);
-            int? turnBonus = _setup.Enemy.AttackModifier?.GetTurnAttackBonus(_turnIndex);
+            int? turnBonus = _setup.Enemy.Effect?.GetTurnAttackBonus(_turnIndex);
             if (turnBonus.HasValue) _enemyAttackBonus = turnBonus.Value;
-            _midBoss.BeginTurn(_turnIndex, _enemyAttackBonus);
+            _monsterEffect.BeginTurn(_turnIndex, _enemyAttackBonus);
             SetPhase(BattlePhase.Rolling);
 
             RunEnemyRolls();
@@ -389,8 +392,9 @@ namespace DiceHero.GameSystem.Battle
                     CanCounter = BattleResolver.CanChooseCounter(in eInput, _eOutcome, _pOutcome),
                     SelfCounterLeft = _eCounterLeft,
                     SelfAttack = eInput.Attack,
-                    SelfAttackModifier = eInput.AttackModifier,
+                    SelfEffect = eInput.Effect,
                     SelfAttackBonus = eInput.AttackBonus,
+                    SelfEffectState = eInput.EffectState,
                     OpponentAttack = pInput.Attack,
                     OpponentCounterLeft = _pCounterLeft,
                     SelfCounterBanned = eInput.CounterBanned,
@@ -412,13 +416,14 @@ namespace DiceHero.GameSystem.Battle
             var input = new TurnInput(PlayerInput(_pAction), EnemyInput(_eAction), _setup.TargetNumber, _setup.Player.Combo);
             TurnResult r = BattleResolver.Resolve(in input, in _setup.Rules);
 
-            _midBoss.OnTurnResolved(in input, in r);
+            _monsterEffect.OnTurnResolved(in input, in r);
 
             int prevCombo = _setup.Player.Combo;
             _setup.Player.SetHpFromBattle(r.Player.HpAfter);
             _setup.Player.SetComboFromBattle(r.ComboCountAfter); ;
             _enemyHp = r.Enemy.HpAfter;
             _enemyAttackBonus = r.Enemy.NextTurnAttackBonus;
+            _enemyEffectState = r.Enemy.EffectState;
             _pCounterLeft = r.Player.CounterLeftAfter;
             _eCounterLeft = r.Enemy.CounterLeftAfter;
             _lastResult = r;
@@ -446,8 +451,9 @@ namespace DiceHero.GameSystem.Battle
 
             // 추가: 승리·패배로 전투가 끝날 때 정리한다.
             _bossDebuffs.End();
-            _midBoss.End();
+            _monsterEffect.End();
             _enemyAttackBonus = 0;
+            _enemyEffectState = 0;
 
             _setup.Inventory.SetLocked(false);
             _setup = null;
@@ -472,7 +478,7 @@ namespace DiceHero.GameSystem.Battle
         private SideInput EnemyInput(BattleAction action)
         {
             EnemyBattleData e = _setup.Enemy;
-            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action, false, e.AttackModifier, _enemyAttackBonus);
+            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action, false, e.Effect, _enemyAttackBonus, _enemyEffectState);
         }
 
         private void PublishEnemyDice(EnemyBattleData e)

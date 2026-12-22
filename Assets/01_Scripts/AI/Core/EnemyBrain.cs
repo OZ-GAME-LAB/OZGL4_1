@@ -328,8 +328,9 @@ namespace AI
                 context.SelfCounterLeft,
                 context.SelfCounterBanned,
                 context.SelfOutcome == Team.RollOutcome.Burst,
-                context.SelfAttackModifier,
-                context.SelfAttackBonus);
+                context.SelfEffect,
+                context.SelfAttackBonus,
+                context.SelfEffectState);
 
             var player = new BattleFighterState(
                 context.OpponentHp,

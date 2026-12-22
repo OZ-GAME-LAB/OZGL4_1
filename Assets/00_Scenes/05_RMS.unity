@@ -205,6 +205,34 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 223308604764138881, guid: f9693eab4bf46764e8cd4fab869f5909, type: 3}
+      propertyPath: _heal.scale
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 223308604764138881, guid: f9693eab4bf46764e8cd4fab869f5909, type: 3}
+      propertyPath: _miss.scale
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 223308604764138881, guid: f9693eab4bf46764e8cd4fab869f5909, type: 3}
+      propertyPath: _enemyHit.scale
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 223308604764138881, guid: f9693eab4bf46764e8cd4fab869f5909, type: 3}
+      propertyPath: _playerHit.scale
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 223308604764138881, guid: f9693eab4bf46764e8cd4fab869f5909, type: 3}
+      propertyPath: _counterReflect.scale
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 223308604764138881, guid: f9693eab4bf46764e8cd4fab869f5909, type: 3}
+      propertyPath: _enemyBlackjack.scale
+      value: 0.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 223308604764138881, guid: f9693eab4bf46764e8cd4fab869f5909, type: 3}
+      propertyPath: _playerBlackjack.scale
+      value: 0.48
+      objectReference: {fileID: 0}
     - target: {fileID: 936901247834969833, guid: f9693eab4bf46764e8cd4fab869f5909, type: 3}
       propertyPath: m_Name
       value: BattleStage

@@ -1,5 +1,8 @@
 using System;
+using DG.Tweening;
 using DiceHero.Core.Events;
+using DiceHero.GameSystem.Battle;
+using DiceHero.GameSystem.Events;
 using DiceHero.UI.Events;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -9,6 +12,8 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 데미지/회복 숫자 팝업 풀. DamageTextRequestedEvent(BattlePresentationDirector가 발행)를 구독해서
     /// 맞은 쪽(플레이어/몬스터) 머리 위에 숫자를 띄운다. L2_Dynamic/DamagePopup_Pool 오브젝트에 붙인다.
+    ///  - 숫자 크기: 기본 크기에서, 큰 수치면 한 단계, 블랙잭이면 한 단계 더 커진다 (둘 다면 두 단계)
+    ///  - 뜨는 순간: 씬에 BattleStage가 있으면 캐릭터가 실제로 맞는(회복하는) 순간까지 기다렸다가 띄운다. 없으면 바로 띄운다
     /// 작성자: RMS
     /// </summary>
 
@@ -20,12 +25,22 @@ namespace DiceHero.UI.Battle
         [SerializeField] private RectTransform _playerAnchor;
         [SerializeField] private RectTransform _enemyAnchor;
         [SerializeField, Min(0)] private int _randomOffsetX = 6;       // 좌우로 살짝 흩뿌리기(px)
-        [SerializeField, Min(0)] private int _stackOffsetY = 12;       // 같은 쪽에 연달아 뜨면 위로 쌓기(px)
+        [SerializeField, Min(0)] private int _stackGap = 2;            // 같은 쪽에 연달아 뜨면 앞 숫자 위로 쌓을 때의 간격(px)
         [SerializeField, Min(0f)] private float _stackResetSeconds = 0.5f;
 
         [Header("색")]
         [SerializeField] private Color _damageColor = new Color32(0xD1, 0x00, 0x00, 0xFF);   // UI 가이드: 데미지
         [SerializeField] private Color _healColor = new Color32(0x3C, 0xC8, 0x3C, 0xFF);     // 임시 (가이드 HP 색 미정)
+
+        [Tooltip("블랙잭 공격 피해 (양쪽 공통)")]
+        [SerializeField] private Color _blackjackDamageColor = new Color32(0xFF, 0xD2, 0x3C, 0xFF);
+
+        [Header("숫자 크기 (폰트가 13px이라 13의 배수가 깔끔하다)")]
+        [SerializeField, Min(1)] private int _baseFontSize = 26;
+        [Tooltip("큰 수치 / 블랙잭일 때 한 단계마다 커지는 크기")]
+        [SerializeField, Min(0)] private int _fontSizeStep = 13;
+        [Tooltip("이 값 이상이면 큰 수치로 본다")]
+        [SerializeField, Min(1)] private int _bigAmount = 20;
 
         [Header("풀")]
         [SerializeField, Min(0)] private int _prewarmCount = 6;
@@ -34,7 +49,8 @@ namespace DiceHero.UI.Battle
         private ObjectPool<DamagePopup> _pool;
         private Action<DamagePopup> _releaseToPool;
 
-        private int _playerStack, _enemyStack;
+        private TurnResult _turn;                      // 지금 연출 중인 턴의 판정 결과 (블랙잭 여부 확인용)
+        private float _playerStackY, _enemyStackY;     // 다음 숫자를 얼마나 위에 띄울지
         private float _playerLastTime = -999f, _enemyLastTime = -999f;
 
         private void Awake()
@@ -52,26 +68,65 @@ namespace DiceHero.UI.Battle
             Prewarm();
         }
 
-        private void OnEnable() => UIEventBus.Subscribe<DamageTextRequestedEvent>(OnDamageTextRequested);
-        private void OnDisable() => UIEventBus.Unsubscribe<DamageTextRequestedEvent>(OnDamageTextRequested);
+        private void OnEnable()
+        {
+            SystemEventBus.Subscribe<TurnResolvedEvent>(OnTurnResolved);
+            UIEventBus.Subscribe<DamageTextRequestedEvent>(OnDamageTextRequested);
+        }
+
+        private void OnDisable()
+        {
+            SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnTurnResolved);
+            UIEventBus.Unsubscribe<DamageTextRequestedEvent>(OnDamageTextRequested);
+        }
 
         private void OnDestroy() => _pool?.Dispose();
 
         // ================= 이벤트 =================
 
+        private void OnTurnResolved(in TurnResolvedEvent e) => _turn = e.Result;
+
         private void OnDamageTextRequested(in DamageTextRequestedEvent e)
         {
             if (e.Amount <= 0) return;
 
-            RectTransform anchor = e.TargetIsPlayer ? _playerAnchor : _enemyAnchor;
+            bool targetIsPlayer = e.TargetIsPlayer, isHeal = e.IsHeal;
+            int amount = e.Amount;
+            bool isBlackjack = IsBlackjack(targetIsPlayer, isHeal);
+
+            float delay = BattleStage.Current != null ? BattleStage.Current.GetPopupDelay(targetIsPlayer, isHeal) : 0f;
+            if (delay <= 0f) { Show(targetIsPlayer, amount, isHeal, isBlackjack); return; }
+
+            // 캐릭터 동작과 같은 시계(게임 속도)로 기다린다
+            DOVirtual.DelayedCall(delay, () => Show(targetIsPlayer, amount, isHeal, isBlackjack), false).SetLink(gameObject);
+        }
+
+        // 피해는 때린 쪽, 회복은 회복한 쪽이 블랙잭이었는지. 회복을 고르지 않은 특성 회복(흡혈 등)은 일반으로 본다
+        private bool IsBlackjack(bool targetIsPlayer, bool isHeal)
+        {
+            bool actorIsPlayer = isHeal ? targetIsPlayer : !targetIsPlayer;
+            SideResult actor = actorIsPlayer ? _turn.Player : _turn.Enemy;
+            if (actor.Outcome != RollOutcome.Blackjack) return false;
+            return !isHeal || actor.Action == BattleAction.Heal;
+        }
+
+        private void Show(bool targetIsPlayer, int amount, bool isHeal, bool isBlackjack)
+        {
+            RectTransform anchor = targetIsPlayer ? _playerAnchor : _enemyAnchor;
             if (anchor == null) return;
+
+            int fontSize = _baseFontSize;
+            if (amount >= _bigAmount) fontSize += _fontSizeStep;
+            if (isBlackjack) fontSize += _fontSizeStep;
+
+            Color color = isHeal ? _healColor : (isBlackjack ? _blackjackDamageColor : _damageColor);
 
             Vector3 pos = transform.InverseTransformPoint(anchor.position);   // 앵커 위치를 풀 기준 로컬 좌표로
             pos.x += UnityEngine.Random.Range(-_randomOffsetX, _randomOffsetX + 1);
-            pos.y += NextStack(e.TargetIsPlayer) * _stackOffsetY;
+            pos.y += NextStackY(targetIsPlayer, fontSize);
 
             DamagePopup popup = _pool.Get();
-            popup.Play(pos, e.Amount, e.IsHeal, e.IsHeal ? _healColor : _damageColor, _releaseToPool);
+            popup.Play(pos, amount, isHeal, isBlackjack, color, fontSize, _releaseToPool);
         }
 
         // ================= 풀 =================
@@ -93,20 +148,21 @@ namespace DiceHero.UI.Battle
             for (int i = 0; i < temp.Length; i++) _pool.Release(temp[i]);
         }
 
-        /// <summary>짧은 시간 안에 같은 쪽에 여러 번 뜨면 한 칸씩 위로 쌓는다 (예: 공격 + 카운터 반사).</summary>
-        private int NextStack(bool isPlayer)
+        /// <summary>짧은 시간 안에 같은 쪽에 여러 번 뜨면 앞 숫자 높이만큼 위로 쌓는다 (예: 회복 + 피격).</summary>
+        private float NextStackY(bool isPlayer, int fontSize)
         {
             float now = Time.unscaledTime;
-            if (isPlayer)
-            {
-                _playerStack = now - _playerLastTime < _stackResetSeconds ? _playerStack + 1 : 0;
-                _playerLastTime = now;
-                return _playerStack;
-            }
+            if (isPlayer) return Stack(ref _playerStackY, ref _playerLastTime, now, fontSize);
+            return Stack(ref _enemyStackY, ref _enemyLastTime, now, fontSize);
+        }
 
-            _enemyStack = now - _enemyLastTime < _stackResetSeconds ? _enemyStack + 1 : 0;
-            _enemyLastTime = now;
-            return _enemyStack;
+        private float Stack(ref float nextY, ref float lastTime, float now, int fontSize)
+        {
+            if (now - lastTime >= _stackResetSeconds) nextY = 0f;
+            lastTime = now;
+            float y = nextY;
+            nextY += fontSize + _stackGap;
+            return y;
         }
 
         // ================= 테스트 (Play 중 컴포넌트 ⋮ 메뉴에서 실행) =================
@@ -121,6 +177,15 @@ namespace DiceHero.UI.Battle
         private void TestPlayerHeal() => UIEventBus.Publish(new DamageTextRequestedEvent(true, 15, true));
 
         [ContextMenu("Test/몬스터 회복 30")]
-private void TestEnemyHeal() => UIEventBus.Publish(new DamageTextRequestedEvent(false, 30, true));
+        private void TestEnemyHeal() => UIEventBus.Publish(new DamageTextRequestedEvent(false, 30, true));
+
+        [ContextMenu("Test/몬스터 피격 8 (작은 수치)")]
+        private void TestEnemySmallHit() => Show(false, 8, false, false);
+
+        [ContextMenu("Test/몬스터 블랙잭 피격 48")]
+        private void TestEnemyBlackjackHit() => Show(false, 48, false, true);
+
+        [ContextMenu("Test/플레이어 블랙잭 회복 42")]
+        private void TestPlayerBlackjackHeal() => Show(true, 42, true, true);
     }
 }

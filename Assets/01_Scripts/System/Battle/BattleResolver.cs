@@ -20,7 +20,7 @@ namespace DiceHero.GameSystem.Battle
         /// <summary>행동 시점의 체력으로 고유 효과를 계산한다. 원본 공격력은 변경하지 않는다.</summary>
         public static int ComputeActionPower(in SideInput input, int currentHp, int percent)
         {
-            int bonus = input.AttackModifier?.GetAttackBonus(input.Action, currentHp, input.MaxHp) ?? 0;
+            int bonus = input.Effect?.GetAttackBonus(input.Action, currentHp, input.MaxHp) ?? 0;
             if (input.Action == BattleAction.Attack) bonus += input.AttackBonus;
             return ComputePower(ClampTotal(input.Total), input.Attack + bonus, percent);
         }
@@ -94,6 +94,7 @@ namespace DiceHero.GameSystem.Battle
                 MaxHp = s.MaxHp,
                 HpAfter = s.Hp < 0 ? 0 : (s.Hp > s.MaxHp ? s.MaxHp : s.Hp),
                 CounterLeftAfter = s.CounterLeft,
+                EffectState = s.EffectState,
                 Action = BattleAction.None
             };
 
@@ -114,7 +115,7 @@ namespace DiceHero.GameSystem.Battle
             if (action == BattleAction.Counter) r.CounterLeftAfter--;
 
             r.Action = action;
-            var effective = new SideInput(s.Total, s.Hp, s.MaxHp, s.Attack, s.CounterLeft, s.CounterBanned, action, s.ForceBurst, s.AttackModifier, s.AttackBonus);
+            var effective = new SideInput(s.Total, s.Hp, s.MaxHp, s.Attack, s.CounterLeft, s.CounterBanned, action, s.ForceBurst, s.Effect, s.AttackBonus, s.EffectState);
             r.Power = ComputeActionPower(in effective, r.HpAfter, percent);
             return r;
         }
@@ -127,10 +128,10 @@ namespace DiceHero.GameSystem.Battle
             EnemyTrait t = actorIsPlayer ? trait : EnemyTrait.None;
             bool counterOnly = (t & EnemyTrait.CounterWeakness) != 0;
             bool inverted = (t & EnemyTrait.InvertHealAttack) != 0;
-            var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.AttackModifier, input.AttackBonus);
+            var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.Effect, input.AttackBonus, input.EffectState);
             actor.Power = ComputeActionPower(in effective, actor.HpAfter, actor.MultiplierPercent);
-            if (input.AttackModifier != null)
-                input.AttackModifier.OnBeforeAction(in input, in targetInput, ref actor, in target);
+            if (input.Effect != null)
+                input.Effect.OnBeforeAction(in input, in targetInput, ref actor, in target);
             switch (actor.Action)
             {
                 case BattleAction.Attack:
@@ -155,9 +156,9 @@ namespace DiceHero.GameSystem.Battle
                     else
                     {
                         int damage = actor.Power;
-                        if (actorIsPlayer && targetInput.AttackModifier != null)
+                        if (actorIsPlayer && targetInput.Effect != null)
                         {
-                            damage = targetInput.AttackModifier.ModifyAttackDamage(damage, actor.Outcome);
+                            damage = targetInput.Effect.ModifyAttackDamage(damage, actor.Outcome, ref target);
                             if (damage < 0) damage = 0;
                             if (damage < actor.Power) target.DamagePrevented += actor.Power - damage;
                         }
@@ -181,14 +182,14 @@ namespace DiceHero.GameSystem.Battle
                     actor.Acted = true;
                     break;
             }
-            if (input.AttackModifier != null)
-                input.AttackModifier.OnActionResolved(in input, in targetInput, ref actor, ref target);
+            if (input.Effect != null)
+                input.Effect.OnActionResolved(in input, in targetInput, ref actor, ref target);
         }
 
         private static void ApplyTurnEffect(in SideInput input, ref SideResult self, in SideResult opponent)
         {
-            if (input.AttackModifier != null)
-                input.AttackModifier.OnTurnResolved(in input, ref self, in opponent);
+            if (input.Effect != null)
+                input.Effect.OnTurnResolved(in input, ref self, in opponent);
         }
 
         private static int ApplyHeal(ref SideResult side, int amount)

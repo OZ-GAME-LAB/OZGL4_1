@@ -1,4 +1,4 @@
-﻿using AI.MidBoss;
+﻿using AI.MonsterEffect;
 
 namespace DiceHero.GameSystem.Battle
 {
@@ -22,22 +22,24 @@ namespace DiceHero.GameSystem.Battle
 
         // 추가: 총합을 바꾸지 않고 버스트 판정을 전달한다.
         public readonly bool ForceBurst;
-        public readonly IMidBoss AttackModifier;
+        public readonly IMonsterEffect Effect;
         public readonly int AttackBonus;
+        public readonly int EffectState;   // 효과별 전투 상태. 실제 결과를 다음 턴과 AI에 전달한다.
 
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IMidBoss attackModifier = null, int attackBonus = 0)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0)
         {
             Total = total; Hp = hp; MaxHp = maxHp; Attack = attack;
             CounterLeft = counterLeft; CounterBanned = counterBanned; Action = action;
 
             // 추가: 기존 호출은 강제 버스트를 사용하지 않는다.
             ForceBurst = false;
-            AttackModifier = attackModifier;
+            Effect = effect;
             AttackBonus = attackBonus;
+            EffectState = effectState;
         }
 
         // 추가: 강제 버스트 전달용 생성자.
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IMidBoss attackModifier = null, int attackBonus = 0)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0)
             : this(
                 total,
                 hp,
@@ -46,8 +48,9 @@ namespace DiceHero.GameSystem.Battle
                 counterLeft,
                 counterBanned,
                 action,
-                attackModifier,
-                attackBonus)
+                effect,
+                attackBonus,
+                effectState)
         {
             ForceBurst = forceBurst;
         }
@@ -74,6 +77,8 @@ namespace DiceHero.GameSystem.Battle
         public BattleAction Action;        // 최종 행동 (버스트=None, 불가 행동은 Attack으로 보정됨)
         public int MultiplierPercent;      // 100 = 등배, 200 = 2배
         public int NextTurnAttackBonus;
+        public int EffectState;            // 다음 턴에 유지할 사용 여부 또는 경과 턴
+        public int EffectAmount;           // 이번 턴 효과로 발생한 감소·증가·추가 피해·회복량
         public int Power;                  // (총합 + 공격력) * 배율. 공격/힐/반사 공통 수치
         public int MaxHp;
         public int HpAfter;

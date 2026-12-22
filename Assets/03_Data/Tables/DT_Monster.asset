@@ -41,9 +41,9 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Skeleton
     enabled: 1
-    desc: "\uACF5\uACA9\uC774 \uCE74\uC6B4\uD130\uC5D0 \uB9C9\uD788\uBA74 \uC2E4\uC81C
-      \uBC18\uC0AC \uD53C\uD574\uC758 10%\uB97C \uCD94\uAC00\uB85C \uBC1B\uC74C.
-      \uC804\uD22C\uB2F9 1\uD68C."
+    desc: "\uC804\uD22C\uB2F9 \uCCAB \uC120\uACF5 \uACF5\uACA9\uC758 \uC704\uB825
+      20% \uC99D\uAC00. \uB3D9\uC810 \uC81C\uC678. \uC18C\uC218\uC810 \uBC84\uB9BC,
+      \uCD5C\uC18C 1."
   - id: MON_ZOMBIE
     name: "\uC880\uBE44"
     tier: 0

@@ -311,8 +311,8 @@ namespace AI
             if (action == context.lastEnemyAction)
                 score -= settings.repeatPenalty * Math.Min(3, context.consecutiveEnemyActions);
 
-            if (context.enemy.attackModifier is MidBoss.IMidBoss midBoss)
-                score += midBoss.ActionProfile.GetBias(action, midBoss.IsEffectActive(context.enemy.hp, context.enemy.maxHp) || context.enemy.attackBonus > 0);
+            if (context.enemy.effect is MonsterEffect.IMonsterEffect monsterEffect)
+                score += monsterEffect.ActionProfile.GetBias(action, monsterEffect.IsEffectActive(context.enemy.hp, context.enemy.maxHp) || context.enemy.attackBonus > 0);
 
             return score;
         }
