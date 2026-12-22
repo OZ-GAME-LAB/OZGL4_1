@@ -1,15 +1,15 @@
 ﻿using DiceHero.GameSystem.Battle;
 
-namespace AI.MidBoss
+namespace AI.MonsterEffect.MidBoss
 {
     /// <summary>후공으로 공격할 때 공격력 +2. 동점은 플레이어 선공이므로 추격 조건에 포함한다.</summary>
-    public sealed class DemonPursuer : MidBossBase
+    public sealed class DemonPursuer : MonsterEffectBase
     {
         public static readonly DemonPursuer Instance = new DemonPursuer();
         public override string Name => "마족 추격자";
         public override string EffectName => "추격";
-        public override MidBossActionProfile ActionProfile => new MidBossActionProfile(0d, 0d, 0d, 0d);
-        public override MidBossEffectKind EffectKind => MidBossEffectKind.FollowUpAttack;
+        public override MonsterActionProfile ActionProfile => new MonsterActionProfile(0d, 0d, 0d, 0d);
+        public override MonsterEffectKind EffectKind => MonsterEffectKind.FollowUpAttack;
 
         private DemonPursuer() { }
 
