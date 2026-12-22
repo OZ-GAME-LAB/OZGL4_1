@@ -19,6 +19,11 @@ namespace AI.MonsterEffect
                 Utils.Log($"<color=#67D5FF>[일반 몬스터] {_rule.Name} · 효과 {_rule.EffectName} · 조건 대기</color>");
                 return;
             }
+            if (_rule.EffectKind == MonsterEffectKind.PeriodicRecovery)
+            {
+                Utils.Log($"<color=#67D5FF>[중간 보스] {_rule.Name} · 기본 공격력 {enemy.Attack} · 효과 {_rule.EffectName} · 상태 재생 주기 대기</color>");
+                return;
+            }
             Utils.Log($"<color=#67D5FF>[중간 보스] {_rule.Name} · 기본 공격력 {enemy.Attack} · 효과 {_rule.EffectName} · 상태 {(_active ? "조건 충족" : "비활성")}</color>");
         }
 
@@ -47,6 +52,7 @@ namespace AI.MonsterEffect
                 case MonsterEffectKind.FollowUpAttack: LogFollowUpEffect(in input, in result); return;
                 case MonsterEffectKind.AttackRecovery: LogAttackRecovery(in result); return;
                 case MonsterEffectKind.NormalMonster: LogNormalEffect(in result); return;
+                case MonsterEffectKind.PeriodicRecovery: LogPeriodicRecovery(in input, in result); return;
             }
             int actionHp = input.Enemy.Hp;
             if (result.PlayerActedFirst && result.Player.Acted && result.Player.Action == BattleAction.Attack)
@@ -100,6 +106,23 @@ namespace AI.MonsterEffect
                 Utils.Log($"<color=#8DE5A1>[{rule.EffectName} 적용] {rule.Name} · {rule.EffectValueLabel} {result.Enemy.EffectAmount} · 적 위력 {result.Enemy.Power} · 플레이어가 준 피해 {result.Player.DamageDealt} · 적이 준 피해 {result.Enemy.DamageDealt} · 적 턴 종료 HP {result.Enemy.HpAfter}/{result.Enemy.MaxHp}</color>");
             else
                 Utils.Log($"<color=#FFD166>[{rule.EffectName} 확인] {rule.Name} · 이번 턴 추가 적용 없음 · 조건 미충족·이미 사용·회복 여유 없음 여부를 확인하세요.</color>");
+        }
+
+        private void LogPeriodicRecovery(in TurnInput input, in TurnResult result)
+        {
+            if (result.Enemy.HpAfter <= 0 || result.Player.HpAfter <= 0) return;
+            if (input.Enemy.EffectState != 2)
+            {
+                Utils.Log($"<color=#67D5FF>[{_rule.EffectName} 대기] {_rule.Name} · 다음 재생까지 {3 - result.Enemy.EffectState}턴</color>");
+                return;
+            }
+            if (result.Enemy.EffectAmount <= 0)
+            {
+                Utils.Log($"<color=#FFD166>[{_rule.EffectName} 미사용] {_rule.Name} · 이번 재생 시점에 회복 여유 없음 · 다음 재생은 3턴 뒤</color>");
+                return;
+            }
+            int before = result.Enemy.HpAfter - result.Enemy.EffectAmount;
+            Utils.Log($"<color=#8DE5A1>[{_rule.EffectName} 적용] {_rule.Name} · 최대 HP {result.Enemy.MaxHp}의 12% · 재생 회복 {result.Enemy.EffectAmount} · HP {before} → {result.Enemy.HpAfter} · 이번 턴 전체 회복 {result.Enemy.HealedAmount}</color>");
         }
 
         private void LogPeriodicEffect(in TurnInput input, in TurnResult result)
