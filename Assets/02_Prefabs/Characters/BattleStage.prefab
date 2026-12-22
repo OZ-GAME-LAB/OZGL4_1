@@ -41,6 +41,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7360950030405194343}
   - component: {fileID: 8246023727080155097}
+  - component: {fileID: 223308604764138881}
   m_Layer: 0
   m_Name: BattleStage
   m_TagString: Untagged
@@ -94,7 +95,7 @@ MonoBehaviour:
     knockbackDistance: 0.08
     knockbackSeconds: 0.18
     hitColor: {r: 1, g: 0.35, b: 0.35, a: 1}
-    healColor: {r: 0.45, g: 1, b: 0.45, a: 1}
+    healColor: {r: 1, g: 1, b: 1, a: 1}
     flashSeconds: 0.3
     deathFadeDelay: 0.6
     deathFadeSeconds: 0.5
@@ -107,6 +108,57 @@ MonoBehaviour:
     spumIdleSpeed: 0.3
     pixemFallbackSeconds: 0.5
   _secondActorDelay: 0.15
+  _effects: {fileID: 223308604764138881}
+  _playerEffectOffset: {x: 0, y: 0}
+  _enemyEffectOffset: {x: 0, y: 0}
+  _actionRevealSeconds: 0.8
+  _clampSeconds: 0.35
+  _calcStepSeconds: 0.6
+--- !u!114 &223308604764138881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936901247834969833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d1070b9e74dd4b4bb1d1def3728daf8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.BattleEffectPool
+  _enemyHit:
+    prefab: {fileID: 7274535159236645938, guid: e1623cbb4d0bc6d41af4e644804bbd64, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _playerHit:
+    prefab: {fileID: 8608913774039241299, guid: 479d4bc254abe064e91eba50f2a0a8a0, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _playerBlackjack:
+    prefab: {fileID: 7878285447311766043, guid: 4ee08fb52b7d54e4790699d7d54edb58, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _enemyBlackjack:
+    prefab: {fileID: 3413039366607083960, guid: f4897609d68ee5148b9f6b8b70cf66db, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _counterReflect:
+    prefab: {fileID: 6381915974270134273, guid: c9730e96908134d4abcf0c676af49906, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _heal:
+    prefab: {fileID: 1127533192294781003, guid: 70143b9be2a3e674a9019298e737a1f3, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _blackjackHeal:
+    prefab: {fileID: 3557972392200986549, guid: 5b0dddca182b5b347a11ee12e572cb4b, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _miss:
+    prefab: {fileID: 2863410776861503517, guid: 4d892f7307314ff44a800ce60789698f, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _sortingOrder: 20
 --- !u!1 &3079871863329405182
 GameObject:
   m_ObjectHideFlags: 0
