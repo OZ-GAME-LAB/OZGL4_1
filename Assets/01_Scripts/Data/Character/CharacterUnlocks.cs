@@ -7,7 +7,7 @@ namespace Data
     /// 캐릭터 해금 기록 (meta.json에 저장, 런과 무관하게 남음).
     /// - unlocked   : 열린 캐릭터 ID
     /// - unrevealed : 열렸지만 아직 "해금 연출"을 보여 주지 않은 캐릭터 ID (다음에 캐릭터 선택 패널을 열 때 연출)
-    /// 해금하는 곳: 점수 조건은 Refresh(타이틀 패널이 열릴 때 자동), 그 밖의 조건은 Unlock(id)를 원하는 곳에서 호출.
+    /// 해금하는 곳: 점수·루프·피해·엔딩 조건은 Refresh(타이틀 패널이 열릴 때 자동), Manual은 Unlock(id)를 원하는 곳에서 호출.
     /// </summary>
     public static class CharacterUnlocks
     {
@@ -28,18 +28,16 @@ namespace Data
             return true;
         }
 
-        /// <summary>점수 조건 캐릭터를 확인해 새로 열린 수를 돌려준다.</summary>
+        /// <summary>기록으로 열리는 조건(점수·루프·피해·엔딩)을 확인해 새로 열린 수를 돌려준다.</summary>
         public static int Refresh(CharacterCatalog catalog)
         {
             if (catalog == null) return 0;
 
             int opened = 0;
-            int best = SaveManager.Meta.bestScore;
             for (int i = 0; i < catalog.Count; i++)
             {
                 CharacterDefinition d = catalog[i];
-                if (d == null || d.UnlockKind != CharacterUnlockKind.BestScore) continue;
-                if (best < d.UnlockScore || Contains(Unlocked, d.Id)) continue;
+                if (d == null || !IsConditionMet(d) || Contains(Unlocked, d.Id)) continue;
 
                 Unlocked.Add(d.Id);
                 if (!Contains(Unrevealed, d.Id)) Unrevealed.Add(d.Id);
@@ -48,6 +46,20 @@ namespace Data
 
             if (opened > 0) SaveManager.SaveMeta();
             return opened;
+        }
+
+        // 기록은 UnlockRecorder(루프·피해·엔딩)와 SaveManager.OnGameOver(점수)가 남긴다
+        private static bool IsConditionMet(CharacterDefinition d)
+        {
+            MetaSaveData meta = SaveManager.Meta;
+            switch (d.UnlockKind)
+            {
+                case CharacterUnlockKind.BestScore: return meta.bestScore >= d.UnlockScore;
+                case CharacterUnlockKind.LoopClear: return meta.bestLoopCleared >= d.UnlockScore;
+                case CharacterUnlockKind.MaxDamage: return meta.bestDamage >= d.UnlockScore;
+                case CharacterUnlockKind.Ending: return meta.endingReached;
+                default: return false;   // Default는 늘 열려 있고, Manual은 Unlock(id)로만 연다
+            }
         }
 
         /// <summary>연출을 아직 안 본 해금 ID를 buffer에 채운다.</summary>

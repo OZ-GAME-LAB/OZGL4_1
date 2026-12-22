@@ -175,6 +175,7 @@ namespace Data.EditorTools
                 case "LoopScaling":   db.loopScaling = ImportRows<LoopScalingTable, LoopScalingData>(table, ParseLoopScaling, log); break;
                 case "EnemyDiceRate": db.enemyDiceRates = ImportRows<EnemyDiceRateTable, EnemyDiceRateData>(table, ParseEnemyDiceRate, log); break;
                 case "Story":         db.story = ImportRows<StoryTable, StoryData>(table, ParseStory, log); break;
+                case "Character":     CharacterImporter.Import(table, log); break;   // 표 대신 캐릭터 에셋에 바로 쓴다
                 default:
                     log.Warn($"[{name}] 임포터가 없는 탭이라 건너뜁니다. DataImporter.ImportTab에 추가하세요.");
                     break;

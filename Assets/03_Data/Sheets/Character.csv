@@ -1,0 +1,7 @@
+Id,Name,HP,ATK,DP,StartDice,UnlockType,UnlockValue,UnlockHint,Enabled
+고유 ID,이름,시작 체력,시작 공격력,시작 DP,시작 주사위 (쉼표로 구분),해금 방식,해금에 필요한 값 (BestScore = 클리어한 노드 수),잠겨 있을 때 보이는 문구,사용 여부
+CHAR_00,도파민,100,0,0,"DICE_NORMAL,DICE_NORMAL",Default,0,,TRUE
+CHAR_01,의문의 전사,100,0,0,"DICE_ODD,DICE_EVEN",BestScore,100,최고 점수 100 넘기기,TRUE
+CHAR_02,의문의 기사,100,0,0,DICE_D20,LoopClear,1,루프 1클리어,TRUE
+CHAR_03,의문의 아처,60,5,0,"DICE_NORMAL,DICE_GAMBLE",MaxDamage,40,한번에 40이상 데미지 주기,TRUE
+CHAR_04,의문의 마법사,100,10,0,"DICE_BALANCE,DICE_BALANCE",Ending,0,엔딩보기,TRUE

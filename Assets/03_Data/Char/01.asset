@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 562307ff0e964db47a8f7bc8213014d8, type: 3}
   m_Name: 01
   m_EditorClassIdentifier: Assembly-CSharp::Data.CharacterDefinition
-  _id: 01
+  _id: CHAR_01
   _displayName: "\uC758\uBB38\uC758 \uC804\uC0AC"
   _portrait: {fileID: 4723107735738678597, guid: 04815f59a97e637469d8522cd5f518fa, type: 3}
   _hp: 100

@@ -28,6 +28,7 @@ namespace Data.EditorTools
             new SheetTab("LoopScaling", false),
             new SheetTab("EnemyDiceRate", false),
             new SheetTab("Story", false),
+            new SheetTab("Character", false),
         };
 
         public string GetCsvUrl(SheetTab tab) =>

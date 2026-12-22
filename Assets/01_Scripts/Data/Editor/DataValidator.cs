@@ -18,6 +18,42 @@ namespace Data.EditorTools
             CheckShop(db, log);
             CheckEnemyDiceRates(db, log);
             CheckShopTalk(db, log);
+            CheckCharacters(db, log);
+        }
+
+        // 캐릭터 목록 (Character 탭 → 캐릭터 에셋). 시작 주사위가 Dice 탭·시작 칸 수와 맞는지 확인
+        private static void CheckCharacters(GameDatabase db, ImportLog log)
+        {
+            CharacterCatalog catalog = CharacterImporter.FindCatalog();
+            if (catalog == null || db.dice == null) return;
+
+            foreach (CharacterDefinition c in catalog.Characters)
+            {
+                if (c == null)
+                {
+                    log.Warn("[Character] CharacterCatalog에 빈 칸이 있습니다.");
+                    continue;
+                }
+
+                foreach (string id in c.StartDice)
+                {
+                    DiceData dice = db.dice.Get(id);
+                    if (dice == null) log.Error($"[Character] {c.Id}: StartDice의 '{id}'가 Dice 탭에 없습니다.");
+                    else if (!dice.enabled) log.Warn($"[Character] {c.Id}: StartDice의 '{id}'가 Dice 탭에서 꺼져 있습니다.");
+                    else if (dice.usableBy == UsableBy.Enemy) log.Error($"[Character] {c.Id}: StartDice의 '{id}'는 적 전용 주사위입니다.");
+                }
+
+                if (c.StartDice.Length == 0)
+                    log.Warn($"[Character] {c.Id}: StartDice가 비어 있어 Config의 StartDice로 시작합니다.");
+                if (db.config != null && c.StartDice.Length > db.config.startSlot)
+                    log.Error($"[Character] {c.Id}: StartDice 개수({c.StartDice.Length})가 StartSlot({db.config.startSlot})보다 많아 넘는 주사위는 빠집니다.");
+                bool needsValue = c.UnlockKind == CharacterUnlockKind.BestScore || c.UnlockKind == CharacterUnlockKind.LoopClear
+                                  || c.UnlockKind == CharacterUnlockKind.MaxDamage;
+                if (needsValue && c.UnlockScore < 1)
+                    log.Warn($"[Character] {c.Id}: UnlockType이 {c.UnlockKind}인데 UnlockValue가 0이라 처음부터 열립니다.");
+                if (c.UnlockKind != CharacterUnlockKind.Default && string.IsNullOrWhiteSpace(c.UnlockHint))
+                    log.Warn($"[Character] {c.Id}: 잠긴 캐릭터인데 UnlockHint(해금 조건 문구)가 비어 있습니다.");
+            }
         }
 
         // 상점 주인 대사 (Story 탭 Shop* 종류). 빠지면 그 상황에서 말풍선이 바뀌지 않으므로 경고

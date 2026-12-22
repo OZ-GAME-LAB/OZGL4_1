@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 562307ff0e964db47a8f7bc8213014d8, type: 3}
   m_Name: 04
   m_EditorClassIdentifier: Assembly-CSharp::Data.CharacterDefinition
-  _id: 04
+  _id: CHAR_04
   _displayName: "\uC758\uBB38\uC758 \uB9C8\uBC95\uC0AC"
   _portrait: {fileID: 4723107735738678597, guid: 7d24f2448aa176d4a990ec18589a2e7e, type: 3}
   _hp: 100
@@ -21,6 +21,6 @@ MonoBehaviour:
   _startDice:
   - DICE_BALANCE
   - DICE_BALANCE
-  _unlockKind: 2
+  _unlockKind: 5
   _unlockScore: 0
   _unlockHint: "\uC5D4\uB529\uBCF4\uAE30"
