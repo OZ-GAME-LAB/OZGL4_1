@@ -22,7 +22,7 @@ MonoBehaviour:
   - label: "\uC778\uD2B8\uB85C (\uBE44\uC6B0\uBA74 \uD0C0\uC774\uD2C0)"
     id: 2
     clip: {fileID: 0}
-    volume: 0.6
+    volume: 0.1
     loop: 1
   - label: "\uC77C\uBC18 \uC804\uD22C"
     id: 3
@@ -36,7 +36,7 @@ MonoBehaviour:
     loop: 1
   - label: "\uCD5C\uC885 \uBCF4\uC2A4 (\uBE44\uC6B0\uBA74 \uC77C\uBC18 \uC804\uD22C)"
     id: 5
-    clip: {fileID: 8300000, guid: 01f5c344c6f5044778980143a0fc1eb1, type: 3}
+    clip: {fileID: 8300000, guid: ab3c59f380e557742b00ddd5b7cd57e2, type: 3}
     volume: 0.1
     loop: 1
   - label: "\uC0C1\uC810 (\uBE44\uC6B0\uBA74 \uC77C\uBC18 \uC804\uD22C)"
