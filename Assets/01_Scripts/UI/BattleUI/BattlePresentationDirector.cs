@@ -55,10 +55,13 @@ namespace DiceHero.UI.Battle
         [Tooltip("③ 결과(막음!/빗나감, 피해 숫자)를 보여 준 뒤 배지를 닫기까지의 시간")]
         [SerializeField] private float _afterResolveSeconds = 0.5f;
 
+        private int _attackPenalty;   // 이번 전투의 플레이어 공격력 감소량 (마몬 디버프, 없으면 0) (RMS)
+
         private void Awake() => _banner.gameObject.SetActive(false);
 
         private void OnEnable()
         {
+            SystemEventBus.Subscribe<NodeEnteredEvent>(OnNodeEntered);
             SystemEventBus.Subscribe<BattleStartedEvent>(OnBattleStarted);
             SystemEventBus.Subscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Subscribe<TotalsRevealedEvent>(OnTotalsRevealed);
@@ -68,6 +71,7 @@ namespace DiceHero.UI.Battle
 
         private void OnDisable()
         {
+            SystemEventBus.Unsubscribe<NodeEnteredEvent>(OnNodeEntered);
             SystemEventBus.Unsubscribe<BattleStartedEvent>(OnBattleStarted);
             SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Unsubscribe<TotalsRevealedEvent>(OnTotalsRevealed);
@@ -76,6 +80,8 @@ namespace DiceHero.UI.Battle
         }
 
         // ================= 이벤트 =================
+
+        private void OnNodeEntered(in NodeEnteredEvent e) => _attackPenalty = PlayerAttackPenalty.From(e.Encounter);
 
         private void OnBattleStarted(in BattleStartedEvent e)
         {
@@ -137,7 +143,7 @@ namespace DiceHero.UI.Battle
             if (eActed) clamped |= _enemyTotal.BeginCalculation(r.Enemy.Total);
             if (clamped) await Wait(_clampSeconds, ct);
 
-            if (pActed) _playerTotal.PlayAttackStep(r.Player.Total, AttackFromResult(r.Player));
+            if (pActed) _playerTotal.PlayAttackStep(r.Player.Total, AttackFromResult(r.Player), ReducedAttack());
             if (eActed) _enemyTotal.PlayAttackStep(r.Enemy.Total, AttackFromResult(r.Enemy));
             await Wait(_actionRevealSeconds, ct);
 
@@ -179,6 +185,10 @@ namespace DiceHero.UI.Battle
             int baseValue = (int)Math.Round(s.Power * 100.0 / s.MultiplierPercent);
             return Math.Max(0, baseValue - s.Total);
         }
+
+        // 마몬 디버프로 실제로 깎인 공격력 (RMS)
+        private int ReducedAttack()
+            => Data.Run.HasRun ? PlayerAttackPenalty.Applied(Data.Run.Current.Atk, _attackPenalty) : 0;
 
         private async UniTask PlayOutcomeBanner(RollOutcome outcome, Color blackjackColor, CancellationToken ct)
         {
