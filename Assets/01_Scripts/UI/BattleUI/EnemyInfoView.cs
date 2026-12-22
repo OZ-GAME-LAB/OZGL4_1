@@ -1,4 +1,4 @@
-using AI.MidBoss;
+﻿using AI.MonsterEffect;
 using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
@@ -100,7 +100,7 @@ namespace DiceHero.UI.Battle
         /// <summary>"재정비\n회복한 다음 턴 공격력 +3" 형태. 규칙이 없으면 Desc만, 둘 다 없으면 빈 문자열.</summary>
         private static string MidBossTraitText(MonsterData monster)
         {
-            IMidBoss rule = MidBossRegistry.Get(monster.id);
+            IMonsterEffect rule = MonsterEffectRegistry.Get(monster.id);
             string title = rule != null ? rule.EffectName : "";
             string desc = monster.desc != null ? monster.desc.Trim() : "";
 

@@ -1,16 +1,16 @@
 ﻿using DiceHero.GameSystem.Battle;
 
-namespace AI.MidBoss
+namespace AI.MonsterEffect.MidBoss
 {
     /// <summary>힐을 실제 실행하면 다음 턴 공격력 +3. 한 턴만 유지하며 중첩되지 않는다.</summary>
-    public sealed class DemonRegenerator : MidBossBase
+    public sealed class DemonRegenerator : MonsterEffectBase
     {
         public static readonly DemonRegenerator Instance = new DemonRegenerator();
         public override string Name => "마족 재생술사";
         public override string EffectName => "재정비";
-        public override MidBossActionProfile ActionProfile => new MidBossActionProfile(0d, 4d, 0d, 12d);
+        public override MonsterActionProfile ActionProfile => new MonsterActionProfile(0d, 4d, 0d, 12d);
 
-        public override MidBossEffectKind EffectKind => MidBossEffectKind.NextTurnAttack;
+        public override MonsterEffectKind EffectKind => MonsterEffectKind.NextTurnAttack;
 
         private DemonRegenerator() { }
 

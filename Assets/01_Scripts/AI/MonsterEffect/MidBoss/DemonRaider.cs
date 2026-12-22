@@ -1,15 +1,15 @@
 ﻿using DiceHero.GameSystem.Battle;
 
-namespace AI.MidBoss
+namespace AI.MonsterEffect.MidBoss
 {
     /// <summary>공격으로 실제 피해를 주면 즉시 HP를 최대 2 회복한다. 카운터 반사와 차단된 공격에는 적용하지 않는다.</summary>
-    public sealed class DemonRaider : MidBossBase
+    public sealed class DemonRaider : MonsterEffectBase
     {
         public static readonly DemonRaider Instance = new DemonRaider();
         public override string Name => "마족 약탈자";
         public override string EffectName => "약탈";
-        public override MidBossActionProfile ActionProfile => new MidBossActionProfile(0d, 0d, 0d, 0d);
-        public override MidBossEffectKind EffectKind => MidBossEffectKind.AttackRecovery;
+        public override MonsterActionProfile ActionProfile => new MonsterActionProfile(0d, 0d, 0d, 0d);
+        public override MonsterEffectKind EffectKind => MonsterEffectKind.AttackRecovery;
 
         private DemonRaider() { }
 

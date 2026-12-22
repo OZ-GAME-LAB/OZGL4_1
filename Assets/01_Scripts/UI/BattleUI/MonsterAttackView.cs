@@ -1,4 +1,4 @@
-using AI.MidBoss;
+﻿using AI.MonsterEffect;
 using Cysharp.Text;
 using Data;
 using DG.Tweening;
@@ -44,7 +44,7 @@ namespace DiceHero.UI.Battle
         private int _bonus;           // 지금 표시 중인 보너스
         private int _nextTurnBonus;   // 지난 판정에서 받은 "다음 턴 강화" (재생술사)
         private int _condBonus;       // 지난 판정 뒤 체력 기준 조건 보너스 (돌격대장)
-        private IMidBoss _rule;
+        private IMonsterEffect _rule;
         private string _bonusHex;
 
         private void Awake()
@@ -81,7 +81,7 @@ namespace DiceHero.UI.Battle
             }
 
             _baseAtk = EnemyStats.Atk(monster, enc.LoopIndex);
-            _rule = MidBossRegistry.Get(monster.id);
+            _rule = MonsterEffectRegistry.Get(monster.id);
             _bonus = _nextTurnBonus = _condBonus = 0;
             _root.SetActive(true);
             Refresh(punch: false);
