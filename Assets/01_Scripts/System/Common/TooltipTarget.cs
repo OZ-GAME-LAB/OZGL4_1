@@ -29,14 +29,7 @@ namespace DiceHero.UI.Common
             view.Show(TextProvider(), _rect, _compact);
         }
 
-        public void OnPointerExit(PointerEventData eventData)
-        {
-            // 말풍선이 대상 위로 겹쳐 뜬 경우: 포인터가 말풍선 차단막으로 넘어간 것이므로 닫지 않는다 (닫으면 깜빡인다).
-            // 차단막 위를 벗어나면 TooltipBlocker가 닫는다.
-            TooltipView view = TooltipView.Instance;
-            if (view != null && view.IsBlocker(eventData.pointerCurrentRaycast.gameObject)) return;
-            Hide();
-        }
+        public void OnPointerExit(PointerEventData eventData) => Hide();
 
         private void OnDisable() => Hide();
 

@@ -9,7 +9,6 @@ namespace DiceHero.UI.Common
     /// 스크린 스페이스 오버레이 캔버스 기준으로 anchor 위 → 아래 → 오른쪽 → 왼쪽 순서로 자리를 찾고,
     /// 화면 밖으로 나가지 않게 보정한다 (보상 카드처럼 위아래가 꽉 찬 대상은 옆에 뜬다).
     /// 말풍선의 모든 그래픽은 Raycast Target을 끈다 (켜 두면 말풍선이 마우스를 가로채 깜빡인다).
-    /// 대신 말풍선이 뜨는 동안 말풍선 크기와 같은 투명 차단막(TooltipBlocker)을 자식으로 두어, 말풍선 영역 뒤의 버튼만 클릭을 못 받게 한다 (바깥은 그대로 클릭 가능).
     /// 작게 표시(compact): 폭을 글자에 맞추고(짝수 px) 가로세로 가운데 정렬, 프레임 스프라이트 교체(선택). 닫거나 일반 표시 때 원래 모양으로 돌아간다 (RMS).
     /// </summary>
     public sealed class TooltipView : MonoBehaviour
@@ -37,13 +36,11 @@ namespace DiceHero.UI.Common
         private TextAnchor _normalChildAlign;
         private TextAlignmentOptions _normalTextAlign;
         private bool _isCompact;
-        private GameObject _blocker;
 
         private void Awake()
         {
             Instance = this;
             _root.pivot = new Vector2(0.5f, 0f);
-            _blocker = TooltipBlocker.Create(_root);
 
             _layout = _root.GetComponent<HorizontalOrVerticalLayoutGroup>();
             _frame = _root.GetComponent<Image>();
@@ -124,9 +121,6 @@ namespace DiceHero.UI.Common
         }
 
         public void Hide() => _root.gameObject.SetActive(false);
-
-        /// <summary>포인터가 지금 말풍선 차단막 위에 있는지. 대상(TooltipTarget)이 말풍선과 겹쳐 깜빡이는 것을 막는 데 쓴다.</summary>
-        public bool IsBlocker(GameObject go) => go != null && go == _blocker;
 
         // 작게 표시 ↔ 일반 표시 전환. 높이는 ContentSizeFitter(세로)가 그대로 맞춘다.
         private void ApplyStyle(bool compact, string text)

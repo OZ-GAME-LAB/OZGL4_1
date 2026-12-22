@@ -6,6 +6,7 @@ using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Flow;
 using DiceHero.GameSystem.Hotkey;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace DiceHero.GameSystem.DebugTools
 {
@@ -29,6 +30,8 @@ namespace DiceHero.GameSystem.DebugTools
         private GameFlowCoordinator _coordinator;
 
         private bool _open;
+        private GameObject _blockRoot;       // 패널 뒤의 uGUI 버튼이 클릭되지 않게 막는 투명 차단막 (패널 크기만큼만)
+        private RectTransform _blockRect;
         private Rect _window = new Rect(10f, 10f, Width, 560f);
         private Vector2 _scroll;
         private string _message = "";
@@ -98,11 +101,50 @@ namespace DiceHero.GameSystem.DebugTools
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             _window.height = Mathf.Min(560f, Screen.height / scale - 20f);
             _window = GUI.Window(0x0D1CE, _window, DrawWindow, "테스트 도구 (F1)");
+
+            if (e.type == EventType.Repaint) UpdateBlocker(scale);
+        }
+
+        // IMGUI는 uGUI(EventSystem)와 따로 놀아서, 패널 위를 클릭해도 뒤에 있는 버튼이 눌린다.
+        // 패널 영역만큼 투명 uGUI 차단막을 올려 그 부분의 클릭/호버만 막는다 (패널 바깥은 그대로 동작).
+        private void EnsureBlocker()
+        {
+            if (_blockRect != null) return;
+
+            _blockRoot = new GameObject("[DebugBlocker]", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+            _blockRoot.transform.SetParent(transform, false);
+            var canvas = _blockRoot.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = short.MaxValue;   // 게임 UI보다 항상 위
+
+            var child = new GameObject("Rect", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            _blockRect = (RectTransform)child.transform;
+            _blockRect.SetParent(_blockRoot.transform, false);
+            _blockRect.anchorMin = Vector2.zero;
+            _blockRect.anchorMax = Vector2.zero;
+            _blockRect.pivot = Vector2.zero;
+
+            var img = child.GetComponent<Image>();
+            img.color = Color.clear;
+            img.raycastTarget = true;
+        }
+
+        // IMGUI 창 좌표(왼쪽 위 기준, GUI.matrix 배율 적용 전)를 화면 픽셀(왼쪽 아래 기준)로 바꿔 차단막에 맞춘다
+        private void UpdateBlocker(float scale)
+        {
+            EnsureBlocker();
+            if (!_blockRoot.activeSelf) _blockRoot.SetActive(true);
+
+            float w = _window.width * scale;
+            float h = _window.height * scale;
+            _blockRect.anchoredPosition = new Vector2(_window.x * scale, Screen.height - _window.y * scale - h);
+            _blockRect.sizeDelta = new Vector2(w, h);
         }
 
         private void SetOpen(bool open)
         {
             _open = open;
+            if (_blockRoot != null) _blockRoot.SetActive(open);
             HotkeyManager.Suspended = open;   // 입력칸에 WASD / Enter를 쳐도 게임 UI가 움직이지 않도록
         }
 
