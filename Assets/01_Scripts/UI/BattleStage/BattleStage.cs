@@ -90,6 +90,9 @@ namespace DiceHero.UI.Battle
         /// <summary>지금 서 있는 몬스터 캐릭터 (상점이거나 없으면 null).</summary>
         public GameObject Enemy => _enemy != null && _enemy.gameObject.activeSelf ? _enemy.gameObject : null;
 
+        /// <summary>지금 씬에 켜져 있는 BattleStage (없으면 null). 데미지 숫자가 맞는 순간을 물어볼 때 쓴다.</summary>
+        public static BattleStage Current { get; private set; }
+
         private void Awake()
         {
             if (_playerAnchor == null || _enemyAnchor == null)
@@ -103,6 +106,7 @@ namespace DiceHero.UI.Battle
 
         private void OnEnable()
         {
+            Current = this;
             SystemEventBus.Subscribe<NodeEnteredEvent>(OnNodeEntered);
             SystemEventBus.Subscribe<TotalsRevealedEvent>(OnTotalsRevealed);
             SystemEventBus.Subscribe<TurnResolvedEvent>(OnTurnResolved);
@@ -111,6 +115,7 @@ namespace DiceHero.UI.Battle
 
         private void OnDisable()
         {
+            if (Current == this) Current = null;
             SystemEventBus.Unsubscribe<NodeEnteredEvent>(OnNodeEntered);
             SystemEventBus.Unsubscribe<TotalsRevealedEvent>(OnTotalsRevealed);
             SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnTurnResolved);
@@ -231,6 +236,19 @@ namespace DiceHero.UI.Battle
             float deathDelay = _secondActorDelay + impact + _motion.knockbackSeconds;
             if (r.Enemy.HpAfter <= 0) Later(deathDelay, _enemyMotion.PlayDeath);
             if (r.Player.HpAfter <= 0) Later(deathDelay, _playerMotion.PlayDeath);
+        }
+
+        /// <summary>
+        /// 이번 턴의 피해/회복 숫자를 얼마나 늦게 띄워야 캐릭터가 맞는(회복하는) 순간과 맞는지 (초).
+        /// PlaySide와 같은 계산: 후공이면 _secondActorDelay, 피해면 공격이 닿는 시간을 더한다.
+        /// </summary>
+        public float GetPopupDelay(bool targetIsPlayer, bool isHeal)
+        {
+            if (_playerMotion == null || _enemyMotion == null) return 0f;
+            bool actorIsPlayer = isHeal ? targetIsPlayer : !targetIsPlayer;
+            float delay = actorIsPlayer == _pendingTurn.PlayerActedFirst ? 0f : _secondActorDelay;
+            if (!isHeal) delay += (actorIsPlayer ? _playerMotion : _enemyMotion).AttackImpactSeconds;
+            return delay;
         }
 
         private void PlaySide(bool isPlayer, in TurnResult r, float delay)
