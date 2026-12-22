@@ -10038,7 +10038,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -100, y: -150}
-  m_SizeDelta: {x: 80, y: 75}
+  m_SizeDelta: {x: 82, y: 77}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3718634184095283394
 CanvasRenderer:
@@ -16133,7 +16133,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 100, y: -150}
-  m_SizeDelta: {x: 80, y: 75}
+  m_SizeDelta: {x: 82, y: 77}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5315153154010188531
 CanvasRenderer:
