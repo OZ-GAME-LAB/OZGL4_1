@@ -15,7 +15,7 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 게임 오버 화면 (UI 가이드 "게임 오버 화면"). RunEndedEvent(패배)를 받으면 열린다.
     /// 표시 값은 전부 SaveManager.LastResult(데이터 쪽이 게임 오버 때 남기는 기록)에서 읽는다.
-    ///   걸린 시간 / 이전 최고 점수 / 최종 점수 / NEW! / 최고 누적 콤보 / 얻은 주사위(아이콘만, 버린 것 포함)
+    ///   걸린 시간 / 이전 최고 점수 / 최종 점수 / NEW! / 최고 누적 콤보 / 얻은 주사위(아이콘만, 종류별 하나, 버린 것 포함)
     /// 시간·콤보는 런에 저장되므로 이어 하기를 해도 이어진다.
     /// 이 스크립트는 항상 켜져 있는 GameOver_Popup에 붙이고, 보이는 부분은 _root로 켜고 끈다.
     /// 작성자: RMS (기록 연결: EKT)
@@ -48,6 +48,10 @@ namespace DiceHero.UI.Battle
             _titleButton.onClick.AddListener(OnTitleClicked);
             _root.SetActive(false);
             if (_diceIconTemplate != null) _diceIconTemplate.gameObject.SetActive(false);
+
+            // 배치 확인용으로 넣어 둔 아이콘은 실행할 때 모두 숨긴다 (얻은 주사위만 보이게)
+            if (_diceListRoot != null)
+                foreach (Transform child in _diceListRoot) child.gameObject.SetActive(false);
         }
 
         private void OnEnable() => SystemEventBus.Subscribe<RunEndedEvent>(OnRunEnded);
@@ -74,20 +78,32 @@ namespace DiceHero.UI.Battle
             _root.SetActive(true);
         }
 
-        // 얻은 순서대로 아이콘을 깐다 (같은 주사위를 두 번 얻으면 두 번)
+        // 처음 얻은 순서대로 아이콘을 깐다 (같은 주사위를 여러 번 얻어도 종류별로 하나만)
         private void ShowObtainedDice(IReadOnlyList<string> diceIds)
         {
             ClearIcons();
             if (_diceIcons == null || _diceListRoot == null || _diceIconTemplate == null) return;
 
+            var shown = new HashSet<string>();
             for (int i = 0; i < diceIds.Count; i++)
             {
+                if (!shown.Add(diceIds[i])) continue;   // 이미 보여 준 종류
+
                 Image icon = Instantiate(_diceIconTemplate, _diceListRoot);
                 icon.sprite = _diceIcons.Get(diceIds[i]);
                 icon.enabled = icon.sprite != null;   // 아이콘이 없는 ID는 빈칸 대신 숨김 (자리 유지)
+                AddTooltip(icon, diceIds[i]);
                 icon.gameObject.SetActive(true);
                 _spawnedIcons.Add(icon);
             }
+        }
+
+        // 마우스를 올리면 주사위 설명 (이름·눈 구성). 마우스를 받으려면 Raycast Target이 켜져 있어야 한다.
+        private static void AddTooltip(Image icon, string diceId)
+        {
+            icon.raycastTarget = true;
+            if (!icon.TryGetComponent(out TooltipTarget tip)) tip = icon.gameObject.AddComponent<TooltipTarget>();
+            tip.TextProvider = () => DiceInfoText.Build(diceId);
         }
 
         private void ClearIcons()
