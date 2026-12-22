@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8ca2025c4c67ff45a46a315ade7011a, type: 3}
-  m_Name: StoryVisualSet
+  m_Name: Intro
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Intro.StoryVisualSet
   defaultCharsPerSecond: 20
   defaultHoldSeconds: 1.2
