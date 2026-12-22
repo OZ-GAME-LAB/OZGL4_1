@@ -131,7 +131,7 @@ MonoBehaviour:
   - label: "\uD0C0\uC774\uD2C0: \uC81C\uBAA9 \uB4F1\uC7A5"
     id: 10
     clips: []
-    volume: 0.8
+    volume: 0.2
     pitchRandom: 0
     minInterval: 0.05
     delay: 0
@@ -154,24 +154,24 @@ MonoBehaviour:
   - label: "\uC778\uD2B8\uB85C: \uAE00\uC790 \uD0C0\uC790\uC74C"
     id: 13
     clips:
-    - {fileID: 8300000, guid: ca3b02b3305866f4a96799263833b3de, type: 3}
-    volume: 0.4
+    - {fileID: 8300000, guid: d775ec67850c3b6498414c0737488108, type: 3}
+    volume: 0.2
     pitchRandom: 0.1
     minInterval: 0.04
     delay: 0
   - label: "\uC0C1\uC810: \uC785\uC7A5"
     id: 20
     clips:
-    - {fileID: 0}
-    volume: 0.4
+    - {fileID: 8300000, guid: 2e9beb968ef85344884014dd34a5051e, type: 3}
+    volume: 0.1
     pitchRandom: 0
     minInterval: 0.05
     delay: 0
   - label: "\uC0C1\uC810: \uB098\uAC00\uAE30"
     id: 21
     clips:
-    - {fileID: 0}
-    volume: 0.4
+    - {fileID: 8300000, guid: 4add0c979367b564ab91790bc6a54125, type: 3}
+    volume: 0.1
     pitchRandom: 0
     minInterval: 0.05
     delay: 0
@@ -194,8 +194,8 @@ MonoBehaviour:
   - label: "\uBCF4\uC0C1: \uD654\uBA74 \uC5F4\uB9BC"
     id: 40
     clips:
-    - {fileID: 0}
-    volume: 0.4
+    - {fileID: 8300000, guid: cf6c0e7fbef9449c98a0cdb5ea0c4d9f, type: 3}
+    volume: 0
     pitchRandom: 0
     minInterval: 0.05
     delay: 0.5
@@ -308,7 +308,7 @@ MonoBehaviour:
   - label: "\uC804\uD22C: \uD589\uB3D9 \uCE74\uB4DC \uB4F1\uC7A5"
     id: 69
     clips: []
-    volume: 0.8
+    volume: 0.2
     pitchRandom: 0
     minInterval: 0.05
     delay: 0
@@ -323,7 +323,7 @@ MonoBehaviour:
   - label: "\uC804\uD22C: \uD589\uB3D9 \uACF5\uAC1C + \uACF5\uACA9\uB825"
     id: 71
     clips: []
-    volume: 0.8
+    volume: 0.2
     pitchRandom: 0
     minInterval: 0.05
     delay: 0
@@ -379,14 +379,14 @@ MonoBehaviour:
     id: 90
     clips:
     - {fileID: 0}
-    volume: 0.8
+    volume: 0.2
     pitchRandom: 0
     minInterval: 0.05
     delay: 0
   - label: "\uC9C4\uD589: \uC911\uAC04 \uBCF4\uC2A4\xB7\uBCF4\uC2A4 \uC785\uC7A5"
     id: 91
     clips:
-    - {fileID: 0}
+    - {fileID: 8300000, guid: c606f9ff56b681645ae0547b751e29ad, type: 3}
     volume: 0.2
     pitchRandom: 0
     minInterval: 0.05
@@ -394,8 +394,8 @@ MonoBehaviour:
   - label: "\uC9C4\uD589: \uC801 \uCC98\uCE58"
     id: 92
     clips:
-    - {fileID: 0}
-    volume: 0.2
+    - {fileID: 8300000, guid: e907fd0b1b2634d44a927fb2e5e23ea8, type: 3}
+    volume: 0
     pitchRandom: 0
     minInterval: 0.05
     delay: 0
