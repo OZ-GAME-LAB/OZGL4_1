@@ -6,7 +6,10 @@ namespace Data
     {
         Default = 0,     // 처음부터 열려 있음
         BestScore = 1,   // 최고 점수가 UnlockScore 이상이면 열림 (타이틀 패널을 열 때 확인)
-        Manual = 2       // 코드에서 CharacterUnlocks.Unlock(id)를 불러 열어 줌 (엔딩, 보스 처치 등 원하는 곳에서)
+        Manual = 2,      // 코드에서 CharacterUnlocks.Unlock(id)를 불러 열어 줌 (보스 처치 등 원하는 곳에서)
+        LoopClear = 3,   // UnlockScore번째 루프까지 클리어하면 열림
+        MaxDamage = 4,   // 한 번에 준 피해가 UnlockScore 이상이면 열림
+        Ending = 5       // 엔딩에 도달하면 열림 (UnlockScore는 쓰지 않음)
     }
 
     /// <summary>플레이 가능한 캐릭터 1명. Project 창 우클릭 → Create → DiceHero → Character 로 만든다.</summary>
@@ -31,7 +34,7 @@ namespace Data
 
         [Header("해금")]
         [SerializeField] private CharacterUnlockKind _unlockKind = CharacterUnlockKind.Default;
-        [Tooltip("BestScore일 때 필요한 최고 점수 (클리어한 노드 수)")]
+        [Tooltip("해금에 필요한 값. BestScore = 최고 점수(클리어한 노드 수) / LoopClear = 클리어한 루프 / MaxDamage = 한 번에 준 피해")]
         [SerializeField, Min(0)] private int _unlockScore = 0;
         [Tooltip("잠겨 있을 때 빨간 글씨로 보여 줄 해금 조건 문구")]
         [SerializeField, TextArea(1, 3)] private string _unlockHint = "";

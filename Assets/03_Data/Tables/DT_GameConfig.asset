@@ -16,7 +16,7 @@ MonoBehaviour:
   startATK: 0
   startCounter: 1
   maxCounter: 3
-  startGold: 1000
+  startGold: 0
   startSlot: 3
   maxSlot: 5
   minDiceInInventory: 1
@@ -24,6 +24,7 @@ MonoBehaviour:
   startDice:
   - DICE_NORMAL
   - DICE_NORMAL
+  loopHealRatio: 0.3
   comboBase: 2
   comboStep: 0.25
   comboMax: 3

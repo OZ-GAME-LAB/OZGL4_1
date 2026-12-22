@@ -47,3 +47,6 @@ MonoBehaviour:
   - name: Story
     gid: 572438382
     enabled: 1
+  - name: Character
+    gid: 2022058361
+    enabled: 1

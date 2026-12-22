@@ -16,52 +16,58 @@ MonoBehaviour:
   - id: MON_SLIME
     name: "\uC2AC\uB77C\uC784"
     tier: 0
-    hp: 1
+    hp: 20
     atk: 0
     diceIds: []
     spriteKey: SPR_Slime
     enabled: 1
-    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+    desc: "\uCCAB \uC9C1\uC811 \uACF5\uACA9 \uD53C\uD574 10% \uAC10\uC18C. \uC804\uD22C\uB2F9
+      1\uD68C. \uBE14\uB799\uC7AD \uD3EC\uD568, \uCE74\uC6B4\uD130 \uBC18\uC0AC \uC81C\uC678."
   - id: MON_GOBLIN
     name: "\uACE0\uBE14\uB9B0"
     tier: 0
-    hp: 1
+    hp: 23
     atk: 0
     diceIds: []
     spriteKey: SPR_Goblin
     enabled: 1
-    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+    desc: "\uD50C\uB808\uC774\uC5B4\uAC00 \uBC84\uC2A4\uD2B8\uD55C \uD134 \uACF5\uACA9
+      \uC704\uB825 10% \uC99D\uAC00. \uD790\xB7\uCE74\uC6B4\uD130 \uC81C\uC678."
   - id: MON_SKELETON
     name: "\uC2A4\uCF08\uB808\uD1A4"
     tier: 0
-    hp: 1
+    hp: 26
     atk: 0
     diceIds: []
     spriteKey: SPR_Skeleton
     enabled: 1
-    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+    desc: "\uACF5\uACA9\uC774 \uCE74\uC6B4\uD130\uC5D0 \uB9C9\uD788\uBA74 \uC2E4\uC81C
+      \uBC18\uC0AC \uD53C\uD574\uC758 10%\uB97C \uCD94\uAC00\uB85C \uBC1B\uC74C.
+      \uC804\uD22C\uB2F9 1\uD68C."
   - id: MON_ZOMBIE
     name: "\uC880\uBE44"
     tier: 0
-    hp: 1
+    hp: 28
     atk: 0
     diceIds: []
     spriteKey: SPR_Zombie
     enabled: 1
-    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+    desc: "2\uD134 \uC885\uB8CC \uC2DC \uCD5C\uB300 HP 15% \uD68C\uBCF5. \uC804\uD22C\uB2F9
+      1\uD68C. \uC0AC\uB9DD\xB7\uC804\uD22C \uC885\uB8CC \uC2DC \uBBF8\uBC1C\uB3D9."
   - id: MON_OGRE
     name: "\uC624\uC6B0\uAC70"
     tier: 0
-    hp: 1
+    hp: 32
     atk: 0
     diceIds: []
     spriteKey: SPR_Ogre
     enabled: 1
-    desc: "\uC784\uC2DC \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+    desc: "\uC804\uD22C \uC2DC\uC791 \uD6C4 2\uD134\uC5D0\uB9CC \uACF5\uACA9 \uC704\uB825
+      10% \uC99D\uAC00. \uD790\xB7\uCE74\uC6B4\uD130 \uC81C\uC678, \uC774\uC6D4 \uC5C6\uC74C."
   - id: MON_MID_VANGUARD
     name: "\uB9C8\uC871 \uB3CC\uACA9\uB300\uC7A5"
     tier: 1
-    hp: 30
+    hp: 45
     atk: 1
     diceIds: []
     spriteKey: SPR_Vangaurd
@@ -71,7 +77,7 @@ MonoBehaviour:
   - id: MON_MID_REGENERATOR
     name: "\uB9C8\uC871 \uC7AC\uC0DD\uC220\uC0AC"
     tier: 1
-    hp: 32
+    hp: 45
     atk: 0
     diceIds: []
     spriteKey: SPR_Regenerator
@@ -80,7 +86,7 @@ MonoBehaviour:
   - id: MON_MID_PURSUER
     name: "\uB9C8\uC871 \uCD94\uC801\uC790"
     tier: 1
-    hp: 28
+    hp: 42
     atk: 1
     diceIds: []
     spriteKey: SPR_Pursuer
@@ -90,7 +96,7 @@ MonoBehaviour:
   - id: MON_MID_RAIDER
     name: "\uB9C8\uC871 \uC57D\uD0C8\uC790"
     tier: 1
-    hp: 28
+    hp: 40
     atk: 0
     diceIds: []
     spriteKey: SPR_Raider
@@ -101,7 +107,7 @@ MonoBehaviour:
   - id: MON_MID_SHAMAN
     name: "\uB9C8\uC871 \uC8FC\uC220\uC0AC"
     tier: 1
-    hp: 30
+    hp: 44
     atk: 0
     diceIds: []
     spriteKey: SPR_Shaman
@@ -111,7 +117,7 @@ MonoBehaviour:
   - id: MON_MID_GATEKEEPER
     name: "\uB9C8\uC871 \uC218\uBB38\uC7A5"
     tier: 1
-    hp: 28
+    hp: 40
     atk: 1
     diceIds: []
     spriteKey: SPR_GateKeeper
@@ -121,7 +127,7 @@ MonoBehaviour:
   - id: BOSS_MAMMON
     name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
     tier: 2
-    hp: 70
+    hp: 80
     atk: 1
     diceIds: []
     spriteKey: SPR_Mammon
@@ -130,7 +136,7 @@ MonoBehaviour:
   - id: BOSS_ABADDON
     name: "\uCE68\uBB35\uC758 \uC2EC\uD310\uAD00, \uC544\uBC14\uB3C8"
     tier: 2
-    hp: 70
+    hp: 75
     atk: 1
     diceIds: []
     spriteKey: SPR_Abaddon
@@ -148,7 +154,7 @@ MonoBehaviour:
   - id: BOSS_LILITH
     name: "\uC18D\uBC15\uC758 \uB9C8\uB140, \uB9B4\uB9AC\uD2B8"
     tier: 2
-    hp: 70
+    hp: 75
     atk: 1
     diceIds: []
     spriteKey: SPR_Lilith
@@ -157,7 +163,7 @@ MonoBehaviour:
   - id: BOSS_BELPHEGOR
     name: "\uD658\uC601\uC758 \uAD70\uC8FC, \uBCA8\uD398\uACE0\uB974"
     tier: 2
-    hp: 70
+    hp: 80
     atk: 1
     diceIds: []
     spriteKey: SPR_Belphegor

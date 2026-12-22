@@ -175,6 +175,30 @@ namespace Data
             return true;
         }
 
+        /// <summary>클리어한 최고 루프 기록 (캐릭터 해금용). 더 높을 때만 저장.</summary>
+        public static void RecordLoopClear(int loop)
+        {
+            if (loop <= Meta.bestLoopCleared) return;
+            Meta.bestLoopCleared = loop;
+            SaveMeta();
+        }
+
+        /// <summary>한 번에 준 최대 피해 기록 (캐릭터 해금용). 더 높을 때만 저장.</summary>
+        public static void RecordDamage(int damage)
+        {
+            if (damage <= Meta.bestDamage) return;
+            Meta.bestDamage = damage;
+            SaveMeta();
+        }
+
+        /// <summary>엔딩 도달 기록 (캐릭터 해금용). 처음 한 번만 저장.</summary>
+        public static void RecordEnding()
+        {
+            if (Meta.endingReached) return;
+            Meta.endingReached = true;
+            SaveMeta();
+        }
+
         private static MetaSaveData LoadMeta()
         {
             foreach (var path in new[] { MetaPath, MetaPath + BackupExt })

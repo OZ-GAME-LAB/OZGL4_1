@@ -38,6 +38,11 @@ namespace Data
 
         public int bestScore;   // 최고 점수 (클리어한 노드 수)
 
+        // 캐릭터 해금 조건용 기록 (UnlockRecorder가 남김)
+        public int bestLoopCleared;   // 클리어한 최고 루프
+        public int bestDamage;        // 플레이어가 한 번에 준 최대 피해
+        public bool endingReached;    // 엔딩에 도달한 적이 있는지
+
         // 캐릭터 해금 (CharacterUnlocks가 관리). 옛 파일에는 없어도 빈 값으로 읽힌다.
         public List<string> unlockedCharacters = new List<string>();     // 열린 캐릭터 ID
         public List<string> unrevealedCharacters = new List<string>();   // 열렸지만 해금 연출을 아직 안 본 ID
