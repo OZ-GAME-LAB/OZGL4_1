@@ -17,7 +17,7 @@ MonoBehaviour:
   - label: "\uD0C0\uC774\uD2C0"
     id: 1
     clip: {fileID: 8300000, guid: 3667e07cc61d04147b318134599a34a7, type: 3}
-    volume: 0.05
+    volume: 0.1
     loop: 1
   - label: "\uC778\uD2B8\uB85C (\uBE44\uC6B0\uBA74 \uD0C0\uC774\uD2C0)"
     id: 2
@@ -27,32 +27,32 @@ MonoBehaviour:
   - label: "\uC77C\uBC18 \uC804\uD22C"
     id: 3
     clip: {fileID: 8300000, guid: f042bd451f48441e19db367bc0063f53, type: 3}
-    volume: 0.05
+    volume: 0.1
     loop: 1
   - label: "\uC911\uAC04 \uBCF4\uC2A4 (\uBE44\uC6B0\uBA74 \uC77C\uBC18 \uC804\uD22C)"
     id: 4
     clip: {fileID: 8300000, guid: 01f5c344c6f5044778980143a0fc1eb1, type: 3}
-    volume: 0.05
+    volume: 0.1
     loop: 1
   - label: "\uCD5C\uC885 \uBCF4\uC2A4 (\uBE44\uC6B0\uBA74 \uC77C\uBC18 \uC804\uD22C)"
     id: 5
     clip: {fileID: 8300000, guid: 01f5c344c6f5044778980143a0fc1eb1, type: 3}
-    volume: 0.05
+    volume: 0.1
     loop: 1
   - label: "\uC0C1\uC810 (\uBE44\uC6B0\uBA74 \uC77C\uBC18 \uC804\uD22C)"
     id: 6
     clip: {fileID: 8300000, guid: e7aa6c9b7e5a84fbbbb6dee504359793, type: 3}
-    volume: 0.05
+    volume: 0.1
     loop: 1
   - label: "\uAC8C\uC784 \uC624\uBC84"
     id: 7
     clip: {fileID: 8300000, guid: 03fc1782d3b8b41edb7206193da9ac38, type: 3}
-    volume: 0.05
+    volume: 0.1
     loop: 0
   - label: "\uC5D4\uB529"
     id: 8
     clip: {fileID: 8300000, guid: 28a0d52495ed0404f93bf90c7f272486, type: 3}
-    volume: 0.05
+    volume: 0.1
     loop: 1
   sfx:
   - label: "\uACF5\uD1B5: \uB9C8\uC6B0\uC2A4 \uC62C\uB9BC"

@@ -44,6 +44,8 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Color _near = new Color(1f, 0.92f, 0.2f);
         [SerializeField] private Color _close = new Color(1f, 0.55f, 0.1f);
         [SerializeField] private Color _bust = new Color(0.55f, 0.55f, 0.55f);
+        [Tooltip("공격력 감소 디버프(마몬)로 깎인 양: \"+5 ATK! -3\"의 -3")]
+        [SerializeField] private Color _attackDown = new Color(1f, 0.3f, 0.3f);
         [SerializeField, Min(0)] private int _nearDistance = 5;    // 목표까지 이 이하면 노란색
         [SerializeField, Min(0)] private int _closeDistance = 2;   // 목표까지 이 이하면 주황색 + 깜빡임
         [SerializeField] private float _blinkSeconds = 0.25f;
@@ -116,11 +118,19 @@ namespace DiceHero.UI.Battle
             return clamped;
         }
 
-        /// <summary>1단계: "+공격력 ATK!"를 띄우고 총합에 더한다. 공격력이 0이면 아무것도 안 하고 false.</summary>
-        public bool PlayAttackStep(int total, int attack)
+        /// <summary>
+        /// 1단계: "+공격력 ATK!"를 띄우고 총합에 더한다. 공격력이 0이면 아무것도 안 하고 false.
+        /// reduced = 디버프로 깎인 양. 있으면 원래 공격력 옆에 빨간색으로 보여 준다: 공격력 5, 감소 3 → "+5 ATK! -3" (총합은 +2) (RMS)
+        /// </summary>
+        public bool PlayAttackStep(int total, int attack, int reduced = 0)
         {
-            if (attack <= 0) return false;
-            PlayPopup(_atkPopup, ZString.Format("+{0} ATK!", attack));
+            if (attack <= 0 && reduced <= 0) return false;
+            if (reduced > 0)
+                PlayPopup(_atkPopup, ZString.Format("+{0} ATK! <color=#{1}>-{2}</color>",
+                    attack + reduced, ColorUtility.ToHtmlStringRGB(_attackDown), reduced));
+            else
+                PlayPopup(_atkPopup, ZString.Format("+{0} ATK!", attack));
+            if (attack <= 0) return true;   // 전부 깎여서 더할 값이 없다
             _label.SetTextFormat("{0}", total + attack);
             Punch();
             return true;

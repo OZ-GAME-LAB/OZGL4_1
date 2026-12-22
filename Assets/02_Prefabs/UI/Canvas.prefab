@@ -8255,7 +8255,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -200, y: 50}
+  m_AnchoredPosition: {x: -200, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &3704725936901227716
@@ -10038,7 +10038,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -100, y: -150}
-  m_SizeDelta: {x: 80, y: 75}
+  m_SizeDelta: {x: 82, y: 77}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3718634184095283394
 CanvasRenderer:
@@ -10207,10 +10207,14 @@ MonoBehaviour:
   _playerAnchor: {fileID: 6255197593557913898}
   _enemyAnchor: {fileID: 5156910553874311}
   _randomOffsetX: 6
-  _stackOffsetY: 12
+  _stackGap: 2
   _stackResetSeconds: 0.5
   _damageColor: {r: 0.81960785, g: 0, b: 0, a: 1}
   _healColor: {r: 0.23529412, g: 0.78431374, b: 0.23529412, a: 1}
+  _blackjackDamageColor: {r: 1, g: 0.8235294, b: 0.23529412, a: 1}
+  _baseFontSize: 26
+  _fontSizeStep: 13
+  _bigAmount: 20
   _prewarmCount: 6
   _maxPoolSize: 20
 --- !u!1 &4745369225213992093
@@ -14139,7 +14143,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 200, y: 50}
+  m_AnchoredPosition: {x: 200, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6696286227719193381
@@ -16133,7 +16137,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 100, y: -150}
-  m_SizeDelta: {x: 80, y: 75}
+  m_SizeDelta: {x: 82, y: 77}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5315153154010188531
 CanvasRenderer:

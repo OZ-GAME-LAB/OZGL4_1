@@ -1,16 +1,14 @@
 ﻿using DiceHero.GameSystem.Battle;
 
-namespace AI.MidBoss
+namespace AI.MonsterEffect
 {
-    public enum MidBossEffectKind { ConditionalAttack, NextTurnAttack, IncomingDamage, PeriodicAttack, FollowUpAttack, AttackRecovery }
-
     /// <summary>중간 보스의 불변 규칙. 실제 전투와 AI가 공유하므로 HP·공격력·효과 상태를 저장하거나 변경하지 않는다.</summary>
-    public interface IMidBoss
+    public interface IMonsterEffect
     {
         string Name { get; }
         string EffectName { get; }
-        MidBossActionProfile ActionProfile { get; }
-        MidBossEffectKind EffectKind { get; }
+        MonsterActionProfile ActionProfile { get; }
+        MonsterEffectKind EffectKind { get; }
         bool IsEffectActive(int hp, int maxHp);
 
         /// <summary>공격력 추가량 계산. 실제 전투와 AI 가상 계산이 함께 사용하므로 상태를 변경하지 않는다.</summary>
@@ -21,6 +19,9 @@ namespace AI.MidBoss
 
         /// <summary>플레이어의 직접 공격 피해를 보정한다. 실제 피해 적용 전에 호출하며 상태는 변경하지 않는다.</summary>
         int ModifyAttackDamage(int damage, RollOutcome attackerOutcome);
+
+        /// <summary>전투당 사용 상태가 필요한 직접 공격 피해 보정. 기존 보정은 기본 구현에서 그대로 호출한다.</summary>
+        int ModifyAttackDamage(int damage, RollOutcome attackerOutcome, ref SideResult self);
 
         /// <summary>행동 직전 결과 보정. 현재 체력과 양쪽 공개 총합은 self/opponent에 담겨 있다.</summary>
         void OnBeforeAction(in SideInput input, in SideInput opponentInput, ref SideResult self, in SideResult opponent);
