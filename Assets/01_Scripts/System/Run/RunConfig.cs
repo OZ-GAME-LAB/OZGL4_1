@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Data;
 
 namespace DiceHero.GameSystem.Run
@@ -16,7 +16,7 @@ namespace DiceHero.GameSystem.Run
     /// 목표 숫자는 TargetStage 탭, 보스 등장 조건은 BossDebuff 탭, 적 주사위 수는 EnemyDiceRate 탭,
     /// 시작 스탯은 Config 탭(RunState.CreateNew)이 맡는다.
     ///
-    /// 루프 구성은 UseLoopLayouts가 켜져 있으면 아래 고정 배치(루프 1) / Layouts·TotalNodes(루프 2부터)를 쓰고(코드에 고정),
+    /// 루프 구성은 UseLoopLayouts가 켜져 있으면 아래 고정 배치(루프 1) / Layouts(루프 2~3) / 엔드리스 범위(루프 4부터)와 TotalNodes를 쓰고(코드에 고정),
     /// 꺼져 있으면 예전처럼 Config 탭의 최소~최대 범위에서 무작위로 정한다.
     /// </summary>
     public sealed class RunConfig
@@ -44,12 +44,12 @@ namespace DiceHero.GameSystem.Run
         // ── 루프 2 이후 ──
         /// <summary>
         /// 루프 2부터는 최종 보스(마지막 노드)를 뺀 모든 노드에 중간 보스 / 상점이 제한 없이 놓인다 (붙어도 되고 첫 노드여도 된다).
-        /// 개수는 Layouts를 따른다. 첫 노드만큼은 일반 전투로 두고 싶으면 true.
+        /// 개수는 루프 2~3에서 Layouts, 루프 4부터 엔드리스 범위를 따른다. 첫 노드만큼은 일반 전투로 두고 싶으면 true.
         /// </summary>
         public bool KeepFirstNodeBattle = false;
 
         /// <summary>
-        /// 루프 1, 2, 3의 개수 구성. 4루프 이상(엔드리스)은 마지막 구성을 반복한다.
+        /// 루프 1, 2, 3의 개수 구성. 4루프 이상(엔드리스)은 아래 전용 범위에서 개수를 추첨한다.
         /// 루프 1은 위의 고정 배치(중간 보스 1 + 상점 1)를 쓰므로 여기 값은 개수 확인용이다.
         /// </summary>
         public LoopLayout[] Layouts =
@@ -58,6 +58,10 @@ namespace DiceHero.GameSystem.Run
             new LoopLayout(midBosses: 1, shops: 2),   // 루프 2: 일반 6 + 중간 보스 1 + 상점 2 + 보스 1
             new LoopLayout(midBosses: 2, shops: 1),   // 루프 3: 일반 6 + 중간 보스 2 + 상점 1 + 보스 1
         };
+
+        // ── 루프 4 이후 엔드리스 구성 ──
+        public int EndlessMidBossMin = 1, EndlessMidBossMax = 3;
+        public int EndlessShopMin = 1, EndlessShopMax = 2;
 
         public LoopLayout GetLayout(int loop) => Layouts[Math.Clamp(loop - 1, 0, Layouts.Length - 1)];
 
@@ -86,7 +90,10 @@ namespace DiceHero.GameSystem.Run
                 if (l.MidBosses < 0 || l.Shops < 0 || TotalNodes - 1 - l.MidBosses - l.Shops < 1) return false;
                 if (i > 0 && l.MidBosses + l.Shops > free) return false;
             }
-            return true;
+            long endlessMax = (long)EndlessMidBossMax + EndlessShopMax;
+            return EndlessMidBossMin >= 1 && EndlessMidBossMax >= EndlessMidBossMin
+                && EndlessShopMin >= 1 && EndlessShopMax >= EndlessShopMin
+                && endlessMax <= free && endlessMax < TotalNodes - 1;
         }
 
         /// <summary>시트 Config 탭 값으로 만든다 (루프별 구성은 코드의 기본값).</summary>

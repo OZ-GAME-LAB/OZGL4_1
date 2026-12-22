@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Core;
 using DiceHero.GameSystem.Dice;
 using Data;
@@ -10,8 +10,9 @@ namespace DiceHero.GameSystem.Run
     ///
     /// 루프별 고정 구성(RunConfig.UseLoopLayouts), 노드 번호는 1부터:
     ///   루프 1 : 중간 보스는 노드 6 고정, 상점은 노드 7~9 중 무작위 1곳, 나머지는 일반 전투
-    ///   루프 2~: 최종 보스(노드 10)를 뺀 노드 1~9 어디든 제한 없이. 중간 보스 / 상점 개수는 Layouts를 따른다
+    ///   루프 2~3: 최종 보스(노드 10)를 뺀 노드 1~9 어디든 제한 없이. 중간 보스 / 상점 개수는 Layouts를 따른다
     ///            (붙어도 되고 첫 노드여도 된다. 첫 노드만 막으려면 RunConfig.KeepFirstNodeBattle)
+    ///   루프 4~: 같은 배치 규칙으로 중간 보스 1~3개 / 상점 1~2개를 전용 범위에서 각각 추첨한다.
     /// 꺼져 있으면 예전 방식: 설정 범위 안에서 개수를 무작위로 정하고 중간 보스는 루프 안에 고르게 퍼뜨린다.
     /// </summary>
     public static class RunMapGenerator
@@ -28,7 +29,13 @@ namespace DiceHero.GameSystem.Run
             nodes[t] = NodeType.Boss;
 
             if (loop <= 1) PlaceFirstLoop(nodes, cfg, rng);
-            else PlaceFree(nodes, t, cfg.GetLayout(loop), cfg.KeepFirstNodeBattle ? 1 : 0, rng);
+            else
+            {
+                LoopLayout layout = loop >= 4
+                    ? new LoopLayout(Between(rng, cfg.EndlessMidBossMin, cfg.EndlessMidBossMax), Between(rng, cfg.EndlessShopMin, cfg.EndlessShopMax))
+                    : cfg.GetLayout(loop);
+                PlaceFree(nodes, t, layout, cfg.KeepFirstNodeBattle ? 1 : 0, rng);
+            }
             return nodes;
         }
 
