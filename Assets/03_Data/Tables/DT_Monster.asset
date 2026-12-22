@@ -93,7 +93,7 @@ MonoBehaviour:
     spriteKey: SPR_Pursuer
     enabled: 1
     desc: "\uD6C4\uACF5\uC73C\uB85C '\uACF5\uACA9'\uD560 \uB54C \uACF5\uACA9\uB825
-      +2\n\uB3D9\uC810\uB3C4 \uD3EC\uD568, \uD790\xB7\uCE74\uC6B4\uD130\uB294 \uC81C\uC678"
+      +2\n\uB3D9\uC810\uB3C4 \uD3EC\uD568"
   - id: MON_MID_RAIDER
     name: "\uB9C8\uC871 \uC57D\uD0C8\uC790"
     tier: 1
@@ -102,7 +102,7 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Raider
     enabled: 1
-    desc: "\uACF5\uACA9'\uC73C\uB85C \uC2E4\uC81C \uD53C\uD574\uB97C \uC8FC\uBA74
+    desc: "'\uACF5\uACA9'\uC73C\uB85C \uC2E4\uC81C \uD53C\uD574\uB97C \uC8FC\uBA74
       \uC989\uC2DC HP 2 \uD68C\uBCF5\n\uCD5C\uB300 HP \uC81C\uD55C, \uCE74\uC6B4\uD130\uB294
       \uC81C\uC678"
   - id: MON_MID_SHAMAN
@@ -114,7 +114,7 @@ MonoBehaviour:
     spriteKey: SPR_Shaman
     enabled: 1
     desc: "\uC9DD\uC218 \uD134\uC5D0 '\uACF5\uACA9'\uD560 \uB54C \uACF5\uACA9\uB825
-      +2\n\uD790\xB7\uCE74\uC6B4\uD130\uB294 \uC81C\uC678"
+      +2\n\uD790, \uCE74\uC6B4\uD130\uB294 \uC81C\uC678"
   - id: MON_MID_GATEKEEPER
     name: "\uB9C8\uC871 \uC218\uBB38\uC7A5"
     tier: 1
@@ -123,8 +123,8 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_GateKeeper
     enabled: 1
-    desc: "\uC77C\uBC18 '\uACF5\uACA9' \uD53C\uD574 2 \uAC10\uC18C\n\uBE14\uB799\uC7AD\xB7\uCE74\uC6B4\uD130
-      \uD53C\uD574\uB294 \uC81C\uC678"
+    desc: "\uC77C\uBC18 '\uACF5\uACA9' \uD53C\uD574 2 \uAC10\uC18C\n\uBE14\uB799\uC7AD,
+      \uCE74\uC6B4\uD130 \uD53C\uD574\uB294 \uC81C\uC678"
   - id: BOSS_MAMMON
     name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
     tier: 2

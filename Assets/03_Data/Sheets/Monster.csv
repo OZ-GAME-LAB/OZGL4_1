@@ -10,13 +10,13 @@ MON_MID_VANGUARD,마족 돌격대장,MidBoss,45,1,,SPR_Vangaurd,TRUE,"체력이 
 MON_MID_REGENERATOR,마족 재생술사,MidBoss,45,0,,SPR_Regenerator,TRUE,"3턴째마다 턴 종료 시
 최대 HP의 12% 회복"
 MON_MID_PURSUER,마족 추적자,MidBoss,42,1,,SPR_Pursuer,TRUE,"후공으로 '공격'할 때 공격력 +2
-동점도 포함, 힐·카운터는 제외"
-MON_MID_RAIDER,마족 약탈자,MidBoss,40,0,,SPR_Raider,TRUE,"공격'으로 실제 피해를 주면 즉시 HP 2 회복
+동점도 포함"
+MON_MID_RAIDER,마족 약탈자,MidBoss,40,0,,SPR_Raider,TRUE," '공격'으로 실제 피해를 주면 즉시 HP 2 회복
 최대 HP 제한, 카운터는 제외"
 MON_MID_SHAMAN,마족 주술사,MidBoss,44,0,,SPR_Shaman,TRUE,"짝수 턴에 '공격'할 때 공격력 +2
-힐·카운터는 제외"
+힐, 카운터는 제외"
 MON_MID_GATEKEEPER,마족 수문장,MidBoss,40,1,,SPR_GateKeeper,TRUE,"일반 '공격' 피해 2 감소
-블랙잭·카운터 피해는 제외"
+블랙잭, 카운터 피해는 제외"
 BOSS_MAMMON,"탐욕의 징수원, 마몬",Boss,80,1,,SPR_Mammon,TRUE,공격력 감소
 BOSS_ABADDON,"침묵의 심판관, 아바돈",Boss,75,1,,SPR_Abaddon,TRUE,카운터 금지
 BOSS_SATAN,"666의 악마, 사탄",Boss,70,1,,SPR_Satan,TRUE,6의 배수 강제 버스트
