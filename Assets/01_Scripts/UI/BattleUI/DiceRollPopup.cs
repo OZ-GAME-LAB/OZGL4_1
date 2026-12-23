@@ -19,6 +19,7 @@ namespace DiceHero.UI.Battle
     /// 몬스터의 굴림은 이벤트로 오지 않으므로 이 팝업에도 나타나지 않는다.
     /// 굴리는 동안은 _rollFrames(스프라이트 시트 프레임)를 스크립트로 바꿔 끼우고,
     /// 끝나면 나온 눈 값의 숫자 주사위 그림(_faces)을 보여 준다. 그림이 없는 값은 아이콘 + 숫자 텍스트로 대신한다.
+    /// 벨페고르 디버프로 눈이 가려진 턴(DiceRolledEvent.HideFace)에는 나온 눈 대신 "?" 주사위를 보여 준다. 총합은 그대로 보인다. (RMS)
     /// Animator를 쓰지 않는 이유: UI에 Animator를 붙이면 재생하지 않을 때도 Canvas를 매 프레임 다시 그리고,
     /// 이 팝업의 다른 연출과 시간 기준(배속 무시)을 맞추기도 어렵다. (RMS: 프레임 굴림 추가)
     /// </summary>
@@ -41,6 +42,8 @@ namespace DiceHero.UI.Battle
         [Header("결과 눈 그림")]
         [Tooltip("눈 값 → 숫자 주사위 그림. 그림이 있는 값은 숫자 텍스트를 숨긴다.")]
         [SerializeField] private DiceFaceLibrary _faces;
+        [Tooltip("눈이 가려진 턴(벨페고르)에 보여 줄 ? 주사위. 비워 두면 주사위 아이콘 + ? 글자로 대신한다.")]
+        [SerializeField] private Sprite _hiddenFace;
         [Tooltip("결과 그림이 나올 때 한 번 커졌다 돌아오는 정도 (0.2 = 20%). 0이면 끔.")]
         [SerializeField, Range(0f, 1f)] private float _facePunch = 0.2f;
         [SerializeField, Min(0.05f)] private float _facePunchSeconds = 0.25f;
@@ -55,10 +58,10 @@ namespace DiceHero.UI.Battle
         private void OnDiceRolled(in DiceRolledEvent e)
         {
             if (!e.IsPlayer) return;
-            PlayAsync(e.Batch.R0, e.Batch.RunningRawTotal).Forget();
+            PlayAsync(e.Batch.R0, e.Batch.RunningRawTotal, e.HideFace).Forget();
         }
 
-        private async UniTaskVoid PlayAsync(DiceFaceResult face, int runningTotal)
+        private async UniTaskVoid PlayAsync(DiceFaceResult face, int runningTotal, bool hideFace)
         {
             var ct = this.GetCancellationTokenOnDestroy();
             IsPlaying = true;
@@ -94,7 +97,7 @@ namespace DiceHero.UI.Battle
             }
 
             // 결과 표시: 숫자 주사위 그림이 있으면 그것만, 없으면 아이콘 + 숫자 텍스트
-            if (_faces != null && _faces.TryGet(face.Value, out Sprite faceSprite))
+            if (TryGetFace(face.Value, hideFace, out Sprite faceSprite))
             {
                 dice.DOKill(true);
                 dice.localRotation = Quaternion.identity;
@@ -115,7 +118,8 @@ namespace DiceHero.UI.Battle
                 bool usedFrames = _rollFrames != null && _rollFrames.Length > 0;
                 if (usedFrames && _showIconAfterRoll && icon != null) _diceImage.sprite = icon;
                 _valueLabel.gameObject.SetActive(true);
-                _valueLabel.SetTextFormat("{0}", face.Value);
+                if (hideFace) _valueLabel.text = "?";
+                else _valueLabel.SetTextFormat("{0}", face.Value);
                 _valueLabel.transform.DOKill(true);
                 _valueLabel.transform.DOPunchScale(Vector3.one * 0.4f, 0.3f).SetLink(gameObject);
             }
@@ -125,6 +129,18 @@ namespace DiceHero.UI.Battle
             _root.SetActive(false);
             IsPlaying = false;
             UIEventBus.Publish(new RollAnimationFinishedEvent(face.SlotIndex, face.DefinitionId, face.Value, runningTotal));
+        }
+
+        // 보여 줄 결과 그림. 눈이 가려진 턴에는 나온 값과 상관없이 ? 주사위
+        private bool TryGetFace(int value, bool hidden, out Sprite sprite)
+        {
+            if (hidden)
+            {
+                sprite = _hiddenFace;
+                return sprite != null;
+            }
+            sprite = null;
+            return _faces != null && _faces.TryGet(value, out sprite);
         }
     }
 }
