@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Core;
@@ -5,33 +6,62 @@ using Cysharp.Text;
 using Cysharp.Threading.Tasks;
 using Data;
 using DG.Tweening;
+using DiceHero.UI.Common;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace DiceHero.UI.Title
 {
     /// <summary>
     /// 캐릭터 선택 패널 (타이틀 "새로 하기" 다음 화면).
-    /// - 좌우 화살표로 캐릭터를 돌리고, 가운데에 오면 팔짝 뛴다. 아래 칸에 체력 / 공격력 / DP.
-    /// - 잠긴 캐릭터: 검은 실루엣 + 빨간 해금 조건. 선택하기는 눌러지지 않는다.
+    /// - 좌우 화살표로 캐릭터를 돌리고, 가운데에 오면 팔짝 뛴다.
+    /// - 왼쪽에 고른 캐릭터를 크게, 오른쪽에 체력 / 공격력 / DP와 시작 주사위(그림·이름·효과)를 보여 준다.
+    /// - 잠긴 캐릭터: 검은 실루엣 + 오른쪽에 능력치 대신 빨간 해금 조건. 선택하기는 눌러지지 않는다.
     /// - 새로 해금된 캐릭터가 있으면 패널이 열릴 때 연출: 그쪽으로 돌아가며 → 흰색으로 → 조건 글자가 한 글자씩 지워지고
-    ///   능력치가 나타남 → 팔짝. 여러 명이면 가까운 순서대로. 위쪽 스킵 버튼을 누르면 결과만 보여 준다.
+    ///   능력치 칸이 차례로 나타남 → 팔짝. 여러 명이면 가까운 순서대로. 위쪽 스킵 버튼을 누르면 결과만 보여 준다.
     /// - 선택하기: 캐릭터 반짝 연출 뒤에 결과(CharacterStartStats)를 돌려준다. 돌아가기는 null.
     /// 이 스크립트는 "항상 켜져 있는" 오브젝트에 붙이고, 화면 전체는 _content(자식)에 둔다.
     /// </summary>
     public sealed class CharacterSelectPanel : MonoBehaviour
     {
+        /// <summary>시작 주사위 한 줄.</summary>
+        [Serializable]
+        private struct DiceRow
+        {
+            public GameObject root;      // 주사위가 없으면 끈다
+            public Image icon;
+            public TMP_Text nameLabel;
+            public TMP_Text descLabel;   // 효과 (Dice 시트 desc)
+        }
+
         [Header("데이터")]
         [SerializeField] private CharacterCatalog _catalog;
+        [SerializeField] private DiceIconLibrary _diceIcons;   // 04_Art/UI/SO/DiceIconLibrary
 
         [Header("화면")]
         [Tooltip("패널 전체 루트(자식). 열릴 때 켜지고 닫힐 때 꺼진다. 이 스크립트가 붙은 오브젝트와 달라야 한다.")]
         [SerializeField] private GameObject _content;
         [SerializeField] private CharacterCarousel _carousel;
         [SerializeField] private TMP_Text _nameLabel;      // 선택 항목: 이름 (잠겨 있으면 ???)
-        [SerializeField] private TMP_Text _statsLabel;     // 능력치 / 해금 조건
+        [Tooltip("왼쪽 확대 이미지")]
+        [SerializeField] private Image _portraitImage;
+
+        [Header("정보 칸 - 열린 캐릭터")]
+        [Tooltip("능력치·주사위 칸의 부모. 잠긴 캐릭터면 꺼진다. 해금 연출에서는 바로 아래 자식들이 위에서부터 차례로 나타난다.")]
+        [SerializeField] private GameObject _infoGroup;
+        [SerializeField] private TMP_Text _hpLabel;        // 숫자만
+        [SerializeField] private TMP_Text _atkLabel;
+        [SerializeField] private TMP_Text _dpLabel;
+        [SerializeField] private DiceRow[] _diceRows = new DiceRow[0];
+
+        [Header("정보 칸 - 잠긴 캐릭터")]
+        [Tooltip("해금 조건 칸의 부모. 열린 캐릭터면 꺼진다.")]
+        [SerializeField] private GameObject _lockedGroup;
+        [FormerlySerializedAs("_statsLabel")]
+        [SerializeField] private TMP_Text _hintLabel;      // 해금 조건 문구
 
         [Header("버튼")]
         [SerializeField] private Button _leftButton;
@@ -43,18 +73,17 @@ namespace DiceHero.UI.Title
         [Header("색")]
         [SerializeField] private Color _lockedTint = Color.black;                    // 잠긴 캐릭터 (윤곽만 보임)
         [SerializeField] private Color _lockedTextColor = new Color(1f, 0.25f, 0.25f, 1f);
-        [SerializeField] private Color _statsTextColor = Color.white;
 
         [Header("해금 연출 속도")]
         [SerializeField, Min(0.1f)] private float _unlockTintSeconds = 0.7f;
         [SerializeField, Min(0.01f)] private float _secondsPerChar = 0.06f;
         [SerializeField, Min(0f)] private float _pauseSeconds = 0.3f;
+        [SerializeField, Min(0.02f)] private float _infoItemSeconds = 0.15f;   // 능력치 칸 하나가 나타나는 시간
 
         private readonly List<int> _targets = new List<int>(4);       // 해금 연출 대상 (캐릭터 번호)
         private readonly List<int> _order = new List<int>(4);         // 연출 순서
         private readonly List<string> _pendingIds = new List<string>(4);
 
-        private string[] _diceTexts;      // 캐릭터별 "시작 주사위" 줄 (열 때 한 번만 만든다)
         private bool[] _shown;            // 지금 화면에서 "열린 모습"인지 (연출 전에는 해금돼 있어도 false)
         private int _center;
         private bool _busy;
@@ -70,10 +99,10 @@ namespace DiceHero.UI.Title
 
         private void Awake()
         {
-            if (_catalog == null || _content == null || _carousel == null || _statsLabel == null
+            if (_catalog == null || _content == null || _carousel == null || _hintLabel == null
                 || _leftButton == null || _rightButton == null || _selectButton == null || _backButton == null)
             {
-                Utils.LogError("[CharacterSelect] Catalog / Content / Carousel / Stats Label / 버튼 4개(좌·우·선택·돌아가기)를 연결해 주세요.");
+                Utils.LogError("[CharacterSelect] Catalog / Content / Carousel / Hint Label / 버튼 4개(좌·우·선택·돌아가기)를 연결해 주세요.");
                 enabled = false;
                 return;
             }
@@ -125,14 +154,12 @@ namespace DiceHero.UI.Title
 
             int count = _catalog.Count;
             _shown = new bool[count];
-            _diceTexts = new string[count];
             var sprites = new List<Sprite>(count);
             _targets.Clear();
             for (int i = 0; i < count; i++)
             {
                 CharacterDefinition d = _catalog[i];
                 sprites.Add(d != null ? d.Portrait : null);
-                _diceTexts[i] = BuildDiceText(d);
 
                 bool unlocked = CharacterUnlocks.IsUnlocked(d);
                 bool waiting = unlocked && _pendingIds.Contains(d.Id);   // 해금됐지만 연출 전
@@ -210,6 +237,7 @@ namespace DiceHero.UI.Title
             UpdateButtons();
 
             CharacterDefinition d = _catalog[_center];
+            PunchPortrait();
             await _carousel.FlashAsync(_center);   // 반짝
             if (this == null) return;
 
@@ -269,18 +297,19 @@ namespace DiceHero.UI.Title
 
             // 1) 검정 → 흰색
             if (_nameLabel != null) _nameLabel.SetText(d.DisplayName);
+            if (_portraitImage != null)
+                _portraitImage.DOColor(Color.white, _unlockTintSeconds).SetUpdate(true).SetLink(_portraitImage.gameObject);
             await Wait(_carousel.TintTo(idx, Color.white, _unlockTintSeconds), default);
             if (_skipRequested) return;
 
             // 2) 해금 조건이 한 글자씩 지워진다
-            await Wait(TypeTween(appear: false), default);
+            await Wait(EraseHintTween(), default);
             if (_skipRequested) return;
 
-            // 3) 능력치로 바뀌며 한 글자씩 나타난다
+            // 3) 능력치 칸으로 바뀌며 한 칸씩 나타난다
             _shown[idx] = true;
-            SetStatsText(idx);
-            _statsLabel.maxVisibleCharacters = 0;
-            await Wait(TypeTween(appear: true), default);
+            ShowInfo(idx);
+            await Wait(InfoAppearTween(), default);
             if (_skipRequested) return;
 
             // 4) 팔짝
@@ -336,20 +365,39 @@ namespace DiceHero.UI.Title
             }
         }
 
-        // 글자 수만큼 maxVisibleCharacters를 줄이거나(지움) 늘린다(나타남)
-        private Tween TypeTween(bool appear)
+        // 해금 조건을 뒤에서부터 한 글자씩 지운다
+        private Tween EraseHintTween()
         {
-            _statsLabel.ForceMeshUpdate();
-            int total = _statsLabel.textInfo.characterCount;
+            _hintLabel.ForceMeshUpdate();
+            int total = _hintLabel.textInfo.characterCount;
             if (total <= 0) return null;
 
             float t = 0f;
             return DOTween.To(() => t, v =>
                 {
                     t = v;
-                    _statsLabel.maxVisibleCharacters = Mathf.RoundToInt(appear ? total * v : total * (1f - v));
+                    _hintLabel.maxVisibleCharacters = Mathf.RoundToInt(total * (1f - v));
                 }, 1f, total * _secondsPerChar)
                 .SetEase(Ease.Linear).SetUpdate(true).SetLink(gameObject);
+        }
+
+        // 정보 칸의 자식들을 위에서부터 차례로 나타나게 한다
+        private Tween InfoAppearTween()
+        {
+            if (_infoGroup == null) return null;
+
+            Transform group = _infoGroup.transform;
+            Sequence seq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+            for (int i = 0; i < group.childCount; i++)
+            {
+                GameObject item = group.GetChild(i).gameObject;
+                if (!item.activeSelf) continue;   // 비어 있는 주사위 줄
+
+                if (!item.TryGetComponent(out CanvasGroup canvasGroup)) canvasGroup = item.AddComponent<CanvasGroup>();
+                canvasGroup.alpha = 0f;
+                seq.Append(DOTween.To(() => canvasGroup.alpha, v => canvasGroup.alpha = v, 1f, _infoItemSeconds));
+            }
+            return seq;
         }
 
         // 트윈 하나(또는 이미 만들어진 UniTask)를 기다린다. 스킵이 Complete할 수 있도록 현재 트윈을 기억해 둔다.
@@ -370,22 +418,62 @@ namespace DiceHero.UI.Title
 
             if (_nameLabel != null) _nameLabel.SetText(open ? d.DisplayName : "???");
 
-            if (open) SetStatsText(idx);
-            else
-            {
-                _statsLabel.color = _lockedTextColor;
-                _statsLabel.SetText(d.UnlockHint ?? "");
-                _statsLabel.maxVisibleCharacters = int.MaxValue;
-            }
+            ShowPortrait(d, open);
+
+            if (_infoGroup != null) _infoGroup.SetActive(open);
+            if (_lockedGroup != null) _lockedGroup.SetActive(!open);
+
+            if (open) SetStats(d);
+            _hintLabel.color = _lockedTextColor;
+            _hintLabel.SetText(open ? "" : d.UnlockHint ?? "");
+            _hintLabel.maxVisibleCharacters = int.MaxValue;
             UpdateButtons();
         }
 
-        private void SetStatsText(int idx)
+        private void ShowPortrait(CharacterDefinition d, bool open)
         {
-            CharacterDefinition d = _catalog[idx];
-            _statsLabel.color = _statsTextColor;
-            _statsLabel.SetTextFormat("체력 : {0}\n공격력 : {1}\nDP : {2}\n시작 주사위 : {3}", d.Hp, d.Atk, d.Dp, _diceTexts[idx]);
-            _statsLabel.maxVisibleCharacters = int.MaxValue;
+            if (_portraitImage == null) return;
+            _portraitImage.DOKill();                 // 색이 바뀌는 중이면 멈추고 결과 색으로
+            _portraitImage.sprite = d.Portrait;
+            _portraitImage.enabled = d.Portrait != null;
+            _portraitImage.color = open ? Color.white : _lockedTint;
+        }
+
+        // "선택하기"에 맞춰 확대 이미지도 살짝 커졌다 돌아온다
+        private void PunchPortrait()
+        {
+            if (_portraitImage == null) return;
+            _portraitImage.rectTransform.DOKill(true);
+            _portraitImage.rectTransform.DOPunchScale(Vector3.one * 0.06f, 0.4f, 6, 0.6f)
+                .SetUpdate(true).SetLink(_portraitImage.gameObject);
+        }
+
+        private void SetStats(CharacterDefinition d)
+        {
+            if (_hpLabel != null) _hpLabel.SetTextFormat("{0}", d.Hp);
+            if (_atkLabel != null) _atkLabel.SetTextFormat("{0}", d.Atk);
+            if (_dpLabel != null) _dpLabel.SetTextFormat("{0}", d.Dp);
+
+            // 비어 있으면 Config의 기본 시작 주사위를 보여 준다 (실제로 그걸 들고 시작하므로)
+            string[] ids = d.StartDice != null && d.StartDice.Length > 0 ? d.StartDice : GameData.Config.startDice;
+            int count = ids != null ? ids.Length : 0;
+            for (int i = 0; i < _diceRows.Length; i++)
+            {
+                DiceRow row = _diceRows[i];
+                bool on = i < count;
+                if (row.root != null) row.root.SetActive(on);
+                if (!on) continue;
+
+                DiceData dice = GameData.GetDice(ids[i]);
+                if (row.icon != null)
+                {
+                    row.icon.sprite = _diceIcons != null ? _diceIcons.Get(ids[i]) : null;
+                    row.icon.enabled = row.icon.sprite != null;
+                }
+                // 이름은 Dice 시트의 name, 없으면 ID 그대로
+                if (row.nameLabel != null) row.nameLabel.SetText(dice != null && !string.IsNullOrEmpty(dice.name) ? dice.name : ids[i]);
+                if (row.descLabel != null) row.descLabel.SetText(dice != null ? dice.desc ?? "" : "");
+            }
         }
 
         private void UpdateButtons()
@@ -397,33 +485,6 @@ namespace DiceHero.UI.Title
             _selectButton.interactable = free && _shown != null && _center < _shown.Length && _shown[_center];
             _backButton.interactable = free;
             if (_skipButton != null) _skipButton.gameObject.SetActive(_revealing);
-        }
-
-        // "일반 주사위 ×2, 황금 주사위" 형태. 이름은 Dice 시트의 name, 없으면 ID 그대로.
-        // 비어 있으면 Config의 기본 시작 주사위를 보여 준다 (실제로 그걸 들고 시작하므로).
-        private static string BuildDiceText(CharacterDefinition d)
-        {
-            if (d == null) return "";
-
-            string[] ids = d.StartDice != null && d.StartDice.Length > 0 ? d.StartDice : GameData.Config.startDice;
-            if (ids == null || ids.Length == 0) return "없음";
-
-            using (Utf16ValueStringBuilder sb = ZString.CreateStringBuilder())
-            {
-                int i = 0;
-                while (i < ids.Length)
-                {
-                    int run = 1;
-                    while (i + run < ids.Length && ids[i + run] == ids[i]) run++;
-
-                    DiceData dice = GameData.GetDice(ids[i]);
-                    if (i > 0) sb.Append(", ");
-                    sb.Append(dice != null && !string.IsNullOrEmpty(dice.name) ? dice.name : ids[i]);
-                    if (run > 1) { sb.Append(" ×"); sb.Append(run); }
-                    i += run;
-                }
-                return sb.ToString();
-            }
         }
 
         private int FirstShownOrZero()
