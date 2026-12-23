@@ -1453,7 +1453,7 @@ MonoBehaviour:
   _coordinator: {fileID: 521416984}
   _startDelay: 0.8
   _suspendHotkeys: 1
-  _choiceRoot: {fileID: 110099074}
+  _choiceRoot: {fileID: 1753762438}
   _continueButton: {fileID: 1824325382}
   _finishButton: {fileID: 2119110703}
 --- !u!1 &1519115207
