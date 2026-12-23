@@ -10,7 +10,7 @@ namespace Data
 
     public enum MonsterTier { Normal, MidBoss, Boss }
 
-    public enum RewardType { Dice, SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal }
+    public enum RewardType { Dice, SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal, RerollUp }   // RerollUp: 보상 리롤 횟수 +amount
 
     public enum DebuffType
     {

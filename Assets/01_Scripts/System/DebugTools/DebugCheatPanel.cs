@@ -32,6 +32,11 @@ namespace DiceHero.GameSystem.DebugTools
         private CharacterCatalog _catalog;      // 캐릭터 해금 기능용 (타이틀 씬에서도 사용)
         private float _nextCatalogFind;
 
+        // 수치 조절 입력값
+        private string _counterMaxText = "3";
+        private string _rerollMaxText = "5";
+        private string _rollsText = "3";
+
         private bool _open;
         private GameObject _blockRoot;       // 패널 뒤의 uGUI 버튼이 클릭되지 않게 막는 투명 차단막 (패널 크기만큼만)
         private RectTransform _blockRect;
@@ -61,7 +66,7 @@ namespace DiceHero.GameSystem.DebugTools
         // 몬스터 목록
         private List<MonsterData> _bosses, _midBosses;
 
-        private bool _foldProgress = true, _foldBattle = true, _foldStats = true, _foldDice, _foldSummon, _foldCustom = true, _foldChar = true;
+        private bool _foldProgress = true, _foldBattle = true, _foldStats = true, _foldDice, _foldSummon, _foldCustom = true, _foldChar = true, _foldTune = true;
 
         /// <summary>추가 기능 버튼 등록 (게임 시작 전에 한 번). 예: Register("체력 전회복", c => c.FullHeal())</summary>
         public static void Register(string label, Func<DebugCheats, CheatResult> action)
@@ -186,6 +191,7 @@ namespace DiceHero.GameSystem.DebugTools
             _scroll = GUILayout.BeginScrollView(_scroll);
 
             DrawCharacterSection();   // 게임 씬 없이도(타이틀 씬) 항상 쓸 수 있다
+            DrawTuningSection();
 
             GUI.enabled = ready;
             if (!ready) GUILayout.Label("아래 기능은 게임 씬에서 런이 시작되면 쓸 수 있어요.");
@@ -282,6 +288,23 @@ namespace DiceHero.GameSystem.DebugTools
             GUILayout.Label(_message);
             GUI.color = Color.white;
             GUI.DragWindow(new Rect(0f, 0f, Width, 20f));
+        }
+
+        private void DrawTuningSection()
+        {
+            if (!Fold(ref _foldTune, "수치 조절 (카운터 / 리롤 / 굴림 / 보상 등급)")) return;
+
+            GUILayout.Label(DebugTuningCheats.Summary());
+            IntRow("카운터 제한", ref _counterMaxText, "적용", n => DebugTuningCheats.SetMaxCounter(n));
+            IntRow("리롤 최대", ref _rerollMaxText, "적용", n => DebugTuningCheats.SetRewardRerollMax(n));
+            IntRow("턴당 굴림", ref _rollsText, "적용", n => DebugTuningCheats.SetRollsPerTurn(n));
+            Row(("보상 리롤 횟수 채우기", () => DebugTuningCheats.RefillReroll()));
+
+            GUILayout.Label("보상 등급 고정 (다음 보상 후보부터)");
+            Row(("Common", () => DebugTuningCheats.ForceRewardGrade(Grade.Common)),
+                ("Rare", () => DebugTuningCheats.ForceRewardGrade(Grade.Rare)),
+                ("Legend", () => DebugTuningCheats.ForceRewardGrade(Grade.Legend)),
+                ("해제", () => DebugTuningCheats.ForceRewardGrade(null)));
         }
 
         private void DrawCharacterSection()

@@ -36,7 +36,7 @@ namespace AI
 
         private readonly Dice.DiceFaceResult[] _rolledFaces
             = new Dice.DiceFaceResult[
-                Dice.DiceRoller.MaxRollsPerTurn];
+                Dice.DiceRoller.MaxRollsLimit];   // 굴림 횟수를 줄여도 배열은 상한 크기 그대로
 
         public EnemyIntelligence Intelligence => _intelligence;
 

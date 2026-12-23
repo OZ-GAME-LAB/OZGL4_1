@@ -48,7 +48,7 @@ namespace Data
             var picked = new HashSet<string>();
             for (int i = 0; i < count; i++)
             {
-                Grade rolled = GameData.RollGrade(rate.common, rate.rare, rate.legend);
+                Grade rolled = RuntimeTuning.ForcedRewardGrade ?? GameData.RollGrade(rate.common, rate.rare, rate.legend);   // 고정 등급은 테스트 도구용
 
                 RewardOffer offer = null;
                 foreach (var grade in FallbackOrder[rolled])
@@ -100,7 +100,8 @@ namespace Data
             var cfg = GameData.Config;
             switch (reward.type)
             {
-                case RewardType.CounterUp: return run.CounterCount < cfg.maxCounter;
+                case RewardType.CounterUp: return run.CounterCount < RuntimeTuning.MaxCounter;
+                case RewardType.RerollUp:  return run.RewardRerollCapacity < RuntimeTuning.RewardRerollMax;
                 case RewardType.SlotUp:    return run.SlotCount < cfg.maxSlot;
                 case RewardType.Heal:      return run.Hp < run.MaxHp;
                 default:                   return true;
@@ -128,6 +129,7 @@ namespace Data
                 case RewardType.Gold:      run.AddGold(reward.amount); break;
                 case RewardType.CounterUp: run.AddCounter(reward.amount); break;
                 case RewardType.SlotUp:    run.AddSlot(reward.amount); break;
+                case RewardType.RerollUp:  run.AddRewardRerollBonus(reward.amount); break;
                 default:
                     Utils.LogError($"[RewardRoller] 처리하지 않는 보상 종류: {reward.type} ({reward.id})");
                     break;

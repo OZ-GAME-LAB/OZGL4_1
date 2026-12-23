@@ -10,7 +10,20 @@ namespace DiceHero.GameSystem.Dice
     public static class DiceRoller
     {
         public const int MaxDicePerRoll = 1;    // 굴릴 때마다 주사위를 하나씩 선택
-        public const int MaxRollsPerTurn = 3;   // 한 턴에 굴릴 수 있는 최대 횟수
+        /// <summary>한 턴에 굴릴 수 있는 횟수의 상한. 적 AI가 지원하는 최대치이기도 하다 (배열 크기 등에 쓴다).</summary>
+        public const int MaxRollsLimit = 3;
+
+        private static int s_maxRollsPerTurn = MaxRollsLimit;
+
+        /// <summary>한 턴에 굴릴 수 있는 최대 횟수 (기본 3, 1~3). 플레이어와 적이 같이 쓴다. 테스트 도구에서 바꿀 수 있고, 플레이를 다시 시작하면 3으로 돌아간다.</summary>
+        public static int MaxRollsPerTurn
+        {
+            get => s_maxRollsPerTurn;
+            set => s_maxRollsPerTurn = value < 1 ? 1 : (value > MaxRollsLimit ? MaxRollsLimit : value);
+        }
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => s_maxRollsPerTurn = MaxRollsLimit;
         private const int MaxSlotBits = 32;
 
         public static bool TryRoll(DiceSlot[] slots, int slotCount, ReadOnlySpan<DiceSelection> selection,

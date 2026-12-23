@@ -22,6 +22,8 @@ namespace DiceHero.GameSystem.Reward
         private DiceInventory _inventory;
         private RewardPhase _phase = RewardPhase.Idle;
         private int _pendingIndex = -1;
+        private DropSource _source;
+        private bool _hasSource;   // 이어 하기(BeginWithOffers)로 열면 없다 → 리롤 때 현재 노드에서 구한다
 
         /// <summary>후보를 열 때 SaveManager로 자동 저장할지 (테스트에서 끌 수 있다).</summary>
         public bool AutoSave { get; set; } = true;
@@ -31,11 +33,19 @@ namespace DiceHero.GameSystem.Reward
         public bool IsActive => _phase == RewardPhase.Offering || _phase == RewardPhase.AwaitingReplace;
         public RewardOffer GetOffer(int index) => _offers[index];
 
+        /// <summary>이번 루프에 남은 보상 리롤 횟수 (보상 화면이 열려 있지 않으면 0).</summary>
+        public int RerollLeft => _run != null && IsActive ? _run.RewardRerollLeft : 0;
+
+        /// <summary>지금 리롤할 수 있는지 (후보 선택 단계이고 횟수가 남음).</summary>
+        public bool CanReroll => _phase == RewardPhase.Offering && _run != null && _run.RewardRerollLeft > 0;
+
         /// <summary>노드 종류에 맞는 확률(DropRate 탭)로 후보를 뽑아 시작한다.</summary>
         public bool Begin(RunState run, DiceInventory inventory, DropSource source)
         {
             if (!CanBegin(run, inventory)) return false;
             var offers = RewardRoller.Roll(source, run, RewardRules.OfferCount);
+            _source = source;
+            _hasSource = true;
             return Open(run, inventory, offers);
         }
 
@@ -45,7 +55,30 @@ namespace DiceHero.GameSystem.Reward
         public bool BeginWithOffers(RunState run, DiceInventory inventory, IReadOnlyList<RewardOffer> offers)
         {
             if (!CanBegin(run, inventory) || offers == null) return false;
+            _hasSource = false;
             return Open(run, inventory, offers);
+        }
+
+        /// <summary>
+        /// 후보를 다시 뽑는다 (루프당 횟수 제한, RunState.RewardRerollLeft). 후보 선택 단계에서만 가능.
+        /// 새 후보는 RewardOffersGeneratedEvent로 다시 알린다.
+        /// </summary>
+        public bool TryReroll(out RewardError error)
+        {
+            if (_phase != RewardPhase.Offering) { error = RewardError.WrongPhase; return false; }
+            if (!_run.TryUseRewardReroll()) { error = RewardError.NoReroll; return false; }
+
+            DropSource source;
+            if (_hasSource) source = _source;
+            else if (_run.CurrentNode != null) source = _run.CurrentNode.type.ToDropSource();
+            else { _run.RefundRewardReroll(); error = RewardError.Unavailable; return false; }
+
+            List<RewardOffer> offers = RewardRoller.Roll(source, _run, RewardRules.OfferCount);
+            if (offers.Count == 0) { _run.RefundRewardReroll(); error = RewardError.Unavailable; return false; }
+
+            Open(_run, _inventory, offers);   // 후보 교체 + 저장(사용한 횟수도 같이) + 이벤트
+            error = RewardError.None;
+            return true;
         }
 
         public bool TryChoose(int offerIndex, out RewardError error)

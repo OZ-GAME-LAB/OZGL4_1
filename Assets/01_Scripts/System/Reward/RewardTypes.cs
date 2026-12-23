@@ -14,7 +14,8 @@ namespace DiceHero.GameSystem.Reward
         WrongPhase,
         InvalidIndex,
         Unavailable,   // 이미 상한이거나 데이터가 없어 적용 불가
-        InvalidSlot
+        InvalidSlot,
+        NoReroll       // 남은 보상 리롤이 없다
     }
 
 

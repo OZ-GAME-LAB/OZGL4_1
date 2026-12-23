@@ -47,6 +47,10 @@ namespace Data
         [SerializeField] private string rngState = "";
         [SerializeField] private string rngInc = "";
 
+        [Header("보상 리롤")]
+        [SerializeField] private int rewardRerollBonus;     // 보상 '리롤 +1'로 얻은 누적 (런 동안 유지)
+        [SerializeField] private int rewardRerollLeft;      // 이번 루프에 남은 보상 리롤 횟수 (다음 루프 시작 때 채워진다)
+
         [Header("상점")]
         [SerializeField] private List<ShopItem> shopItems = new List<ShopItem>();   // 지금 상점의 품목 (나가면 비움)
         [SerializeField] private int shopRerollCount;                               // 지금 상점에서 다시 굴린 횟수 (비용 계산용, 나가면 0)
@@ -90,6 +94,13 @@ namespace Data
 
         public bool IsSlotEmpty(int index) => index >= 0 && index < diceSlots.Count && string.IsNullOrEmpty(diceSlots[index]);
         public int Gold => gold;
+
+        /// <summary>루프마다 채워지는 보상 리롤 횟수 = 기본 + 보상으로 얻은 누적 (최대치까지).</summary>
+        public int RewardRerollCapacity => Mathf.Min(RuntimeTuning.RewardRerollMax, RuntimeTuning.RewardRerollBase + rewardRerollBonus);
+
+        /// <summary>이번 루프에 남은 보상 리롤 횟수.</summary>
+        public int RewardRerollLeft => Mathf.Min(rewardRerollLeft, RewardRerollCapacity);
+
         public int Loop => loop;
         public int NodeIndex => nodeIndex;
         public LoopPhase Phase => phase;
@@ -171,6 +182,7 @@ namespace Data
                 atk = startAtk,
                 counterCount = cfg.startCounter,
                 gold = Mathf.Max(0, startGold),
+                rewardRerollLeft = Mathf.Min(RuntimeTuning.RewardRerollMax, RuntimeTuning.RewardRerollBase),
                 loop = 1,
                 nodeIndex = 0,
                 phase = LoopPhase.Start,
@@ -239,11 +251,50 @@ namespace Data
         /// <summary>카운터 횟수 +1. 최대치(3)면 false.</summary>
         public bool AddCounter(int amount = 1)
         {
-            int max = GameData.Config.maxCounter;
+            int max = RuntimeTuning.MaxCounter;
             if (amount <= 0 || counterCount >= max) return false;
             counterCount = Mathf.Min(max, counterCount + amount);
             Changed();
             return true;
+        }
+
+        // ───────────────────────── 보상 리롤 ─────────────────────────
+
+        /// <summary>
+        /// 보상 '리롤 +1'을 받았다: 다음 루프부터 채워지는 횟수가 늘고, 이번 루프 남은 횟수도 늘어난다 (다음 노드부터 쓸 수 있다).
+        /// 이미 최대치면 false.
+        /// </summary>
+        public bool AddRewardRerollBonus(int amount = 1)
+        {
+            if (amount <= 0 || RewardRerollCapacity >= RuntimeTuning.RewardRerollMax) return false;
+            rewardRerollBonus += amount;
+            rewardRerollLeft = Mathf.Min(RewardRerollCapacity, RewardRerollLeft + amount);
+            Changed();
+            return true;
+        }
+
+        /// <summary>보상 리롤 1회 사용. 남은 횟수가 없으면 false.</summary>
+        public bool TryUseRewardReroll()
+        {
+            int left = RewardRerollLeft;
+            if (left <= 0) return false;
+            rewardRerollLeft = left - 1;
+            Changed();
+            return true;
+        }
+
+        /// <summary>사용한 보상 리롤 1회를 되돌린다 (리롤했는데 새 후보를 못 뽑았을 때).</summary>
+        public void RefundRewardReroll()
+        {
+            rewardRerollLeft = Mathf.Min(RewardRerollCapacity, RewardRerollLeft + 1);
+            Changed();
+        }
+
+        /// <summary>남은 보상 리롤을 이 루프 최대치까지 채운다 (테스트 도구용).</summary>
+        public void RefillRewardReroll()
+        {
+            rewardRerollLeft = RewardRerollCapacity;
+            Changed();
         }
 
         // ───────────────────────── 골드 ─────────────────────────
@@ -440,6 +491,7 @@ namespace Data
             nodes.Clear();
             shopItems.Clear();
             shopRerollCount = 0;
+            rewardRerollLeft = RewardRerollCapacity;   // 루프마다 보상 리롤 횟수 초기화 (기본 + 보상으로 얻은 만큼)
             Changed();
         }
 
@@ -576,8 +628,9 @@ namespace Data
 
             if (maxHp <= 0 || hp <= 0 || hp > maxHp) return Invalid($"HP {hp}/{maxHp}", out reason);
             if (atk < 0) return Invalid($"공격력 {atk}", out reason);
-            if (counterCount < 0 || counterCount > cfg.maxCounter) return Invalid($"카운터 {counterCount}", out reason);
+            if (counterCount < 0 || counterCount > Mathf.Max(cfg.maxCounter, RuntimeTuning.MaxCounter)) return Invalid($"카운터 {counterCount}", out reason);
             if (gold < 0) return Invalid($"골드 {gold}", out reason);
+            if (rewardRerollBonus < 0 || rewardRerollLeft < 0) return Invalid($"보상 리롤 {rewardRerollLeft} / 누적 {rewardRerollBonus}", out reason);
             if (loop < 1 || combo < 0 || clearedNodes < 0) return Invalid($"루프 {loop} / 콤보 {combo} / 점수 {clearedNodes}", out reason);
             if (maxCombo < 0 || playSeconds < 0 || double.IsNaN(playSeconds) || double.IsInfinity(playSeconds))
                 return Invalid($"기록 (최고 콤보 {maxCombo} / 플레이 시간 {playSeconds})", out reason);
