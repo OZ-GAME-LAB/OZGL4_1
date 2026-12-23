@@ -45,7 +45,7 @@ namespace DiceHero.GameSystem.Audio
             UIEventBus.Subscribe<ActionPressedEvent>(OnActionPressed);
             SystemEventBus.Subscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Subscribe<TotalsRevealedEvent>(OnTotalsRevealed);
-            SystemEventBus.Subscribe<TurnResolvedEvent>(OnTurnResolved);
+            UIEventBus.Subscribe<BattleStepEvent>(OnBattleStep);
             UIEventBus.Subscribe<DamageTextRequestedEvent>(OnDamageText);
             SystemEventBus.Subscribe<BattleEndedEvent>(OnBattleEnded);
 
@@ -83,7 +83,7 @@ namespace DiceHero.GameSystem.Audio
             UIEventBus.Unsubscribe<ActionPressedEvent>(OnActionPressed);
             SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Unsubscribe<TotalsRevealedEvent>(OnTotalsRevealed);
-            SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnTurnResolved);
+            UIEventBus.Unsubscribe<BattleStepEvent>(OnBattleStep);
             UIEventBus.Unsubscribe<DamageTextRequestedEvent>(OnDamageText);
             SystemEventBus.Unsubscribe<BattleEndedEvent>(OnBattleEnded);
 
@@ -180,7 +180,6 @@ namespace DiceHero.GameSystem.Audio
         }
 
         private void OnTotalsRevealed(in TotalsRevealedEvent e) => RevealAsync(e, _turnVersion).Forget();
-        private void OnTurnResolved(in TurnResolvedEvent e) => ResolveAsync(e.Result, _turnVersion).Forget();
 
         // BattlePresentationDirector.RevealAsync와 같은 순서·시간
         private async UniTaskVoid RevealAsync(TotalsRevealedEvent e, int version)
@@ -203,26 +202,25 @@ namespace DiceHero.GameSystem.Audio
                 Play(e.EnemyOutcome == RollOutcome.Burst ? SfxId.Bust : SfxId.EnemyBlackjack);
         }
 
-        // BattlePresentationDirector.ResolveAsync와 같은 순서·시간 (피해·회복은 DamageTextRequestedEvent로 따로 온다)
-        private async UniTaskVoid ResolveAsync(TurnResult r, int version)
+        /// <summary>
+        /// 결과 연출 소리. 화면이 그 순간에 보내는 신호를 받으므로 시간을 따로 재지 않는다 (연출 시간을 바꿔도 맞는다).
+        /// 피해·회복 소리는 숫자가 뜰 때 OnDamageText에서 난다.
+        /// </summary>
+        private void OnBattleStep(in BattleStepEvent e)
         {
-            CancellationToken ct = this.GetCancellationTokenOnDestroy();
-            AudioTable table = AudioPlayer.Table;
-
-            Play(SfxId.ActionReveal);
-            if (!await Wait(table.actionRevealSeconds, version, ct)) return;
-
-            if (HasCombo(r.Player) || HasCombo(r.Enemy))
+            switch (e.Step)
             {
-                Play(SfxId.ComboApply);
-                if (!await Wait(table.calcStepSeconds, version, ct)) return;
+                case BattleStep.ActionReveal:   // "+ATK!". 버스트로 행동하지 못하면 공격력이 붙지 않으니 조용히
+                    if (e.Action != BattleAction.None) Play(SfxId.ActionReveal);
+                    break;
+                case BattleStep.ComboApply: Play(SfxId.ComboApply); break;   // 선공·후공 각각
+                case BattleStep.CounterBlock: Play(SfxId.CounterBlock); break;
+                case BattleStep.CounterMiss: Play(SfxId.CounterMiss); break;
+                case BattleStep.Death:   // 플레이어가 쓰러지면 게임 오버 소리가 따로 난다
+                    if (!e.ActorIsPlayer) Play(SfxId.EnemyDie);
+                    break;
             }
-
-            if (r.Player.Action == BattleAction.Counter) Play(r.Player.CounterTriggered ? SfxId.CounterBlock : SfxId.CounterMiss);
-            if (r.Enemy.Action == BattleAction.Counter) Play(r.Enemy.CounterTriggered ? SfxId.CounterBlock : SfxId.CounterMiss);
         }
-
-        private static bool HasCombo(SideResult s) => s.Acted && s.MultiplierPercent > 0 && s.MultiplierPercent != 100;
 
         /// <summary>기다린 뒤에도 같은 턴이면 true.</summary>
         private async UniTask<bool> Wait(float seconds, int version, CancellationToken ct)
@@ -235,8 +233,7 @@ namespace DiceHero.GameSystem.Audio
         private void OnBattleEnded(in BattleEndedEvent e)
         {
             if (!e.PlayerWon) return;   // 패배는 RunEndedEvent(게임 오버)에서
-            Play(SfxId.EnemyDie);
-            Play(SfxId.BattleWin);
+            Play(SfxId.BattleWin);   // 적 처치 소리는 쓰러지는 순간(OnBattleStep)에
         }
 
         // ================= 진행 =================

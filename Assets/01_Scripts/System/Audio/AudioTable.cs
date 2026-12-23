@@ -20,6 +20,8 @@ namespace DiceHero.GameSystem.Audio
             [Tooltip("여러 개 넣으면 무작위로 하나. 비우면 무음.")]
             public AudioClip[] clips = Array.Empty<AudioClip>();
             [Range(0f, 1f)] public float volume = 0.8f;
+            [Tooltip("음 높이. 1 = 원래 소리, 높일수록 높고 짧아진다 (1.26 = 도→미, 1.335 = 도→파, 1.5 = 도→솔).")]
+            [Range(0.5f, 2f)] public float pitch = 1f;
             [Tooltip("재생할 때마다 음 높이를 이만큼 무작위로 흔든다 (0 = 항상 같음).")]
             [Range(0f, 0.5f)] public float pitchRandom;
             [Tooltip("이 시간(초) 안에 같은 소리를 다시 내지 않는다.")]
@@ -64,15 +66,11 @@ namespace DiceHero.GameSystem.Audio
         [Tooltip("몇 글자마다 타자 소리를 낼지 (0 = 소리 없음)")]
         [Min(0)] public int introCharsPerSfx = 3;
 
-        [Header("전투 연출 시간 (Canvas의 BattlePresentationDirector와 같은 값)")]
+        [Header("총합 공개 연출 시간 (Canvas의 BattlePresentationDirector와 같은 값)")]
         [Tooltip("총합 공개 → BLACK JACK!! / BUST!! 문구까지 (Reveal Seconds)")]
         [Min(0f)] public float revealSeconds = 0.8f;
         [Tooltip("문구 하나가 떠 있는 시간 (Banner Seconds)")]
         [Min(0f)] public float bannerSeconds = 0.9f;
-        [Tooltip("행동 공개 시간 (Action Reveal Seconds)")]
-        [Min(0f)] public float actionRevealSeconds = 0.8f;
-        [Tooltip("콤보 배율 시간 (Calc Step Seconds)")]
-        [Min(0f)] public float calcStepSeconds = 0.6f;
 
         public SfxEntry Find(SfxId id)
         {
