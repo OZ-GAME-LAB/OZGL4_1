@@ -6258,6 +6258,7 @@ MonoBehaviour:
   _icons: {fileID: 11400000, guid: 5a829036510ecc64cac6f81fdef82ac3, type: 2}
   _bossNameLabel: {fileID: 5502689590539337455}
   _debuffIcon: {fileID: 1374572821617292401}
+  _normalTraitSprite: {fileID: 21300000, guid: b6a1e988afa0a41e194733aa52919ef9, type: 3}
   _midBossTraitSprite: {fileID: 21300000, guid: 5fdbe1dcd8f8c4d918c998f7df07ef3e, type: 3}
 --- !u!1 &2537603695180989703
 GameObject:
