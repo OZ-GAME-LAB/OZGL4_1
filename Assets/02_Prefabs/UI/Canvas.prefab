@@ -10959,6 +10959,7 @@ MonoBehaviour:
   _near: {r: 1, g: 0.92, b: 0.2, a: 1}
   _close: {r: 1, g: 0.55, b: 0.1, a: 1}
   _bust: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  _attackDown: {r: 1, g: 0.3, b: 0.3, a: 1}
   _nearDistance: 5
   _closeDistance: 2
   _blinkSeconds: 0.25
@@ -13721,12 +13722,15 @@ MonoBehaviour:
   _rollPopup: {fileID: 7571747797421276355}
   _playerBadge: {fileID: 6500726738838759921}
   _enemyBadge: {fileID: 5391658739361788662}
-  _actionRevealSeconds: 0.8
+  _actionRevealSeconds: 0.7
   _revealSeconds: 0.8
   _bannerSeconds: 0.9
   _clampSeconds: 0.35
-  _calcStepSeconds: 0.6
-  _afterResolveSeconds: 1
+  _calcStepSeconds: 0.5
+  _afterResolveSeconds: 0.8
+  _betweenSeconds: 0.5
+  _counterGapSeconds: 0.3
+  _noActionSeconds: 0.6
 --- !u!1 &6359498003348447298
 GameObject:
   m_ObjectHideFlags: 0
@@ -16099,6 +16103,7 @@ MonoBehaviour:
   _near: {r: 1, g: 0.92, b: 0.2, a: 1}
   _close: {r: 1, g: 0.55, b: 0.1, a: 1}
   _bust: {r: 0.55, g: 0.55, b: 0.55, a: 1}
+  _attackDown: {r: 1, g: 0.3, b: 0.3, a: 1}
   _nearDistance: 5
   _closeDistance: 2
   _blinkSeconds: 0.25
@@ -19064,6 +19069,7 @@ MonoBehaviour:
   _roundLabel: {fileID: 275130795415956999}
   _targetLabel: {fileID: 5140363541039929340}
   _comboLabel: {fileID: 7975834580782807716}
+  _attackDownColor: {r: 1, g: 0.3, b: 0.3, a: 1}
 --- !u!1 &9116550918989297512
 GameObject:
   m_ObjectHideFlags: 0

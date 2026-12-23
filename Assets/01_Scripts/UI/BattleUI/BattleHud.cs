@@ -2,7 +2,9 @@ using Cysharp.Text;
 using Data;
 using DG.Tweening;
 using DiceHero.Core.Events;
+using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Events;
+using DiceHero.UI.Events;
 using TMPro;
 using UnityEngine;
 
@@ -13,6 +15,7 @@ namespace DiceHero.UI.Battle
     /// 값은 전부 시스템 이벤트로 받는다. 씬이 열릴 때는 Data.Run.Current에서 한 번 읽어 초기화한다.
     /// 상단 오른쪽은 루프 번호("LOOP 01"). 노드 단위 진행은 Node_Progress 아이콘이 보여 준다.
     /// 마몬(공격력 감소 디버프)과 싸우는 동안 공격력은 줄어든 값을 빨간색으로 보여 준다 (RMS).
+    /// 판정이 나면 HP가 한꺼번에 바뀌지만, HP 바는 결과 연출에서 실제로 맞거나 회복하는 순간에 하나씩 바뀐다 (RMS).
     /// </summary>
     public sealed class BattleHud : MonoBehaviour
     {
@@ -39,6 +42,12 @@ namespace DiceHero.UI.Battle
 
         private bool _playerHpShown, _enemyHpShown;   // 전투 시작 후 첫 HP는 바로 채우고, 이후부터 천천히 줄어든다
 
+        // 결과 연출 중의 HP 바 (RMS)
+        private bool _holdHp;                         // 연출 중: HP 이벤트를 바로 그리지 않고 기다린다
+        private int _playerHpNow, _playerHpMax;       // 지금 화면에 보이는 값
+        private int _enemyHpNow, _enemyHpMax;
+        private int _playerHpFinal, _enemyHpFinal;    // 판정이 끝난 실제 값
+
         private void Awake() => _attackColor = _attackLabel.color;
 
         private void OnEnable()
@@ -48,6 +57,9 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Subscribe<TargetNumberChangedEvent>(OnTargetChanged);
             SystemEventBus.Subscribe<BattleStartedEvent>(OnBattleStarted);
             SystemEventBus.Subscribe<HpChangedEvent>(OnHpChanged);
+            SystemEventBus.Subscribe<TurnResolvedEvent>(OnTurnResolved);
+            SystemEventBus.Subscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
+            UIEventBus.Subscribe<DamageTextRequestedEvent>(OnDamageText);
             SystemEventBus.Subscribe<PlayerStatsChangedEvent>(OnStatsChanged);
             SystemEventBus.Subscribe<GoldChangedEvent>(OnGoldChanged);
             SystemEventBus.Subscribe<ComboChangedEvent>(OnComboChanged);
@@ -62,6 +74,9 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Unsubscribe<TargetNumberChangedEvent>(OnTargetChanged);
             SystemEventBus.Unsubscribe<BattleStartedEvent>(OnBattleStarted);
             SystemEventBus.Unsubscribe<HpChangedEvent>(OnHpChanged);
+            SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnTurnResolved);
+            SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
+            UIEventBus.Unsubscribe<DamageTextRequestedEvent>(OnDamageText);
             SystemEventBus.Unsubscribe<PlayerStatsChangedEvent>(OnStatsChanged);
             SystemEventBus.Unsubscribe<GoldChangedEvent>(OnGoldChanged);
             SystemEventBus.Unsubscribe<ComboChangedEvent>(OnComboChanged);
@@ -84,13 +99,44 @@ namespace DiceHero.UI.Battle
         private void OnBattleStarted(in BattleStartedEvent e)
         {
             _playerHpShown = _enemyHpShown = false;
+            _holdHp = false;
             _targetLabel.SetTextFormat("{0}", e.TargetNumber);
         }
 
+        // ================= HP 바 =================
+
         private void OnHpChanged(in HpChangedEvent e)
         {
-            if (e.IsPlayer) { _playerHp.Set(e.Current, e.Max, !_playerHpShown); _playerHpShown = true; }
-            else { _enemyHp.Set(e.Current, e.Max, !_enemyHpShown); _enemyHpShown = true; }
+            if (e.IsPlayer) { _playerHpFinal = e.Current; _playerHpMax = e.Max; }
+            else { _enemyHpFinal = e.Current; _enemyHpMax = e.Max; }
+            if (!_holdHp) ShowHp(e.IsPlayer, e.Current);
+        }
+
+        // 판정 직후 HP 이벤트보다 먼저 온다 → 연출이 끝날 때까지 HP 바를 붙잡아 둔다
+        private void OnTurnResolved(in TurnResolvedEvent e) => _holdHp = true;
+
+        // 맞거나 회복하는 순간: 그만큼만 움직인다
+        private void OnDamageText(in DamageTextRequestedEvent e)
+        {
+            if (!_holdHp) return;
+            int now = e.TargetIsPlayer ? _playerHpNow : _enemyHpNow;
+            int max = e.TargetIsPlayer ? _playerHpMax : _enemyHpMax;
+            ShowHp(e.TargetIsPlayer, Mathf.Clamp(now + (e.IsHeal ? e.Amount : -e.Amount), 0, max));
+        }
+
+        // 연출이 끝나 다음 단계로 넘어가면 실제 값으로 맞춘다
+        private void OnPhaseChanged(in BattlePhaseChangedEvent e)
+        {
+            if (!_holdHp || e.Phase == BattlePhase.Resolving) return;
+            _holdHp = false;
+            if (_playerHpNow != _playerHpFinal) ShowHp(true, _playerHpFinal);
+            if (_enemyHpNow != _enemyHpFinal) ShowHp(false, _enemyHpFinal);
+        }
+
+        private void ShowHp(bool isPlayer, int hp)
+        {
+            if (isPlayer) { _playerHpNow = hp; _playerHp.Set(hp, _playerHpMax, !_playerHpShown); _playerHpShown = true; }
+            else { _enemyHpNow = hp; _enemyHp.Set(hp, _enemyHpMax, !_enemyHpShown); _enemyHpShown = true; }
         }
 
         private void OnStatsChanged(in PlayerStatsChangedEvent e)
