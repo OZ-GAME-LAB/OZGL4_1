@@ -15376,6 +15376,7 @@ MonoBehaviour:
   _framesPerSecond: 60
   _showIconAfterRoll: 1
   _faces: {fileID: 11400000, guid: fbfd4306108b26849a23d5a5db2a1aad, type: 2}
+  _hiddenFace: {fileID: 21300000, guid: 4502b8feeabc14d47b13e142f900df0f, type: 3}
   _facePunch: 0.2
   _facePunchSeconds: 0.25
 --- !u!1 &7157348929658100850
