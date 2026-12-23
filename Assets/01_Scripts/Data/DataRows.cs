@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace Data
@@ -116,6 +116,9 @@ namespace Data
     {
         public int loop;
         public float hpMul;
+        public int normalAtkAdd;
+        public int midBossAtkAdd;
+        public int bossAtkAdd;
         public float atkMul;
         [TextArea] public string desc;
 

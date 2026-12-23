@@ -1,5 +1,4 @@
 using System;
-using DG.Tweening;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Events;
@@ -13,7 +12,7 @@ namespace DiceHero.UI.Battle
     /// 데미지/회복 숫자 팝업 풀. DamageTextRequestedEvent(BattlePresentationDirector가 발행)를 구독해서
     /// 맞은 쪽(플레이어/몬스터) 머리 위에 숫자를 띄운다. L2_Dynamic/DamagePopup_Pool 오브젝트에 붙인다.
     ///  - 숫자 크기: 기본 크기에서, 큰 수치면 한 단계, 블랙잭이면 한 단계 더 커진다 (둘 다면 두 단계)
-    ///  - 뜨는 순간: 씬에 BattleStage가 있으면 캐릭터가 실제로 맞는(회복하는) 순간까지 기다렸다가 띄운다. 없으면 바로 띄운다
+    ///  - 뜨는 순간: BattlePresentationDirector가 실제로 맞는(회복하는) 순간에 요청하므로 받는 즉시 띄운다
     /// 작성자: RMS
     /// </summary>
 
@@ -94,11 +93,7 @@ namespace DiceHero.UI.Battle
             int amount = e.Amount;
             bool isBlackjack = IsBlackjack(targetIsPlayer, isHeal);
 
-            float delay = BattleStage.Current != null ? BattleStage.Current.GetPopupDelay(targetIsPlayer, isHeal) : 0f;
-            if (delay <= 0f) { Show(targetIsPlayer, amount, isHeal, isBlackjack); return; }
-
-            // 캐릭터 동작과 같은 시계(게임 속도)로 기다린다
-            DOVirtual.DelayedCall(delay, () => Show(targetIsPlayer, amount, isHeal, isBlackjack), false).SetLink(gameObject);
+            Show(targetIsPlayer, amount, isHeal, isBlackjack);
         }
 
         // 피해는 때린 쪽, 회복은 회복한 쪽이 블랙잭이었는지. 회복을 고르지 않은 특성 회복(흡혈 등)은 일반으로 본다

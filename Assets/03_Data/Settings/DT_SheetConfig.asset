@@ -40,7 +40,7 @@ MonoBehaviour:
     enabled: 1
   - name: LoopScaling
     gid: 119327845
-    enabled: 0
+    enabled: 1
   - name: EnemyDiceRate
     gid: 672151027
     enabled: 1

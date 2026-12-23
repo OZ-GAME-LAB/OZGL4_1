@@ -19,6 +19,8 @@ namespace DiceHero.UI.Battle
     ///  3) [다음] = RewardFlow.TryChoose로 확정 → RewardClaimedEvent → 화면 닫힘 (다음 노드 진행은 흐름 관리 코드)
     ///  4) 슬롯이 꽉 찬 주사위 보상 → RewardReplaceRequiredEvent → 버리기 팝업(DiscardPopupView)
     ///     [예] = TryReplaceSlot (바로 다음 노드), [다시 고르기] = TryCancelReplace (보상 선택으로)
+    ///  5) [리롤] = RewardRerollButton(성우님)이 RewardFlow.TryReroll 호출 → 새 후보로 1)부터 다시.
+    ///     카드가 뒤집히는 동안과 확정을 기다리는 동안에는 여기서 버튼을 잠근다 (연타하면 뒤집기가 겹친다)
     /// 이 스크립트는 항상 켜져 있는 Reward_Popup에 붙이고, 보이는 부분은 _root로 켜고 끈다.
     /// 작성자: RMS
     /// </summary>
@@ -30,6 +32,8 @@ namespace DiceHero.UI.Battle
         [Header("버튼")]
         [FormerlySerializedAs("_skipButton")]
         [SerializeField] private Button _nextButton;    // [다음]
+        [Tooltip("[리롤] 버튼에 붙인 Canvas Group (선택). 카드가 뒤집히는 동안 잠근다")]
+        [SerializeField] private CanvasGroup _rerollGroup;
 
         [Header("주사위 교체 (슬롯이 꽉 찼을 때)")]
         [SerializeField] private DiscardPopupView _discard;
@@ -222,6 +226,8 @@ namespace DiceHero.UI.Battle
         {
             // [다음]은 카드를 고른 뒤에만 (다시 고르려면 다른 카드를 누르면 된다)
             if (_nextButton != null) _nextButton.interactable = !_flipping && !_submitting && _picked >= 0;
+            // 남은 횟수에 따른 잠금은 RewardRerollButton이 한다. 여기서는 연출 중에만 막는다
+            if (_rerollGroup != null) _rerollGroup.interactable = !_flipping && !_submitting;
         }
 
         private Sprite IconFor(RewardOffer offer, RewardData reward)

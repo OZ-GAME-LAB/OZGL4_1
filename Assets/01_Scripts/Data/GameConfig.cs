@@ -27,6 +27,12 @@ namespace Data
         [Tooltip("다음 루프로 넘어갈 때 회복하는 체력 (최대 체력 대비 비율). 0.3 = 30%, 1 = 전부 회복")]
         [Range(0f, 1f)] public float loopHealRatio = 0.3f;
 
+        [Header("보상 리롤 (루프마다 횟수가 채워진다)")]
+        [Tooltip("루프 시작 때 기본으로 주어지는 보상 리롤 횟수 (보상 '리롤 +1'을 받으면 늘어난다)")]
+        public int rewardRerollBase = 1;
+        [Tooltip("루프당 보상 리롤 최대 횟수. 테스트 도구에서 실행 중에도 바꿀 수 있다.")]
+        public int rewardRerollMax = 5;
+
         [Header("콤보")]
         public float comboBase = 2f;
         public float comboStep = 0.25f;

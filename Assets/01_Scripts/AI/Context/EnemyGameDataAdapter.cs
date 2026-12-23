@@ -67,6 +67,12 @@ namespace AI
             int hp = monster.hp;
             int attack = monster.atk;
 
+            if (applyLoopScaling && GameData.FindEnemyLoopScaling(loop, out _, out _) != null)
+            {
+                hp = EnemyStats.Hp(monster, loop);
+                attack = EnemyStats.Atk(monster, loop);
+            }
+            else
             if (applyLoopScaling)
             {
                 int passedLoops = loop - 1;
@@ -105,9 +111,12 @@ namespace AI
                     ? "중간 보스 이후"
                     : "최종 보스 이후";
 
+            // 테스트 도구로 턴당 굴림 횟수를 줄였으면 적도 같은 횟수만 굴린다
+            int maxRolls = Math.Min(config.maxRollDice, DiceHero.GameSystem.Dice.DiceRoller.MaxRollsPerTurn);
+
             string summary =
                 $"{monster.name} [{monster.id}] · HP {hp} · 공격력 {attack}\n" +
-                $"루프 {loop} / {phaseName} · 목표 {target} · 한 번에 1개 · 턴당 최대 {config.maxRollDice}회 · 강화 {(applyLoopScaling ? "적용" : "미적용")}\n" +
+                $"루프 {loop} / {phaseName} · 목표 {target} · 한 번에 1개 · 턴당 최대 {maxRolls}회 · 강화 {(applyLoopScaling ? "적용" : "미적용")}\n" +
                 $"주사위 구성 : {source}\n" +
                 string.Join("\n", diceDescriptions);
 
@@ -117,7 +126,7 @@ namespace AI
             if (monster.tier == MonsterTier.Boss)
                 summary += "\n보스 고유 디버프는 아직 자동 적용하지 않습니다.";
 
-            return new EnemyBattleData(monster.id, monster.name, hp, attack, target, config.maxRollDice, config.enemyHealHpRatio, definitions, summary);
+            return new EnemyBattleData(monster.id, monster.name, hp, attack, target, maxRolls, config.enemyHealHpRatio, definitions, summary);
         }
 
         private static DiceData[] LoadDiceData(List<string> ids)

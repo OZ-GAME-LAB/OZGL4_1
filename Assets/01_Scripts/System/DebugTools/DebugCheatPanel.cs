@@ -28,6 +28,14 @@ namespace DiceHero.GameSystem.DebugTools
 
         private DebugCheats _cheats;
         private GameFlowCoordinator _coordinator;
+        private float _nextCoordFind;           // 타이틀 씬처럼 코디네이터가 없을 때 매 이벤트마다 찾지 않도록
+        private CharacterCatalog _catalog;      // 캐릭터 해금 기능용 (타이틀 씬에서도 사용)
+        private float _nextCatalogFind;
+
+        // 수치 조절 입력값
+        private string _counterMaxText = "3";
+        private string _rerollMaxText = "5";
+        private string _rollsText = "3";
 
         private bool _open;
         private GameObject _blockRoot;       // 패널 뒤의 uGUI 버튼이 클릭되지 않게 막는 투명 차단막 (패널 크기만큼만)
@@ -58,7 +66,7 @@ namespace DiceHero.GameSystem.DebugTools
         // 몬스터 목록
         private List<MonsterData> _bosses, _midBosses;
 
-        private bool _foldProgress = true, _foldBattle = true, _foldStats = true, _foldDice, _foldSummon, _foldCustom = true;
+        private bool _foldProgress = true, _foldBattle = true, _foldStats = true, _foldDice, _foldSummon, _foldCustom = true, _foldChar = true, _foldTune = true;
 
         /// <summary>추가 기능 버튼 등록 (게임 시작 전에 한 번). 예: Register("체력 전회복", c => c.FullHeal())</summary>
         public static void Register(string label, Func<DebugCheats, CheatResult> action)
@@ -95,7 +103,12 @@ namespace DiceHero.GameSystem.DebugTools
             }
             if (!_open) return;
 
-            EnsureCheats();
+            // 화면에 그리는 항목 수가 이벤트마다 달라지지 않도록 상태 갱신은 Layout 때만 한다
+            if (e.type == EventType.Layout)
+            {
+                EnsureCheats();
+                EnsureCatalog();
+            }
 
             float scale = Mathf.Max(1f, Screen.height / DesignHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -155,8 +168,19 @@ namespace DiceHero.GameSystem.DebugTools
             _cheats?.Dispose();
             _cheats = null;
 
+            if (Time.unscaledTime < _nextCoordFind) return;
+            _nextCoordFind = Time.unscaledTime + 0.5f;
+
             _coordinator = FindFirstObjectByType<GameFlowCoordinator>();
             if (_coordinator != null) _cheats = new DebugCheats(_coordinator);
+        }
+
+        // 캐릭터 목록은 캐릭터 선택 패널이 있는 씬(타이틀)이 열려 있을 때 메모리에서 찾는다
+        private void EnsureCatalog()
+        {
+            if (_catalog != null || Time.unscaledTime < _nextCatalogFind) return;
+            _nextCatalogFind = Time.unscaledTime + 1f;
+            _catalog = DebugCharacterCheats.FindCatalog();
         }
 
         // ───────────────────────── 화면 ─────────────────────────
@@ -164,10 +188,13 @@ namespace DiceHero.GameSystem.DebugTools
         private void DrawWindow(int id)
         {
             bool ready = _cheats != null && _cheats.IsReady;
-            GUI.enabled = ready;
             _scroll = GUILayout.BeginScrollView(_scroll);
 
-            if (!ready) GUILayout.Label("게임 씬에서 런이 시작되면 쓸 수 있어요.");
+            DrawCharacterSection();   // 게임 씬 없이도(타이틀 씬) 항상 쓸 수 있다
+            DrawTuningSection();
+
+            GUI.enabled = ready;
+            if (!ready) GUILayout.Label("아래 기능은 게임 씬에서 런이 시작되면 쓸 수 있어요.");
 
             if (Fold(ref _foldProgress, "진행 건너뛰기"))
             {
@@ -261,6 +288,55 @@ namespace DiceHero.GameSystem.DebugTools
             GUILayout.Label(_message);
             GUI.color = Color.white;
             GUI.DragWindow(new Rect(0f, 0f, Width, 20f));
+        }
+
+        private void DrawTuningSection()
+        {
+            if (!Fold(ref _foldTune, "수치 조절 (카운터 / 리롤 / 굴림 / 보상 등급)")) return;
+
+            GUILayout.Label(DebugTuningCheats.Summary());
+            IntRow("카운터 제한", ref _counterMaxText, "적용", n => DebugTuningCheats.SetMaxCounter(n));
+            IntRow("리롤 최대", ref _rerollMaxText, "적용", n => DebugTuningCheats.SetRewardRerollMax(n));
+            IntRow("턴당 굴림", ref _rollsText, "적용", n => DebugTuningCheats.SetRollsPerTurn(n));
+            Row(("보상 리롤 횟수 채우기", () => DebugTuningCheats.RefillReroll()));
+
+            GUILayout.Label("보상 등급 고정 (다음 보상 후보부터)");
+            Row(("Common", () => DebugTuningCheats.ForceRewardGrade(Grade.Common)),
+                ("Rare", () => DebugTuningCheats.ForceRewardGrade(Grade.Rare)),
+                ("Legend", () => DebugTuningCheats.ForceRewardGrade(Grade.Legend)),
+                ("해제", () => DebugTuningCheats.ForceRewardGrade(null)));
+        }
+
+        private void DrawCharacterSection()
+        {
+            if (!Fold(ref _foldChar, "캐릭터 해금")) return;
+
+            if (_catalog == null)
+            {
+                GUILayout.Label("  캐릭터 목록을 찾지 못했어요 (캐릭터 선택 패널이 있는 타이틀 씬에서 쓸 수 있어요).");
+                return;
+            }
+
+            bool prev = GUI.enabled;
+            for (int i = 0; i < _catalog.Count; i++)
+            {
+                CharacterDefinition d = _catalog[i];
+                if (d == null) continue;
+
+                bool unlocked = CharacterUnlocks.IsUnlocked(d);
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(d.DisplayName);
+                GUILayout.Label(unlocked ? "해금됨" : "잠김", GUILayout.Width(50f));
+                GUI.enabled = prev && !unlocked;
+                if (GUILayout.Button("해금", GUILayout.Width(50f))) Show(DebugCharacterCheats.Unlock(d));
+                GUI.enabled = prev;
+                GUILayout.EndHorizontal();
+            }
+
+            CharacterCatalog catalog = _catalog;
+            Row(("전부 해금", () => DebugCharacterCheats.UnlockAll(catalog)),
+                ("해금 초기화", () => DebugCharacterCheats.ResetUnlocks()));
+            Row(("해금 + 조건 기록 초기화", () => DebugCharacterCheats.ResetUnlocksAndRecords()));
         }
 
         private void MonsterButtons(List<MonsterData> list)

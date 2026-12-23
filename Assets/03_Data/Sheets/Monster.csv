@@ -1,10 +1,16 @@
 Id,Name,Tier,HP,ATK,DiceIds,SpriteKey,Enabled,Desc
 고유 ID,이름,구분,체력,공격력,소지 주사위 (MVP 고정),스프라이트 키,사용 여부,설명
-MON_SLIME,슬라임,Normal,20,0,,SPR_Slime,TRUE,"첫 직접 공격 피해 10% 감소. 전투당 1회. 블랙잭 포함, 카운터 반사 제외."
-MON_GOBLIN,고블린,Normal,23,0,,SPR_Goblin,TRUE,플레이어가 버스트한 턴 공격 위력 10% 증가. 힐·카운터 제외.
-MON_SKELETON,스켈레톤,Normal,26,0,,SPR_Skeleton,TRUE,"전투당 첫 선공 공격의 위력 20% 증가. 동점 제외. 소수점 버림, 최소 1."
-MON_ZOMBIE,좀비,Normal,28,0,,SPR_Zombie,TRUE,2턴 종료 시 최대 HP 15% 회복. 전투당 1회. 사망·전투 종료 시 미발동.
-MON_OGRE,오우거,Normal,32,0,,SPR_Ogre,TRUE,"전투 시작 후 2턴에만 공격 위력 10% 증가. 힐·카운터 제외, 이월 없음."
+MON_SLIME,슬라임,Normal,20,0,,SPR_Slime,TRUE,"처음 받는 '공격' 피해 10% 감소
+카운터는 제외 (전투당 1회)"
+MON_GOBLIN,고블린,Normal,23,0,,SPR_Goblin,TRUE,"플레이어가 버스트한 턴에
+'공격' 위력 10% 증가
+힐, 카운터는 제외"
+MON_SKELETON,스켈레톤,Normal,26,0,,SPR_Skeleton,TRUE,"첫 '선공' 공격의 위력 20% 증가
+동점은 제외 (전투당 1회)"
+MON_ZOMBIE,좀비,Normal,28,0,,SPR_Zombie,TRUE,"2번째 턴 종료 시 최대 HP의 15% 회복
+(전투당 1회)"
+MON_OGRE,오우거,Normal,32,0,,SPR_Ogre,TRUE,"2번째 턴에서만 '공격' 위력 10% 증가
+힐, 카운터 제외 (전투당 1회)"
 MON_MID_VANGUARD,마족 돌격대장,MidBoss,45,1,,SPR_Vangaurd,TRUE,"체력이 최대 HP의 절반 아래면
 공격력 +2"
 MON_MID_REGENERATOR,마족 재생술사,MidBoss,45,0,,SPR_Regenerator,TRUE,"3턴째마다 턴 종료 시

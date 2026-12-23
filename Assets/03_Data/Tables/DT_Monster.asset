@@ -21,8 +21,8 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Slime
     enabled: 1
-    desc: "\uCCAB \uC9C1\uC811 \uACF5\uACA9 \uD53C\uD574 10% \uAC10\uC18C. \uC804\uD22C\uB2F9
-      1\uD68C. \uBE14\uB799\uC7AD \uD3EC\uD568, \uCE74\uC6B4\uD130 \uBC18\uC0AC \uC81C\uC678."
+    desc: "\uCC98\uC74C \uBC1B\uB294 '\uACF5\uACA9' \uD53C\uD574 10% \uAC10\uC18C\n\uCE74\uC6B4\uD130\uB294
+      \uC81C\uC678 (\uC804\uD22C\uB2F9 1\uD68C)"
   - id: MON_GOBLIN
     name: "\uACE0\uBE14\uB9B0"
     tier: 0
@@ -31,8 +31,8 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Goblin
     enabled: 1
-    desc: "\uD50C\uB808\uC774\uC5B4\uAC00 \uBC84\uC2A4\uD2B8\uD55C \uD134 \uACF5\uACA9
-      \uC704\uB825 10% \uC99D\uAC00. \uD790\xB7\uCE74\uC6B4\uD130 \uC81C\uC678."
+    desc: "\uD50C\uB808\uC774\uC5B4\uAC00 \uBC84\uC2A4\uD2B8\uD55C \uD134\uC5D0\n'\uACF5\uACA9'
+      \uC704\uB825 10% \uC99D\uAC00\n\uD790, \uCE74\uC6B4\uD130\uB294 \uC81C\uC678"
   - id: MON_SKELETON
     name: "\uC2A4\uCF08\uB808\uD1A4"
     tier: 0
@@ -41,9 +41,8 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Skeleton
     enabled: 1
-    desc: "\uC804\uD22C\uB2F9 \uCCAB \uC120\uACF5 \uACF5\uACA9\uC758 \uC704\uB825
-      20% \uC99D\uAC00. \uB3D9\uC810 \uC81C\uC678. \uC18C\uC218\uC810 \uBC84\uB9BC,
-      \uCD5C\uC18C 1."
+    desc: "\uCCAB '\uC120\uACF5' \uACF5\uACA9\uC758 \uC704\uB825 20% \uC99D\uAC00\n\uB3D9\uC810\uC740
+      \uC81C\uC678 (\uC804\uD22C\uB2F9 1\uD68C)"
   - id: MON_ZOMBIE
     name: "\uC880\uBE44"
     tier: 0
@@ -52,8 +51,8 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Zombie
     enabled: 1
-    desc: "2\uD134 \uC885\uB8CC \uC2DC \uCD5C\uB300 HP 15% \uD68C\uBCF5. \uC804\uD22C\uB2F9
-      1\uD68C. \uC0AC\uB9DD\xB7\uC804\uD22C \uC885\uB8CC \uC2DC \uBBF8\uBC1C\uB3D9."
+    desc: "2\uBC88\uC9F8 \uD134 \uC885\uB8CC \uC2DC \uCD5C\uB300 HP\uC758 15% \uD68C\uBCF5\n(\uC804\uD22C\uB2F9
+      1\uD68C)"
   - id: MON_OGRE
     name: "\uC624\uC6B0\uAC70"
     tier: 0
@@ -62,8 +61,8 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Ogre
     enabled: 1
-    desc: "\uC804\uD22C \uC2DC\uC791 \uD6C4 2\uD134\uC5D0\uB9CC \uACF5\uACA9 \uC704\uB825
-      10% \uC99D\uAC00. \uD790\xB7\uCE74\uC6B4\uD130 \uC81C\uC678, \uC774\uC6D4 \uC5C6\uC74C."
+    desc: "2\uBC88\uC9F8 \uD134\uC5D0\uC11C\uB9CC '\uACF5\uACA9' \uC704\uB825 10%
+      \uC99D\uAC00\n\uD790, \uCE74\uC6B4\uD130 \uC81C\uC678 (\uC804\uD22C\uB2F9 1\uD68C)"
   - id: MON_MID_VANGUARD
     name: "\uB9C8\uC871 \uB3CC\uACA9\uB300\uC7A5"
     tier: 1

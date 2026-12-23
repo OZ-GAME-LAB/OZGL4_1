@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e88664837fff4804ab0e72d9593d5874, type: 3}
+  m_Name: DT_LoopScaling
+  m_EditorClassIdentifier: Assembly-CSharp::Data.LoopScalingTable
+  rows:
+  - loop: 1
+    hpMul: 1
+    normalAtkAdd: 0
+    midBossAtkAdd: 0
+    bossAtkAdd: 0
+    atkMul: 1
+    desc: "1\uB8E8\uD504"
+  - loop: 2
+    hpMul: 2
+    normalAtkAdd: 3
+    midBossAtkAdd: 5
+    bossAtkAdd: 7
+    atkMul: 1
+    desc: "2\uB8E8\uD504"
+  - loop: 3
+    hpMul: 3
+    normalAtkAdd: 6
+    midBossAtkAdd: 10
+    bossAtkAdd: 14
+    atkMul: 1
+    desc: "3\uB8E8\uD504"
+  - loop: 4
+    hpMul: 3.5
+    normalAtkAdd: 8
+    midBossAtkAdd: 13
+    bossAtkAdd: 18
+    atkMul: 1
+    desc: "4\uB8E8\uD504"
+  - loop: 5
+    hpMul: 4
+    normalAtkAdd: 10
+    midBossAtkAdd: 16
+    bossAtkAdd: 22
+    atkMul: 1
+    desc: "5\uB8E8\uD504"
+  - loop: 6
+    hpMul: 4.5
+    normalAtkAdd: 12
+    midBossAtkAdd: 19
+    bossAtkAdd: 26
+    atkMul: 1
+    desc: "6\uB8E8\uD504"
+  - loop: 7
+    hpMul: 5
+    normalAtkAdd: 14
+    midBossAtkAdd: 22
+    bossAtkAdd: 30
+    atkMul: 1
+    desc: "7\uB8E8\uD504"
+  - loop: 8
+    hpMul: 5.5
+    normalAtkAdd: 16
+    midBossAtkAdd: 25
+    bossAtkAdd: 34
+    atkMul: 1
+    desc: "8\uB8E8\uD504"
+  - loop: 9
+    hpMul: 6
+    normalAtkAdd: 17
+    midBossAtkAdd: 27
+    bossAtkAdd: 37
+    atkMul: 1
+    desc: "9\uB8E8\uD504"
