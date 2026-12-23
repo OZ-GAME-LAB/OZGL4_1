@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -164,18 +164,18 @@ namespace Data.EditorTools
         {
             switch (name)
             {
-                case "Config":        db.config = ImportConfig(table, db.config, log); break;
-                case "Dice":          db.dice = ImportRows<DiceTable, DiceData>(table, ParseDice, log); break;
-                case "Monster":       db.monsters = ImportRows<MonsterTable, MonsterData>(table, ParseMonster, log); break;
-                case "BossDebuff":    db.bossDebuffs = ImportRows<BossDebuffTable, BossDebuffData>(table, ParseBossDebuff, log); break;
-                case "Reward":        db.rewards = ImportRows<RewardTable, RewardData>(table, ParseReward, log); break;
-                case "DropRate":      db.dropRates = ImportRows<DropRateTable, DropRateData>(table, ParseDropRate, log); break;
-                case "Shop":          db.shop = ImportRows<ShopTable, ShopData>(table, ParseShop, log); break;
-                case "TargetStage":   db.targetStages = ImportRows<TargetStageTable, TargetStageData>(table, ParseTargetStage, log); break;
-                case "LoopScaling":   db.loopScaling = ImportRows<LoopScalingTable, LoopScalingData>(table, ParseLoopScaling, log); break;
+                case "Config": db.config = ImportConfig(table, db.config, log); break;
+                case "Dice": db.dice = ImportRows<DiceTable, DiceData>(table, ParseDice, log); break;
+                case "Monster": db.monsters = ImportRows<MonsterTable, MonsterData>(table, ParseMonster, log); break;
+                case "BossDebuff": db.bossDebuffs = ImportRows<BossDebuffTable, BossDebuffData>(table, ParseBossDebuff, log); break;
+                case "Reward": db.rewards = ImportRows<RewardTable, RewardData>(table, ParseReward, log); break;
+                case "DropRate": db.dropRates = ImportRows<DropRateTable, DropRateData>(table, ParseDropRate, log); break;
+                case "Shop": db.shop = ImportRows<ShopTable, ShopData>(table, ParseShop, log); break;
+                case "TargetStage": db.targetStages = ImportRows<TargetStageTable, TargetStageData>(table, ParseTargetStage, log); break;
+                case "LoopScaling": db.loopScaling = ImportRows<LoopScalingTable, LoopScalingData>(table, ParseLoopScaling, log); break;
                 case "EnemyDiceRate": db.enemyDiceRates = ImportRows<EnemyDiceRateTable, EnemyDiceRateData>(table, ParseEnemyDiceRate, log); break;
-                case "Story":         db.story = ImportRows<StoryTable, StoryData>(table, ParseStory, log); break;
-                case "Character":     CharacterImporter.Import(table, log); break;   // 표 대신 캐릭터 에셋에 바로 쓴다
+                case "Story": db.story = ImportRows<StoryTable, StoryData>(table, ParseStory, log); break;
+                case "Character": CharacterImporter.Import(table, log); break;   // 표 대신 캐릭터 에셋에 바로 쓴다
                 default:
                     log.Warn($"[{name}] 임포터가 없는 탭이라 건너뜁니다. DataImporter.ImportTab에 추가하세요.");
                     break;
@@ -381,10 +381,21 @@ namespace Data.EditorTools
             desc = r.Str("Desc"),
         };
 
+        private static int ReadLoopAttackAdd(CsvRow row, string column)
+        {
+            int value = row.Int(column);
+            if (value < 0)
+                throw new CsvDataException(row, column, "공격력 가산값은 0 이상이어야 합니다.", row.Raw(column));
+            return value;
+        }
+
         private static LoopScalingData ParseLoopScaling(CsvRow r) => new LoopScalingData
         {
             loop = r.Int("Loop"),
             hpMul = r.Float("HpMul"),
+            normalAtkAdd = ReadLoopAttackAdd(r, "NormalAtkAdd"),
+            midBossAtkAdd = ReadLoopAttackAdd(r, "MidBossAtkAdd"),
+            bossAtkAdd = ReadLoopAttackAdd(r, "BossAtkAdd"),
             atkMul = r.Float("AtkMul"),
             desc = r.Str("Desc"),
         };

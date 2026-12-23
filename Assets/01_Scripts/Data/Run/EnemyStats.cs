@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Data
 {
@@ -14,11 +14,22 @@ namespace Data
     ///     (공격력은 기본값이 0~2로 작아서 배율로는 거의 오르지 않아 더하기로 한다)
     /// 몬스터가 없으면 0. 루프가 1보다 작으면 1루프로 본다. 원본 몬스터 데이터는 바꾸지 않는다.
     /// </summary>
+    // LoopScaling 행이 있으면 시트 값을 우선 적용한다. 위 Config 계산은 시트 행이 없을 때 사용한다.
     public static class EnemyStats
     {
         public static int Hp(MonsterData monster, int loop)
         {
             if (monster == null) return 0;
+            int currentLoop = Math.Max(1, loop);
+            var row = GameData.FindEnemyLoopScaling(currentLoop, out var previous, out bool beyondTable);
+            if (row != null && row.hpMul > 0f && !float.IsInfinity(row.hpMul))
+            {
+                double sheetMultiplier = row.hpMul;
+                if (beyondTable && previous != null && previous.hpMul > 0f && !float.IsInfinity(previous.hpMul))
+                    sheetMultiplier += ExtraGrowth(currentLoop, row, previous, row.hpMul, previous.hpMul);
+                return RoundStat(monster.hp * sheetMultiplier, 1);
+            }
+
             double multiplier = 1.0 + (double)GameData.Config.loopHpStep * PassedLoops(loop);
             return Math.Max(1, (int)Math.Round(monster.hp * multiplier, MidpointRounding.AwayFromZero));
         }
@@ -26,6 +37,16 @@ namespace Data
         public static int Atk(MonsterData monster, int loop)
         {
             if (monster == null) return 0;
+            int currentLoop = Math.Max(1, loop);
+            var row = GameData.FindEnemyLoopScaling(currentLoop, out var previous, out bool beyondTable);
+            if (row != null)
+            {
+                double bonus = AttackBonus(row, monster.tier);
+                if (beyondTable && previous != null)
+                    bonus += ExtraGrowth(currentLoop, row, previous, bonus, AttackBonus(previous, monster.tier));
+                return RoundStat(monster.atk + bonus, 0);
+            }
+
             return Math.Max(0, monster.atk + GameData.Config.GetLoopAtkStep(monster.tier) * PassedLoops(loop));
         }
 
@@ -37,6 +58,19 @@ namespace Data
 
         private static MonsterData Find(string monsterId)
             => string.IsNullOrWhiteSpace(monsterId) ? null : GameData.GetMonster(monsterId.Trim());
+
+        private static int AttackBonus(LoopScalingData row, MonsterTier tier) => tier switch
+        {
+            MonsterTier.Boss => row.bossAtkAdd,
+            MonsterTier.MidBoss => row.midBossAtkAdd,
+            _ => row.normalAtkAdd,
+        };
+
+        private static double ExtraGrowth(int loop, LoopScalingData row, LoopScalingData previous, double value, double previousValue)
+            => Math.Max(0d, (value - previousValue) / (row.loop - previous.loop)) * (loop - row.loop);
+
+        private static int RoundStat(double value, int minimum)
+            => (int)Math.Clamp(Math.Round(value, MidpointRounding.AwayFromZero), minimum, int.MaxValue);
 
         private static int PassedLoops(int loop) => Math.Max(0, loop - 1);
     }

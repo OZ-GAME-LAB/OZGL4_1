@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -84,13 +84,19 @@ namespace Data.EditorTools
             _settings.Seed = EditorGUILayout.IntField("시드 (같으면 같은 결과)", _settings.Seed);
 
             EditorGUILayout.Space(4);
-            _settings.LoopHpStep = Mathf.Max(0f, EditorGUILayout.FloatField("루프마다 적 HP 배율 +", _settings.LoopHpStep));
-            using (new EditorGUILayout.HorizontalScope())
+            bool usesLoopTable = _db.loopScaling != null && _db.loopScaling.Rows.Count > 0;
+            if (usesLoopTable)
+                EditorGUILayout.HelpBox("LoopScaling 탭을 사용합니다. 루프별 수치는 시트에서 수정하고 다시 임포트하세요.", MessageType.Info);
+            using (new EditorGUI.DisabledScope(usesLoopTable))
             {
-                EditorGUILayout.PrefixLabel("루프마다 적 공격력 +");
-                _settings.LoopAtkStepNormal = StepField("일반", _settings.LoopAtkStepNormal);
-                _settings.LoopAtkStepMidBoss = StepField("중간 보스", _settings.LoopAtkStepMidBoss);
-                _settings.LoopAtkStepBoss = StepField("최종 보스", _settings.LoopAtkStepBoss);
+                _settings.LoopHpStep = Mathf.Max(0f, EditorGUILayout.FloatField("루프마다 적 HP 배율 +", _settings.LoopHpStep));
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.PrefixLabel("루프마다 적 공격력 +");
+                    _settings.LoopAtkStepNormal = StepField("일반", _settings.LoopAtkStepNormal);
+                    _settings.LoopAtkStepMidBoss = StepField("중간 보스", _settings.LoopAtkStepMidBoss);
+                    _settings.LoopAtkStepBoss = StepField("최종 보스", _settings.LoopAtkStepBoss);
+                }
             }
             foreach (MonsterStat m in _settings.Monsters)
             {

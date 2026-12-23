@@ -67,6 +67,12 @@ namespace AI
             int hp = monster.hp;
             int attack = monster.atk;
 
+            if (applyLoopScaling && GameData.FindEnemyLoopScaling(loop, out _, out _) != null)
+            {
+                hp = EnemyStats.Hp(monster, loop);
+                attack = EnemyStats.Atk(monster, loop);
+            }
+            else
             if (applyLoopScaling)
             {
                 int passedLoops = loop - 1;

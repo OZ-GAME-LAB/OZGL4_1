@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Core;
@@ -192,6 +192,32 @@ namespace Data
 
             var row = table.Rows.Where(r => r.loop <= loop).OrderByDescending(r => r.loop).FirstOrDefault();
             return row != null ? (row.hpMul, row.atkMul) : (1f, 1f);
+        }
+
+        /// <summary>현재 루프 이하의 최신 행과 그 직전 행. 행 순서에 관계없이 루프 번호로 찾는다.</summary>
+        internal static LoopScalingData FindEnemyLoopScaling(int loop, out LoopScalingData previous, out bool beyondTable)
+        {
+            LoopScalingData current = null;
+            previous = null;
+            beyondTable = true;
+            var table = Db.loopScaling;
+            if (table == null) return null;
+            foreach (var row in table.Rows)
+            {
+                if (row == null || row.loop < 1) continue;
+                if (row.loop >= loop) beyondTable = false;
+                if (row.loop > loop) continue;
+                if (current == null || row.loop > current.loop)
+                {
+                    previous = current;
+                    current = row;
+                }
+                else if (row.loop < current.loop && (previous == null || row.loop > previous.loop))
+                {
+                    previous = row;
+                }
+            }
+            return current;
         }
 
         // ───────────────────────── 내부 ─────────────────────────
