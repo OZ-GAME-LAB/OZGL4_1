@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace DiceHero.UI.Battle
 {
     /// <summary>
-    /// 몬스터 옆 정보: 가진 주사위의 개수와 종류(마우스를 올리면 설명), 보스 디버프 아이콘, 보스 이름(보스 아래).
+    /// 몬스터 옆 정보: 가진 주사위의 개수와 종류(마우스를 올리면 설명), 보스 디버프 아이콘, 몬스터 이름(몬스터 아래).
     /// 주사위 목록은 EnemyDiceInfoEvent, 이름과 디버프는 NodeEnteredEvent의 몬스터 정보에서 받는다.
     /// 디버프 아이콘 칸은 일반 몬스터와 중간 보스의 특성에도 쓴다 (RMS):
     ///   최종 보스 = BossDebuff 탭 Desc / 일반 몬스터·중간 보스 = "효과 이름(점액막)" + Monster 탭 Desc.
@@ -67,11 +67,11 @@ namespace DiceHero.UI.Battle
         private void OnNodeEntered(in NodeEnteredEvent e)
         {
             NodeType type = e.Encounter.Type;
-            bool boss = type == NodeType.Boss || type == NodeType.MidBoss;
+            bool showName = e.Encounter.IsBattle;   // 일반 몬스터, 중간 보스, 최종 보스 모두 (상점은 제외)
             MonsterData monster = e.Encounter.Monster;
 
-            _bossNameLabel.gameObject.SetActive(boss && monster != null);
-            if (boss && monster != null) _bossNameLabel.text = monster.name;
+            _bossNameLabel.gameObject.SetActive(showName && monster != null);
+            if (showName && monster != null) _bossNameLabel.text = monster.name;
 
             _debuffDesc = "";
             bool hasTrait = false;

@@ -78,7 +78,11 @@ namespace DiceHero.UI.Battle
 
             MonsterData monster = enc.Monster;
             if (monster == null) return;
-            Show(monster.name, enc.BossDebuff?.desc);
+
+            // 양쪽이 달려 나온 뒤에 띄운다 (StageIntroView가 없으면 바로)
+            string fullName = monster.name;
+            string debuffDesc = enc.BossDebuff?.desc;
+            StageIntroView.WhenFinished(() => Show(fullName, debuffDesc));
         }
 
         // ================= 표시 =================
