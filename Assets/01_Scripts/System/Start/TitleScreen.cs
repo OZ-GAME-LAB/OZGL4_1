@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Run;
+using DiceHero.GameSystem.Settings;
 using DiceHero.UI.Events;
 using TMPro;
 using UnityEngine;
