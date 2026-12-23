@@ -1,10 +1,8 @@
 using System.Collections.Generic;
-using DG.Tweening;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Run;
-using DiceHero.UI.Events;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -17,13 +15,9 @@ namespace DiceHero.UI.Battle
     ///            상점 노드에서는 숨긴다. 한 번 만든 몬스터는 꺼 두었다가 다시 쓴다 (매번 새로 만들지 않음).
     ///  - 캐릭터마다 바깥 오브젝트(자리·크기·좌우, SortingGroup)를 만들고 그 안에 프리팹 본체를 넣는다.
     ///    동작(CharacterMotion)은 본체만 움직이므로 자리 맞추기 값과 섞이지 않는다.
-    ///  - 동작 타이밍: 판정 결과(TurnResolvedEvent)를 받아 두었다가, 연출이 피해/회복 숫자를 띄우는 순간
-    ///    (DamageTextRequestedEvent, 그 턴의 첫 번째)에 한 번에 재생한다. 효과음도 같은 순간에 난다.
-    ///      피해를 준 쪽(공격·카운터 반사) → 공격 모션 + 돌진,  맞은 쪽 → 피격 모션 + 밀림 + 빨간 깜빡임
-    ///      회복한 쪽 → 초록 깜빡임,  체력 0 → 사망 모션 후 사라짐
-    ///      선공 쪽이 먼저, 후공 쪽은 _secondActorDelay 뒤에. 맞는 순간은 공격자의 AttackImpactSeconds에 맞춘다.
-    ///    피해도 회복도 없는 턴(둘 다 카운터, 둘 다 버스트 등)은 숫자가 안 떠서 신호가 없다.
-    ///    그때는 BattlePresentationDirector와 같은 시간을 직접 재서 같은 순간에 이펙트만 띄운다 (QuietTurnDelay).
+    ///  - 동작 타이밍: 스스로 정하지 않는다. BattlePresentationDirector가 선공 → 후공 순서로
+    ///    PlayAttack / PlayHit / PlayHeal / PlayMiss / PlayDeath를 하나씩 부른다.
+    ///      공격 모션 + 돌진 → GetAttackImpactSeconds 뒤 맞은 쪽 피격 모션 + 밀림 + 빨간 깜빡임, 회복은 초록 깜빡임
     ///  - 이펙트: 맞는 순간 맞은 쪽 위에 타격 이펙트, 회복 순간 회복한 쪽 위에 회복 이펙트 (BattleEffectPool).
     ///    체력이 가득 차서 회복량이 0이어도 회복 이펙트는 나온다. 아무 일도 못 한 쪽 위에는 빗나감 이펙트.
     ///    블랙잭으로 회복하면 큰 회복 이펙트.
@@ -57,8 +51,6 @@ namespace DiceHero.UI.Battle
 
         [Header("동작")]
         [SerializeField] private CharacterMotion.Settings _motion = new CharacterMotion.Settings();
-        [Tooltip("후공 쪽이 움직이기 시작할 때까지 (초)")]
-        [SerializeField, Min(0f)] private float _secondActorDelay = 0.15f;
 
         [Header("이펙트 (선택)")]
         [Tooltip("비워 두면 이펙트 없이 동작만 나온다")]
@@ -68,11 +60,6 @@ namespace DiceHero.UI.Battle
         [Tooltip("몬스터 위에 뜨는 모든 이펙트를 옮긴다 (월드 단위, 0.01 = 화면 1픽셀)")]
         [SerializeField] private Vector2 _enemyEffectOffset;
 
-        [Header("숫자가 안 뜨는 턴의 박자 (Canvas의 BattlePresentationDirector와 같은 값으로)")]
-        [SerializeField, Min(0f)] private float _actionRevealSeconds = 0.8f;
-        [SerializeField, Min(0f)] private float _clampSeconds = 0.35f;
-        [SerializeField, Min(0f)] private float _calcStepSeconds = 0.6f;
-
         private Transform _player;          // 바깥 오브젝트
         private CharacterMotion _playerMotion;
         private Transform _enemy;
@@ -80,17 +67,12 @@ namespace DiceHero.UI.Battle
         private MonsterCharacterLibrary.Entry _enemyEntry;
         private readonly Dictionary<GameObject, Transform> _enemyCache = new Dictionary<GameObject, Transform>();   // 프리팹 → 만들어 둔 캐릭터
 
-        private TurnResult _pendingTurn;
-        private bool _hasPendingTurn;
-        private Tween _quietTurnTween;          // 숫자가 안 뜨는 턴: 결과 순간까지 기다리는 중
-        private int _playerRawTotal, _enemyRawTotal;   // 0 보정 전 총합 (음수면 연출이 그만큼 길어진다)
-
         /// <summary>지금 서 있는 플레이어 캐릭터 (없으면 null).</summary>
         public GameObject Player => _player != null ? _player.gameObject : null;
         /// <summary>지금 서 있는 몬스터 캐릭터 (상점이거나 없으면 null).</summary>
         public GameObject Enemy => _enemy != null && _enemy.gameObject.activeSelf ? _enemy.gameObject : null;
 
-        /// <summary>지금 씬에 켜져 있는 BattleStage (없으면 null). 데미지 숫자가 맞는 순간을 물어볼 때 쓴다.</summary>
+        /// <summary>지금 씬에 켜져 있는 BattleStage (없으면 null). BattlePresentationDirector가 동작을 시킬 때 쓴다.</summary>
         public static BattleStage Current { get; private set; }
 
         private void Awake()
@@ -108,19 +90,12 @@ namespace DiceHero.UI.Battle
         {
             Current = this;
             SystemEventBus.Subscribe<NodeEnteredEvent>(OnNodeEntered);
-            SystemEventBus.Subscribe<TotalsRevealedEvent>(OnTotalsRevealed);
-            SystemEventBus.Subscribe<TurnResolvedEvent>(OnTurnResolved);
-            UIEventBus.Subscribe<DamageTextRequestedEvent>(OnDamageText);
         }
 
         private void OnDisable()
         {
             if (Current == this) Current = null;
             SystemEventBus.Unsubscribe<NodeEnteredEvent>(OnNodeEntered);
-            SystemEventBus.Unsubscribe<TotalsRevealedEvent>(OnTotalsRevealed);
-            SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnTurnResolved);
-            UIEventBus.Unsubscribe<DamageTextRequestedEvent>(OnDamageText);
-            _quietTurnTween?.Kill();
         }
 
         // ================= 플레이어 =================
@@ -143,8 +118,6 @@ namespace DiceHero.UI.Battle
         private void OnNodeEntered(in NodeEnteredEvent e)
         {
             NodeEncounter enc = e.Encounter;
-            _hasPendingTurn = false;
-            _quietTurnTween?.Kill();
             if (_enemy != null) _enemy.gameObject.SetActive(false);
             _enemy = null;
             _enemyMotion = null;
@@ -180,123 +153,66 @@ namespace DiceHero.UI.Battle
             Place(_enemy, _enemyEntry.offset, _enemyBaseScale * _enemyEntry.scale, _enemyEntry.flipX);
         }
 
-        // ================= 전투 동작 =================
+        // ================= 전투 동작 (BattlePresentationDirector가 순서대로 부른다) =================
+        // 여기서는 시킨 동작 하나만 바로 재생한다. 언제 무엇을 할지는 Director가 정한다.
 
-        private void OnTotalsRevealed(in TotalsRevealedEvent e)
+        /// <summary>공격 동작을 시작한 뒤 상대에게 닿을 때까지 걸리는 시간 (초, 게임 속도 기준).</summary>
+        public float GetAttackImpactSeconds(bool attackerIsPlayer)
         {
-            _playerRawTotal = e.PlayerRawTotal;
-            _enemyRawTotal = e.EnemyRawTotal;
+            CharacterMotion attacker = Motion(attackerIsPlayer);
+            return attacker != null ? attacker.AttackImpactSeconds : 0.1f;
         }
 
-        private void OnTurnResolved(in TurnResolvedEvent e)
-        {
-            _pendingTurn = e.Result;
-            _hasPendingTurn = true;
+        /// <summary>맞고 밀려나는 시간. 쓰러지는 동작은 이만큼 뒤에 이어진다.</summary>
+        public float KnockbackSeconds => _motion.knockbackSeconds;
 
-            // 숫자가 안 뜨는 턴은 DamageTextRequestedEvent가 안 오므로 시간을 재서 재생한다 (연출 시간처럼 게임 속도와 무관)
-            _quietTurnTween?.Kill();
-            if (!ShowsNumber(_pendingTurn))
-                _quietTurnTween = DOVirtual.DelayedCall(QuietTurnDelay(_pendingTurn), PlayPendingTurn, true).SetLink(gameObject);
+        public void PlayAttack(bool attackerIsPlayer)
+        {
+            if (Motion(attackerIsPlayer) != null) Motion(attackerIsPlayer).PlayAttack(Direction(attackerIsPlayer));
         }
 
-        private static bool ShowsNumber(in TurnResult r)
-            => r.Player.DamageDealt > 0 || r.Enemy.DamageDealt > 0 || r.Player.HealedAmount > 0 || r.Enemy.HealedAmount > 0;
-
-        // BattlePresentationDirector.ResolveAsync가 결과(③)를 보여 줄 때까지 기다리는 시간
-        private float QuietTurnDelay(in TurnResult r)
+        /// <summary>attacker의 공격(또는 카운터 반격)이 닿은 순간: 상대가 밀려나고 그 위에 타격 이펙트.</summary>
+        public void PlayHit(bool attackerIsPlayer, in SideResult attacker)
         {
-            float seconds = _actionRevealSeconds;
-            if ((r.Player.Acted && _playerRawTotal < 0) || (r.Enemy.Acted && _enemyRawTotal < 0)) seconds += _clampSeconds;
-            if (HasCombo(r.Player) || HasCombo(r.Enemy)) seconds += _calcStepSeconds;
-            return seconds;
+            CharacterMotion target = Motion(!attackerIsPlayer);
+            if (target == null) return;
+            target.PlayHit(Direction(attackerIsPlayer));
+            PlayEffect(PickHitEffect(attackerIsPlayer, attacker), target);
         }
 
-        private static bool HasCombo(in SideResult s) => s.Acted && s.MultiplierPercent > 0 && s.MultiplierPercent != 100;
-
-        // 연출이 피해/회복 숫자를 띄우는 순간. 한 턴에 여러 번 오므로 첫 번째에만 재생한다
-        private void OnDamageText(in DamageTextRequestedEvent e) => PlayPendingTurn();
-
-        private void PlayPendingTurn()
+        /// <summary>회복. 블랙잭으로 회복을 골랐으면 큰 이펙트 (흡혈 같은 특성 회복은 일반).</summary>
+        public void PlayHeal(bool isPlayer, in SideResult healer)
         {
-            if (!_hasPendingTurn) return;
-            _hasPendingTurn = false;
-            PlayTurn(_pendingTurn);
+            CharacterMotion motion = Motion(isPlayer);
+            if (motion == null) return;
+            bool big = healer.Action == BattleAction.Heal && healer.Outcome == RollOutcome.Blackjack;
+            motion.PlayHeal();
+            PlayEffect(big ? BattleEffectKind.BlackjackHeal : BattleEffectKind.Heal, motion);
         }
 
-        private void PlayTurn(TurnResult r)
+        /// <summary>아무 일도 못 한 쪽 위에 빗나감 이펙트.</summary>
+        public void PlayMiss(bool isPlayer)
         {
-            if (_playerMotion == null || _enemyMotion == null) return;
-
-            bool playerFirst = r.PlayerActedFirst;
-            PlaySide(playerFirst, r, 0f);
-            PlaySide(!playerFirst, r, _secondActorDelay);
-
-            // 사망은 마지막 동작 뒤에
-            float impact = Mathf.Max(_playerMotion.AttackImpactSeconds, _enemyMotion.AttackImpactSeconds);
-            float deathDelay = _secondActorDelay + impact + _motion.knockbackSeconds;
-            if (r.Enemy.HpAfter <= 0) Later(deathDelay, _enemyMotion.PlayDeath);
-            if (r.Player.HpAfter <= 0) Later(deathDelay, _playerMotion.PlayDeath);
+            if (Motion(isPlayer) != null) PlayEffect(BattleEffectKind.Miss, Motion(isPlayer));
         }
 
-        /// <summary>
-        /// 이번 턴의 피해/회복 숫자를 얼마나 늦게 띄워야 캐릭터가 맞는(회복하는) 순간과 맞는지 (초).
-        /// PlaySide와 같은 계산: 후공이면 _secondActorDelay, 피해면 공격이 닿는 시간을 더한다.
-        /// </summary>
-        public float GetPopupDelay(bool targetIsPlayer, bool isHeal)
+        public void PlayDeath(bool isPlayer)
         {
-            if (_playerMotion == null || _enemyMotion == null) return 0f;
-            bool actorIsPlayer = isHeal ? targetIsPlayer : !targetIsPlayer;
-            float delay = actorIsPlayer == _pendingTurn.PlayerActedFirst ? 0f : _secondActorDelay;
-            if (!isHeal) delay += (actorIsPlayer ? _playerMotion : _enemyMotion).AttackImpactSeconds;
-            return delay;
+            if (Motion(isPlayer) != null) Motion(isPlayer).PlayDeath();
         }
 
-        private void PlaySide(bool isPlayer, in TurnResult r, float delay)
-        {
-            SideResult me = isPlayer ? r.Player : r.Enemy;
-            CharacterMotion meMotion = isPlayer ? _playerMotion : _enemyMotion;
-            CharacterMotion other = isPlayer ? _enemyMotion : _playerMotion;
-            Vector3 toOther = (other.transform.position - meMotion.transform.position);
-            toOther.y = 0f;
-            if (toOther.sqrMagnitude < 0.0001f) toOther = isPlayer ? Vector3.right : Vector3.left;
+        private CharacterMotion Motion(bool isPlayer) => isPlayer ? _playerMotion : _enemyMotion;
 
-            if (me.DamageDealt > 0)
+        // 공격하는 쪽에서 상대를 향한 방향
+        private Vector3 Direction(bool fromPlayer)
+        {
+            if (_playerMotion != null && _enemyMotion != null)
             {
-                Later(delay, () => meMotion.PlayAttack(toOther));
-                // 맞는 건 공격이 닿는 순간 (돌진 / 슬라임 점프는 착지 순간)
-                BattleEffectKind effect = PickHitEffect(isPlayer, me);
-                Later(delay + meMotion.AttackImpactSeconds, () =>
-                {
-                    other.PlayHit(toOther);
-                    PlayEffect(effect, other);
-                });
+                Vector3 toEnemy = _enemyMotion.transform.position - _playerMotion.transform.position;
+                toEnemy.y = 0f;
+                if (toEnemy.sqrMagnitude >= 0.0001f) return fromPlayer ? toEnemy : toEnemy * -1f;
             }
-            // 체력이 가득 차 있으면 회복량이 0이지만, 회복을 골랐으니 이펙트는 보여 준다
-            if (me.HealedAmount > 0 || (me.Acted && me.Action == BattleAction.Heal))
-            {
-                // 블랙잭으로 회복을 골랐으면 큰 회복 이펙트 (흡혈 같은 특성 회복은 일반)
-                bool big = me.Action == BattleAction.Heal && me.Outcome == RollOutcome.Blackjack;
-                BattleEffectKind effect = big ? BattleEffectKind.BlackjackHeal : BattleEffectKind.Heal;
-                Later(delay, () =>
-                {
-                    meMotion.PlayHeal();
-                    PlayEffect(effect, meMotion);
-                });
-            }
-            if (DidNothing(me, isPlayer ? r.Enemy : r.Player))
-                Later(delay, () => PlayEffect(BattleEffectKind.Miss, meMotion));
-        }
-
-        // 카운터가 빗나갔거나, 공격했는데 피해가 0이거나, 둘 다 버스트라 아무도 행동하지 못했을 때
-        private static bool DidNothing(in SideResult me, in SideResult other)
-        {
-            switch (me.Action)
-            {
-                case BattleAction.Counter: return me.Acted && !me.CounterTriggered;
-                case BattleAction.Attack: return me.Acted && me.DamageDealt <= 0 && !me.WasBlocked && !me.EffectReversed;
-                case BattleAction.None: return other.Action == BattleAction.None;
-                default: return false;
-            }
+            return fromPlayer ? Vector3.right : Vector3.left;
         }
 
         // 피해를 준 쪽(attacker)의 결과를 보고 맞은 쪽 위에 띄울 이펙트를 고른다
@@ -313,12 +229,6 @@ namespace DiceHero.UI.Battle
             if (_effects == null) return;
             Vector3 offset = target == _playerMotion ? _playerEffectOffset : _enemyEffectOffset;
             _effects.Play(kind, target.CenterWorld + offset);
-        }
-
-        private void Later(float seconds, TweenCallback action)
-        {
-            if (seconds <= 0f) { action(); return; }
-            DOVirtual.DelayedCall(seconds, action, false).SetLink(gameObject);
         }
 
         // ================= 공통 =================

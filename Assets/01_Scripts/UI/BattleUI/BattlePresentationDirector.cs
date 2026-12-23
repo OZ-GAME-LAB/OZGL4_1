@@ -16,9 +16,11 @@ namespace DiceHero.UI.Battle
     /// 전투 연출 진행자. BattleFlow는 연출이 끝났다는 신호(PresentationFinishedEvent)를 받을 때까지 기다리므로,
     /// 이 클래스가 두 구간의 연출을 재생하고 끝나면 신호를 보낸다.
     ///  1) 총합 공개(Revealing): 굴림 연출이 끝나길 기다린 뒤 몬스터 총합 공개 → BLACK JACK!! / BUST!! 문구
-    ///  2) 결과(Resolving), 양쪽 같은 박자로 (RMS):
-    ///     ① 행동 배지 + "+ATK!" 동시에, 총합에 공격력 더함 → ② "x배율", 최종 수치로 → ③ 카운터 결과 문구 + 피해/회복 숫자
-    ///  (행동 공개 단계와 배지: RMS. 선공 표시는 ActionCardsPanel이 카드 선택 중에 보여 준다)
+    ///  2) 결과(Resolving): 선공이 끝난 뒤 후공, 순서대로 하나씩 (RMS)
+    ///     한쪽의 차례 = 행동 배지 + "+ATK!" → "x배율" → 공격/회복 동작 → 상대가 맞음 (숫자, 이펙트, HP 바)
+    ///     카운터는 공격이 들어올 때 발동한다: 상대가 공격하는 차례에 "막음!" → 반격. 끝까지 공격이 없으면 마지막에 "빗나감"
+    ///     선공에 쓰러진 쪽은 차례가 오지 않는다
+    ///  매 순간 BattleStepEvent를 발행한다 (효과음은 이걸 구독하면 화면과 딱 맞는다). 캐릭터 동작과 이펙트는 BattleStage에 직접 시킨다.
     ///  데미지 계산의 공격력은 양쪽 모두 판정 결과에서 거꾸로 구한다 (RMS)
     /// 플레이어 총합은 굴림 연출이 끝날 때마다 갱신하고, 몬스터 총합은 공개 전까지 "?"로 숨긴다.
     /// 화면의 총합은 음수도 그대로 보여 주고(-3), 행동할 때만 0으로 보정된다 (데미지 계산 시작 때 -3 → 0 튕김, RMS).
@@ -42,18 +44,25 @@ namespace DiceHero.UI.Battle
         [Header("행동 공개 (선택)")]
         [SerializeField] private ActionBadgeView _playerBadge;
         [SerializeField] private ActionBadgeView _enemyBadge;
-        [Tooltip("① 행동 배지 + 공격력 단계를 보여 주는 시간")]
+        [Tooltip("한쪽 차례에서 행동 배지 + 공격력 단계를 보여 주는 시간")]
         [SerializeField] private float _actionRevealSeconds = 0.8f;
 
         [Header("시간(초)")]
         [SerializeField] private float _revealSeconds = 0.8f;
         [SerializeField] private float _bannerSeconds = 0.9f;
-        [Tooltip("① 안에서, 음수 총합이 0으로 바뀌는 걸 보여 주는 시간 (음수가 없으면 건너뜀)")]
+        [Tooltip("음수 총합이 0으로 바뀌는 걸 보여 주는 시간 (음수가 없으면 건너뜀)")]
         [SerializeField] private float _clampSeconds = 0.35f;
-        [Tooltip("② 콤보 배율 단계를 보여 주는 시간 (배율이 없으면 건너뜀)")]
+        [Tooltip("콤보 배율 단계를 보여 주는 시간 (배율이 없으면 건너뜀)")]
         [SerializeField] private float _calcStepSeconds = 0.6f;
-        [Tooltip("③ 결과(막음!/빗나감, 피해 숫자)를 보여 준 뒤 배지를 닫기까지의 시간")]
+        [Tooltip("후공까지 모두 끝난 뒤 배지를 닫기까지의 시간")]
         [SerializeField] private float _afterResolveSeconds = 0.5f;
+
+        [Tooltip("선공의 결과를 보여 준 뒤 후공이 시작될 때까지")]
+        [SerializeField, Min(0f)] private float _betweenSeconds = 0.5f;
+        [Tooltip("카운터 \"막음!\" 뒤 반격이 나갈 때까지")]
+        [SerializeField, Min(0f)] private float _counterGapSeconds = 0.3f;
+        [Tooltip("버스트로 행동하지 못한 쪽의 배지를 보여 주는 시간")]
+        [SerializeField, Min(0f)] private float _noActionSeconds = 0.6f;
 
         private int _attackPenalty;   // 이번 전투의 플레이어 공격력 감소량 (마몬 디버프, 없으면 0) (RMS)
 
@@ -131,44 +140,227 @@ namespace DiceHero.UI.Battle
         private async UniTaskVoid ResolveAsync(TurnResult r)
         {
             CancellationToken ct = this.GetCancellationTokenOnDestroy();
-            bool pActed = r.Player.Acted, eActed = r.Enemy.Acted;
+            bool first = r.PlayerActedFirst;   // true = 플레이어가 선공
+            HideBadges();
 
-            // 1) 행동 공개 + 공격력: 양쪽 배지와 "+ATK!"가 동시에 뜨고 총합에 공격력이 더해진다 (6 → 8)
-            if (_playerBadge != null) _playerBadge.Show(r.Player.Action);
-            if (_enemyBadge != null) _enemyBadge.Show(r.Enemy.Action);
+            // 1) 선공 차례 → 2) 후공 차례
+            await PlayTurnOf(first, r, ct);
+            if (HasOwnTurn(!first, r))
+            {
+                BattleAction firstAction = Side(first, r).Action;
+                if (firstAction == BattleAction.Attack || firstAction == BattleAction.Heal) await Wait(_betweenSeconds, ct);
+                await PlayTurnOf(!first, r, ct);
+            }
 
-            // 음수 총합은 여기서 0으로 바뀌며 튕긴다 → 잠깐 보여 준 뒤 공격력을 더한다 (RMS)
-            bool clamped = false;
-            if (pActed) clamped |= _playerTotal.BeginCalculation(r.Player.Total);
-            if (eActed) clamped |= _enemyTotal.BeginCalculation(r.Enemy.Total);
-            if (clamped) await Wait(_clampSeconds, ct);
+            // 3) 공격이 들어오지 않아 헛돈 카운터 (둘 다 카운터면 선공부터)
+            if (IsCounterMissed(first, r) && Side(!first, r).Action == BattleAction.Heal) await Wait(_betweenSeconds, ct);   // 상대 회복을 본 뒤에
+            if (PlayCounterMiss(first, r) && IsCounterMissed(!first, r)) await Wait(_counterGapSeconds, ct);
+            PlayCounterMiss(!first, r);
 
-            if (pActed) _playerTotal.PlayAttackStep(r.Player.Total, AttackFromResult(r.Player), ReducedAttack());
-            if (eActed) _enemyTotal.PlayAttackStep(r.Enemy.Total, AttackFromResult(r.Enemy));
-            await Wait(_actionRevealSeconds, ct);
-
-            // 2) 콤보 배율: "x2"가 뜨고 최종 수치로 바뀐다 (8 → 16). 어느 쪽도 배율이 없으면 기다리지 않는다
-            bool combo = false;
-            if (pActed) combo |= _playerTotal.PlayComboStep(r.Player.MultiplierPercent, r.Player.Power);
-            if (eActed) combo |= _enemyTotal.PlayComboStep(r.Enemy.MultiplierPercent, r.Enemy.Power);
-            if (combo) await Wait(_calcStepSeconds, ct);
-
-            // 3) 결과: 카운터 결과 문구("막음!" / "빗나감")와 피해/회복 숫자가 함께 나온다
-            if (_playerBadge != null && r.Player.Action == BattleAction.Counter) _playerBadge.ShowCounterResult(r.Player.CounterTriggered);
-            if (_enemyBadge != null && r.Enemy.Action == BattleAction.Counter) _enemyBadge.ShowCounterResult(r.Enemy.CounterTriggered);
-
-            // 피해/회복 숫자와 블랙잭 이펙트는 연출 담당(VFX)이 구독하는 UI 이벤트로 요청한다
-            if (r.Player.DamageDealt > 0) UIEventBus.Publish(new DamageTextRequestedEvent(false, r.Player.DamageDealt, false));
-            if (r.Enemy.DamageDealt > 0) UIEventBus.Publish(new DamageTextRequestedEvent(true, r.Enemy.DamageDealt, false));
-            if (r.Player.HealedAmount > 0) UIEventBus.Publish(new DamageTextRequestedEvent(true, r.Player.HealedAmount, true));
-            if (r.Enemy.HealedAmount > 0) UIEventBus.Publish(new DamageTextRequestedEvent(false, r.Enemy.HealedAmount, true));
-            if (r.Player.Outcome == RollOutcome.Blackjack && r.Player.Acted)
-                UIEventBus.Publish(new BlackjackEffectRequestedEvent(r.Player.MultiplierPercent / 100f));
+            // 4) 턴이 끝날 때 발동하는 특성 회복 (좀비, 재생술사)
+            int playerHeal = IsHealedByOwnHit(true, r) ? 0 : TraitHeal(true, r);
+            int enemyHeal = IsHealedByOwnHit(false, r) ? 0 : TraitHeal(false, r);
+            if (playerHeal > 0 || enemyHeal > 0)
+            {
+                await Wait(_betweenSeconds, ct);
+                if (playerHeal > 0) PlayHeal(true, r, playerHeal);
+                if (enemyHeal > 0) PlayHeal(false, r, enemyHeal);
+            }
 
             await Wait(_afterResolveSeconds, ct);
 
             HideBadges();
             UIEventBus.Publish(new PresentationFinishedEvent());
+        }
+
+        // ----- 한쪽의 차례 -----
+
+        private async UniTask PlayTurnOf(bool isPlayer, TurnResult r, CancellationToken ct)
+        {
+            SideResult me = Side(isPlayer, r);
+            await RevealAction(isPlayer, r, false, ct);
+
+            switch (me.Action)
+            {
+                case BattleAction.Attack: await PlayAttackTurn(isPlayer, r, ct); break;
+
+                case BattleAction.Heal:
+                    PlayHeal(isPlayer, r, me.HealedAmount);
+                    if (me.DamageDealt > 0)   // 회복 반전 특성: 회복이 상대에게 피해로도 들어간다
+                    {
+                        await Wait(_counterGapSeconds, ct);
+                        await Swing(isPlayer, r, ct);
+                        await PlayHit(isPlayer, r, ct);
+                    }
+                    break;
+
+                case BattleAction.None:   // 버스트: 행동하지 못함. 둘 다 못 하면 빗나감 이펙트도
+                    PublishStep(BattleStep.NoEffect, isPlayer, r);
+                    if (Side(!isPlayer, r).Action == BattleAction.None && Stage != null) Stage.PlayMiss(isPlayer);
+                    await Wait(_noActionSeconds, ct);
+                    break;
+
+                // 카운터: 여기서는 배지만. 결과는 상대가 공격할 때(막음!) 또는 맨 끝(빗나감)에 나온다
+            }
+        }
+
+        private async UniTask PlayAttackTurn(bool isPlayer, TurnResult r, CancellationToken ct)
+        {
+            SideResult me = Side(isPlayer, r);
+
+            if (me.WasBlocked)
+            {
+                // 상대가 카운터: 후공이라 아직 안 보여 줬으면 공격이 닿기 전에 먼저 공개한다
+                if (isPlayer == r.PlayerActedFirst) await RevealAction(!isPlayer, r, true, ct);
+
+                await Swing(isPlayer, r, ct);
+                ActionBadgeView badge = Badge(!isPlayer);
+                if (badge != null) badge.ShowCounterResult(true);
+                PublishStep(BattleStep.CounterBlock, !isPlayer, r);
+                await Wait(_counterGapSeconds, ct);
+
+                await Swing(!isPlayer, r, ct);   // 반격
+                await PlayHit(!isPlayer, r, ct);
+                return;
+            }
+
+            await Swing(isPlayer, r, ct);
+
+            if (me.EffectReversed)   // 공격 반전 특성: 공격이 상대를 회복시킨다
+            {
+                PlayHeal(!isPlayer, r, Side(!isPlayer, r).HealedAmount);
+                return;
+            }
+
+            if (me.DamageDealt <= 0)
+            {
+                if (Stage != null) Stage.PlayMiss(isPlayer);
+                PublishStep(BattleStep.NoEffect, isPlayer, r);
+                return;
+            }
+
+            await PlayHit(isPlayer, r, ct);
+
+            if (IsHealedByOwnHit(isPlayer, r))   // 약탈자: 때린 직후 회복
+            {
+                await Wait(_counterGapSeconds, ct);
+                PlayHeal(isPlayer, r, TraitHeal(isPlayer, r));
+            }
+        }
+
+        // 행동 배지 + 데미지 계산: 음수 보정 → "+ATK!" → "x배율"
+        private async UniTask RevealAction(bool isPlayer, TurnResult r, bool keepOtherBadge, CancellationToken ct)
+        {
+            SideResult me = Side(isPlayer, r);
+
+            // 끝난 쪽 배지는 치운다. 카운터는 결과가 나올 때까지 남겨 둔다
+            ActionBadgeView other = Badge(!isPlayer);
+            if (!keepOtherBadge && other != null && Side(!isPlayer, r).Action != BattleAction.Counter) other.Hide();
+
+            ActionBadgeView badge = Badge(isPlayer);
+            if (badge != null) badge.Show(me.Action);
+            PublishStep(BattleStep.ActionReveal, isPlayer, r);
+            if (me.Action == BattleAction.None) return;
+
+            TotalView total = isPlayer ? _playerTotal : _enemyTotal;
+            if (total.BeginCalculation(me.Total)) await Wait(_clampSeconds, ct);   // 음수 총합이 0으로 바뀌며 튕긴다
+
+            total.PlayAttackStep(me.Total, AttackFromResult(me), isPlayer ? ReducedAttack() : 0);
+            await Wait(_actionRevealSeconds, ct);
+
+            if (!total.PlayComboStep(me.MultiplierPercent, me.Power)) return;
+            PublishStep(BattleStep.ComboApply, isPlayer, r);
+            await Wait(_calcStepSeconds, ct);
+        }
+
+        // ----- 한 순간씩 (동작 + 숫자 + 신호) -----
+
+        /// <summary>공격 동작을 시작하고 상대에게 닿을 때까지 기다린다.</summary>
+        private async UniTask Swing(bool isPlayer, TurnResult r, CancellationToken ct)
+        {
+            if (Stage != null) Stage.PlayAttack(isPlayer);
+            PublishStep(BattleStep.AttackStart, isPlayer, r);
+            // 캐릭터 동작이 게임 속도를 따르므로 여기도 게임 속도로 기다린다
+            await WaitGameTime(Stage != null ? Stage.GetAttackImpactSeconds(isPlayer) : 0.1f, ct);
+        }
+
+        /// <summary>attacker의 공격이 닿은 순간. 상대가 쓰러졌으면 사망까지 이어서.</summary>
+        private async UniTask PlayHit(bool attackerIsPlayer, TurnResult r, CancellationToken ct)
+        {
+            SideResult attacker = Side(attackerIsPlayer, r);
+            if (Stage != null) Stage.PlayHit(attackerIsPlayer, attacker);
+            if (attacker.DamageDealt > 0)
+                UIEventBus.Publish(new DamageTextRequestedEvent(!attackerIsPlayer, attacker.DamageDealt, false));
+            PublishStep(BattleStep.Hit, attackerIsPlayer, r, attacker.DamageDealt);
+            if (attackerIsPlayer && attacker.Outcome == RollOutcome.Blackjack)
+                UIEventBus.Publish(new BlackjackEffectRequestedEvent(attacker.MultiplierPercent / 100f));
+
+            if (Side(!attackerIsPlayer, r).HpAfter > 0) return;
+            await WaitGameTime(Stage != null ? Stage.KnockbackSeconds : 0.18f, ct);
+            if (Stage != null) Stage.PlayDeath(!attackerIsPlayer);
+            PublishStep(BattleStep.Death, !attackerIsPlayer, r);
+        }
+
+        private void PlayHeal(bool isPlayer, TurnResult r, int amount)
+        {
+            SideResult me = Side(isPlayer, r);
+            if (Stage != null) Stage.PlayHeal(isPlayer, me);
+            if (amount > 0) UIEventBus.Publish(new DamageTextRequestedEvent(isPlayer, amount, true));
+            PublishStep(BattleStep.Heal, isPlayer, r, amount);
+        }
+
+        private bool PlayCounterMiss(bool isPlayer, TurnResult r)
+        {
+            if (!IsCounterMissed(isPlayer, r)) return false;
+            ActionBadgeView badge = Badge(isPlayer);
+            if (badge != null) badge.ShowCounterResult(false);
+            if (Stage != null) Stage.PlayMiss(isPlayer);
+            PublishStep(BattleStep.CounterMiss, isPlayer, r);
+            return true;
+        }
+
+        private static void PublishStep(BattleStep step, bool isPlayer, in TurnResult r, int amount = 0)
+        {
+            SideResult s = Side(isPlayer, r);
+            UIEventBus.Publish(new BattleStepEvent(step, isPlayer, s.Action, s.Outcome == RollOutcome.Blackjack, amount));
+        }
+
+        // ----- 판정 결과 읽기 -----
+
+        private static BattleStage Stage => BattleStage.Current;   // 씬에 없으면 null (동작 없이 숫자와 배지만)
+        private static SideResult Side(bool isPlayer, in TurnResult r) => isPlayer ? r.Player : r.Enemy;
+        private ActionBadgeView Badge(bool isPlayer) => isPlayer ? _playerBadge : _enemyBadge;
+
+        // 후공에게 따로 보여 줄 차례가 있는지. 이미 쓰러졌거나, 카운터가 선공 차례에 발동했으면 없다
+        private static bool HasOwnTurn(bool isPlayer, in TurnResult r)
+        {
+            SideResult me = Side(isPlayer, r);
+            if (me.HpAfter <= 0 && !me.Acted) return false;
+            if (me.Action == BattleAction.None) return true;
+            return me.Acted && !me.CounterTriggered;
+        }
+
+        private static bool IsCounterMissed(bool isPlayer, in TurnResult r)
+        {
+            SideResult me = Side(isPlayer, r);
+            return me.Action == BattleAction.Counter && me.Acted && !me.CounterTriggered;
+        }
+
+        // 회복 행동이 아닌데 회복한 양 (몬스터 특성). 상대의 반전 공격으로 회복한 건 그 차례에 이미 보여 줬으므로 뺀다.
+        // 회복을 고른 턴에는 판정 결과가 합쳐져 있어서 회복 행동에 함께 나온다
+        private static int TraitHeal(bool isPlayer, in TurnResult r)
+        {
+            SideResult me = Side(isPlayer, r), other = Side(!isPlayer, r);
+            if (me.Action == BattleAction.Heal) return 0;
+            if (other.Action == BattleAction.Attack && other.EffectReversed) return 0;
+            return me.HealedAmount;
+        }
+
+        // 때린 직후 회복하는 특성(약탈자)인지. 턴 끝 회복(좀비, 재생술사)은 EffectAmount에 회복량이 들어 있다
+        private static bool IsHealedByOwnHit(bool isPlayer, in TurnResult r)
+        {
+            SideResult me = Side(isPlayer, r);
+            return me.Action == BattleAction.Attack && me.DamageDealt > 0 && me.EffectAmount == 0 && TraitHeal(isPlayer, r) > 0;
         }
 
         private void HideBadges()
@@ -211,6 +403,9 @@ namespace DiceHero.UI.Battle
             await Wait(_bannerSeconds, ct);
             _banner.gameObject.SetActive(false);
         }
+
+        private static UniTask WaitGameTime(float seconds, CancellationToken ct)
+            => UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.DeltaTime, cancellationToken: ct);
 
         private static UniTask Wait(float seconds, CancellationToken ct)
             => UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.UnscaledDeltaTime, cancellationToken: ct);

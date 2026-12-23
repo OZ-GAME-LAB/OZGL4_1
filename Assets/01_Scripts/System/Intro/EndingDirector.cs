@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Core;
 using Cysharp.Threading.Tasks;
 using Data;
@@ -50,6 +51,7 @@ namespace DiceHero.GameSystem.Intro
         private bool _busy;
         private bool _hotkeysHeld;
         private UniTaskCompletionSource<bool> _choice;
+        private readonly List<GameObject> _openedParents = new List<GameObject>(4);   // 선택 패널을 보이려고 내가 켠 꺼진 부모들
 
         private void Awake()
         {
@@ -136,7 +138,7 @@ namespace DiceHero.GameSystem.Intro
             }
 
             _choice = new UniTaskCompletionSource<bool>();
-            _choiceRoot.SetActive(true);
+            ShowChoice();
             try
             {
                 return await _choice.Task.AttachExternalCancellation(ct);
@@ -144,8 +146,32 @@ namespace DiceHero.GameSystem.Intro
             finally
             {
                 _choice = null;
-                if (_choiceRoot != null) _choiceRoot.SetActive(false);
+                HideChoice();
             }
+        }
+
+        // 부모가 꺼져 있으면 자식만 켜도 화면에 나오지 않는다 → 꺼진 부모도 같이 켜고, 닫을 때 되돌린다
+        private void ShowChoice()
+        {
+            _choiceRoot.SetActive(true);
+            for (Transform p = _choiceRoot.transform.parent; p != null; p = p.parent)
+            {
+                GameObject go = p.gameObject;
+                if (go.activeSelf) continue;
+                go.SetActive(true);
+                _openedParents.Add(go);
+            }
+
+            if (_openedParents.Count > 0)
+                Utils.LogWarning("[Ending] 선택 패널의 부모 오브젝트가 꺼져 있어 같이 켰습니다. Choice Root에는 가장 바깥 패널을 연결하면 이 경고가 사라집니다.");
+        }
+
+        private void HideChoice()
+        {
+            if (_choiceRoot != null) _choiceRoot.SetActive(false);
+            for (int i = 0; i < _openedParents.Count; i++)
+                if (_openedParents[i] != null) _openedParents[i].SetActive(false);
+            _openedParents.Clear();
         }
 
         private void OnContinueClicked() => _choice?.TrySetResult(true);
