@@ -12,5 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e57e4446637572489c387f59ed8f40f, type: 3}
   m_Name: DiceIconLibrary
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.DiceIconLibrary
-  _entries: []
-  _fallback: {fileID: 21300000, guid: 796d3c7f68cea974695d4ee3428772fa, type: 3}
+  _entries:
+  - diceId: DICE_BALANCE
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_666
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_GIANT
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_D20
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_CHOOSE
+    icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
+  - diceId: DICE_GOLD
+    icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
+  - diceId: DICE_JACKPOT
+    icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
+  - diceId: DICE_ACE
+    icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
+  _fallback: {fileID: 21300000, guid: fd7c150e37d8f11429f4c017f54f8462, type: 3}
