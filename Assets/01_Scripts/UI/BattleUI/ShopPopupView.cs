@@ -279,6 +279,7 @@ namespace DiceHero.UI.Battle
             Refresh();
             _root.SetActive(true);
             SetHudHidden(true);
+            SetPlayerVisible(false);
             PlayEnter(withReroll: true);   // [다시 굴리기]도 마지막 순번으로 올라온다
             LoadSheetLines();   // 상점에 들어올 때마다 시트 대사를 다시 읽는다 (에디터에서 Import한 내용 바로 반영)
             Say(PickLine(StoryType.ShopEnter));
@@ -344,6 +345,7 @@ namespace DiceHero.UI.Battle
             StopTyping();
             _root.SetActive(false);
             SetHudHidden(false);
+            SetPlayerVisible(true);
         }
 
         /// <summary>
@@ -366,6 +368,13 @@ namespace DiceHero.UI.Battle
                 group.blocksRaycasts = !hidden;
                 group.interactable = !hidden;
             }
+        }
+
+        /// <summary>전투 무대의 플레이어 캐릭터를 켜고 끈다. 몬스터는 BattleStage가 상점 노드에 들어올 때 스스로 숨긴다.</summary>
+        private static void SetPlayerVisible(bool visible)
+        {
+            BattleStage stage = BattleStage.Current;   // 씬에 없으면 null
+            if (stage != null && stage.Player != null) stage.Player.SetActive(visible);
         }
 
         // ================= 입력 =================

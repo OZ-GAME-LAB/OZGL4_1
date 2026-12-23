@@ -53,7 +53,8 @@ namespace DiceHero.UI.Battle
 
         private int _index;
         private Action<int> _onClick;
-        private Color _priceColor = Color.white;
+        private Color _priceColor = Color.white;   // 가격 글자의 원래 색 (Inspector에서 정한 색)
+        private bool _priceColorSaved;
         private string _diceId;
         private string _rewardDesc;   // 주사위가 아닌 품목 설명 (시트 Reward.Desc)
         private Tween _punch;
@@ -62,7 +63,6 @@ namespace DiceHero.UI.Battle
 
         private void Awake()
         {
-            if (_priceLabel != null) _priceColor = _priceLabel.color;
             if (_button != null) _button.onClick.AddListener(() => _onClick?.Invoke(_index));
 
             TooltipTarget own = GetComponent<TooltipTarget>();
@@ -88,6 +88,8 @@ namespace DiceHero.UI.Battle
             if (_nameLabel != null) _nameLabel.text = dice != null ? dice.name : reward != null ? reward.name : "?";
             if (_priceLabel != null)
             {
+                // 상점을 처음 열 때는 Awake보다 Bind가 먼저 불린다 → 빨갛게 칠하기 전에 여기서 원래 색을 저장한다
+                if (!_priceColorSaved) { _priceColor = _priceLabel.color; _priceColorSaved = true; }
                 _priceLabel.SetTextFormat("{0}{1}", item != null ? item.Price : 0, _currencySuffix);
                 _priceLabel.color = state == BuyResult.NotEnoughGold ? _notEnoughPriceColor : _priceColor;
             }
