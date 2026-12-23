@@ -12,8 +12,8 @@ namespace DiceHero.UI.Battle
     /// <summary>
     /// 몬스터 옆 정보: 가진 주사위의 개수와 종류(마우스를 올리면 설명), 보스 디버프 아이콘, 보스 이름(보스 아래).
     /// 주사위 목록은 EnemyDiceInfoEvent, 이름과 디버프는 NodeEnteredEvent의 몬스터 정보에서 받는다.
-    /// 디버프 아이콘 칸은 중간 보스의 특성에도 쓴다 (RMS):
-    ///   최종 보스 = BossDebuff 탭 Desc / 중간 보스 = "효과 이름(재정비)" + Monster 탭 Desc.
+    /// 디버프 아이콘 칸은 일반 몬스터와 중간 보스의 특성에도 쓴다 (RMS):
+    ///   최종 보스 = BossDebuff 탭 Desc / 일반 몬스터·중간 보스 = "효과 이름(점액막)" + Monster 탭 Desc.
     /// </summary>
     public sealed class EnemyInfoView : MonoBehaviour
     {
@@ -22,12 +22,14 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _bossNameLabel;
         [SerializeField] private GameObject _debuffIcon;
 
-        [Header("중간 보스 특성 (디버프 아이콘 칸을 같이 씀)")]
+        [Header("몬스터 특성 (디버프 아이콘 칸을 같이 씀)")]
+        [Tooltip("일반 몬스터일 때 아이콘 그림. 비우면 중간 보스 그림을 같이 쓴다")]
+        [SerializeField] private Sprite _normalTraitSprite;
         [Tooltip("중간 보스일 때 아이콘 그림. 비우면 보스 디버프 아이콘 그림 그대로")]
         [SerializeField] private Sprite _midBossTraitSprite;
 
         private string[] _ids = System.Array.Empty<string>();
-        private string _debuffDesc = "";   // 보스 디버프 / 중간 보스 특성 설명 (마우스를 올리면 말풍선)
+        private string _debuffDesc = "";   // 보스 디버프 / 일반 몬스터·중간 보스 특성 설명 (마우스를 올리면 말풍선)
         private Image _debuffImage;
         private Sprite _debuffSprite;      // 프리팹에 들어 있는 원래 디버프 아이콘 그림
 
@@ -72,7 +74,7 @@ namespace DiceHero.UI.Battle
             if (boss && monster != null) _bossNameLabel.text = monster.name;
 
             _debuffDesc = "";
-            bool midBossTrait = false;
+            bool hasTrait = false;
 
             BossDebuffData debuff = e.Encounter.BossDebuff;   // 최종 보스 디버프, 또는 일반 적·중간 보스의 전투 특성(카운터 약점 등)
 
@@ -82,10 +84,10 @@ namespace DiceHero.UI.Battle
             }
             else
             {
-                if (type == NodeType.MidBoss && monster != null)
+                if (e.Encounter.IsBattle && monster != null)   // 일반 몬스터와 중간 보스 (상점은 제외)
                 {
-                    _debuffDesc = MidBossTraitText(monster);
-                    midBossTrait = _debuffDesc.Length > 0;
+                    _debuffDesc = TraitText(monster);
+                    hasTrait = _debuffDesc.Length > 0;
                 }
 
                 if (debuff != null && !string.IsNullOrEmpty(debuff.desc))
@@ -93,12 +95,19 @@ namespace DiceHero.UI.Battle
             }
 
             if (_debuffImage != null)
-                _debuffImage.sprite = midBossTrait && _midBossTraitSprite != null ? _midBossTraitSprite : _debuffSprite;
+                _debuffImage.sprite = hasTrait ? TraitSprite(type) : _debuffSprite;
             _debuffIcon.SetActive(_debuffDesc.Length > 0);
         }
 
-        /// <summary>"재정비\n회복한 다음 턴 공격력 +3" 형태. 규칙이 없으면 Desc만, 둘 다 없으면 빈 문자열.</summary>
-        private static string MidBossTraitText(MonsterData monster)
+        // 일반 몬스터 → 중간 보스 → 보스 디버프 그림 순서로, 비어 있으면 다음 것을 쓴다
+        private Sprite TraitSprite(NodeType type)
+        {
+            if (type != NodeType.MidBoss && _normalTraitSprite != null) return _normalTraitSprite;
+            return _midBossTraitSprite != null ? _midBossTraitSprite : _debuffSprite;
+        }
+
+        /// <summary>"[점액막]\n첫 공격 피해 10% 감소" 형태. 규칙이 없으면 Desc만, 둘 다 없으면 빈 문자열.</summary>
+        private static string TraitText(MonsterData monster)
         {
             IMonsterEffect rule = MonsterEffectRegistry.Get(monster.id);
             string title = rule != null ? rule.EffectName : "";
