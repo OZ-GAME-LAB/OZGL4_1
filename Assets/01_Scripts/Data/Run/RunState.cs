@@ -367,6 +367,17 @@ namespace Data
             return true;
         }
 
+        /// <summary>두 칸의 주사위 위치를 맞바꾼다 (한쪽이 빈칸이면 옮기기). 둘 다 빈칸이거나 같은 칸이면 false.</summary>
+        public bool TrySwapDice(int a, int b)
+        {
+            if (a == b || a < 0 || b < 0 || a >= diceSlots.Count || b >= diceSlots.Count) return false;
+            if (IsSlotEmpty(a) && IsSlotEmpty(b)) return false;
+
+            (diceSlots[a], diceSlots[b]) = (diceSlots[b], diceSlots[a]);
+            Changed();
+            return true;
+        }
+
         private int FirstEmptySlot()
         {
             for (int i = 0; i < diceSlots.Count; i++)

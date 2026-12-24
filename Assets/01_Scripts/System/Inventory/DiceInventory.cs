@@ -125,6 +125,27 @@ namespace DiceHero.GameSystem.Inventory
             return true;
         }
 
+        /// <summary>
+        /// 두 칸의 주사위 위치를 맞바꾼다 (한쪽이 빈칸이면 옮기기). 칸별 전투 상태(사용 횟수·봉인)는 주사위를 따라간다.
+        /// 전투 중에는 칸 번호가 굴림 상태에 묶여 있어 기본으로 막힌다 — 아직 굴리지 않은 턴처럼 안전한 때만 allowWhileLocked로 허용할 것.
+        /// </summary>
+        public bool TrySwap(int a, int b, out InventoryError error, bool allowWhileLocked = false)
+        {
+            if (_locked && !allowWhileLocked) return Fail(InventoryError.Locked, out error);
+            if (!IsValidSlot(a) || !IsValidSlot(b) || a == b) return Fail(InventoryError.InvalidSlot, out error);
+            if (_slots[a] == null && _slots[b] == null) return Fail(InventoryError.SlotEmpty, out error);
+
+            _applying = true;
+            bool ok = _run.TrySwapDice(a, b);
+            _applying = false;
+            if (!ok) return Fail(InventoryError.InvalidSlot, out error);
+
+            (_slots[a], _slots[b]) = (_slots[b], _slots[a]);
+            error = InventoryError.None;
+            Publish(InventoryChangeKind.Moved, a, _slots[a]?.Definition.Id, _slots[b]?.Definition.Id);
+            return true;
+        }
+
         public bool TryDiscard(int slotIndex, out InventoryError error)
         {
             if (_locked) return Fail(InventoryError.Locked, out error);

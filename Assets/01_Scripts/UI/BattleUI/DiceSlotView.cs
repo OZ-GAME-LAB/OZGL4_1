@@ -17,7 +17,8 @@ namespace DiceHero.UI.Battle
     ///  - 선택되는 순간 통통 튀며 살짝 눌렸다 펴진다 (선택하는 방법은 마우스 / Enter 모두 동일)
     /// 단축키로 가리킬 때 슬롯 전체가 올라가는 효과는 HotkeyManager가 맡는다.
     /// </summary>
-    public sealed class DiceSlotView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public sealed class DiceSlotView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
+        IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
     {
         [SerializeField] private Button _button;
         [SerializeField] private Image _icon;
@@ -38,6 +39,10 @@ namespace DiceHero.UI.Battle
         private int _index;
         private string _diceId = "";
 
+        private IDiceSlotDragHandler _drag;
+        private bool _dragging;
+        private Color _iconColor = Color.white;
+
         private RectTransform _rect;
         private RectTransform _iconRect;
         private Vector2 _iconBase;
@@ -55,6 +60,7 @@ namespace DiceHero.UI.Battle
             _rect = transform as RectTransform;
             _iconRect = _icon != null ? _icon.rectTransform : null;
             if (_iconRect != null) _iconBase = _iconRect.anchoredPosition;
+            if (_icon != null) _iconColor = _icon.color;
 
             var canvas = GetComponentInParent<Canvas>();
             _cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
@@ -70,6 +76,8 @@ namespace DiceHero.UI.Battle
             _follow = Vector2.zero;
             _hop = 0f;
             _wasSelected = false;
+            _dragging = false;
+            if (_icon != null) _icon.color = _iconColor;
             if (_iconRect != null)
             {
                 _iconRect.DOKill();
@@ -83,6 +91,19 @@ namespace DiceHero.UI.Battle
             _index = index;
             _button.onClick.AddListener(() => onClick(_index));
             if (_tooltip != null) _tooltip.TextProvider = () => DiceInfoText.Build(_diceId);
+        }
+
+        /// <summary>드래그 앤 드롭으로 칸을 바꾸는 쪽(DiceRollPanel)을 연결한다. 연결하지 않으면 드래그는 동작하지 않는다.</summary>
+        public void SetDragHandler(IDiceSlotDragHandler handler) => _drag = handler;
+
+        /// <summary>지금 그려진 주사위 그림 (드래그 중 따라다니는 그림을 만들 때 쓴다).</summary>
+        public Sprite IconSprite => _icon != null ? _icon.sprite : null;
+        public RectTransform IconRect => _iconRect;
+
+        /// <summary>드래그 중에는 원래 자리의 그림을 흐리게 해서 "들고 있다"는 것을 보여 준다.</summary>
+        public void SetDragSource(bool on)
+        {
+            if (_icon != null) _icon.color = on ? new Color(_iconColor.r, _iconColor.g, _iconColor.b, _iconColor.a * 0.35f) : _iconColor;
         }
 
         /// <param name="slot">null이면 빈칸 (locked면 무시)</param>
@@ -109,6 +130,29 @@ namespace DiceHero.UI.Battle
 
         public void OnPointerEnter(PointerEventData e) => _hover = true;
         public void OnPointerExit(PointerEventData e) => _hover = false;
+
+        // ───────────────────────── 드래그 앤 드롭 (자리 바꾸기) ─────────────────────────
+
+        public void OnBeginDrag(PointerEventData e)
+        {
+            _dragging = _drag != null && _icon != null && _icon.enabled && _drag.CanBeginDrag(_index);
+            if (_dragging) _drag.BeginDrag(_index, this, e);
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (_dragging) _drag.Drag(e);
+        }
+
+        public void OnEndDrag(PointerEventData e)
+        {
+            if (!_dragging) return;
+            _dragging = false;
+            _drag.EndDrag(e);
+        }
+
+        // 다른 칸에서 끌어온 주사위를 이 칸 위에 놓았다 (빈칸 / 잠긴 칸도 받는다 → 패널이 판단)
+        public void OnDrop(PointerEventData e) => _drag?.Drop(_index);
 
         private void Update()
         {
@@ -148,5 +192,17 @@ namespace DiceHero.UI.Battle
             _hop = Mathf.Abs(Mathf.Sin(t * Mathf.PI * 2f)) * (1f - t) * _hopHeight;
             _needApply = true;
         }
+    }
+
+    /// <summary>주사위 칸 드래그 앤 드롭을 처리하는 쪽 (DiceRollPanel)이 구현한다.</summary>
+    public interface IDiceSlotDragHandler
+    {
+        /// <summary>이 칸을 끌어도 되는지 (주사위가 있고, 지금 순서를 바꿀 수 있는 때).</summary>
+        bool CanBeginDrag(int index);
+        void BeginDrag(int index, DiceSlotView view, PointerEventData e);
+        void Drag(PointerEventData e);
+        void EndDrag(PointerEventData e);
+        /// <summary>끌던 주사위를 toIndex 칸 위에 놓았다.</summary>
+        void Drop(int toIndex);
     }
 }

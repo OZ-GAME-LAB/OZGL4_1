@@ -6,6 +6,7 @@ using DiceHero.GameSystem.Inventory;
 using DiceHero.UI.Common;
 using DiceHero.UI.Events;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace DiceHero.UI.Battle
@@ -17,8 +18,9 @@ namespace DiceHero.UI.Battle
     /// - 굴림 연출이 끝날 때까지 ROLL/STOP/슬롯은 잠긴다.
     /// - "내 맘대로" 주사위는 ROLL을 누르면 눈 선택 팝업을 먼저 띄운다.
     /// 입력은 UIEventBus 명령 이벤트로만 내보낸다 (BattleFlow를 직접 알지 못함).
+    /// - 주사위를 끌어 다른 칸에 놓으면 두 칸의 위치가 바뀐다 (빈칸이면 옮겨진다). 전투 중에는 그 턴에 아직 굴리지 않았을 때만 가능.
     /// </summary>
-    public sealed class DiceRollPanel : MonoBehaviour
+    public sealed class DiceRollPanel : MonoBehaviour, IDiceSlotDragHandler
     {
         private const int MinRollsBeforeStop = 1;       // 기획서: STOP은 한 번 이상 굴린 뒤에만
         private const float AnimationFailsafe = 4f;     // 굴림 연출 오브젝트가 없을 때를 대비한 안전장치(초)
@@ -40,6 +42,13 @@ namespace DiceHero.UI.Battle
         private int _selected = -1;
         private uint _usedMask;
 
+        // 드래그 앤 드롭: 끄는 동안 마우스를 따라다니는 그림은 처음 끌 때 한 번만 만든다
+        private int _dragFrom = -1;
+        private RectTransform _ghost;
+        private Image _ghostImage;
+        private RectTransform _ghostRoot;
+        private Camera _ghostCam;
+
         /// <summary>전투 화면을 여는 쪽이 현재 런의 인벤토리를 넘겨 준다.</summary>
         public void Init(DiceInventory inventory)
         {
@@ -49,7 +58,11 @@ namespace DiceHero.UI.Battle
 
         private void Awake()
         {
-            for (int i = 0; i < _slotViews.Length; i++) _slotViews[i].Init(i, OnSlotClicked);
+            for (int i = 0; i < _slotViews.Length; i++)
+            {
+                _slotViews[i].Init(i, OnSlotClicked);
+                _slotViews[i].SetDragHandler(this);
+            }
             _rollButton.onClick.AddListener(OnRollClicked);
             _stopButton.onClick.AddListener(OnStopClicked);
         }
@@ -67,6 +80,7 @@ namespace DiceHero.UI.Battle
 
         private void OnDisable()
         {
+            CancelDrag();
             SystemEventBus.Unsubscribe<BattleStartedEvent>(OnBattleStarted);
             SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Unsubscribe<DiceRolledEvent>(OnDiceRolled);
@@ -159,6 +173,94 @@ namespace DiceHero.UI.Battle
         {
             if (!CanPick(slotIndex)) return;   // 팝업이 떠 있는 사이 상태가 바뀐 경우
             UIEventBus.Publish(new RollPressedEvent(slotIndex, chosenValue));   // 결과는 DiceRolledEvent로 돌아온다
+        }
+
+        // ================= 드래그 앤 드롭 (주사위 자리 바꾸기) =================
+
+        // 전투 밖에서는 언제든, 전투 중에는 내 턴에 아직 한 번도 굴리지 않았을 때만 (굴린 칸 번호가 굴림 상태에 묶여 있어서)
+        private bool CanReorder()
+        {
+            if (_inventory == null) return false;
+            if (!_inventory.IsLocked) return true;
+            return _phase == BattlePhase.Rolling && _rollCount == 0 && !_stopped && !_animating
+                   && (_choosePopup == null || !_choosePopup.IsOpen);
+        }
+
+        public bool CanBeginDrag(int index) => CanReorder() && _inventory.GetSlot(index) != null;
+
+        public void BeginDrag(int index, DiceSlotView view, PointerEventData e)
+        {
+            _dragFrom = index;
+            view.SetDragSource(true);
+            if (TooltipView.Instance != null) TooltipView.Instance.Hide();   // 끄는 동안 설명 말풍선은 숨긴다
+
+            if (!EnsureGhost()) return;
+            _ghostImage.sprite = view.IconSprite;
+            RectTransform icon = view.IconRect != null ? view.IconRect : (RectTransform)view.transform;
+            float scale = _ghostRoot.lossyScale.x > 0f ? icon.lossyScale.x / _ghostRoot.lossyScale.x : 1f;
+            _ghost.sizeDelta = icon.rect.size * scale;
+            _ghost.SetAsLastSibling();
+            _ghost.gameObject.SetActive(true);
+            MoveGhost(e);
+        }
+
+        public void Drag(PointerEventData e) => MoveGhost(e);
+
+        public void EndDrag(PointerEventData e) => CancelDrag();
+
+        public void Drop(int toIndex)
+        {
+            int from = _dragFrom;
+            if (from < 0 || from == toIndex || !CanReorder()) return;
+
+            if (!_inventory.TrySwap(from, toIndex, out _, allowWhileLocked: true)) return;
+
+            // 고른 주사위도 자리를 따라간다
+            if (_selected == from) _selected = toIndex;
+            else if (_selected == toIndex) _selected = from;
+            Refresh();
+        }
+
+        private void CancelDrag()
+        {
+            if (_dragFrom >= 0 && _dragFrom < _slotViews.Length) _slotViews[_dragFrom].SetDragSource(false);
+            _dragFrom = -1;
+            if (_ghost != null) _ghost.gameObject.SetActive(false);
+        }
+
+        private bool EnsureGhost()
+        {
+            if (_ghost != null) return true;
+
+            Canvas canvas = GetComponentInParent<Canvas>();
+            if (canvas == null) return false;
+            canvas = canvas.rootCanvas;
+
+            var go = new GameObject("DiceDragGhost", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            _ghost = (RectTransform)go.transform;
+            _ghost.SetParent(canvas.transform, false);
+            _ghost.pivot = new Vector2(0.5f, 0.5f);
+
+            var group = go.GetComponent<CanvasGroup>();
+            group.blocksRaycasts = false;   // 끄는 그림이 놓을 칸을 가리지 않게
+            group.interactable = false;
+            group.alpha = 0.9f;
+
+            _ghostImage = go.GetComponent<Image>();
+            _ghostImage.raycastTarget = false;
+            _ghostImage.preserveAspect = true;
+
+            _ghostRoot = (RectTransform)canvas.transform;
+            _ghostCam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            go.SetActive(false);
+            return true;
+        }
+
+        private void MoveGhost(PointerEventData e)
+        {
+            if (_ghost == null) return;
+            if (RectTransformUtility.ScreenPointToWorldPointInRectangle(_ghostRoot, e.position, _ghostCam, out Vector3 world))
+                _ghost.position = world;
         }
 
         // ================= 상태 =================
