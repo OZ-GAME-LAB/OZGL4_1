@@ -182,6 +182,7 @@ namespace DiceHero.UI.Battle
                 Vector2 target = Base + Vector2.up * (up ? lift : 0f);
                 if (Rect.anchoredPosition == target && (_tween == null || !_tween.IsActive())) return;
                 KillTween();
+                SetHoverPadding(Rect, up ? lift : 0f);
                 _tween = Rect.DOAnchorPos(target, up ? upSeconds : downSeconds)
                     .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(link);
             }
@@ -190,6 +191,7 @@ namespace DiceHero.UI.Battle
             {
                 if (_tween != null && _tween.IsActive()) _tween.Kill();
                 _tween = null;
+                SetHoverPadding(Rect, 0f);
             }
 
             /// <summary>상점을 닫을 때: 마우스 상태를 지우고 제자리로 (꺼지는 동안에는 PointerExit가 오지 않을 수 있다).</summary>
@@ -277,6 +279,7 @@ namespace DiceHero.UI.Battle
             Refresh();
             _root.SetActive(true);
             SetHudHidden(true);
+            SetPlayerVisible(false);
             PlayEnter(withReroll: true);   // [다시 굴리기]도 마지막 순번으로 올라온다
             LoadSheetLines();   // 상점에 들어올 때마다 시트 대사를 다시 읽는다 (에디터에서 Import한 내용 바로 반영)
             Say(PickLine(StoryType.ShopEnter));
@@ -342,6 +345,7 @@ namespace DiceHero.UI.Battle
             StopTyping();
             _root.SetActive(false);
             SetHudHidden(false);
+            SetPlayerVisible(true);
         }
 
         /// <summary>
@@ -364,6 +368,13 @@ namespace DiceHero.UI.Battle
                 group.blocksRaycasts = !hidden;
                 group.interactable = !hidden;
             }
+        }
+
+        /// <summary>전투 무대의 플레이어 캐릭터를 켜고 끈다. 몬스터는 BattleStage가 상점 노드에 들어올 때 스스로 숨긴다.</summary>
+        private static void SetPlayerVisible(bool visible)
+        {
+            BattleStage stage = BattleStage.Current;   // 씬에 없으면 null
+            if (stage != null && stage.Player != null) stage.Player.SetActive(visible);
         }
 
         // ================= 입력 =================
@@ -629,9 +640,19 @@ namespace DiceHero.UI.Battle
 
             Tween t = _liftTweens[index];
             if (t != null && t.IsActive()) t.Kill();
+            SetHoverPadding(_cards[index].Rect, up ? _hoverLift : 0f);
             _liftTweens[index] = _cards[index].Rect
                 .DOAnchorPos(target, up ? _hoverUpSeconds : _hoverDownSeconds)
                 .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(gameObject);
+        }
+
+        /// <summary>
+        /// 올라가 있는 동안 마우스 인식 범위를 올라간 만큼 아래로 늘린다 (Raycast Padding은 음수가 넓힘, y = 아래쪽).
+        /// 늘리지 않으면 아래쪽 끝에 커서를 뒀을 때 올라감 → 벗어남 → 내려옴이 반복돼 떨린다.
+        /// </summary>
+        private static void SetHoverPadding(RectTransform rect, float lift)
+        {
+            if (rect.TryGetComponent(out Graphic graphic)) graphic.raycastPadding = new Vector4(0f, -lift, 0f, 0f);
         }
 
         private void KillLiftTweens()
@@ -641,6 +662,7 @@ namespace DiceHero.UI.Battle
             {
                 if (_liftTweens[i] != null && _liftTweens[i].IsActive()) _liftTweens[i].Kill();
                 _liftTweens[i] = null;
+                SetHoverPadding(_cards[i].Rect, 0f);
             }
         }
 

@@ -105,15 +105,15 @@ MonoBehaviour:
     jumpPower: 0.3
     jumpSeconds: 0.3
     jumpBackSeconds: 0.25
+    enterHops: 3
     spumIdleSpeed: 0.3
     pixemFallbackSeconds: 0.5
-  _secondActorDelay: 0.15
+  _entranceDistance: 2.4
+  _entranceSeconds: 0.8
+  _exitSeconds: 0.4
   _effects: {fileID: 223308604764138881}
   _playerEffectOffset: {x: 0, y: 0}
   _enemyEffectOffset: {x: 0, y: 0}
-  _actionRevealSeconds: 0.8
-  _clampSeconds: 0.35
-  _calcStepSeconds: 0.6
 --- !u!114 &223308604764138881
 MonoBehaviour:
   m_ObjectHideFlags: 0

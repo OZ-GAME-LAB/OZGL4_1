@@ -62,6 +62,9 @@ namespace DiceHero.UI.Battle
             [Min(0.05f)] public float jumpSeconds = 0.3f;
             [Min(0.05f)] public float jumpBackSeconds = 0.25f;
 
+            [Header("모션 없는 그림의 등장 (달리기 대신 통통 뛰어 들어옴)")]
+            [Min(1)] public int enterHops = 3;
+
             [Header("SPUM 대기(Idle) 모션 속도")]
             [Tooltip("SPUM 유닛(몬스터)이 가만히 있을 때만 이 속도로. 1 = 원래 속도, 0.7 = 70%. 공격·피격·사망은 원래 속도")]
             [Range(0.1f, 2f)] public float spumIdleSpeed = 0.7f;
@@ -76,6 +79,7 @@ namespace DiceHero.UI.Battle
         private const string PixemHit = "Hit";
         private const string PixemDeath = "Death";
         private const string PixemIdle = "Idle";
+        private const string PixemRun = "Run";
 
         private Transform _body;
         private Settings _s;
@@ -222,6 +226,71 @@ namespace DiceHero.UI.Battle
             _colorTween?.Kill();
             _colorTween = DOVirtual.Float(1f, 0f, _s.deathFadeSeconds, SetAlpha)
                 .SetDelay(_s.deathFadeDelay)
+                .SetLink(gameObject);
+        }
+
+        /// <summary>등장: 제자리에서 worldOffset만큼 떨어진 곳에서 달려와 제자리에 선다.</summary>
+        public void PlayEnter(Vector3 worldOffset, float seconds)
+        {
+            if (IsDead || _body == null) return;
+            _moveSeq?.Kill();
+            _body.localPosition = Vector3.zero;
+            Vector3 home = _body.position;
+            _body.position = home + worldOffset;
+            MoveTo(home, seconds);
+        }
+
+        // 달리는 모션으로 target까지. 달리는 모션이 없는 그림(슬라임)은 통통 뛰어서 간다
+        private void MoveTo(Vector3 target, float seconds)
+        {
+            if (HasJumpAttack) { HopTo(target, seconds); return; }
+
+            SetRunning(true);
+            _moveSeq = DOTween.Sequence()
+                .Append(_body.DOMove(target, seconds).SetEase(Ease.Linear))
+                .OnComplete(() => { if (!IsDead) SetRunning(false); })
+                .SetLink(gameObject);
+        }
+
+        private void SetRunning(bool running)
+        {
+            switch (_kind)
+            {
+                case Kind.Spum: PlaySpum(running ? PlayerState.MOVE : PlayerState.IDLE); break;
+                case Kind.Pixem:
+                    if (!_anim.isActiveAndEnabled) break;
+                    _returnTween?.Kill();
+                    _anim.ResetTrigger(running ? PixemIdle : PixemRun);
+                    _anim.SetTrigger(running ? PixemRun : PixemIdle);
+                    break;
+            }
+        }
+
+        private void HopTo(Vector3 target, float seconds)
+        {
+            _idleTween?.Kill();
+            _body.localScale = Vector3.one;
+
+            SpriteRenderer sr = _frames.Renderer;
+            Sprite before = sr.sprite;
+            if (_anim != null) _anim.enabled = false;   // Animator가 켜져 있으면 그림을 매 프레임 덮어쓴다
+
+            int hops = Mathf.Max(1, _s.enterHops);
+            float hopSeconds = seconds / hops;
+
+            sr.sprite = _frames.Jump;
+            _moveSeq = DOTween.Sequence().Append(_body.DOJump(target, _s.jumpPower, hops, seconds).SetEase(Ease.Linear));
+            for (int i = 0; i < hops; i++)   // 뛸 때마다 올라가는 그림 → 내려가는 그림
+            {
+                if (i > 0) _moveSeq.InsertCallback(hopSeconds * i, () => sr.sprite = _frames.Jump);
+                _moveSeq.InsertCallback(hopSeconds * (i + 0.5f), () => sr.sprite = _frames.Fall);
+            }
+            _moveSeq.OnComplete(() => { if (!IsDead) Squash(new Vector3(1.15f, 0.85f, 1f)); })   // 착지
+                .OnKill(() =>
+                {
+                    if (_anim != null) _anim.enabled = true;
+                    else if (sr != null) sr.sprite = before;
+                })
                 .SetLink(gameObject);
         }
 

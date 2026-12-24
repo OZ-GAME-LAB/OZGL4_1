@@ -401,6 +401,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5684617520032942569, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
+      propertyPath: _shop
+      value: 
+      objectReference: {fileID: 21300000, guid: 00d4a0728948bb94995d9cc893c932e4, type: 3}
     - target: {fileID: 8101327341750514988, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
       propertyPath: m_Name
       value: Background

@@ -12,7 +12,7 @@ namespace DiceHero.UI.Battle
     /// 전투 화면에 플레이어와 몬스터 캐릭터를 세우고, 판정 결과에 맞춰 움직인다 (월드 공간, UI 캔버스 뒤).
     ///  - 플레이어: _playerPrefab 하나 (직업 선택이 확정되면 캐릭터 ID별로 바꿀 예정).
     ///  - 몬스터: 노드에 들어올 때(NodeEnteredEvent) 몬스터 ID로 MonsterCharacterLibrary에서 찾아 세운다.
-    ///            상점 노드에서는 숨긴다. 한 번 만든 몬스터는 꺼 두었다가 다시 쓴다 (매번 새로 만들지 않음).
+    ///            상점 노드에서는 플레이어와 몬스터를 모두 숨긴다. 한 번 만든 몬스터는 꺼 두었다가 다시 쓴다 (매번 새로 만들지 않음).
     ///  - 캐릭터마다 바깥 오브젝트(자리·크기·좌우, SortingGroup)를 만들고 그 안에 프리팹 본체를 넣는다.
     ///    동작(CharacterMotion)은 본체만 움직이므로 자리 맞추기 값과 섞이지 않는다.
     ///  - 동작 타이밍: 스스로 정하지 않는다. BattlePresentationDirector가 선공 → 후공 순서로
@@ -51,6 +51,12 @@ namespace DiceHero.UI.Battle
 
         [Header("동작")]
         [SerializeField] private CharacterMotion.Settings _motion = new CharacterMotion.Settings();
+
+        [Header("스테이지 시작 (화면 밖에서 달려오기)")]
+        [Tooltip("제자리에서 이만큼 떨어진 화면 밖에서 출발한다 (월드 단위). 화면 가장자리에 몸이 보이면 늘린다")]
+        [SerializeField, Min(0f)] private float _entranceDistance = 2.4f;
+        [Tooltip("화면 밖에서 제자리까지 달려오는 시간 (초)")]
+        [SerializeField, Min(0.05f)] private float _entranceSeconds = 0.8f;
 
         [Header("이펙트 (선택)")]
         [Tooltip("비워 두면 이펙트 없이 동작만 나온다")]
@@ -123,7 +129,13 @@ namespace DiceHero.UI.Battle
             _enemyMotion = null;
             _enemyEntry = null;
 
-            if (!enc.IsBattle || _library == null) return;
+            // 상점에서는 플레이어도 숨긴다. 다음 전투에 들어갈 때 다시 켠다 (상점을 닫는 순간 잠깐 보이지 않게)
+            if (_player != null) _player.gameObject.SetActive(enc.IsBattle);
+            if (!enc.IsBattle) return;
+
+            if (_playerMotion != null) _playerMotion.PlayEnter(Vector3.left * _entranceDistance, _entranceSeconds);
+
+            if (_library == null) return;
 
             MonsterCharacterLibrary.Entry entry = _library.Find(enc.MonsterId);
             if (entry == null)
@@ -145,7 +157,11 @@ namespace DiceHero.UI.Battle
             ApplyEnemy();
             _enemy.gameObject.SetActive(true);
             _enemyMotion.ResetPose();
+            _enemyMotion.PlayEnter(Vector3.right * _entranceDistance, _entranceSeconds);
         }
+
+        /// <summary>양쪽이 제자리에 설 때까지 걸리는 시간 (초, 게임 속도 기준). StageIntroView가 이만큼 입력을 막는다.</summary>
+        public float EntranceSeconds => _entranceSeconds;
 
         private void ApplyEnemy()
         {

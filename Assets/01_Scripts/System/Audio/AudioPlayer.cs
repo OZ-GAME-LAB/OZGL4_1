@@ -132,7 +132,7 @@ namespace DiceHero.GameSystem.Audio
             AudioSource source = NextSource(now);
             source.clip = clip;
             source.volume = entry.volume * GameSettings.GetEffectiveVolume(AudioChannel.Vfx);
-            source.pitch = 1f + Random.Range(-entry.pitchRandom, entry.pitchRandom);
+            source.pitch = (entry.pitch > 0f ? entry.pitch : 1f) + Random.Range(-entry.pitchRandom, entry.pitchRandom);
             if (entry.delay > 0f) source.PlayDelayed(entry.delay);
             else source.Play();
             return true;
