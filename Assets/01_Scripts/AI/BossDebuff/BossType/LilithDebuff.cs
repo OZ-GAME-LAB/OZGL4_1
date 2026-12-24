@@ -6,12 +6,16 @@ using System.Collections.Generic;
 
 namespace AI.BossDebuff
 {
-    public sealed class LilithDebuff : IBossDebuff
+    public sealed class LilithDebuff : IBossDebuff, IBossTurnEffect
     {
         private readonly int _count;
         private readonly DiceRng _rng;
+        private BattleSetup _setup;
 
         private readonly List<int> _candidates =
+            new List<int>(5);
+
+        private readonly List<int> _previousCandidates =
             new List<int>(5);
 
         private readonly List<DiceSlot> _sealedSlots =
@@ -39,65 +43,80 @@ namespace AI.BossDebuff
             }
 
             End();
+            _setup = setup;
+        }
 
-            if (_count == 0)
+        public void BeginTurn(int turn)
+        {
+            if (_setup == null || _count == 0)
                 return;
 
-            var inventory = setup.Inventory;
+            var inventory = _setup.Inventory;
+            _candidates.Clear();
+            _previousCandidates.Clear();
 
             for (int i = 0; i < inventory.Capacity; i++)
             {
                 DiceSlot slot = inventory.GetSlot(i);
 
-                if (slot != null &&
-                    !slot.Sealed &&
-                    !slot.UsageLimitReached)
-                {
+                if (slot == null || slot.UsageLimitReached)
+                    continue;
+
+                if (_sealedSlots.Contains(slot))
+                    _previousCandidates.Add(i);
+                else if (!slot.Sealed)
                     _candidates.Add(i);
-                }
             }
+
+            ReleaseSeals();
 
             // 강제 테스트나 잘못된 설정에서도
             // 사용 가능한 주사위 하나는 남긴다.
-            int count = Math.Min(
-                _count,
-                Math.Max(0, _candidates.Count - 1));
+            int available = _candidates.Count + _previousCandidates.Count;
+            int count = Math.Min(_count, Math.Max(0, available - 1));
 
             for (int i = 0; i < count; i++)
             {
-                int picked = _rng.NextInt(_candidates.Count);
-                int index = _candidates[picked];
+                List<int> candidates = _candidates.Count > 0
+                    ? _candidates
+                    : _previousCandidates;
 
-                int last = _candidates.Count - 1;
-                _candidates[picked] = _candidates[last];
-                _candidates.RemoveAt(last);
+                int picked = _rng.NextInt(candidates.Count);
+                int index = candidates[picked];
+                candidates.RemoveAt(picked);
 
                 DiceSlot slot = inventory.GetSlot(index);
-
                 slot.Sealed = true;
                 _sealedSlots.Add(slot);
 
                 Utils.Log(
-                    $"<color=#FF9AD5>[릴리트 봉인] 플레이어 " +
+                    $"<color=#FF9AD5>[릴리트 봉인][{turn}턴] 플레이어 " +
                     $"{slot.Definition.Id} {(char)('A' + index)} · " +
-                    "전투 동안 사용 불가</color>");
+                    "이번 턴 사용 불가</color>");
             }
 
             if (count == 0)
             {
                 Utils.Log(
-                    "[릴리트 봉인] 사용 가능한 주사위가 " +
+                    $"[릴리트 봉인][{turn}턴] 사용 가능한 주사위가 " +
                     "두 개 미만이므로 봉인을 적용하지 않았습니다.");
             }
         }
 
         public void End()
         {
+            ReleaseSeals();
+            _candidates.Clear();
+            _previousCandidates.Clear();
+            _setup = null;
+        }
+
+        private void ReleaseSeals()
+        {
             for (int i = 0; i < _sealedSlots.Count; i++)
                 _sealedSlots[i].Sealed = false;
 
             _sealedSlots.Clear();
-            _candidates.Clear();
         }
     }
 }

@@ -84,6 +84,8 @@ namespace AI
     public static class EnemyActionDecision
     {
         private const int _maxActionCount = 3;
+        private const float _normalCounterCap = 0.4f;
+        private const float _survivalCounterCap = 0.7f;
         private const float _deterministicThreshold = 0.0001f;
         private const double _healBaseWeight = 0.75d;
         private const double _healLowHpBonus = 0.25d;
@@ -111,9 +113,7 @@ namespace AI
             public readonly bool playerCounterAllowed;
             public readonly bool enemyCounterAllowed;
             public readonly bool enemyFirst;
-            public readonly bool dangerousAttack;
             public readonly int enemyPower;
-            public readonly int playerPower;
             public readonly double missingEnemy;
             public readonly BattleTurnResult baseline;
             public readonly PlayerBelief belief;
@@ -127,9 +127,7 @@ namespace AI
                 this.belief = belief;
 
                 enemyPower = baseline.enemyResult.power;
-                playerPower = Math.Max(0, baseline.playerResult.power - baseline.enemyResult.damagePrevented);
                 enemyFirst = context.enemySum < context.playerSum;
-                dangerousAttack = !playerBurst && playerPower >= context.enemy.hp * 0.65d;
                 missingEnemy = 1d - (double)context.enemy.hp / context.enemy.maxHp;
             }
         }
@@ -180,9 +178,14 @@ namespace AI
             probabilities = probabilities.Slice(0, count);
 
             int bestIndex = EvaluateScores(context, settings, state, actions, scores, out int counterIndex);
-            bool capped = CalculateProbabilities(settings, state.dangerousAttack, scores, probabilities, bestIndex, counterIndex);
+            bool counterRequiredForSurvival = counterIndex >= 0 && IsCounterRequiredForSurvival(context, state);
+            bool hasResponseToHeal = counterRequiredForSurvival && HasResponseToPlayerHeal(context, state);
+            float counterCap = counterRequiredForSurvival && !hasResponseToHeal
+                ? _survivalCounterCap
+                : Math.Min(settings.counterCap, _normalCounterCap);
+            bool capped = CalculateProbabilities(settings, counterCap, scores, probabilities, bestIndex, counterIndex);
             string initiative = state.enemyFirst ? "적 선공" : context.enemySum == context.playerSum ? "동점 · 플레이어 선공" : "플레이어 선공";
-            string reason = $"{initiative} · {GetReason(settings, capped, state.dangerousAttack)}";
+            string reason = $"{initiative} · {GetReason(settings, capped, counterRequiredForSurvival, hasResponseToHeal, counterCap)}";
 
             return BuildAnalysis(actions, scores, probabilities, state.belief, reason);
         }
@@ -251,7 +254,7 @@ namespace AI
             int count = 0;
             actions[count++] = EnemyActionType.Attack;
 
-            if (context.enemy.hp < context.enemy.maxHp && state.enemyPower > 0)
+            if (CanHeal(context, state))
                 actions[count++] = EnemyActionType.Heal;
 
             if (state.enemyCounterAllowed)
@@ -317,22 +320,48 @@ namespace AI
             return score;
         }
 
-        private static bool CalculateProbabilities(EnemyActionSettings settings, bool dangerousAttack, ReadOnlySpan<double> scores, Span<double> probabilities, int bestIndex, int counterIndex)
+        private static bool IsCounterRequiredForSurvival(EnemyActionContext context, EvaluationState state)
+        {
+            // 공개 상태에서 플레이어가 공격한다고 가정해 세 행동의 생존 여부를 비교한다.
+            if (state.baseline.enemy.hp > 0)
+                return false;
+
+            bool canHeal = CanHeal(context, state);
+            if (canHeal && Simulate(context, EnemyActionType.Heal, EnemyActionType.Attack).enemy.hp > 0)
+                return false;
+
+            return Simulate(context, EnemyActionType.Counter, EnemyActionType.Attack).enemy.hp > 0;
+        }
+
+        private static bool CanHeal(EnemyActionContext context, EvaluationState state)
+        {
+            return context.enemy.hp < context.enemy.maxHp && state.enemyPower > 0;
+        }
+
+        private static bool HasResponseToPlayerHeal(EnemyActionContext context, EvaluationState state)
+        {
+            // 플레이어의 실제 선택을 읽지 않고, 회복을 골랐을 때 적이 얻는 결과를 확인한다.
+            BattleTurnResult attack = Simulate(context, EnemyActionType.Attack, EnemyActionType.Heal);
+            if (attack.enemyResult.damageDealt > 0)
+                return true;
+
+            return CanHeal(context, state) &&
+                   Simulate(context, EnemyActionType.Heal, EnemyActionType.Heal).enemyResult.healedAmount > 0;
+        }
+
+        private static bool CalculateProbabilities(EnemyActionSettings settings, float counterCap, ReadOnlySpan<double> scores, Span<double> probabilities, int bestIndex, int counterIndex)
         {
             probabilities.Clear();
-
-            if (settings.variety <= _deterministicThreshold)
-            {
-                probabilities[bestIndex] = 1d;
-                return false;
-            }
 
             double temperature = 3d + 12d * settings.variety;
             double window = 8d + 32d * settings.variety;
 
-            CalculateSoftmax(scores, probabilities, scores[bestIndex], temperature, window);
+            if (settings.variety <= _deterministicThreshold)
+                probabilities[bestIndex] = 1d;
+            else
+                CalculateSoftmax(scores, probabilities, scores[bestIndex], temperature, window);
 
-            return ApplyCounterCap(settings.counterCap, dangerousAttack, scores, probabilities, counterIndex, temperature, window);
+            return ApplyCounterCap(counterCap, scores, probabilities, counterIndex, temperature, window);
         }
 
         private static void CalculateSoftmax(ReadOnlySpan<double> scores, Span<double> probabilities, double bestScore, double temperature, double window)
@@ -349,9 +378,9 @@ namespace AI
                 probabilities[i] /= sum;
         }
 
-        private static bool ApplyCounterCap(float cap, bool dangerousAttack, ReadOnlySpan<double> scores, Span<double> probabilities, int counterIndex, double temperature, double window)
+        private static bool ApplyCounterCap(float cap, ReadOnlySpan<double> scores, Span<double> probabilities, int counterIndex, double temperature, double window)
         {
-            if (counterIndex < 0 || dangerousAttack || probabilities[counterIndex] <= cap)
+            if (counterIndex < 0 || probabilities[counterIndex] <= cap)
                 return false;
 
             double otherBest = double.NegativeInfinity;
@@ -416,9 +445,18 @@ namespace AI
             return chosen;
         }
 
-        private static string GetReason(EnemyActionSettings settings, bool capped, bool dangerousAttack)
+        private static string GetReason(EnemyActionSettings settings, bool capped, bool counterRequiredForSurvival, bool hasResponseToHeal, float counterCap)
         {
-            return settings.variety <= _deterministicThreshold ? "예상 점수 최상위 행동" : capped ? "카운터 보존 상한과 상황별 확률 선택" : dangerousAttack ? "큰 피해 위협을 고려한 상황별 선택" : "공격·회복·생존 기대값과 반복 감점 반영";
+            if (hasResponseToHeal)
+                return $"상대가 힐하면 공격·회복 대응 가능 · 카운터 상한 {counterCap:P0}";
+            if (counterRequiredForSurvival)
+                return $"공격을 가정했을 때 카운터만 생존 가능 · 카운터 상한 {counterCap:P0}";
+            if (capped)
+                return $"평시 카운터 상한 {counterCap:P0} 적용";
+            if (settings.variety <= _deterministicThreshold)
+                return "예상 점수 최상위 행동";
+
+            return "공격·회복·생존 기대값과 반복 감점 반영";
         }
 
         private static BattleTurnResult Simulate(EnemyActionContext context, EnemyActionType enemyAction, EnemyActionType hypotheticalPlayerAction)
