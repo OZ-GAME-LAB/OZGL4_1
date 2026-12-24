@@ -588,6 +588,7 @@ GameObject:
   - component: {fileID: 961452906231506921}
   - component: {fileID: 2518914724495835143}
   - component: {fileID: 3374738369556323830}
+  - component: {fileID: 7917998211645686330}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -652,6 +653,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7917998211645686330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1217731460281259814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d37b841b0032704283ecf56027dfff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.DiceShine
+  _profile: {fileID: 11400000, guid: 7a6c9ec966caa714799c911eca1ff8ff, type: 2}
 --- !u!1 &1340570414001048869
 GameObject:
   m_ObjectHideFlags: 0
@@ -2835,6 +2849,7 @@ GameObject:
   - component: {fileID: 9032108172317498827}
   - component: {fileID: 7453405328985481837}
   - component: {fileID: 1674228046764595168}
+  - component: {fileID: 6101342930965309723}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -2899,6 +2914,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &6101342930965309723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3775029135559620889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d37b841b0032704283ecf56027dfff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.DiceShine
+  _profile: {fileID: 11400000, guid: 7a6c9ec966caa714799c911eca1ff8ff, type: 2}
 --- !u!1 &4715537485731470489
 GameObject:
   m_ObjectHideFlags: 0
@@ -3363,6 +3391,7 @@ GameObject:
   - component: {fileID: 26906528794715162}
   - component: {fileID: 6958641747654189975}
   - component: {fileID: 7798004315848026229}
+  - component: {fileID: 2344854231125033296}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -3427,6 +3456,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2344854231125033296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5568951926950345515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d37b841b0032704283ecf56027dfff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.DiceShine
+  _profile: {fileID: 11400000, guid: 7a6c9ec966caa714799c911eca1ff8ff, type: 2}
 --- !u!1 &5690568365049445417
 GameObject:
   m_ObjectHideFlags: 0
@@ -3575,6 +3617,7 @@ GameObject:
   - component: {fileID: 366864380279460951}
   - component: {fileID: 4530919522600828167}
   - component: {fileID: 8484834027152106196}
+  - component: {fileID: 4546285052302779093}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -3639,6 +3682,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &4546285052302779093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5855967772702998950}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d37b841b0032704283ecf56027dfff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.DiceShine
+  _profile: {fileID: 11400000, guid: 7a6c9ec966caa714799c911eca1ff8ff, type: 2}
 --- !u!1 &5907646537568311951
 GameObject:
   m_ObjectHideFlags: 0
@@ -3862,6 +3918,7 @@ GameObject:
   - component: {fileID: 8129450545287662750}
   - component: {fileID: 8264565462943925062}
   - component: {fileID: 4463136804626520730}
+  - component: {fileID: 5310488441104930266}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -3926,6 +3983,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5310488441104930266
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6455124827835898113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d37b841b0032704283ecf56027dfff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.DiceShine
+  _profile: {fileID: 11400000, guid: 7a6c9ec966caa714799c911eca1ff8ff, type: 2}
 --- !u!1 &6481774765906804928
 GameObject:
   m_ObjectHideFlags: 0
@@ -4644,6 +4714,7 @@ GameObject:
   - component: {fileID: 6324130648263791039}
   - component: {fileID: 1027068624626968300}
   - component: {fileID: 4271376982993925378}
+  - component: {fileID: 185163323691014412}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -4708,6 +4779,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &185163323691014412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6963000596463610928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d37b841b0032704283ecf56027dfff9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Common.DiceShine
+  _profile: {fileID: 11400000, guid: 7a6c9ec966caa714799c911eca1ff8ff, type: 2}
 --- !u!1 &7204772974981208604
 GameObject:
   m_ObjectHideFlags: 0
