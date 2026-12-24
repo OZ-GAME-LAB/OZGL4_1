@@ -98,6 +98,7 @@ namespace DiceHero.GameSystem.Battle
         public IMonsterEffect SelfEffect;
         public int SelfAttackBonus;
         public int SelfEffectState;
+        public DiceActionBoost SelfDiceBoost, OpponentDiceBoost;
         public int OpponentCounterLeft;
         public bool SelfCounterBanned, OpponentCounterBanned;
         public int PlayerComboCount;

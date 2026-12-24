@@ -33,6 +33,7 @@ namespace Data
                 if ((context.RollableMask & (1u << i)) == 0) continue;
 
                 DiceDefinition def = context.Slots[i].Definition;
+                if (DiceRoller.WouldRollBeFatal(def.Effect, context.SelfHp, context.SelfMaxHp)) continue;
                 if (def.Effect == DiceEffect.Fate)
                 {
                     long face = DiceRoller.GetFateFace(context.RawTotal, context.TargetNumber);

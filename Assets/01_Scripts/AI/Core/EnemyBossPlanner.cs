@@ -131,12 +131,34 @@ namespace AI
 
             Dice.DiceSlot diceSlot = _slots[slot];
             Dice.DiceEffect effect = diceSlot.Definition.Effect;
+            if (effect == Dice.DiceEffect.SwapTotals)
+            {
+                chosenValue = 0;
+                return depth <= 1 || nextMask == 0 ? Stop(_target * 2 / 3) : double.NegativeInfinity;
+            }
+
             if (effect == Dice.DiceEffect.CopyLastFace)
             {
                 chosenValue = 0;
                 return lastFace.HasValue
                     ? Search(total + lastFace.Value, nextMask, depth - 1, lastFace)
                     : double.NegativeInfinity;
+            }
+
+            if (Dice.DiceRoller.RequiresFaceChoice(effect))
+            {
+                chosenValue = 0;
+                int optionCount = effect == Dice.DiceEffect.ChooseFromTwoRolls ? faces.Length : 1;
+                double expected = 0d;
+                for (int i = 0; i < faces.Length; i++)
+                for (int j = 0; j < optionCount; j++)
+                {
+                    int second = effect == Dice.DiceEffect.ChooseFromTwoRolls ? faces[j] : faces[i] - 1;
+                    int current = (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, total));
+                    int face = EnemyRollPolicy.PreferSecond(faces[i], second, current, _target, DiceRiskProfile.Balanced) ? second : faces[i];
+                    expected += Search(total + face, nextMask, depth - 1, face);
+                }
+                return expected / (faces.Length * optionCount);
             }
 
             if (effect == Dice.DiceEffect.Fate)

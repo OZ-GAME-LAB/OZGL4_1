@@ -19,8 +19,9 @@ namespace AI
         public AI.MonsterEffect.IMonsterEffect effect { get; }
         public int attackBonus { get; }
         public int effectState { get; }
+        public Team.DiceActionBoost diceBoost { get; }
 
-        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false, AI.MonsterEffect.IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0)
+        public BattleFighterState(int hp, int maxHp, int attackPower, int sum, int counterCount, bool counterBanned = false, bool forceBurst = false, AI.MonsterEffect.IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0, Team.DiceActionBoost diceBoost = default)
         {
             this.hp = hp;
             this.maxHp = maxHp;
@@ -32,11 +33,12 @@ namespace AI
             this.effect = effect;
             this.attackBonus = attackBonus;
             this.effectState = effectState;
+            this.diceBoost = diceBoost;
         }
 
         public BattleFighterState Copy(int? hp = null, int? sum = null, int? counterCount = null, bool? forceBurst = null, int? attackBonus = null, int? effectState = null)
         {
-            return new BattleFighterState(hp ?? this.hp, maxHp, attackPower, sum ?? this.sum, counterCount ?? this.counterCount, counterBanned, forceBurst ?? this.forceBurst, effect, attackBonus ?? this.attackBonus, effectState ?? this.effectState);
+            return new BattleFighterState(hp ?? this.hp, maxHp, attackPower, sum ?? this.sum, counterCount ?? this.counterCount, counterBanned, forceBurst ?? this.forceBurst, effect, attackBonus ?? this.attackBonus, effectState ?? this.effectState, diceBoost);
         }
     }
 
@@ -140,7 +142,7 @@ namespace AI
         {
             Team.BattleAction action = ToTeamAction(requested);
 
-            Team.SideInput probe = new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst, fighter.effect, fighter.attackBonus, fighter.effectState);
+            Team.SideInput probe = new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst, fighter.effect, fighter.attackBonus, fighter.effectState, fighter.diceBoost);
 
             // 팀의 공개 판정 함수를 사용해 불가능한 행동을 먼저 정리한다.
             // 가상 계산 중 같은 보정 경고가 콘솔에 반복되는 것을 막는다.
@@ -155,7 +157,7 @@ namespace AI
                 action = Team.BattleAction.Attack;
             }
 
-            return new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst, fighter.effect, fighter.attackBonus, fighter.effectState);
+            return new Team.SideInput(fighter.sum, fighter.hp, fighter.maxHp, fighter.attackPower, fighter.counterCount, fighter.counterBanned, action, fighter.forceBurst, fighter.effect, fighter.attackBonus, fighter.effectState, fighter.diceBoost);
         }
 
         private static Team.BattleAction ToTeamAction(EnemyActionType action)
