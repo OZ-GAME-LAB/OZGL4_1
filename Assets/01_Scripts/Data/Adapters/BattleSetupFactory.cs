@@ -59,6 +59,7 @@ namespace Data
                 Inventory = _inventory,
                 PlayerRng = NextRng(),
                 TargetNumber = enc.TargetNumber,
+                EnemyTier = monster.tier,
                 Rules = BuildRules(GameData.Config),
                 Enemy = new EnemyBattleData
                 {

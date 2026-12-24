@@ -126,7 +126,7 @@ namespace Data
                 case RewardType.AtkUp:     run.AddAtk(reward.amount); break;
                 case RewardType.MaxHpUp:   run.AddMaxHp(reward.amount); break;
                 case RewardType.Heal:      run.Heal(reward.amount); break;
-                case RewardType.Gold:      run.AddGold(reward.amount); break;
+                case RewardType.Gold:      run.AddGold(DiceHero.GameSystem.Items.ItemInventory.ScaleGoldGain(run, reward.amount)); break;
                 case RewardType.CounterUp: run.AddCounter(reward.amount); break;
                 case RewardType.SlotUp:    run.AddSlot(reward.amount); break;
                 case RewardType.RerollUp:  run.AddRewardRerollBonus(reward.amount); break;

@@ -5,6 +5,7 @@ using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
+using DiceHero.GameSystem.Items;
 using System;
 
 namespace DiceHero.GameSystem.Battle
@@ -20,6 +21,7 @@ namespace DiceHero.GameSystem.Battle
     public sealed partial class BattleFlow
     {
         private readonly BossDebuffController _bossDebuffs = new BossDebuffController();
+        private readonly BattleItemEngine _items = new BattleItemEngine();
 
         private BattleSetup _setup;
         private readonly AI.MonsterEffect.MonsterEffectController _monsterEffect = new AI.MonsterEffect.MonsterEffectController();
@@ -90,6 +92,7 @@ namespace DiceHero.GameSystem.Battle
 
             _setup = setup;
             _turnIndex = 0;
+            _items.Begin(setup);   // 적 체력 동기화/특성 제거는 적 체력 확정 전에 적용
             _enemyHp = setup.Enemy.MaxHp;
             _enemyAttackBonus = 0;
             _enemyEffectState = 0;
@@ -129,6 +132,7 @@ namespace DiceHero.GameSystem.Battle
             _monsterEffect.End();
             _enemyAttackBonus = 0;
             _enemyEffectState = 0;
+            _items.End();
 
             _setup.Inventory.SetLocked(false);
             _setup = null;
@@ -159,6 +163,7 @@ namespace DiceHero.GameSystem.Battle
                 return false;
 
             // 보스 디버프 추가: 실제 굴림 결과를 전달한 뒤 표시·스탑 정보를 발행한다.
+            _items.OnPlayerRolled(ref _pTurn, ref batch);   // 첫 굴림 2배 등: 이벤트 발행 전에 batch를 고친다
             _bossDebuffs.OnPlayerRolled(in batch, _setup.TargetNumber);
             if (_setup.BossDebuff != null)
                 SystemEventBus.Publish(new DiceRolledEvent(true, in batch,
@@ -170,8 +175,9 @@ namespace DiceHero.GameSystem.Battle
                 // 황금 주사위: 골드는 RunState에 바로 반영 (0 미만 보정 포함)
                 RunState p = _setup.Player;
                 int before = p.Gold;
-                p.AddGold(batch.GoldDelta);
-                SystemEventBus.Publish(new GoldDeltaEvent(batch.GoldDelta));
+                int goldDelta = ItemInventory.ScaleGoldGain(p, batch.GoldDelta);   // DP 획득량 증가 (양수만)
+                p.AddGold(goldDelta);
+                SystemEventBus.Publish(new GoldDeltaEvent(goldDelta));
                 if (p.Gold != before) SystemEventBus.Publish(new GoldChangedEvent(p.Gold, p.Gold - before));
             }
 
@@ -277,6 +283,7 @@ namespace DiceHero.GameSystem.Battle
             _eAction = BattleAction.None;
             _pActionReady = false;
             _presentationAck = false;
+            _items.BeginTurn();
 
             // 보스 디버프 추가: 턴별 버스트·눈금 숨김 상태 갱신.
             _bossDebuffs.BeginTurn(_turnIndex);
@@ -345,6 +352,7 @@ namespace DiceHero.GameSystem.Battle
         private void Reveal()
         {
             int target = _setup.TargetNumber;
+            _items.OnReveal(ref _pTurn, target, _bossDebuffs.ForcePlayerBurst);   // 버스트 방어
             int pTotal = _pTurn.Total;
             int eTotal = _eTurn.Total;
             _pOutcome = BattleResolver.Judge(pTotal, target);
@@ -415,6 +423,7 @@ namespace DiceHero.GameSystem.Battle
         {
             var input = new TurnInput(PlayerInput(_pAction), EnemyInput(_eAction), _setup.TargetNumber, _setup.Player.Combo);
             TurnResult r = BattleResolver.Resolve(in input, in _setup.Rules);
+            _items.OnResolved(ref r, in input, _turnIndex);   // 아이템 효과로 결과 보정 (State 재계산)
 
             _monsterEffect.OnTurnResolved(in input, in r);
 
@@ -456,6 +465,8 @@ namespace DiceHero.GameSystem.Battle
             _enemyEffectState = 0;
 
             _setup.Inventory.SetLocked(false);
+            if (state == BattleState.PlayerWon) _items.OnBattleWon();   // 잠금이 풀린 뒤 (주사위 약탈)
+            _items.End();
             _setup = null;
             SetPhase(BattlePhase.Ended);
             SystemEventBus.Publish(new BattleEndedEvent(state == BattleState.PlayerWon));
@@ -468,11 +479,11 @@ namespace DiceHero.GameSystem.Battle
             RunState p = _setup.Player;
             int attack = p.Atk - _setup.PlayerAttackPenalty;
             if (attack < 0) attack = 0;
-            // 기존 반환 경로를 유지하고 강제 버스트 경로만 추가한다.
-            if (_bossDebuffs.ForcePlayerBurst)
-                return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft,
-                    _setup.PlayerCounterBanned, action, true);
-            return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft, _setup.PlayerCounterBanned, action);
+            int pT = _pTurn.Total, eT = _eTurn.Total;
+            attack += _items.StatBonus(action, pT, eT);               // 아이템: 공격력 증가
+            int dmgBonus = _items.DamageBonus(action, pT, eT);        // 아이템: 공격 피해 증가
+            return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft,
+                _setup.PlayerCounterBanned, action, _bossDebuffs.ForcePlayerBurst, null, dmgBonus, 0);
         }
 
         private SideInput EnemyInput(BattleAction action)
