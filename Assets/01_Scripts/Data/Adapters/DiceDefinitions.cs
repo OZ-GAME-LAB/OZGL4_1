@@ -54,6 +54,15 @@ namespace Data
             DiceEffectType.DecayFaces => DiceEffect.DecayFaces,
             DiceEffectType.CopyLastFace => DiceEffect.CopyLastFace,
             DiceEffectType.ClampToTarget => DiceEffect.ClampToTarget,
+            DiceEffectType.SelfDamageOnRoll => DiceEffect.SelfDamageOnRoll,
+            DiceEffectType.SwapTotals => DiceEffect.SwapTotals,
+            DiceEffectType.StealTotal => DiceEffect.StealTotal,
+            DiceEffectType.BonusRollOnSix => DiceEffect.BonusRollOnSix,
+            DiceEffectType.BlackjackDamageBoost => DiceEffect.BlackjackDamageBoost,
+            DiceEffectType.ChooseFromTwoRolls => DiceEffect.ChooseFromTwoRolls,
+            DiceEffectType.AdjustFaceDownOne => DiceEffect.AdjustFaceDownOne,
+            DiceEffectType.HealPowerBoost => DiceEffect.HealPowerBoost,
+            DiceEffectType.AttackPowerBoost => DiceEffect.AttackPowerBoost,
             _ => DiceEffect.None
         };
 

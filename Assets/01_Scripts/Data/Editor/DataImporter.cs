@@ -312,7 +312,7 @@ namespace Data.EditorTools
             {
                 id = r.Str("Id", true),
                 name = r.Str("Name"),
-                faces = (effect == DiceEffectType.Fate || effect == DiceEffectType.CopyLastFace) ? new[] { 0 } : r.IntList("Faces", true),
+                faces = (effect == DiceEffectType.Fate || effect == DiceEffectType.CopyLastFace || effect == DiceEffectType.SwapTotals) ? new[] { 0 } : r.IntList("Faces", true),
                 grade = r.Enum<Grade>("Grade"),
                 usableBy = r.Enum<UsableBy>("UsableBy"),
                 effectType = effect,

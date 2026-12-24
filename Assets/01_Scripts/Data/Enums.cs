@@ -6,7 +6,7 @@ namespace Data
 
     public enum UsableBy { Player, Enemy, Both }
 
-    public enum DiceEffectType { None, Gold, Choose, Fate, GrowFaces, DecayFaces, CopyLastFace, ClampToTarget }
+    public enum DiceEffectType { None, Gold, Choose, Fate, GrowFaces, DecayFaces, CopyLastFace, ClampToTarget, SelfDamageOnRoll, SwapTotals, StealTotal, BonusRollOnSix, BlackjackDamageBoost, ChooseFromTwoRolls, AdjustFaceDownOne, HealPowerBoost, AttackPowerBoost }
 
     public enum MonsterTier { Normal, MidBoss, Boss }
 
