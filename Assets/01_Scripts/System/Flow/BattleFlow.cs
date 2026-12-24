@@ -666,7 +666,8 @@ namespace DiceHero.GameSystem.Battle
         private void SetPhase(BattlePhase phase)
         {
             _phase = phase;
-            SystemEventBus.Publish(new BattlePhaseChangedEvent(phase, _turnIndex));
+            SystemEventBus.Publish(new BattlePhaseChangedEvent(phase, _turnIndex,
+                hidePlayerTotal: phase == BattlePhase.Rolling && _bossDebuffs.HidePlayerFaces));
         }
     }
 }

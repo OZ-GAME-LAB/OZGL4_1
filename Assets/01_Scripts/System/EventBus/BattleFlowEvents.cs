@@ -7,7 +7,14 @@ namespace DiceHero.GameSystem.Events
     {
         public readonly BattlePhase Phase;
         public readonly int TurnIndex;   // 1부터
-        public BattlePhaseChangedEvent(BattlePhase phase, int turnIndex) { Phase = phase; TurnIndex = turnIndex; }
+        public readonly bool HidePlayerTotal;
+
+        public BattlePhaseChangedEvent(BattlePhase phase, int turnIndex, bool hidePlayerTotal = false)
+        {
+            Phase = phase;
+            TurnIndex = turnIndex;
+            HidePlayerTotal = hidePlayerTotal;
+        }
     }
 
     /// <summary>
