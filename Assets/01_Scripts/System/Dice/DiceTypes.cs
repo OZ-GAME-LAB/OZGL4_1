@@ -12,7 +12,11 @@ namespace DiceHero.GameSystem.Dice
     {
         None = 0,
         GoldOnRoll = 1,  // 황금 주사위: 나온 눈의 값만큼 골드 증감 (눈 값은 총합에도 더해짐)
-        Fate = 2
+        Fate = 2,
+        GrowFaces = 3,
+        DecayFaces = 4,
+        CopyLastFace = 5,
+        ClampToTarget = 6
     }
 
     public enum DiceRollError : byte
@@ -28,7 +32,8 @@ namespace DiceHero.GameSystem.Dice
         UsageLimitReached,
         InvalidChoice,
         TooManyRolls,    // 이번 턴 굴림 횟수(최대 3회)를 모두 사용
-        InvalidTarget
+        InvalidTarget,
+        NoPreviousFace
     }
 
     /// <summary>
@@ -139,6 +144,7 @@ namespace DiceHero.GameSystem.Dice
         public int RawTotal;
         public uint RolledMask;     // bit i = i번 칸은 이번 턴에 이미 굴림 (주사위는 턴당 1회)
         public int RolledDiceCount;
+        public int LastFace;
         public int RollCount;       // 굴린 횟수 (턴당 최대 3)
         public int GoldDelta;
         public bool Stopped;

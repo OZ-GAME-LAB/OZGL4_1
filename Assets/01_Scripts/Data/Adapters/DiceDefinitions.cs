@@ -43,14 +43,19 @@ namespace Data
         public static DiceDefinition Convert(DiceData data)
         {
             var mode = data.effectType == DiceEffectType.Choose ? DiceRollMode.Choose : DiceRollMode.Random;
-            var effect = data.effectType switch
-            {
-                DiceEffectType.Gold => DiceEffect.GoldOnRoll,
-                DiceEffectType.Fate => DiceEffect.Fate,
-                _ => DiceEffect.None
-            };
-            return new DiceDefinition(data.id, data.faces, mode, effect, Mathf.Max(0, data.perBattleLimit));
+            return new DiceDefinition(data.id, data.faces, mode, ToRollEffect(data.effectType), Mathf.Max(0, data.perBattleLimit));
         }
+
+        internal static DiceEffect ToRollEffect(DiceEffectType type) => type switch
+        {
+            DiceEffectType.Gold => DiceEffect.GoldOnRoll,
+            DiceEffectType.Fate => DiceEffect.Fate,
+            DiceEffectType.GrowFaces => DiceEffect.GrowFaces,
+            DiceEffectType.DecayFaces => DiceEffect.DecayFaces,
+            DiceEffectType.CopyLastFace => DiceEffect.CopyLastFace,
+            DiceEffectType.ClampToTarget => DiceEffect.ClampToTarget,
+            _ => DiceEffect.None
+        };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Cache.Clear();

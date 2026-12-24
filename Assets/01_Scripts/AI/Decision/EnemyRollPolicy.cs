@@ -1,4 +1,5 @@
 ﻿using System;
+using DiceHero.GameSystem.Dice;
 
 namespace AI
 {
@@ -17,14 +18,14 @@ namespace AI
             return Score(p, targetNumber, profile);
         }
 
-        public static float Evaluate(ReadOnlySpan<int> faces, bool choose, int rawTotal, int targetNumber, DiceRiskProfile profile, out int chosenValue, out DiceProbabilityResult probability)
+        public static float Evaluate(ReadOnlySpan<int> faces, bool choose, int rawTotal, int targetNumber, DiceRiskProfile profile, out int chosenValue, out DiceProbabilityResult probability, DiceEffect effect = DiceEffect.None, int previousUses = 0)
         {
             if (targetNumber <= 0) throw new ArgumentOutOfRangeException(nameof(targetNumber));
             if (faces.Length == 0) throw new ArgumentException("주사위 눈금이 필요합니다.");
             chosenValue = 0;
             if (!choose)
             {
-                probability = Calculate(faces, rawTotal, targetNumber);
+                probability = Calculate(faces, rawTotal, targetNumber, effect, previousUses);
                 return Score(probability, targetNumber, profile);
             }
 
@@ -34,7 +35,7 @@ namespace AI
             for (int i = 0; i < faces.Length; i++)
             {
                 fixedFace[0] = faces[i];
-                DiceProbabilityResult candidate = Calculate(fixedFace, rawTotal, targetNumber);
+                DiceProbabilityResult candidate = Calculate(fixedFace, rawTotal, targetNumber, effect, previousUses);
                 float score = Score(candidate, targetNumber, profile);
                 if (i > 0 && score <= best + ScoreTolerance) continue;
                 best = score;
@@ -55,17 +56,23 @@ namespace AI
             }
 
             value = (int)face;
+            return EvaluateFixedFace(value, rawTotal, targetNumber, profile, out probability);
+        }
+
+        public static float EvaluateFixedFace(int value, int rawTotal, int targetNumber, DiceRiskProfile profile, out DiceProbabilityResult probability)
+        {
             Span<int> faces = stackalloc int[1];
             faces[0] = value;
             return Evaluate(faces, false, rawTotal, targetNumber, profile, out _, out probability);
         }
 
-        private static DiceProbabilityResult Calculate(ReadOnlySpan<int> faces, int rawTotal, int targetNumber)
+        private static DiceProbabilityResult Calculate(ReadOnlySpan<int> faces, int rawTotal, int targetNumber, DiceEffect effect, int previousUses)
         {
             int normal = 0, blackjack = 0, burst = 0;
             long faceSum = 0, finalSum = 0, effectiveSum = 0;
-            foreach (int face in faces)
+            foreach (int baseFace in faces)
             {
+                int face = DiceRoller.GetAdjustedFace(baseFace, effect, previousUses, rawTotal, targetNumber);
                 long total = Math.Max(0L, (long)rawTotal + face);
                 faceSum += face;
                 finalSum += total;

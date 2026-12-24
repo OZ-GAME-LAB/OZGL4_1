@@ -2,11 +2,11 @@ namespace Data
 {
     // 구글 시트 드롭다운 값과 이름이 같아야 한다. 이름을 바꾸면 시트도 같이 바꿀 것.
 
-    public enum Grade { Common, Rare, Legend }
+    public enum Grade { Common, Rare, Legend, Epic }
 
     public enum UsableBy { Player, Enemy, Both }
 
-    public enum DiceEffectType { None, Gold, Choose, Fate }
+    public enum DiceEffectType { None, Gold, Choose, Fate, GrowFaces, DecayFaces, CopyLastFace, ClampToTarget }
 
     public enum MonsterTier { Normal, MidBoss, Boss }
 

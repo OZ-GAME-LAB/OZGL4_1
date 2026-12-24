@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DiceHero.GameSystem.Dice;
 
 namespace AI
 {
@@ -12,9 +13,10 @@ namespace AI
         public bool canChooseValue { get; }
         public int perBattleLimit { get; }
         public bool hasFateEffect { get; }
+        public DiceEffect faceEffect { get; }
         public int faceCount => _faces.Length;
 
-        public EnemyDiceDefinition(string id, string name, int[] faces, bool canChooseValue = false, int perBattleLimit = 0, bool hasFateEffect = false)
+        public EnemyDiceDefinition(string id, string name, int[] faces, bool canChooseValue = false, int perBattleLimit = 0, bool hasFateEffect = false, DiceEffect faceEffect = DiceEffect.None)
         {
             if (faces == null || faces.Length == 0) throw new ArgumentException("�ֻ��� ������ ��� �ֽ��ϴ�.");
             if (perBattleLimit < 0) throw new ArgumentOutOfRangeException(nameof(perBattleLimit));
@@ -23,6 +25,7 @@ namespace AI
             this.canChooseValue = canChooseValue;
             this.perBattleLimit = perBattleLimit;
             this.hasFateEffect = hasFateEffect;
+            this.faceEffect = faceEffect;
             _faces = (int[])faces.Clone();
         }
 

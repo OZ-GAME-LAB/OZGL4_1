@@ -26,13 +26,13 @@ DICE_FATE,운명의 주사위,,Legend,Both,Fate,1,FALSE,TRUE,현재 총합과 �
 DICE_SWAP,교환 주사위,,Legend,Both,SwapTotals,1,FALSE,FALSE,자신과 상대의 현재 총합을 교환한다.
 DICE_STEAL,강탈 주사위,"1,2,3,4,5,6",Epic,Both,StealTotal,1,TRUE,FALSE,나온 눈만큼 상대 총합을 감소시키고 자신의 총합에 더한다.
 DICE_INFINITE,무한 주사위,"1,2,3,4,5,6",Epic,Both,BonusRollOnSix,0,TRUE,FALSE,6이 나오면 선택에 따라 추가로 굴린다. 추가 굴림은 턴 굴림 횟수에서 차감하지 않는다.
-DICE_GUARDIAN,수호자의 주사위,"1,2,3,4,5,6",Epic,Both,ClampToTarget,1,TRUE,FALSE,이 주사위로 목표 숫자를 초과하면 초과분을 차감해 목표 숫자에 맞춘다.
+DICE_GUARDIAN,수호자의 주사위,"1,2,3,4,5,6",Epic,Both,ClampToTarget,1,TRUE,TRUE,이 주사위로 목표 숫자를 초과하면 초과분을 차감해 목표 숫자에 맞춘다.
 DICE_TYRANT,폭군의 주사위,"-6,-3,0,12,15,18",Epic,Both,BlackjackDamageBoost,0,TRUE,FALSE,마지막으로 굴린 주사위가 이 주사위이고 목표 숫자에 정확히 도달하면 최종 공격 피해를 2배로 한다.
-DICE_MIRROR,거울 주사위,,Epic,Both,CopyLastFace,0,TRUE,FALSE,자신이 직전에 굴린 주사위의 최종 눈금을 복제한다.
+DICE_MIRROR,거울 주사위,,Epic,Both,CopyLastFace,0,TRUE,TRUE,자신이 직전에 굴린 주사위의 최종 눈금을 복제한다.
 DICE_LUCKY,행운의 주사위,"1,2,3,4,5,6",Epic,Both,ChooseFromTwoRolls,0,TRUE,FALSE,두 번 굴린 뒤 나온 결과 중 하나를 선택한다.
 DICE_TUNING,조율 주사위,"2,3,4,5,6,7",Epic,Both,AdjustFaceDownOne,0,TRUE,FALSE,나온 눈금을 그대로 사용하거나 1 낮춰 사용할 수 있다.
-DICE_GROWTH,성장 주사위,"1,2,3,4,5,6",Rare,Both,GrowFaces,0,TRUE,FALSE,전투 중 사용 횟수에 따라 눈금이 1씩 증가한다. 최대 +3.
-DICE_DECAY,쇠퇴 주사위,"7,8,9,10,11,12",Rare,Both,DecayFaces,0,TRUE,FALSE,전투 중 사용 횟수에 따라 눈금이 1씩 감소한다. 최소 1.
+DICE_GROWTH,성장 주사위,"1,2,3,4,5,6",Rare,Both,GrowFaces,0,TRUE,TRUE,전투 중 사용 횟수에 따라 눈금이 1씩 증가한다. 최대 +3.
+DICE_DECAY,쇠퇴 주사위,"7,8,9,10,11,12",Rare,Both,DecayFaces,0,TRUE,TRUE,전투 중 사용 횟수에 따라 눈금이 1씩 감소한다. 최소 1.
 DICE_HEALING,치유 주사위,"1,2,3,4,5,6",Rare,Both,HealPowerBoost,1,TRUE,FALSE,나온 눈금을 총합에 더하고 그 수치만큼 회복력을 한 번 올린다.
 DICE_DESTRUCTION,파괴 주사위,"1,2,3,4,5,6",Rare,Both,AttackPowerBoost,1,TRUE,FALSE,나온 눈금을 총합에 더하고 그 수치만큼 공격력을 한 번 올린다.
 DICE_SACRIFICE,희생 주사위,"8,9,10,11,12,13",Common,Both,SelfDamageOnRoll,0,TRUE,FALSE,굴릴 때 자신의 최대 HP의 5%만큼 피해를 받는다.

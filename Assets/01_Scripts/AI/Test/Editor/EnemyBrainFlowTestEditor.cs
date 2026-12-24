@@ -290,7 +290,7 @@ namespace AI.TestEditors
                 {
                     if (row == null || !row.enabled || row.faces == null || row.faces.Length == 0 || row.perBattleLimit < 0) continue;
                     if (row.usableBy != UsableBy.Enemy) player.Add(row);
-                    if (row.usableBy != UsableBy.Player && (row.effectType == DiceEffectType.None || row.effectType == DiceEffectType.Choose || row.effectType == DiceEffectType.Fate)) enemy.Add(row);
+                    if (row.usableBy != UsableBy.Player && row.effectType != DiceEffectType.Gold) enemy.Add(row);
                 }
             }
             _playerDiceChoices = player.ToArray();

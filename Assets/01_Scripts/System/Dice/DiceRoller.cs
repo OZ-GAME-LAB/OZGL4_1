@@ -62,6 +62,12 @@ namespace DiceHero.GameSystem.Dice
                     (targetNumber <= 0 || GetFateFace(state.RawTotal, targetNumber) > int.MaxValue))
                     return Fail(DiceRollError.InvalidTarget, out error);
 
+                if (slot.Definition.Effect == DiceEffect.ClampToTarget && targetNumber <= 0)
+                    return Fail(DiceRollError.InvalidTarget, out error);
+
+                if (slot.Definition.Effect == DiceEffect.CopyLastFace && state.RollCount == 0)
+                    return Fail(DiceRollError.NoPreviousFace, out error);
+
                 picked |= bit;
             }
 
@@ -74,11 +80,18 @@ namespace DiceHero.GameSystem.Dice
                 DiceDefinition def = slot.Definition;
 
                 bool fate = def.Effect == DiceEffect.Fate;
-                int faceIndex = fate ? 0 : def.Mode == DiceRollMode.Choose ? def.IndexOfFace(sel.ChosenValue) : rng.NextInt(def.FaceCount);
-                int value = fate ? (int)GetFateFace(state.RawTotal, targetNumber) : def.GetFace(faceIndex);
+                bool copy = def.Effect == DiceEffect.CopyLastFace;
+                int faceIndex = fate || copy ? 0 : def.Mode == DiceRollMode.Choose ? def.IndexOfFace(sel.ChosenValue) : rng.NextInt(def.FaceCount);
+                int value = def.Effect switch
+                {
+                    DiceEffect.Fate => (int)GetFateFace(state.RawTotal, targetNumber),
+                    DiceEffect.CopyLastFace => state.LastFace,
+                    _ => GetAdjustedFace(def.GetFace(faceIndex), def.Effect, slot.UsesThisBattle, state.RawTotal, targetNumber)
+                };
                 int goldDelta = def.Effect == DiceEffect.GoldOnRoll ? value : 0;
 
                 slot.UsesThisBattle++;
+                state.LastFace = value;
                 sum += value;
                 gold += goldDelta;
 
@@ -102,6 +115,19 @@ namespace DiceHero.GameSystem.Dice
             return true;
         }
 
+        /// <summary>이미 완료한 전투 내 사용 횟수로 기본 눈금을 보정한다.</summary>
+        public static int GetAdjustedFace(int face, DiceEffect effect, int previousUses, long rawTotal = 0, int targetNumber = 0)
+        {
+            return effect switch
+            {
+                DiceEffect.GrowFaces => (int)Math.Min(int.MaxValue, (long)face + Math.Min(3, previousUses)),
+                DiceEffect.DecayFaces => (int)Math.Max(1L, (long)face - previousUses),
+                DiceEffect.ClampToTarget when targetNumber > 0 && rawTotal <= targetNumber && rawTotal > (long)targetNumber - face
+                    => (int)(targetNumber - rawTotal),
+                _ => face
+            };
+        }
+
         public static long GetFateFace(long rawTotal, int targetNumber) => targetNumber - rawTotal;
 
         /// <summary>지금 굴릴 수 있는 칸의 비트마스크. UI 버튼/자동 스탑 판단용.</summary>
@@ -114,6 +140,7 @@ namespace DiceHero.GameSystem.Dice
             {
                 DiceSlot slot = slots[i];
                 if (slot == null || slot.Sealed || slot.UsageLimitReached) continue;
+                if (slot.Definition.Effect == DiceEffect.CopyLastFace && state.RollCount == 0) continue;
                 uint bit = 1u << i;
                 if ((state.RolledMask & bit) != 0) continue;
                 mask |= bit;

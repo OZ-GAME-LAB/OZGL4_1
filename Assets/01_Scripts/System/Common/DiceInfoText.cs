@@ -23,7 +23,7 @@ namespace DiceHero.UI.Common
             {
                 sb.Append(data.name);
 
-                if (data.effectType != DiceEffectType.Fate)
+                if (data.effectType != DiceEffectType.Fate && data.effectType != DiceEffectType.CopyLastFace)
                 {
                     sb.AppendLine();
                     sb.Append('[');   // 눈금: [1, 2, 3, 4, 5, 6]

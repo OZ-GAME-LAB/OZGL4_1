@@ -163,12 +163,17 @@ namespace AI
                     ? DiceRiskProfile.Aggressive
                     : _profile;
 
+            int? lastFace = context.RollCount > 0 && rollResultCount > 0
+                ? _rolledFaces[rollResultCount - 1].Value
+                : (int?)null;
+
             if (_intelligence != EnemyIntelligence.Normal)
             {
                 return DecideBossRoll(
                     context,
                     buffer,
-                    profile);
+                    profile,
+                    lastFace);
             }
 
             float stopScore = EnemyRollPolicy.StopScore(
@@ -215,16 +220,23 @@ namespace AI
                 }
 
                 int value = 0;
-                float score = definition.Effect == Dice.DiceEffect.Fate
-                    ? EnemyRollPolicy.EvaluateFate(context.RawTotal, context.TargetNumber, profile, out _, out _)
-                    : EnemyRollPolicy.Evaluate(
+                float score = definition.Effect switch
+                {
+                    Dice.DiceEffect.Fate => EnemyRollPolicy.EvaluateFate(context.RawTotal, context.TargetNumber, profile, out _, out _),
+                    Dice.DiceEffect.CopyLastFace => lastFace.HasValue
+                        ? EnemyRollPolicy.EvaluateFixedFace(lastFace.Value, context.RawTotal, context.TargetNumber, profile, out _)
+                        : float.NegativeInfinity,
+                    _ => EnemyRollPolicy.Evaluate(
                         faces,
                         definition.Mode == Dice.DiceRollMode.Choose,
                         context.RawTotal,
                         context.TargetNumber,
                         profile,
                         out value,
-                        out _);
+                        out _,
+                        definition.Effect,
+                        slot.UsesThisBattle)
+                };
 
                 if (bestSlot >= 0 &&
                     score <= bestScore + EnemyRollPolicy.ScoreTolerance)
@@ -253,7 +265,8 @@ namespace AI
         private int DecideBossRoll(
             in Team.EnemyRollContext context,
             Dice.DiceSelection[] buffer,
-            DiceRiskProfile profile)
+            DiceRiskProfile profile,
+            int? lastFace)
         {
             uint mask = 0;
 
@@ -265,9 +278,6 @@ namespace AI
 
             for (int i = 0; i < count; i++)
             {
-                if ((context.RollableMask & (1u << i)) == 0)
-                    continue;
-
                 Dice.DiceSlot slot = context.Slots[i];
 
                 if (slot == null ||
@@ -278,6 +288,9 @@ namespace AI
                 }
 
                 Dice.DiceDefinition definition = slot.Definition;
+                bool available = (context.RollableMask & (1u << i)) != 0;
+                if (!available && !(context.RollCount == 0 && definition.Effect == Dice.DiceEffect.CopyLastFace))
+                    continue;
 
                 if (!_faces.TryGetValue(
                     definition,
@@ -311,7 +324,8 @@ namespace AI
                 mask,
                 depth,
                 profile,
-                buffer);
+                buffer,
+                lastFace);
         }
 
         public Team.BattleAction DecideAction(
