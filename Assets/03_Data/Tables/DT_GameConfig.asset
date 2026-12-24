@@ -17,6 +17,12 @@ MonoBehaviour:
   startCounter: 1
   maxCounter: 3
   startGold: 0
+  dropDpNormalMin: 5
+  dropDpNormalMax: 10
+  dropDpMidBossMin: 20
+  dropDpMidBossMax: 30
+  dropDpBossMin: 50
+  dropDpBossMax: 60
   startSlot: 3
   maxSlot: 5
   minDiceInInventory: 1
@@ -25,6 +31,8 @@ MonoBehaviour:
   - DICE_NORMAL
   - DICE_NORMAL
   loopHealRatio: 0.3
+  rewardRerollBase: 1
+  rewardRerollMax: 5
   comboBase: 2
   comboStep: 0.25
   comboMax: 3

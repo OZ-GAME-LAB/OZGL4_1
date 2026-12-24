@@ -27,3 +27,9 @@ loopAtkStepBoss,7,루프마다 더해지는 보스 공격력
 ShopRerollCost,25,상점 다시 굴리기 첫 비용 (Dopa)
 ShopRerollCostStep,25,다시 굴릴 때마다 오르는 비용 (0이면 고정)
 StartGold,0,시작 DP
+DropDpNormalMin,5,일반 몬스터 처치 시 최소 지급 DP
+DropDpNormalMax,10,일반 몬스터 처치 시 최대 지급 DP
+DropDpMidBossMin,20,중간 보스 처치 시 최소 지급 DP
+DropDpMidBossMax,30,중간 보스 처치 시 최대 지급 DP
+DropDpBossMin,50,최종 보스 처치 시 최소 지급 DP
+DropDpBossMax,60,최종 보스 처치 시 최대 지급 DP
