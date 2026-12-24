@@ -16,6 +16,7 @@ namespace DiceHero.GameSystem.Hotkey
     ///     → 항상 켜져 있는 부모에 붙이고 안쪽 Root만 껐다 켜는 구조도 동작한다
     /// - 보이는 스코프 중 우선순위가 가장 높은 것(같으면 나중에 보인 것)만 키보드 조작 대상
     /// - Modal이면 방향키로 스코프 밖 UI로 나가지 못한다
+    /// - HotkeyNoAutoFocus가 붙은 버튼은 자동으로 고르지 않는다 (방향키로 가는 것은 가능)
     /// - _onCancel에 이벤트를 연결하면 Esc가 설정창보다 먼저 이 팝업의 닫기로 쓰인다
     /// 권장 우선순위: 기본 전투 화면 0 (Modal 끔) / 행동 카드 10 / 팝업(값 선택·보상·상점·확인) 20 + Modal / 게임 오버 30 + Modal / 설정창 100 + Modal
     /// </summary>
@@ -121,10 +122,13 @@ namespace DiceHero.GameSystem.Hotkey
             }
 
             RefreshSelectables();
+            bool skipped = false;
             for (int i = 0; i < _allCount; i++)
             {
                 if (Usable(_all[i])) { Select(_all[i].gameObject); return; }
+                if (_all[i] != null && AutoFocusOff(_all[i])) skipped = true;
             }
+            if (skipped) return;   // 자동 선택 제외 버튼만 남은 상태 (적 턴 등)는 정상이다
             Utils.LogWarning("[Hotkey] 포커스할 버튼이 씬에 없습니다 (Interactable / 활성 상태 확인).");
         }
 
@@ -231,7 +235,9 @@ namespace DiceHero.GameSystem.Hotkey
             return found;
         }
 
-        private static bool Usable(Selectable s) => s != null && s.isActiveAndEnabled && s.IsInteractable();
+        private static bool Usable(Selectable s) => s != null && s.isActiveAndEnabled && s.IsInteractable() && !AutoFocusOff(s);
+
+        private static bool AutoFocusOff(Selectable s) => s.TryGetComponent(out HotkeyNoAutoFocus _);
 
         private static bool IsInteractable(GameObject go)
         {

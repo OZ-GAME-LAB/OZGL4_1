@@ -3,15 +3,17 @@ using Core;
 using DiceHero.UI.Common;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Sprites;
 using UnityEngine.UI;
 
 namespace DiceHero.GameSystem.Hotkey
 {
     /// <summary>
-    /// 단축키가 가리키는 UI에 금색 모서리 프레임을 씌운다 (한 번에 하나만). HotkeyManager가 선택이 바뀔 때만 부른다.
+    /// 단축키나 마우스가 가리키는 UI에 금색 모서리 프레임을 씌운다 (한 번에 하나만). HotkeyManager가 선택이 바뀔 때만 부른다.
     /// 예전에는 버튼을 살짝 들어 올렸지만, 마우스 올림 연출과 겹치고 눈에 덜 띄어서 프레임으로 바꿨다.
     /// 프레임은 대상의 자식으로 붙으므로 대상이 움직이거나 스크롤돼도 따라간다. 대상의 위치·크기는 건드리지 않는다.
-    /// 대상에 TooltipTarget이 있으면 마우스를 올렸을 때와 같은 툴팁도 띄운다 (대상이 멈춘 뒤 TooltipDelay만큼 지나서).
+    /// 단축키로 가리킨 대상에 TooltipTarget이 있으면 마우스를 올렸을 때와 같은 툴팁도 띄운다 (대상이 멈춘 뒤 TooltipDelay만큼 지나서).
+    /// 버튼 그림 가장자리가 투명하면 그만큼 안쪽으로 붙어, 보이는 부분에만 맞는다.
     /// 그림: 04_Art/UI/Resources/HotkeyFocusFrame.png (9분할, 모서리 8px). 같은 이름으로 바꾸면 모든 화면에 적용된다.
     /// </summary>
     internal static class HotkeyLiftFx
@@ -31,6 +33,12 @@ namespace DiceHero.GameSystem.Hotkey
         private static float _shownAt;
         private static float _appliedUnit;
         private static float _appliedMargin;
+        private static Vector4 _appliedInset;
+
+        private const int MaxMeasureSize = 512;   // 이보다 큰 그림은 여백을 재지 않는다
+        private const byte VisibleAlpha = 10;     // 이 값(0~255)보다 진하면 보이는 부분
+        private static Image _targetImage;        // 대상의 그림 (없으면 null)
+        private static readonly Dictionary<Sprite, Vector4> Paddings = new Dictionary<Sprite, Vector4>(16);   // 그림마다 한 번만 잰다
 
         private static TooltipTarget _tooltip;    // 대상의 툴팁 (없으면 null)
         private static bool _tooltipShown;
@@ -43,27 +51,35 @@ namespace DiceHero.GameSystem.Hotkey
         {
             _sprite = null; _target = null; _frame = null; _image = null; _canvas = null;
             _tooltip = null; _tooltipShown = false;
+            _targetImage = null; Paddings.Clear();
         }
 
-        /// <summary>selected가 null이면 프레임을 숨긴다.</summary>
-        public static void Apply(GameObject selected)
+        /// <summary>
+        /// selected가 null이면 프레임을 숨긴다.
+        /// keyboard가 false(마우스)면 툴팁은 건드리지 않는다. 마우스 툴팁은 TooltipTarget이 스스로 띄우고 지운다.
+        /// </summary>
+        public static void Apply(GameObject selected, bool keyboard)
         {
             RectTransform next = Resolve(selected);
-            if (next != null && next == _target) return;
+            if (next != null && next == _target)
+            {
+                // 같은 대상에서 키보드 ↔ 마우스만 바뀜: 툴팁을 누가 맡는지만 바꾼다
+                _tooltip = null;
+                _tooltipShown = false;
+                if (keyboard) TrackTooltip(selected);
+                return;
+            }
 
             bool hadTooltip = _tooltipShown;
             Hide();
-            if (next == null)
-            {
-                if (hadTooltip) ShowHoveredTooltip();
-                return;
-            }
-            if (!EnsureFrame()) return;
+            if (hadTooltip && !keyboard) ShowHoveredTooltip();
+            if (next == null || !EnsureFrame()) return;
 
             Canvas canvas = next.GetComponentInParent<Canvas>();
             if (canvas == null) return;
 
             _target = next;
+            next.TryGetComponent(out _targetImage);
             _canvas = canvas.rootCanvas;
             _shownAt = Time.unscaledTime;
 
@@ -77,7 +93,7 @@ namespace DiceHero.GameSystem.Hotkey
             _appliedUnit = 0f;   // 크기를 새로 맞추게
             Layout();
             _frame.gameObject.SetActive(true);
-            BeginTooltip(selected);
+            if (keyboard) BeginTooltip(selected);
         }
 
         /// <summary>매 프레임: 대상이 꺼졌으면 숨기고, 켜져 있으면 1px씩 커졌다 작아지게 한다.</summary>
@@ -92,6 +108,7 @@ namespace DiceHero.GameSystem.Hotkey
         private static void Hide()
         {
             _target = null;
+            _targetImage = null;
             if (_frame != null) _frame.gameObject.SetActive(false);
             HideTooltip();
             _tooltip = null;
@@ -102,6 +119,11 @@ namespace DiceHero.GameSystem.Hotkey
         private static void BeginTooltip(GameObject selected)
         {
             if (TooltipView.Instance != null) TooltipView.Instance.Hide();   // 마우스로 띄워 둔 다른 툴팁은 치운다
+            TrackTooltip(selected);
+        }
+
+        private static void TrackTooltip(GameObject selected)
+        {
             selected.TryGetComponent(out _tooltip);
             _tooltipPos = selected.transform.position;
             _stillSince = Time.unscaledTime;
@@ -136,7 +158,7 @@ namespace DiceHero.GameSystem.Hotkey
         private static void ShowHoveredTooltip()
         {
             EventSystem es = EventSystem.current;
-            if (es == null || es.currentSelectedGameObject == null) return;   // 선택이 사라진 것뿐이면 마우스로 바꾼 게 아니다
+            if (es == null) return;
 
             es.RaycastAll(new PointerEventData(es) { position = HotkeyInput.PointerPosition }, Hits);
             if (Hits.Count > 0)
@@ -155,13 +177,101 @@ namespace DiceHero.GameSystem.Hotkey
             float unit = PixelUnit();
             bool wide = Mathf.FloorToInt((Time.unscaledTime - _shownAt) / BreathSeconds) % 2 == 1;
             float margin = (Margin + (wide ? BreathPixels : 0f)) * unit;
-            if (Mathf.Approximately(unit, _appliedUnit) && Mathf.Approximately(margin, _appliedMargin)) return;
+            Vector4 inset = VisibleInset();
+            if (Mathf.Approximately(unit, _appliedUnit) && Mathf.Approximately(margin, _appliedMargin) && inset == _appliedInset) return;
 
             _appliedUnit = unit;
             _appliedMargin = margin;
+            _appliedInset = inset;
             _image.pixelsPerUnitMultiplier = 1f / unit;
-            _frame.offsetMin = new Vector2(-margin, -margin);
-            _frame.offsetMax = new Vector2(margin, margin);
+            _frame.offsetMin = new Vector2(inset.x - margin, inset.y - margin);
+            _frame.offsetMax = new Vector2(margin - inset.z, margin - inset.w);
+        }
+
+        // ───────────────────────── 그림의 투명 여백 ─────────────────────────
+
+        // 대상 테두리에서 실제로 보이는 부분까지의 거리 (x 왼쪽, y 아래, z 오른쪽, w 위 / 대상 안의 단위)
+        private static Vector4 VisibleInset()
+        {
+            if (_targetImage == null || !_targetImage.isActiveAndEnabled || _targetImage.color.a <= 0f) return Vector4.zero;
+            Sprite sprite = _targetImage.overrideSprite;
+            if (sprite == null || _targetImage.type == Image.Type.Tiled) return Vector4.zero;
+
+            Vector4 pad = GetPadding(sprite);
+            if (pad == Vector4.zero) return pad;
+
+            // 9분할: 가장자리는 늘어나지 않으므로 버튼 폭과 상관없이 여백이 그대로다
+            if (_targetImage.type == Image.Type.Sliced && _targetImage.hasBorder)
+            {
+                float perPixel = 1f / Mathf.Max(0.01f, _targetImage.pixelsPerUnit * _targetImage.pixelsPerUnitMultiplier);
+                return Vector4.Min(pad, sprite.border) * perPixel;
+            }
+
+            // 그 밖에는 그림 전체가 대상 크기에 맞춰 늘어난다
+            Vector2 size = _target.rect.size;
+            Vector2 source = sprite.rect.size;
+            Vector2 scale = new Vector2(size.x / source.x, size.y / source.y);
+            Vector2 blank = Vector2.zero;   // 비율 유지일 때 남는 자리
+            if (_targetImage.preserveAspect)
+            {
+                float fit = Mathf.Min(scale.x, scale.y);
+                blank = size - source * fit;
+                scale = new Vector2(fit, fit);
+            }
+            Vector2 pivot = _target.pivot;
+            return new Vector4(
+                pad.x * scale.x + blank.x * pivot.x,
+                pad.y * scale.y + blank.y * pivot.y,
+                pad.z * scale.x + blank.x * (1f - pivot.x),
+                pad.w * scale.y + blank.y * (1f - pivot.y));
+        }
+
+        // 그림 가장자리의 투명한 픽셀 수 (왼쪽, 아래, 오른쪽, 위)
+        private static Vector4 GetPadding(Sprite sprite)
+        {
+            if (Paddings.TryGetValue(sprite, out Vector4 pad)) return pad;
+            pad = MeasurePadding(sprite);
+            Paddings.Add(sprite, pad);
+            return pad;
+        }
+
+        // 그림의 Read/Write가 꺼져 있어도 읽을 수 있게 GPU에서 복사해 온다
+        private static Vector4 MeasurePadding(Sprite sprite)
+        {
+            Texture2D source = sprite.texture;
+            if (source == null) return Vector4.zero;
+
+            Vector4 uv = DataUtility.GetOuterUV(sprite);
+            int w = Mathf.RoundToInt((uv.z - uv.x) * source.width);
+            int h = Mathf.RoundToInt((uv.w - uv.y) * source.height);
+            if (w <= 0 || h <= 0 || w > MaxMeasureSize || h > MaxMeasureSize) return Vector4.zero;
+
+            RenderTexture before = RenderTexture.active;
+            RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(source, rt, new Vector2(uv.z - uv.x, uv.w - uv.y), new Vector2(uv.x, uv.y));
+            RenderTexture.active = rt;
+            var copy = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            copy.ReadPixels(new Rect(0f, 0f, w, h), 0, 0, false);
+            RenderTexture.active = before;
+            RenderTexture.ReleaseTemporary(rt);
+            Color32[] pixels = copy.GetPixels32();
+            Object.Destroy(copy);
+
+            int left = w, right = -1, bottom = h, top = -1;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    if (pixels[y * w + x].a <= VisibleAlpha) continue;
+                    if (x < left) left = x;
+                    if (x > right) right = x;
+                    if (y < bottom) bottom = y;
+                    if (y > top) top = y;
+                }
+            }
+            if (right < 0) return Vector4.zero;   // 전부 투명하면 원래 크기대로
+
+            return DataUtility.GetPadding(sprite) + new Vector4(left, bottom, w - 1 - right, h - 1 - top);
         }
 
         /// <summary>

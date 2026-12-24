@@ -2,6 +2,7 @@ using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
+using DiceHero.GameSystem.Hotkey;
 using DiceHero.GameSystem.Inventory;
 using DiceHero.UI.Common;
 using DiceHero.UI.Events;
@@ -19,6 +20,7 @@ namespace DiceHero.UI.Battle
     /// - "내 맘대로" 주사위는 ROLL을 누르면 눈 선택 팝업을 먼저 띄운다.
     /// 입력은 UIEventBus 명령 이벤트로만 내보낸다 (BattleFlow를 직접 알지 못함).
     /// - 주사위를 끌어 다른 칸에 놓으면 두 칸의 위치가 바뀐다 (빈칸이면 옮겨진다). 전투 중에는 그 턴에 아직 굴리지 않았을 때만 가능.
+    /// - 단축키 선택은 주사위를 고르면 [굴리기]로, 굴림이 끝나면 다음에 쓸 수 있는 주사위(없으면 [멈추기])로 저절로 넘어간다.
     /// </summary>
     public sealed class DiceRollPanel : MonoBehaviour, IDiceSlotDragHandler
     {
@@ -40,6 +42,9 @@ namespace DiceHero.UI.Battle
         private bool _stopped, _animating;
         private float _animatingUntil;
         private int _selected = -1;
+        private bool _focusPending;     // 앞에 뜬 창(스테이지 안내 등) 때문에 미뤄 둔 선택. 창이 닫히면 잡는다
+        private bool _showFocus;        // 전투의 첫 선택: 키를 누르지 않았어도 테두리를 보여 준다
+        private int _lastRolled = -1;   // 이번 턴에 마지막으로 굴린 칸 (다음 선택을 그 옆에서 찾는다)
         private uint _usedMask;
 
         // 드래그 앤 드롭: 끄는 동안 마우스를 따라다니는 그림은 처음 끌 때 한 번만 만든다
@@ -54,6 +59,7 @@ namespace DiceHero.UI.Battle
         {
             _inventory = inventory;
             Refresh();
+            if (_phase == BattlePhase.Rolling) FocusNext();
         }
 
         private void Awake()
@@ -95,7 +101,9 @@ namespace DiceHero.UI.Battle
             {
                 _animating = false;
                 Refresh();
+                FocusNext();
             }
+            else if (_focusPending) FocusNext();
         }
 
         // ================= 시스템 이벤트 =================
@@ -104,6 +112,7 @@ namespace DiceHero.UI.Battle
         {
             _phase = BattlePhase.Idle;
             ResetTurn();
+            _showFocus = true;
             Refresh();
         }
 
@@ -112,6 +121,7 @@ namespace DiceHero.UI.Battle
             _phase = e.Phase;
             if (e.Phase == BattlePhase.Rolling) ResetTurn();   // 새 턴: 굴린 횟수·사용한 주사위 초기화
             Refresh();
+            if (e.Phase == BattlePhase.Rolling) FocusNext();
         }
 
         private void OnDiceRolled(in DiceRolledEvent e)
@@ -119,6 +129,7 @@ namespace DiceHero.UI.Battle
             if (!e.IsPlayer) return;
 
             _rollCount++;
+            _lastRolled = e.Batch.R0.SlotIndex;
             _usedMask |= 1u << e.Batch.R0.SlotIndex;   // 한 번에 주사위 1개
             _selected = -1;
             _animating = true;
@@ -139,6 +150,7 @@ namespace DiceHero.UI.Battle
         {
             _animating = false;
             Refresh();
+            FocusNext();
         }
 
         // ================= 입력 =================
@@ -148,6 +160,7 @@ namespace DiceHero.UI.Battle
             if (!CanPick(index)) return;
             _selected = _selected == index ? -1 : index;   // 한 번 더 누르면 선택 해제
             Refresh();
+            if (_selected >= 0) Focus(_rollButton);
         }
 
         private void OnRollClicked()
@@ -173,6 +186,50 @@ namespace DiceHero.UI.Battle
         {
             if (!CanPick(slotIndex)) return;   // 팝업이 떠 있는 사이 상태가 바뀐 경우
             UIEventBus.Publish(new RollPressedEvent(slotIndex, chosenValue));   // 결과는 DiceRolledEvent로 돌아온다
+        }
+
+        // ================= 단축키 선택 =================
+
+        // 다음에 쓸 수 있는 주사위로, 없으면 [멈추기]로 선택을 옮긴다. 내 차례가 아니면 아무것도 하지 않는다
+        private void FocusNext()
+        {
+            _focusPending = false;
+            for (int n = 1; n <= _slotViews.Length; n++)
+            {
+                int i = (_lastRolled + n) % _slotViews.Length;
+                if (CanPick(i) && _slotViews[i].TryGetComponent(out Selectable slot)) { Focus(slot); return; }
+            }
+            if (CanStop()) Focus(_stopButton);
+        }
+
+        private void Focus(Selectable target)
+        {
+            EventSystem es = EventSystem.current;
+            if (es == null || !target.IsInteractable()) return;
+            if (_choosePopup != null && _choosePopup.IsOpen) return;
+
+            // 설정창처럼 앞에 뜬 창이나, 플레이어가 직접 옮겨 둔 다른 버튼에서는 선택을 빼앗지 않는다
+            HotkeyFocusScope scope = HotkeyFocusScope.Active;
+            if (scope != null && scope.Modal && !scope.Contains(target.gameObject))
+            {
+                _focusPending = true;
+                return;
+            }
+            GameObject now = es.currentSelectedGameObject;
+            if (now != null && now.activeInHierarchy && !IsMine(now)
+                && now.TryGetComponent(out Selectable other) && other.IsInteractable()) return;
+
+            es.SetSelectedGameObject(target.gameObject);
+            if (_showFocus) HotkeyManager.ShowSelection();
+            _showFocus = false;
+        }
+
+        private bool IsMine(GameObject go)
+        {
+            if (go == _rollButton.gameObject || go == _stopButton.gameObject) return true;
+            for (int i = 0; i < _slotViews.Length; i++)
+                if (go == _slotViews[i].gameObject) return true;
+            return false;
         }
 
         // ================= 드래그 앤 드롭 (주사위 자리 바꾸기) =================
@@ -272,6 +329,7 @@ namespace DiceHero.UI.Battle
             _stopped = false;
             _animating = false;
             _selected = -1;
+            _lastRolled = -1;
             if (_choosePopup != null && _choosePopup.IsOpen) _choosePopup.Close();
         }
 
