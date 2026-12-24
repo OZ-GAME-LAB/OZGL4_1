@@ -43,36 +43,36 @@ MonoBehaviour:
     desc: "4\uB8E8\uD504"
   - loop: 5
     hpMul: 4
-    normalAtkAdd: 10
-    midBossAtkAdd: 16
-    bossAtkAdd: 22
+    normalAtkAdd: 9
+    midBossAtkAdd: 14
+    bossAtkAdd: 20
     atkMul: 1
     desc: "5\uB8E8\uD504"
   - loop: 6
     hpMul: 4.5
-    normalAtkAdd: 12
-    midBossAtkAdd: 19
-    bossAtkAdd: 26
+    normalAtkAdd: 10
+    midBossAtkAdd: 15
+    bossAtkAdd: 22
     atkMul: 1
     desc: "6\uB8E8\uD504"
   - loop: 7
     hpMul: 5
-    normalAtkAdd: 14
-    midBossAtkAdd: 22
-    bossAtkAdd: 30
+    normalAtkAdd: 11
+    midBossAtkAdd: 16
+    bossAtkAdd: 24
     atkMul: 1
     desc: "7\uB8E8\uD504"
   - loop: 8
     hpMul: 5.5
-    normalAtkAdd: 16
-    midBossAtkAdd: 25
-    bossAtkAdd: 34
+    normalAtkAdd: 12
+    midBossAtkAdd: 17
+    bossAtkAdd: 26
     atkMul: 1
     desc: "8\uB8E8\uD504"
   - loop: 9
     hpMul: 6
-    normalAtkAdd: 17
-    midBossAtkAdd: 27
-    bossAtkAdd: 37
+    normalAtkAdd: 13
+    midBossAtkAdd: 18
+    bossAtkAdd: 28
     atkMul: 1
     desc: "9\uB8E8\uD504"

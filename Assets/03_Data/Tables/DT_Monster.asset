@@ -159,7 +159,8 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Lilith
     enabled: 1
-    desc: "\uC8FC\uC0AC\uC704 1\uAC1C \uBD09\uC778"
+    desc: "\uD134 \uB9C8\uB2E4 \uB79C\uB364\uC73C\uB85C \uC8FC\uC0AC\uC704 1\uAC1C
+      \uBD09\uC778"
   - id: BOSS_BELPHEGOR
     name: "\uD658\uC601\uC758 \uAD70\uC8FC, \uBCA8\uD398\uACE0\uB974"
     tier: 2
@@ -177,5 +178,5 @@ MonoBehaviour:
     diceIds: []
     spriteKey: SPR_Lucifer
     enabled: 1
-    desc: "\uBE14\uB799\uC7AD \uC804\uAE4C\uC9C0 \uAC15\uC81C \uAD74\uB9BC (3\uB8E8\uD504
-      \uC774\uC0C1)"
+    desc: "\uCCAB \uBE14\uB799\uC7AD \uC804\uAE4C\uC9C0 \uC2A4\uD1B1 \uBD88\uAC00\uB2A5
+      (3\uB8E8\uD504 \uC774\uC0C1)"
