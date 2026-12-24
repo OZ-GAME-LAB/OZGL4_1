@@ -3455,7 +3455,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -3492,7 +3492,7 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 3458430937151433021}
   _selectedFrame: {fileID: 2344729158679832207}
   _tooltip: {fileID: 8194811645567871146}
-  _followRange: 3
+  _followRange: 0
   _followStrength: 0.3
   _followSharpness: 18
   _hopHeight: 5
@@ -4128,6 +4128,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1920812496605877126}
   - component: {fileID: 7128243151075892237}
+  - component: {fileID: 8420217086274828258}
   m_Layer: 5
   m_Name: Action_Cards
   m_TagString: Untagged
@@ -4184,6 +4185,26 @@ MonoBehaviour:
   _playerFirstText: "\uD50C\uB808\uC774\uC5B4 \uC120\uACF5"
   _enemyFirstText: "\uBAAC\uC2A4\uD130 \uC120\uACF5"
   _markPopSeconds: 0.25
+--- !u!114 &8420217086274828258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1554696558873441380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 10
+  _modal: 0
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 1598950097630163949}
+  _content: {fileID: 2794902600060933479}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1557139930494310414
 GameObject:
   m_ObjectHideFlags: 0
@@ -5650,7 +5671,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -5687,7 +5708,7 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 1279155215875129373}
   _selectedFrame: {fileID: 7991006350557671940}
   _tooltip: {fileID: 2288312190605248053}
-  _followRange: 3
+  _followRange: 0
   _followStrength: 0.3
   _followSharpness: 18
   _hopHeight: 5
@@ -6897,7 +6918,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -7789,7 +7810,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -8808,7 +8829,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -9446,7 +9467,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -9483,7 +9504,7 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 7393819110058706718}
   _selectedFrame: {fileID: 274467360254578749}
   _tooltip: {fileID: 4622633095623823181}
-  _followRange: 3
+  _followRange: 0
   _followStrength: 0.3
   _followSharpness: 18
   _hopHeight: 5
@@ -11562,7 +11583,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -11599,7 +11620,7 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 218507183675905525}
   _selectedFrame: {fileID: 7804552947683264162}
   _tooltip: {fileID: 4077896871138717145}
-  _followRange: 3
+  _followRange: 0
   _followStrength: 0.3
   _followSharpness: 18
   _hopHeight: 5
@@ -17417,6 +17438,7 @@ GameObject:
   - component: {fileID: 2813913254412443921}
   - component: {fileID: 7485910141686968801}
   - component: {fileID: 5820130333820763731}
+  - component: {fileID: 2398032946674367811}
   m_Layer: 5
   m_Name: Settings_Button
   m_TagString: Untagged
@@ -17537,6 +17559,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &2398032946674367811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7469946907302673080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 336cea7485c17bf4da04596650920ab6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyNoAutoFocus
 --- !u!1 &7491867968758393888
 GameObject:
   m_ObjectHideFlags: 0
@@ -18572,7 +18606,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -18750,7 +18784,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -19496,7 +19530,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -19533,7 +19567,7 @@ MonoBehaviour:
   _sealedOverlay: {fileID: 2427223409803288899}
   _selectedFrame: {fileID: 544838232615950800}
   _tooltip: {fileID: 7923057042407064923}
-  _followRange: 3
+  _followRange: 0
   _followStrength: 0.3
   _followSharpness: 18
   _hopHeight: 5

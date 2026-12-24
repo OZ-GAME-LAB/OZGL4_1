@@ -58,8 +58,6 @@ namespace DiceHero.UI.Battle
         private string _diceId;
         private string _rewardDesc;   // 주사위가 아닌 품목 설명 (시트 Reward.Desc)
         private Tween _punch;
-        private bool _blocked;   // 품절·효과 없음 (눌리지만 들어 올리지 않음)
-        private bool _locked;    // 버리기 팝업 중 (버튼 꺼짐)
 
         private void Awake()
         {
@@ -116,14 +114,12 @@ namespace DiceHero.UI.Battle
             if (_dim != null) _dim.SetActive(blocked);
             // 살 수 없는 품목(품절·효과 없음·DP 부족)도 눌리게 둔다 → 누르면 상점 주인이 이유를 말한다.
             // 어둡게 보이는 건 _dim이 맡는다
-            _blocked = blocked;
             if (_button != null) _button.interactable = true;
         }
 
         /// <summary>버리기 팝업 중처럼 상점 전체를 잠글 때만 버튼을 끈다.</summary>
         public void SetLocked(bool locked, BuyResult state)
         {
-            _locked = locked;
             if (_button != null) _button.interactable = !locked;
         }
 
@@ -131,10 +127,7 @@ namespace DiceHero.UI.Battle
 
         public RectTransform Rect => (RectTransform)transform;
 
-        /// <summary>마우스를 올렸을 때 들어 올려도 되는 카드인지 (품절·효과 없음·잠김이면 false, DP 부족은 올림).</summary>
-        public bool CanHover => _button != null && !_locked && !_blocked;
-
-        /// <summary>구매했을 때 크기 강조. 위치 트윈(등장·들어 올림)과 겹치지 않게 자기 트윈만 정리한다.</summary>
+        /// <summary>구매했을 때 크기 강조. 위치 트윈(등장)과 겹치지 않게 자기 트윈만 정리한다.</summary>
         public void PlayPunch(float scale, float seconds)
         {
             StopPunch();

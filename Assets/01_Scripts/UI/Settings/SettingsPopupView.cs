@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Core;
 using DG.Tweening;
 using DiceHero.Core.Events;
@@ -21,6 +22,8 @@ namespace DiceHero.UI.Settings
     ///        꺼져 있는 창은 이벤트를 받을 수 없으므로 정적 구독이 씬에서 이 창을 찾아 켠다. 씬에 하나만 두면 된다.
     /// 닫기 : GameSettings.RequestClose() (닫기 버튼, Esc) → 저장 후 SettingsCloseRequestedEvent → 창을 끈다.
     /// 열려 있는 동안 게임을 멈춘다 (GameSpeed.SetPaused). 이 창의 연출은 멈춤과 상관없이 돈다.
+    ///
+    /// 단축키 이동 순서는 RefreshNavigation이 정한다 (탭에서 아래 = 그 구역의 첫 칸, 칸끼리는 보이는 순서대로).
     ///
     /// 화면 구성은 Settings_Popup 프리팹에서 직접 고친다. 비워 둔 칸은 그 기능만 빠진다.
     /// </summary>
@@ -103,6 +106,8 @@ namespace DiceHero.UI.Settings
         private float _scrollTo;
         private float _scrollT = 1f;   // 1이면 이동 중이 아님
         private GameObject _lastSelected;
+        private readonly List<Selectable> _rows = new List<Selectable>(16);   // 단축키로 갈 수 있는 칸 (위에서 아래 순서)
+        private readonly List<Selectable> _rowBuffer = new List<Selectable>(8);
 
         // ───────────────────────── 열기 (정적) ─────────────────────────
 
@@ -244,14 +249,81 @@ namespace DiceHero.UI.Settings
                 _toTitleButton.transform.parent.gameObject.SetActive(FindFirstObjectByType<GameFlowCoordinator>() != null);
             if (_creditsButton != null) _creditsButton.interactable = _creditsPanel != null;
             if (_creditsPanel != null) _creditsPanel.SetActive(false);
+            RefreshNavigation();
         }
 
         private void RefreshDisplay()
         {
             if (_fullscreen != null) _fullscreen.Setup(_toggleLabels, GameSettings.IsFullscreen ? 1 : 0);
-            if (_resolution == null) return;
-            _resolution.Setup(_resolutionLabels, GameSettings.ResolutionIndex, GameSettings.IsResolutionAvailable);
-            _resolution.SetLocked(!GameSettings.CanChangeResolution, _resolutionLockedLabel);
+            if (_resolution != null)
+            {
+                _resolution.Setup(_resolutionLabels, GameSettings.ResolutionIndex, GameSettings.IsResolutionAvailable);
+                _resolution.SetLocked(!GameSettings.CanChangeResolution, _resolutionLockedLabel);
+            }
+            RefreshNavigation();   // 해상도가 잠기면 건너뛰어야 한다
+        }
+
+        // ───────────────────────── 단축키 이동 순서 ─────────────────────────
+
+        // 자동(Automatic)은 위치만 보고 골라서 슬라이더를 건너뛰거나 창 뒤의 버튼을 고른다. 그래서 순서를 직접 잇는다.
+        // 숨겨진 칸(타이틀의 [타이틀로])과 잠긴 칸은 건너뛴다. 좌우를 비워 두면 슬라이더와 설정 줄은 좌우로 값을 바꾼다.
+        private void RefreshNavigation()
+        {
+            if (_scroll == null || _scroll.content == null) return;
+
+            _rows.Clear();
+            foreach (Transform row in _scroll.content)
+            {
+                row.GetComponentsInChildren(false, _rowBuffer);
+                for (int i = 0; i < _rowBuffer.Count; i++)
+                    if (CanNavigate(_rowBuffer[i])) _rows.Add(_rowBuffer[i]);
+            }
+            _rowBuffer.Clear();
+
+            for (int i = 0; i < _rows.Count; i++)
+                Link(_rows[i], i > 0 ? _rows[i - 1] : TabAt(0), i + 1 < _rows.Count ? _rows[i + 1] : null, null, null);
+
+            for (int i = 0; i < _sections.Length; i++)
+                Link(TabAt(i), _closeButton, FirstRowOf(i), TabAt(i - 1), TabAt(i + 1));
+
+            Link(_closeButton, null, TabAt(_sections.Length - 1), TabAt(_sections.Length - 1), null);
+        }
+
+        // 화살표(Prev / Next)처럼 Navigation이 None인 것은 단축키 대상이 아니다
+        private static bool CanNavigate(Selectable s) =>
+            s != null && s.gameObject.activeInHierarchy && s.interactable && s.navigation.mode != Navigation.Mode.None;
+
+        private Selectable TabAt(int index) => (uint)index < (uint)_sections.Length ? _sections[index].tab : null;
+
+        // 구역 제목보다 아래에 있는 첫 칸
+        private Selectable FirstRowOf(int section)
+        {
+            RectTransform header = _sections[section].header;
+            if (header == null) return _rows.Count > 0 ? _rows[0] : null;
+
+            for (int i = 0; i < _rows.Count; i++)
+                if (RowIndex(_rows[i].transform) > RowIndex(header)) return _rows[i];
+            return null;
+        }
+
+        // 이 오브젝트가 들어 있는 줄이 콘텐츠에서 몇 번째인지
+        private int RowIndex(Transform t)
+        {
+            while (t.parent != null && t.parent != _scroll.content) t = t.parent;
+            return t.GetSiblingIndex();
+        }
+
+        private static void Link(Selectable s, Selectable up, Selectable down, Selectable left, Selectable right)
+        {
+            if (s == null) return;
+            s.navigation = new Navigation
+            {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = up,
+                selectOnDown = down,
+                selectOnLeft = left,
+                selectOnRight = right
+            };
         }
 
         private void SetSlider(Slider slider, AudioChannel channel)

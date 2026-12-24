@@ -6,6 +6,7 @@ using DiceHero.GameSystem.Settings;
 using DiceHero.UI.Events;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace DiceHero.GameSystem.Hotkey
 {
@@ -15,6 +16,7 @@ namespace DiceHero.GameSystem.Hotkey
     ///   Enter / Space : 선택한 버튼 누르기
     ///   Esc           : 설정창이 열려 있으면 닫기 → 아니면 맨 위 팝업의 취소 → 아니면 설정창 열기
     /// 설정창은 SettingsOpenRequestedEvent를 구독해 열고, 닫을 때 GameSettings.RequestClose()를 불러야 상태가 맞는다.
+    /// 고른 버튼에는 금색 모서리 테두리를 씌운다: 키보드 조작 중이면 선택된 것, 마우스 조작 중이면 커서 아래의 누를 수 있는 것.
     /// 반복 입력은 Time.timeScale(게임 배속)과 무관하게 unscaledTime 기준.
     /// </summary>
     public sealed class HotkeyManager : MonoBehaviour
@@ -34,14 +36,36 @@ namespace DiceHero.GameSystem.Hotkey
         private MoveDirection _repeatDir = MoveDirection.None;
         private float _repeatAt;
 
-        private bool _keyboardMode;      // 마지막 조작이 키보드면 true → 선택 대상을 들어 올린다
+        private bool _keyboardMode;      // 마지막 조작이 키보드면 true → 선택 대상에, 아니면 커서 아래 버튼에 테두리
+        private bool _quiet;             // ShowSelection으로 켠 상태: 키를 누르기 전까지 툴팁은 띄우지 않는다
         private bool _liftApplied;
         private GameObject _liftSel;
         private Vector2 _lastPointer;
         private bool _pointerInit;
 
+        private const float HoverInterval = 0.1f;        // 커서가 멈춰 있어도 이 간격으로 다시 확인 (팝업이 열리고 닫힐 때)
+        private const float DisabledGrace = 0.6f;        // 누른 직후 잠깐 잠기는 버튼(좌우 화살표 등)에서 테두리가 깜빡이지 않게
+
+        private static readonly List<RaycastResult> HoverHits = new List<RaycastResult>(16);
+        private PointerEventData _hoverData;
+        private EventSystem _hoverSystem;
+        private GameObject _hovered;
+        private Vector2 _hoverPos;
+        private float _hoverCheckAt;
+        private float _hoverUsableAt;    // 커서 아래 버튼이 마지막으로 누를 수 있는 상태였던 시각
+
         /// <summary>설정창이 열려 있는지 (열기 / 닫기 이벤트로 추적).</summary>
         public static bool SettingsOpen => _settingsOpen;
+
+        /// <summary>
+        /// 키를 누르지 않았어도 지금 선택된 것에 테두리를 보여 준다 (전투 시작 등). 마우스를 움직이면 평소처럼 커서 쪽으로 넘어간다.
+        /// </summary>
+        public static void ShowSelection()
+        {
+            if (_instance == null || _instance._keyboardMode) return;
+            _instance._keyboardMode = true;
+            _instance._quiet = true;
+        }
 
         // ───────────────────────── 취소 스택 ─────────────────────────
 
@@ -133,19 +157,49 @@ namespace DiceHero.GameSystem.Hotkey
             if (HotkeyInput.Down(HotkeyAction.Left) || HotkeyInput.Down(HotkeyAction.Right) ||
                 HotkeyInput.Down(HotkeyAction.Up) || HotkeyInput.Down(HotkeyAction.Down) ||
                 HotkeyInput.Down(HotkeyAction.Submit))
+            {
                 _keyboardMode = true;
+                _quiet = false;
+            }
         }
 
-        // 키보드 모드에서 선택이 바뀌었거나 모드가 바뀌었을 때만 들어 올림 효과를 갱신한다
+        // 가리키는 대상이 바뀌었거나 모드가 바뀌었을 때만 테두리를 갱신한다
         private void SyncLift(EventSystem es)
         {
-            var sel = es.currentSelectedGameObject;
+            var sel = _keyboardMode ? es.currentSelectedGameObject : FindHovered(es);
             if (sel != null && !sel.activeInHierarchy) sel = null;
             if (sel == _liftSel && _liftApplied == _keyboardMode) return;
 
             _liftSel = sel;
             _liftApplied = _keyboardMode;
-            HotkeyLiftFx.Apply(_keyboardMode ? sel : null);
+            HotkeyLiftFx.Apply(sel, _keyboardMode && !_quiet);
+        }
+
+        // 커서 아래의 누를 수 있는 버튼 (없으면 null). 커서가 움직였거나 HoverInterval이 지났을 때만 다시 찾는다.
+        private GameObject FindHovered(EventSystem es)
+        {
+            Vector2 p = HotkeyInput.PointerPosition;
+            if (es == _hoverSystem && p == _hoverPos && Time.unscaledTime < _hoverCheckAt) return _hovered;
+
+            if (es != _hoverSystem || _hoverData == null)
+            {
+                _hoverSystem = es;
+                _hoverData = new PointerEventData(es);
+            }
+            _hoverPos = p;
+            _hoverCheckAt = Time.unscaledTime + HoverInterval;
+            _hoverData.position = p;
+
+            es.RaycastAll(_hoverData, HoverHits);
+            Selectable found = HoverHits.Count > 0 ? HoverHits[0].gameObject.GetComponentInParent<Selectable>() : null;
+            HoverHits.Clear();
+
+            if (found == null || found is Scrollbar) return _hovered = null;
+
+            if (found.IsInteractable()) _hoverUsableAt = Time.unscaledTime;
+            else if (found.gameObject != _hovered || Time.unscaledTime - _hoverUsableAt > DisabledGrace) return _hovered = null;
+
+            return _hovered = found.gameObject;
         }
 
         private static void HandleCancel()
