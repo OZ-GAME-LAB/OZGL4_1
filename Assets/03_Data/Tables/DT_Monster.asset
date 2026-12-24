@@ -36,7 +36,7 @@ MonoBehaviour:
   - id: MON_SKELETON
     name: "\uC2A4\uCF08\uB808\uD1A4"
     tier: 0
-    hp: 26
+    hp: 25
     atk: 0
     diceIds: []
     spriteKey: SPR_Skeleton
@@ -46,7 +46,7 @@ MonoBehaviour:
   - id: MON_ZOMBIE
     name: "\uC880\uBE44"
     tier: 0
-    hp: 28
+    hp: 26
     atk: 0
     diceIds: []
     spriteKey: SPR_Zombie
@@ -56,7 +56,7 @@ MonoBehaviour:
   - id: MON_OGRE
     name: "\uC624\uC6B0\uAC70"
     tier: 0
-    hp: 32
+    hp: 28
     atk: 0
     diceIds: []
     spriteKey: SPR_Ogre
@@ -152,7 +152,7 @@ MonoBehaviour:
     enabled: 1
     desc: "6\uC758 \uBC30\uC218 \uAC15\uC81C \uBC84\uC2A4\uD2B8"
   - id: BOSS_LILITH
-    name: "\uC18D\uBC15\uC758 \uB9C8\uB140, \uB9B4\uB9AC\uD2B8"
+    name: "\uC18D\uBC15\uC758 \uB9C8\uB140, \uB9B4\uB9AC\uC2A4"
     tier: 2
     hp: 75
     atk: 1

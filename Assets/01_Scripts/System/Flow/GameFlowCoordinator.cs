@@ -63,6 +63,7 @@ namespace DiceHero.GameSystem.Flow
         public bool IsAwaitingNextNode { get; private set; }
 
         private bool _initialized;
+        private bool _battleDpGranted;
         private bool _advancePending;
 
         // ───────────────────────── 생성 ─────────────────────────
@@ -230,6 +231,7 @@ namespace DiceHero.GameSystem.Flow
             if (BrainFactory != null) SetupFactory.CreateBrain = BrainFactory;
 
             BattleSetup setup = SetupFactory.Create(e.Encounter);
+            _battleDpGranted = false;
             if (setup == null || !BattleFlow.Begin(setup))
                 Utils.LogError("[GameFlow] 전투를 시작하지 못했습니다 (몬스터 / 주사위 / AI 설정 확인). 진행이 멈춥니다.");
         }
@@ -241,6 +243,13 @@ namespace DiceHero.GameSystem.Flow
                 RunFlow.TryCompleteNode(NodeOutcome.Failed);   // 게임 오버 → RunEndedEvent
                 return;
             }
+
+            if (_battleDpGranted || RunFlow.Phase != RunPhase.InNode) return;
+            MonsterData monster = RunFlow.CurrentEncounter.Monster;
+            if (monster == null) return;
+
+            _battleDpGranted = true;
+            MonsterDpDrop.Grant(Data.Run.Current, monster);
 
             // 보상 화면이 없거나(테스트) 후보를 못 뽑으면 보상 없이 바로 노드를 끝낸다
             if (_skipReward || !RewardFlow.Begin(Data.Run.Current, Inventory, RunFlow.CurrentEncounter.RewardSource))
