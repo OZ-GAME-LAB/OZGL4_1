@@ -28,7 +28,7 @@ MonoBehaviour:
     type: 1
     amount: 1
     diceGrade: 0
-    grade: 2
+    grade: 1
     weight: 1
     inShop: 1
     enabled: 1

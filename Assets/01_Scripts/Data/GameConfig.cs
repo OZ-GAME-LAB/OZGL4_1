@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Data
 {
@@ -15,6 +15,14 @@ namespace Data
         public int maxCounter = 3;
         [Tooltip("새 런 시작 Dopa. 테스트할 때만 올리고 커밋 전에 되돌린다.")]
         public int startGold = 0;
+
+        [Header("몬스터 처치 DP")]
+        public int dropDpNormalMin;
+        public int dropDpNormalMax;
+        public int dropDpMidBossMin;
+        public int dropDpMidBossMax;
+        public int dropDpBossMin;
+        public int dropDpBossMax;
 
         [Header("인벤토리")]
         public int startSlot = 3;
