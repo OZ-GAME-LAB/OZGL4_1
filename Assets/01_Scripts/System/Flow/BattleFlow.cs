@@ -155,7 +155,7 @@ namespace DiceHero.GameSystem.Battle
 
             var inv = _setup.Inventory;
             if (!DiceRoller.TryRoll(inv.Slots, inv.Capacity, selection, ref _pTurn, _setup.PlayerRng,
-                                    out DiceRollBatch batch, out error))
+                                    out DiceRollBatch batch, out error, _setup.TargetNumber))
                 return false;
 
             // 보스 디버프 추가: 실제 굴림 결과를 전달한 뒤 표시·스탑 정보를 발행한다.
@@ -328,7 +328,7 @@ namespace DiceHero.GameSystem.Battle
                 if (n > DiceRoller.MaxDicePerRoll) n = DiceRoller.MaxDicePerRoll;
 
                 if (!DiceRoller.TryRoll(e.Slots, e.SlotCount, new ReadOnlySpan<DiceSelection>(_enemyBuffer, 0, n),
-                                        ref _eTurn, e.Rng, out DiceRollBatch batch, out DiceRollError error))
+                                        ref _eTurn, e.Rng, out DiceRollBatch batch, out DiceRollError error, _setup.TargetNumber))
                 {
                     Utils.LogWarning(ZString.Format("[BattleFlow] 적 굴리기 실패(AI 선택 오류): {0}", error));
                     break;

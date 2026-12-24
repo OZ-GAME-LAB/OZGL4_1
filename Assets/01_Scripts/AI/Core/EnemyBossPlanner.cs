@@ -21,6 +21,7 @@ namespace AI
             = new Dictionary<(long, uint, int), double>();
 
         private int[][] _faces;
+        private Dice.DiceSlot[] _slots;
         private bool[] _choose;
         private int _target;
         private DiceRiskProfile _profile;
@@ -37,6 +38,7 @@ namespace AI
             _cache.Clear();
 
             _faces = faces;
+            _slots = context.Slots;
             _choose = choose;
             _target = context.TargetNumber;
             _profile = profile;
@@ -122,6 +124,15 @@ namespace AI
         {
             int[] faces = _faces[slot];
             uint nextMask = mask & ~(1u << slot);
+
+            if (_slots[slot].Definition.Effect == Dice.DiceEffect.Fate)
+            {
+                chosenValue = 0;
+                long face = Dice.DiceRoller.GetFateFace(total, _target);
+                return face > int.MaxValue || face < int.MinValue
+                    ? double.NegativeInfinity
+                    : Search(total + face, nextMask, depth - 1);
+            }
 
             chosenValue = faces[0];
 

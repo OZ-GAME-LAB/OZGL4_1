@@ -11,7 +11,8 @@ namespace DiceHero.GameSystem.Dice
     public enum DiceEffect : byte
     {
         None = 0,
-        GoldOnRoll = 1   // 황금 주사위: 나온 눈의 값만큼 골드 증감 (눈 값은 총합에도 더해짐)
+        GoldOnRoll = 1,  // 황금 주사위: 나온 눈의 값만큼 골드 증감 (눈 값은 총합에도 더해짐)
+        Fate = 2
     }
 
     public enum DiceRollError : byte
@@ -26,7 +27,8 @@ namespace DiceHero.GameSystem.Dice
         Sealed,
         UsageLimitReached,
         InvalidChoice,
-        TooManyRolls     // 이번 턴 굴림 횟수(최대 3회)를 모두 사용
+        TooManyRolls,    // 이번 턴 굴림 횟수(최대 3회)를 모두 사용
+        InvalidTarget
     }
 
     /// <summary>

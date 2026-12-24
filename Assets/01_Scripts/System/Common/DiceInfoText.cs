@@ -23,15 +23,18 @@ namespace DiceHero.UI.Common
             {
                 sb.Append(data.name);
 
-                sb.AppendLine();
-                sb.Append('[');   // 눈금: [1, 2, 3, 4, 5, 6]
-                int[] faces = data.faces;
-                for (int i = 0; i < faces.Length; i++)
+                if (data.effectType != DiceEffectType.Fate)
                 {
-                    if (i > 0) sb.Append(", ");
-                    sb.Append(faces[i]);
+                    sb.AppendLine();
+                    sb.Append('[');   // 눈금: [1, 2, 3, 4, 5, 6]
+                    int[] faces = data.faces;
+                    for (int i = 0; i < faces.Length; i++)
+                    {
+                        if (i > 0) sb.Append(", ");
+                        sb.Append(faces[i]);
+                    }
+                    sb.Append(']');
                 }
-                sb.Append(']');
 
                 // 특수 효과 설명은 시트 Desc에서 (문구는 시트에서 고친다)
                 if (data.effectType != DiceEffectType.None && !string.IsNullOrWhiteSpace(data.desc))

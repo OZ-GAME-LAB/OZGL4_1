@@ -214,14 +214,17 @@ namespace AI
                     _faces.Add(definition, faces);
                 }
 
-                float score = EnemyRollPolicy.Evaluate(
-                    faces,
-                    definition.Mode == Dice.DiceRollMode.Choose,
-                    context.RawTotal,
-                    context.TargetNumber,
-                    profile,
-                    out int value,
-                    out _);
+                int value = 0;
+                float score = definition.Effect == Dice.DiceEffect.Fate
+                    ? EnemyRollPolicy.EvaluateFate(context.RawTotal, context.TargetNumber, profile, out _, out _)
+                    : EnemyRollPolicy.Evaluate(
+                        faces,
+                        definition.Mode == Dice.DiceRollMode.Choose,
+                        context.RawTotal,
+                        context.TargetNumber,
+                        profile,
+                        out value,
+                        out _);
 
                 if (bestSlot >= 0 &&
                     score <= bestScore + EnemyRollPolicy.ScoreTolerance)

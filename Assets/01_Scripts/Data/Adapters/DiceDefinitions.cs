@@ -43,7 +43,12 @@ namespace Data
         public static DiceDefinition Convert(DiceData data)
         {
             var mode = data.effectType == DiceEffectType.Choose ? DiceRollMode.Choose : DiceRollMode.Random;
-            var effect = data.effectType == DiceEffectType.Gold ? DiceEffect.GoldOnRoll : DiceEffect.None;
+            var effect = data.effectType switch
+            {
+                DiceEffectType.Gold => DiceEffect.GoldOnRoll,
+                DiceEffectType.Fate => DiceEffect.Fate,
+                _ => DiceEffect.None
+            };
             return new DiceDefinition(data.id, data.faces, mode, effect, Mathf.Max(0, data.perBattleLimit));
         }
 
