@@ -122,7 +122,7 @@ namespace AI
 
             int value = chosenValue;
 
-            if (!_dice[index].canChooseValue)
+            if (!_dice[index].canChooseValue && !_dice[index].hasFateEffect)
             {
                 int faceIndex = selectFaceIndex(_faces[index].Length);
 
@@ -252,7 +252,9 @@ namespace AI
             for (int i = 0; i < _dice.Length; i++)
             {
                 if (!IsAvailable(i)) continue;
-                float score = EnemyRollPolicy.Evaluate(_faces[i], _dice[i].canChooseValue, rawTotal, targetNumber, riskProfile, out int value, out DiceProbabilityResult probability);
+                float score = _dice[i].hasFateEffect
+                    ? EnemyRollPolicy.EvaluateFate(rawTotal, targetNumber, riskProfile, out int value, out DiceProbabilityResult probability)
+                    : EnemyRollPolicy.Evaluate(_faces[i], _dice[i].canChooseValue, rawTotal, targetNumber, riskProfile, out value, out probability);
                 if (bestIndex >= 0 && score <= bestScore + _scoreTolerance) continue;
                 bestIndex = i;
                 bestValue = value;

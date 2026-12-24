@@ -6,7 +6,7 @@ namespace Data
 
     public enum UsableBy { Player, Enemy, Both }
 
-    public enum DiceEffectType { None, Gold, Choose }
+    public enum DiceEffectType { None, Gold, Choose, Fate }
 
     public enum MonsterTier { Normal, MidBoss, Boss }
 

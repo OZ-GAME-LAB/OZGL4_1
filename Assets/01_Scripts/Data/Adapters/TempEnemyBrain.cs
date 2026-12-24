@@ -27,7 +27,13 @@ namespace Data
                 if ((context.RollableMask & (1u << i)) == 0) continue;
 
                 DiceDefinition def = context.Slots[i].Definition;
-                if (def.Mode == DiceRollMode.Choose)
+                if (def.Effect == DiceEffect.Fate)
+                {
+                    long face = DiceRoller.GetFateFace(context.RawTotal, context.TargetNumber);
+                    if (face <= int.MaxValue)
+                        Consider(i, face, 0, context, buffer);
+                }
+                else if (def.Mode == DiceRollMode.Choose)
                 {
                     for (int f = 0; f < def.FaceCount; f++)
                         Consider(i, def.GetFace(f), def.GetFace(f), context, buffer);

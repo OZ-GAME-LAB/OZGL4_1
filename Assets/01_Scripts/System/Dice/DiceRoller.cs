@@ -28,7 +28,7 @@ namespace DiceHero.GameSystem.Dice
 
         public static bool TryRoll(DiceSlot[] slots, int slotCount, ReadOnlySpan<DiceSelection> selection,
                                    ref DiceTurnState state, DiceRng rng,
-                                   out DiceRollBatch batch, out DiceRollError error)
+                                   out DiceRollBatch batch, out DiceRollError error, int targetNumber = 0)
         {
             batch = default;
 
@@ -58,6 +58,10 @@ namespace DiceHero.GameSystem.Dice
                 if (slot.Definition.Mode == DiceRollMode.Choose && slot.Definition.IndexOfFace(sel.ChosenValue) < 0)
                     return Fail(DiceRollError.InvalidChoice, out error);
 
+                if (slot.Definition.Effect == DiceEffect.Fate &&
+                    (targetNumber <= 0 || GetFateFace(state.RawTotal, targetNumber) > int.MaxValue))
+                    return Fail(DiceRollError.InvalidTarget, out error);
+
                 picked |= bit;
             }
 
@@ -69,8 +73,9 @@ namespace DiceHero.GameSystem.Dice
                 DiceSlot slot = slots[sel.SlotIndex];
                 DiceDefinition def = slot.Definition;
 
-                int faceIndex = def.Mode == DiceRollMode.Choose ? def.IndexOfFace(sel.ChosenValue) : rng.NextInt(def.FaceCount);
-                int value = def.GetFace(faceIndex);
+                bool fate = def.Effect == DiceEffect.Fate;
+                int faceIndex = fate ? 0 : def.Mode == DiceRollMode.Choose ? def.IndexOfFace(sel.ChosenValue) : rng.NextInt(def.FaceCount);
+                int value = fate ? (int)GetFateFace(state.RawTotal, targetNumber) : def.GetFace(faceIndex);
                 int goldDelta = def.Effect == DiceEffect.GoldOnRoll ? value : 0;
 
                 slot.UsesThisBattle++;
@@ -96,6 +101,8 @@ namespace DiceHero.GameSystem.Dice
             error = DiceRollError.None;
             return true;
         }
+
+        public static long GetFateFace(long rawTotal, int targetNumber) => targetNumber - rawTotal;
 
         /// <summary>지금 굴릴 수 있는 칸의 비트마스크. UI 버튼/자동 스탑 판단용.</summary>
         public static uint GetRollableMask(DiceSlot[] slots, int slotCount, in DiceTurnState state)

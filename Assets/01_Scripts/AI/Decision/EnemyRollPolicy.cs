@@ -44,6 +44,22 @@ namespace AI
             return best;
         }
 
+        public static float EvaluateFate(int rawTotal, int targetNumber, DiceRiskProfile profile, out int value, out DiceProbabilityResult probability)
+        {
+            long face = DiceHero.GameSystem.Dice.DiceRoller.GetFateFace(rawTotal, targetNumber);
+            if (face > int.MaxValue || face < int.MinValue)
+            {
+                value = 0;
+                probability = default;
+                return float.NegativeInfinity;
+            }
+
+            value = (int)face;
+            Span<int> faces = stackalloc int[1];
+            faces[0] = value;
+            return Evaluate(faces, false, rawTotal, targetNumber, profile, out _, out probability);
+        }
+
         private static DiceProbabilityResult Calculate(ReadOnlySpan<int> faces, int rawTotal, int targetNumber)
         {
             int normal = 0, blackjack = 0, burst = 0;
