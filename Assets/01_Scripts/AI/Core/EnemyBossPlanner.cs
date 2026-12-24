@@ -16,11 +16,12 @@ namespace AI
     public sealed class EnemyBossPlanner
     {
         private readonly Dictionary<
-            (long total, uint mask, int depth),
+            (long total, uint mask, int depth, int? lastFace),
             double> _cache
-            = new Dictionary<(long, uint, int), double>();
+            = new Dictionary<(long, uint, int, int?), double>();
 
         private int[][] _faces;
+        private Dice.DiceSlot[] _slots;
         private bool[] _choose;
         private int _target;
         private DiceRiskProfile _profile;
@@ -32,11 +33,13 @@ namespace AI
             uint mask,
             int depth,
             DiceRiskProfile profile,
-            Dice.DiceSelection[] buffer)
+            Dice.DiceSelection[] buffer,
+            int? lastFace = null)
         {
             _cache.Clear();
 
             _faces = faces;
+            _slots = context.Slots;
             _choose = choose;
             _target = context.TargetNumber;
             _profile = profile;
@@ -59,6 +62,7 @@ namespace AI
                     mask,
                     depth,
                     i,
+                    lastFace,
                     out int value);
 
                 if (score <= best + EnemyRollPolicy.ScoreTolerance)
@@ -82,7 +86,8 @@ namespace AI
         private double Search(
             long total,
             uint mask,
-            int depth)
+            int depth,
+            int? lastFace)
         {
             double best = Stop(total);
 
@@ -93,7 +98,7 @@ namespace AI
                 return best;
             }
 
-            var key = (total, mask, depth);
+            var key = (total, mask, depth, lastFace);
 
             if (_cache.TryGetValue(key, out double saved))
                 return saved;
@@ -105,7 +110,7 @@ namespace AI
 
                 best = Math.Max(
                     best,
-                    Roll(total, mask, depth, i, out _));
+                    Roll(total, mask, depth, i, lastFace, out _));
             }
 
             _cache.Add(key, best);
@@ -118,10 +123,52 @@ namespace AI
             uint mask,
             int depth,
             int slot,
+            int? lastFace,
             out int chosenValue)
         {
             int[] faces = _faces[slot];
             uint nextMask = mask & ~(1u << slot);
+
+            Dice.DiceSlot diceSlot = _slots[slot];
+            Dice.DiceEffect effect = diceSlot.Definition.Effect;
+            if (effect == Dice.DiceEffect.SwapTotals)
+            {
+                chosenValue = 0;
+                return depth <= 1 || nextMask == 0 ? Stop(_target * 2 / 3) : double.NegativeInfinity;
+            }
+
+            if (effect == Dice.DiceEffect.CopyLastFace)
+            {
+                chosenValue = 0;
+                return lastFace.HasValue
+                    ? Search(total + lastFace.Value, nextMask, depth - 1, lastFace)
+                    : double.NegativeInfinity;
+            }
+
+            if (Dice.DiceRoller.RequiresFaceChoice(effect))
+            {
+                chosenValue = 0;
+                int optionCount = effect == Dice.DiceEffect.ChooseFromTwoRolls ? faces.Length : 1;
+                double expected = 0d;
+                for (int i = 0; i < faces.Length; i++)
+                for (int j = 0; j < optionCount; j++)
+                {
+                    int second = effect == Dice.DiceEffect.ChooseFromTwoRolls ? faces[j] : faces[i] - 1;
+                    int current = (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, total));
+                    int face = EnemyRollPolicy.PreferSecond(faces[i], second, current, _target, DiceRiskProfile.Balanced) ? second : faces[i];
+                    expected += Search(total + face, nextMask, depth - 1, face);
+                }
+                return expected / (faces.Length * optionCount);
+            }
+
+            if (effect == Dice.DiceEffect.Fate)
+            {
+                chosenValue = 0;
+                long face = Dice.DiceRoller.GetFateFace(total, _target);
+                return face > int.MaxValue || face < int.MinValue
+                    ? double.NegativeInfinity
+                    : Search(total + face, nextMask, depth - 1, (int)face);
+            }
 
             chosenValue = faces[0];
 
@@ -131,10 +178,8 @@ namespace AI
 
             for (int i = 0; i < faces.Length; i++)
             {
-                double score = Search(
-                    total + faces[i],
-                    nextMask,
-                    depth - 1);
+                int face = Dice.DiceRoller.GetAdjustedFace(faces[i], effect, diceSlot.UsesThisBattle, total, _target);
+                double score = Search(total + face, nextMask, depth - 1, face);
 
                 if (!_choose[slot])
                 {

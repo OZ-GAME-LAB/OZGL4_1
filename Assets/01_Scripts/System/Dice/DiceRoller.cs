@@ -28,7 +28,7 @@ namespace DiceHero.GameSystem.Dice
 
         public static bool TryRoll(DiceSlot[] slots, int slotCount, ReadOnlySpan<DiceSelection> selection,
                                    ref DiceTurnState state, DiceRng rng,
-                                   out DiceRollBatch batch, out DiceRollError error)
+                                   out DiceRollBatch batch, out DiceRollError error, int targetNumber = 0, int choiceIndex = -1)
         {
             batch = default;
 
@@ -58,6 +58,22 @@ namespace DiceHero.GameSystem.Dice
                 if (slot.Definition.Mode == DiceRollMode.Choose && slot.Definition.IndexOfFace(sel.ChosenValue) < 0)
                     return Fail(DiceRollError.InvalidChoice, out error);
 
+                if (slot.Definition.Effect == DiceEffect.Fate &&
+                    (targetNumber <= 0 || GetFateFace(state.RawTotal, targetNumber) > int.MaxValue))
+                    return Fail(DiceRollError.InvalidTarget, out error);
+
+                if (slot.Definition.Effect == DiceEffect.ClampToTarget && targetNumber <= 0)
+                    return Fail(DiceRollError.InvalidTarget, out error);
+
+                if (slot.Definition.Effect == DiceEffect.CopyLastFace && state.RollCount == 0)
+                    return Fail(DiceRollError.NoPreviousFace, out error);
+
+                if (RequiresFaceChoice(slot.Definition.Effect))
+                {
+                    if (choiceIndex == -1) return Fail(DiceRollError.ChoiceRequired, out error);
+                    if ((uint)choiceIndex > 1) return Fail(DiceRollError.InvalidChoice, out error);
+                }
+
                 picked |= bit;
             }
 
@@ -69,12 +85,29 @@ namespace DiceHero.GameSystem.Dice
                 DiceSlot slot = slots[sel.SlotIndex];
                 DiceDefinition def = slot.Definition;
 
-                int faceIndex = def.Mode == DiceRollMode.Choose ? def.IndexOfFace(sel.ChosenValue) : rng.NextInt(def.FaceCount);
-                int value = def.GetFace(faceIndex);
+                bool fate = def.Effect == DiceEffect.Fate;
+                bool copy = def.Effect == DiceEffect.CopyLastFace;
+                bool swap = def.Effect == DiceEffect.SwapTotals;
+                int faceIndex = fate || copy || swap ? 0 : def.Mode == DiceRollMode.Choose ? def.IndexOfFace(sel.ChosenValue) : rng.NextInt(def.FaceCount);
+                if (def.Effect == DiceEffect.ChooseFromTwoRolls)
+                {
+                    int secondIndex = rng.NextInt(def.FaceCount);
+                    if (choiceIndex == 1) faceIndex = secondIndex;
+                }
+                int value = def.Effect switch
+                {
+                    DiceEffect.Fate => (int)GetFateFace(state.RawTotal, targetNumber),
+                    DiceEffect.CopyLastFace => state.LastFace,
+                    DiceEffect.SwapTotals => 0,
+                    DiceEffect.AdjustFaceDownOne => def.GetFace(faceIndex) - choiceIndex,
+                    _ => GetAdjustedFace(def.GetFace(faceIndex), def.Effect, slot.UsesThisBattle, state.RawTotal, targetNumber)
+                };
                 int goldDelta = def.Effect == DiceEffect.GoldOnRoll ? value : 0;
 
+                RecordSpecialRoll(def.Effect, value, targetNumber, ref state);
                 slot.UsesThisBattle++;
-                sum += value;
+                state.LastFace = value;
+                if (def.Effect != DiceEffect.StealTotal) sum += value;
                 gold += goldDelta;
 
                 var result = new DiceFaceResult(sel.SlotIndex, def.Id, faceIndex, value, goldDelta);
@@ -97,6 +130,92 @@ namespace DiceHero.GameSystem.Dice
             return true;
         }
 
+        public static bool RequiresFaceChoice(DiceEffect effect)
+            => effect == DiceEffect.ChooseFromTwoRolls || effect == DiceEffect.AdjustFaceDownOne;
+
+        public static void PeekFaceChoices(DiceDefinition definition, DiceRng rng, out int first, out int second)
+        {
+            rng.GetState(out ulong state, out ulong increment);
+            try
+            {
+                first = definition.GetFace(rng.NextInt(definition.FaceCount));
+                second = definition.Effect == DiceEffect.ChooseFromTwoRolls
+                    ? definition.GetFace(rng.NextInt(definition.FaceCount))
+                    : first - 1;
+            }
+            finally
+            {
+                rng.SetState(state, increment);
+            }
+        }
+
+        public static DiceRollBatch RollBonus(DiceSlot slot, int index, ref DiceTurnState state, DiceRng rng)
+        {
+            int faceIndex = rng.NextInt(slot.Definition.FaceCount);
+            int value = slot.Definition.GetFace(faceIndex);
+            state.RawTotal += value;
+            state.LastFace = value;
+            return new DiceRollBatch
+            {
+                Count = 1,
+                R0 = new DiceFaceResult(index, slot.Definition.Id, faceIndex, value, 0),
+                IsBonusRoll = true,
+                BatchSum = value,
+                RunningRawTotal = state.RawTotal,
+                RunningTotal = state.Total
+            };
+        }
+
+        private static void RecordSpecialRoll(DiceEffect effect, int face, int target, ref DiceTurnState state)
+        {
+            switch (effect)
+            {
+                case DiceEffect.SwapTotals: state.SwapTotals = !state.SwapTotals; break;
+                case DiceEffect.StealTotal: state.StealAmount += face; break;
+                case DiceEffect.AttackPowerBoost: state.AttackBoost += face; break;
+                case DiceEffect.HealPowerBoost: state.HealBoost += face; break;
+                case DiceEffect.BlackjackDamageBoost:
+                    if (state.RawTotal != target && (long)state.RawTotal + face == target)
+                        state.TyrantBlackjack = true;
+                    break;
+            }
+        }
+
+        public static void ResolveTotalEffects(ref DiceTurnState player, ref DiceTurnState enemy)
+        {
+            int playerBase = player.RawTotal;
+            int enemyBase = enemy.RawTotal;
+            if (player.SwapTotals != enemy.SwapTotals)
+                (playerBase, enemyBase) = (enemyBase, playerBase);
+
+            player.RawTotal = playerBase + player.StealAmount - enemy.StealAmount;
+            enemy.RawTotal = enemyBase + enemy.StealAmount - player.StealAmount;
+        }
+
+        /// <summary>이미 완료한 전투 내 사용 횟수로 기본 눈금을 보정한다.</summary>
+        public static int GetAdjustedFace(int face, DiceEffect effect, int previousUses, long rawTotal = 0, int targetNumber = 0)
+        {
+            return effect switch
+            {
+                DiceEffect.GrowFaces => (int)Math.Min(int.MaxValue, (long)face + Math.Min(3, previousUses)),
+                DiceEffect.DecayFaces => (int)Math.Max(1L, (long)face - previousUses),
+                DiceEffect.ClampToTarget when targetNumber > 0 && rawTotal <= targetNumber && rawTotal > (long)targetNumber - face
+                    => (int)(targetNumber - rawTotal),
+                _ => face
+            };
+        }
+
+        public static int GetRollSelfDamage(DiceEffect effect, int maxHp)
+            => effect == DiceEffect.SelfDamageOnRoll && maxHp > 0 ? Math.Max(1, maxHp / 20) : 0;
+
+        public static bool WouldRollBeFatal(DiceEffect effect, int hp, int maxHp)
+        {
+            int damage = GetRollSelfDamage(effect, maxHp);
+            return damage > 0 && damage >= hp;
+        }
+
+        public static long GetFateFace(long rawTotal, int targetNumber) => targetNumber - rawTotal;
+
         /// <summary>지금 굴릴 수 있는 칸의 비트마스크. UI 버튼/자동 스탑 판단용.</summary>
         public static uint GetRollableMask(DiceSlot[] slots, int slotCount, in DiceTurnState state)
         {
@@ -107,6 +226,7 @@ namespace DiceHero.GameSystem.Dice
             {
                 DiceSlot slot = slots[i];
                 if (slot == null || slot.Sealed || slot.UsageLimitReached) continue;
+                if (slot.Definition.Effect == DiceEffect.CopyLastFace && state.RollCount == 0) continue;
                 uint bit = 1u << i;
                 if ((state.RolledMask & bit) != 0) continue;
                 mask |= bit;

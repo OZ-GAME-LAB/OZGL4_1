@@ -43,9 +43,28 @@ namespace Data
         public static DiceDefinition Convert(DiceData data)
         {
             var mode = data.effectType == DiceEffectType.Choose ? DiceRollMode.Choose : DiceRollMode.Random;
-            var effect = data.effectType == DiceEffectType.Gold ? DiceEffect.GoldOnRoll : DiceEffect.None;
-            return new DiceDefinition(data.id, data.faces, mode, effect, Mathf.Max(0, data.perBattleLimit));
+            return new DiceDefinition(data.id, data.faces, mode, ToRollEffect(data.effectType), Mathf.Max(0, data.perBattleLimit));
         }
+
+        internal static DiceEffect ToRollEffect(DiceEffectType type) => type switch
+        {
+            DiceEffectType.Gold => DiceEffect.GoldOnRoll,
+            DiceEffectType.Fate => DiceEffect.Fate,
+            DiceEffectType.GrowFaces => DiceEffect.GrowFaces,
+            DiceEffectType.DecayFaces => DiceEffect.DecayFaces,
+            DiceEffectType.CopyLastFace => DiceEffect.CopyLastFace,
+            DiceEffectType.ClampToTarget => DiceEffect.ClampToTarget,
+            DiceEffectType.SelfDamageOnRoll => DiceEffect.SelfDamageOnRoll,
+            DiceEffectType.SwapTotals => DiceEffect.SwapTotals,
+            DiceEffectType.StealTotal => DiceEffect.StealTotal,
+            DiceEffectType.BonusRollOnSix => DiceEffect.BonusRollOnSix,
+            DiceEffectType.BlackjackDamageBoost => DiceEffect.BlackjackDamageBoost,
+            DiceEffectType.ChooseFromTwoRolls => DiceEffect.ChooseFromTwoRolls,
+            DiceEffectType.AdjustFaceDownOne => DiceEffect.AdjustFaceDownOne,
+            DiceEffectType.HealPowerBoost => DiceEffect.HealPowerBoost,
+            DiceEffectType.AttackPowerBoost => DiceEffect.AttackPowerBoost,
+            _ => DiceEffect.None
+        };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Cache.Clear();

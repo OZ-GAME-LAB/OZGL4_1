@@ -21,7 +21,8 @@ namespace DiceHero.GameSystem.Battle
         public static int ComputeActionPower(in SideInput input, int currentHp, int percent)
         {
             int bonus = input.Effect?.GetAttackBonus(input.Action, currentHp, input.MaxHp) ?? 0;
-            if (input.Action == BattleAction.Attack) bonus += input.AttackBonus;
+            if (input.Action == BattleAction.Attack) bonus += input.AttackBonus + input.DiceBoost.Attack;
+            if (input.Action == BattleAction.Heal) bonus += input.DiceBoost.Heal;
             return ComputePower(ClampTotal(input.Total), input.Attack + bonus, percent);
         }
 
@@ -115,7 +116,7 @@ namespace DiceHero.GameSystem.Battle
             if (action == BattleAction.Counter) r.CounterLeftAfter--;
 
             r.Action = action;
-            var effective = new SideInput(s.Total, s.Hp, s.MaxHp, s.Attack, s.CounterLeft, s.CounterBanned, action, s.ForceBurst, s.Effect, s.AttackBonus, s.EffectState);
+            var effective = new SideInput(s.Total, s.Hp, s.MaxHp, s.Attack, s.CounterLeft, s.CounterBanned, action, s.ForceBurst, s.Effect, s.AttackBonus, s.EffectState, s.DiceBoost);
             r.Power = ComputeActionPower(in effective, r.HpAfter, percent);
             return r;
         }
@@ -128,7 +129,7 @@ namespace DiceHero.GameSystem.Battle
             EnemyTrait t = actorIsPlayer ? trait : EnemyTrait.None;
             bool counterOnly = (t & EnemyTrait.CounterWeakness) != 0;
             bool inverted = (t & EnemyTrait.InvertHealAttack) != 0;
-            var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.Effect, input.AttackBonus, input.EffectState);
+            var effective = new SideInput(input.Total, input.Hp, input.MaxHp, input.Attack, input.CounterLeft, input.CounterBanned, actor.Action, input.ForceBurst, input.Effect, input.AttackBonus, input.EffectState, input.DiceBoost);
             actor.Power = ComputeActionPower(in effective, actor.HpAfter, actor.MultiplierPercent);
             if (input.Effect != null)
                 input.Effect.OnBeforeAction(in input, in targetInput, ref actor, in target);
@@ -155,12 +156,15 @@ namespace DiceHero.GameSystem.Battle
                     }
                     else
                     {
-                        int damage = actor.Power;
+                        int damage = actor.Outcome == RollOutcome.Blackjack && input.DiceBoost.Tyrant
+                            ? (int)System.Math.Min(int.MaxValue, (long)actor.Power * 2)
+                            : actor.Power;
                         if (actorIsPlayer && targetInput.Effect != null)
                         {
+                            int powerBeforeDefense = damage;
                             damage = targetInput.Effect.ModifyAttackDamage(damage, actor.Outcome, ref target);
                             if (damage < 0) damage = 0;
-                            if (damage < actor.Power) target.DamagePrevented += actor.Power - damage;
+                            if (damage < powerBeforeDefense) target.DamagePrevented += powerBeforeDefense - damage;
                         }
                         actor.DamageDealt = ApplyDamage(ref target, damage);
                     }

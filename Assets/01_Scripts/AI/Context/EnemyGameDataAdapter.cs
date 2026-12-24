@@ -158,7 +158,7 @@ namespace AI
             if (data.usableBy != UsableBy.Enemy && data.usableBy != UsableBy.Both)
                 throw new ArgumentException($"적이 사용할 수 없는 주사위입니다 : {data.id}");
 
-            if (data.effectType != DiceEffectType.None && data.effectType != DiceEffectType.Choose)
+            if (data.effectType == DiceEffectType.Gold)
                 throw new NotSupportedException($"아직 지원하지 않는 적 주사위 효과입니다 : {data.id} / {data.effectType}");
 
             if (data.faces == null || data.faces.Length == 0)
@@ -235,11 +235,13 @@ namespace AI
 
                 bool canChooseValue = data.effectType == DiceEffectType.Choose;
 
-                definitions[i] = new EnemyDiceDefinition(data.id, displayName, data.faces, canChooseValue, data.perBattleLimit);
+                bool hasFateEffect = data.effectType == DiceEffectType.Fate;
+                bool copiesLastFace = data.effectType == DiceEffectType.CopyLastFace;
+                definitions[i] = new EnemyDiceDefinition(data.id, displayName, data.faces, canChooseValue, data.perBattleLimit, hasFateEffect, DiceDefinitions.ToRollEffect(data.effectType));
 
                 diceDescriptions[i] =
-                    $"{displayName} [{data.id}] · 눈금 {string.Join(", ", data.faces)} · " +
-                    $"{(canChooseValue ? "값 선택형" : "무작위")} · " +
+                    $"{displayName} [{data.id}] · 눈금 {(hasFateEffect ? "목표와 현재 합의 차이" : copiesLastFace ? "직전 확정 눈금" : string.Join(", ", data.faces))} · " +
+                    $"{(hasFateEffect ? "운명" : copiesLastFace ? "거울" : canChooseValue ? "값 선택형" : "무작위")} · " +
                     $"전투당 제한 {(data.perBattleLimit == 0 ? "없음" : data.perBattleLimit.ToString())}";
             }
 

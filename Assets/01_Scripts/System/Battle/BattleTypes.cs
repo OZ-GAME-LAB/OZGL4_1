@@ -9,6 +9,19 @@ namespace DiceHero.GameSystem.Battle
 
     public enum BattleState : byte { Ongoing = 0, PlayerWon = 1, PlayerLost = 2 }
 
+    public struct DiceActionBoost
+    {
+        public int Attack, Heal;
+        public bool Tyrant;
+
+        public void Consume(in SideResult result)
+        {
+            if (!result.Acted) return;
+            if (result.Action == BattleAction.Attack) Attack = 0;
+            if (result.Action == BattleAction.Heal) Heal = 0;
+        }
+    }
+
     /// <summary>한쪽(플레이어 또는 적)의 턴 입력. 주사위 총합은 "스탑 시점의 눈 합"(음수 가능, 판정 시 0으로 보정).</summary>
     public readonly struct SideInput
     {
@@ -24,9 +37,10 @@ namespace DiceHero.GameSystem.Battle
         public readonly bool ForceBurst;
         public readonly IMonsterEffect Effect;
         public readonly int AttackBonus;
+        public readonly DiceActionBoost DiceBoost;
         public readonly int EffectState;   // 효과별 전투 상태. 실제 결과를 다음 턴과 AI에 전달한다.
 
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0, DiceActionBoost diceBoost = default)
         {
             Total = total; Hp = hp; MaxHp = maxHp; Attack = attack;
             CounterLeft = counterLeft; CounterBanned = counterBanned; Action = action;
@@ -36,10 +50,11 @@ namespace DiceHero.GameSystem.Battle
             Effect = effect;
             AttackBonus = attackBonus;
             EffectState = effectState;
+            DiceBoost = diceBoost;
         }
 
         // 추가: 강제 버스트 전달용 생성자.
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0, DiceActionBoost diceBoost = default)
             : this(
                 total,
                 hp,
@@ -50,7 +65,8 @@ namespace DiceHero.GameSystem.Battle
                 action,
                 effect,
                 attackBonus,
-                effectState)
+                effectState,
+                diceBoost)
         {
             ForceBurst = forceBurst;
         }

@@ -165,7 +165,7 @@ namespace Data.EditorTools
             switch (name)
             {
                 case "Config": db.config = ImportConfig(table, db.config, log); break;
-                case "Dice": db.dice = ImportRows<DiceTable, DiceData>(table, ParseDice, log); break;
+                case "Dice": db.dice = ImportRows<DiceTable, DiceData>(table, ParseDice, log, SkipInactiveDiceDraft); break;
                 case "Monster": db.monsters = ImportRows<MonsterTable, MonsterData>(table, ParseMonster, log); break;
                 case "BossDebuff": db.bossDebuffs = ImportRows<BossDebuffTable, BossDebuffData>(table, ParseBossDebuff, log); break;
                 case "Reward": db.rewards = ImportRows<RewardTable, RewardData>(table, ParseReward, log); break;
@@ -183,7 +183,7 @@ namespace Data.EditorTools
         }
 
         /// <summary>행 단위 탭 공통 처리. 오류가 있으면 저장하지 않고 기존 에셋을 그대로 돌려준다.</summary>
-        private static TTable ImportRows<TTable, TRow>(CsvTable table, Func<CsvRow, TRow> parse, ImportLog log)
+        private static TTable ImportRows<TTable, TRow>(CsvTable table, Func<CsvRow, TRow> parse, ImportLog log, Func<CsvRow, bool> skip = null)
             where TTable : DataTable<TRow>
             where TRow : class, IDataRow
         {
@@ -196,6 +196,7 @@ namespace Data.EditorTools
             {
                 try
                 {
+                    if (skip != null && skip(csvRow)) continue;
                     var row = parse(csvRow);
                     if (string.IsNullOrEmpty(row.Key))
                     {
@@ -297,19 +298,30 @@ namespace Data.EditorTools
         // ───────────────────────── 탭별 행 변환 ─────────────────────────
         // 시트에 컬럼을 추가하면 여기와 DataRows.cs에 같이 추가한다.
 
-        private static DiceData ParseDice(CsvRow r) => new DiceData
+        private static bool SkipInactiveDiceDraft(CsvRow r)
         {
-            id = r.Str("Id", true),
-            name = r.Str("Name"),
-            faces = r.IntList("Faces", true),
-            grade = r.Enum<Grade>("Grade"),
-            usableBy = r.Enum<UsableBy>("UsableBy"),
-            effectType = r.Enum<DiceEffectType>("EffectType"),
-            perBattleLimit = r.Int("PerBattleLimit", 0),
-            inRewardPool = r.Bool("InRewardPool", true),
-            enabled = r.Bool("Enabled", true),
-            desc = r.Str("Desc"),
-        };
+            if (r.Bool("Enabled", true)) return false;
+            return !Enum.TryParse(r.Str("EffectType"), true, out DiceEffectType effect)
+                || !Enum.IsDefined(typeof(DiceEffectType), effect);
+        }
+
+        private static DiceData ParseDice(CsvRow r)
+        {
+            DiceEffectType effect = r.Enum<DiceEffectType>("EffectType");
+            return new DiceData
+            {
+                id = r.Str("Id", true),
+                name = r.Str("Name"),
+                faces = (effect == DiceEffectType.Fate || effect == DiceEffectType.CopyLastFace || effect == DiceEffectType.SwapTotals) ? new[] { 0 } : r.IntList("Faces", true),
+                grade = r.Enum<Grade>("Grade"),
+                usableBy = r.Enum<UsableBy>("UsableBy"),
+                effectType = effect,
+                perBattleLimit = r.Int("PerBattleLimit", 0),
+                inRewardPool = r.Bool("InRewardPool", true),
+                enabled = r.Bool("Enabled", true),
+                desc = r.Str("Desc"),
+            };
+        }
 
         private static MonsterData ParseMonster(CsvRow r) => new MonsterData
         {

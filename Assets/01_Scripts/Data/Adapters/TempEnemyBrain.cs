@@ -10,9 +10,15 @@ namespace Data
     /// - 굴리기: 평균값으로 목표 숫자에 가장 가까워지는 주사위를 고른다. 넘길 것 같으면 스탑.
     /// - 행동: HP가 낮으면 힐, 플레이어 총합이 높으면 카운터, 그 외 공격 (기획서 8장).
     /// </summary>
-    public sealed class TempEnemyBrain : IEnemyBrain
+    public sealed class TempEnemyBrain : IEnemyBrain, IEnemyBattleLifecycle
     {
         private const float HighTotalRatio = 0.8f;   // 플레이어 총합이 목표의 80% 이상이면 "높은 합"
+
+        private int _lastFace;
+
+        void IEnemyBattleLifecycle.OnBattleStarted() => _lastFace = 0;
+        void IEnemyBattleLifecycle.OnRollResolved(in DiceRollBatch batch) => _lastFace = batch.R0.Value;
+        void IEnemyBattleLifecycle.OnTurnResolved(in TurnResult result) => _lastFace = 0;
 
         public int DecideRoll(in EnemyRollContext context, DiceSelection[] buffer)
         {
@@ -27,14 +33,26 @@ namespace Data
                 if ((context.RollableMask & (1u << i)) == 0) continue;
 
                 DiceDefinition def = context.Slots[i].Definition;
-                if (def.Mode == DiceRollMode.Choose)
+                if (DiceRoller.WouldRollBeFatal(def.Effect, context.SelfHp, context.SelfMaxHp)) continue;
+                if (def.Effect == DiceEffect.Fate)
+                {
+                    long face = DiceRoller.GetFateFace(context.RawTotal, context.TargetNumber);
+                    if (face <= int.MaxValue)
+                        Consider(i, face, 0, context, buffer);
+                }
+                else if (def.Effect == DiceEffect.CopyLastFace)
+                {
+                    if (context.RollCount > 0)
+                        Consider(i, _lastFace, 0, context, buffer);
+                }
+                else if (def.Mode == DiceRollMode.Choose)
                 {
                     for (int f = 0; f < def.FaceCount; f++)
                         Consider(i, def.GetFace(f), def.GetFace(f), context, buffer);
                 }
                 else
                 {
-                    Consider(i, Average(def), 0, context, buffer);
+                    Consider(i, Average(context.Slots[i], context.RawTotal, context.TargetNumber), 0, context, buffer);
                 }
             }
             return found ? 1 : 0;
@@ -60,10 +78,11 @@ namespace Data
             return BattleAction.Attack;
         }
 
-        private static float Average(DiceDefinition def)
+        private static float Average(DiceSlot slot, int rawTotal, int targetNumber)
         {
-            int sum = 0;
-            for (int i = 0; i < def.FaceCount; i++) sum += def.GetFace(i);
+            DiceDefinition def = slot.Definition;
+            long sum = 0;
+            for (int i = 0; i < def.FaceCount; i++) sum += DiceRoller.GetAdjustedFace(def.GetFace(i), def.Effect, slot.UsesThisBattle, rawTotal, targetNumber);
             return (float)sum / def.FaceCount;
         }
     }

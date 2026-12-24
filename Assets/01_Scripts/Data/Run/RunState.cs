@@ -51,6 +51,10 @@ namespace Data
         [SerializeField] private int rewardRerollBonus;     // 보상 '리롤 +1'로 얻은 누적 (런 동안 유지)
         [SerializeField] private int rewardRerollLeft;      // 이번 루프에 남은 보상 리롤 횟수 (다음 루프 시작 때 채워진다)
 
+        [Header("아이템 (패시브 5칸)")]
+        [SerializeField] private List<string> itemIds = new List<string>();      // 칸마다 아이템 ID, "" = 빈칸 (길이는 필요할 때 5로 맞춘다)
+        [SerializeField] private List<int> itemCooldowns = new List<int>();      // 칸마다 남은 쿨타임(노드 수)
+
         [Header("상점")]
         [SerializeField] private List<ShopItem> shopItems = new List<ShopItem>();   // 지금 상점의 품목 (나가면 비움)
         [SerializeField] private int shopRerollCount;                               // 지금 상점에서 다시 굴린 횟수 (비용 계산용, 나가면 0)
@@ -94,6 +98,8 @@ namespace Data
 
         public bool IsSlotEmpty(int index) => index >= 0 && index < diceSlots.Count && string.IsNullOrEmpty(diceSlots[index]);
         public int Gold => gold;
+
+        public const int ItemSlotMax = 5;
 
         /// <summary>루프마다 채워지는 보상 리롤 횟수 = 기본 + 보상으로 얻은 누적 (최대치까지).</summary>
         public int RewardRerollCapacity => Mathf.Min(RuntimeTuning.RewardRerollMax, RuntimeTuning.RewardRerollBase + rewardRerollBonus);
@@ -307,6 +313,103 @@ namespace Data
             Changed();
         }
 
+        // ───────────────────────── 아이템 (규칙 검사는 ItemInventory가 한다) ─────────────────────────
+
+        private void EnsureItemSlots()
+        {
+            itemIds ??= new List<string>();
+            itemCooldowns ??= new List<int>();
+            while (itemIds.Count < ItemSlotMax) itemIds.Add("");
+            while (itemCooldowns.Count < ItemSlotMax) itemCooldowns.Add(0);
+        }
+
+        public string GetItemId(int slot)
+        {
+            if ((uint)slot >= ItemSlotMax) return "";
+            EnsureItemSlots();
+            return itemIds[slot] ?? "";
+        }
+
+        public int GetItemCooldown(int slot)
+        {
+            if ((uint)slot >= ItemSlotMax) return 0;
+            EnsureItemSlots();
+            return itemCooldowns[slot];
+        }
+
+        public int ItemCount
+        {
+            get
+            {
+                EnsureItemSlots();
+                int n = 0;
+                for (int i = 0; i < ItemSlotMax; i++) if (!string.IsNullOrEmpty(itemIds[i])) n++;
+                return n;
+            }
+        }
+
+        /// <summary>가장 앞 빈칸에 넣는다. 빈칸이 없으면 false.</summary>
+        public bool TryAddItem(string itemId, out int slot)
+        {
+            slot = -1;
+            if (string.IsNullOrEmpty(itemId)) return false;
+            EnsureItemSlots();
+            for (int i = 0; i < ItemSlotMax; i++)
+            {
+                if (!string.IsNullOrEmpty(itemIds[i])) continue;
+                itemIds[i] = itemId;
+                itemCooldowns[i] = 0;
+                slot = i;
+                Changed();
+                return true;
+            }
+            return false;
+        }
+
+        public bool TryReplaceItem(int slot, string itemId)
+        {
+            if ((uint)slot >= ItemSlotMax || string.IsNullOrEmpty(itemId)) return false;
+            EnsureItemSlots();
+            itemIds[slot] = itemId;
+            itemCooldowns[slot] = 0;
+            Changed();
+            return true;
+        }
+
+        public bool TryRemoveItem(int slot)
+        {
+            if ((uint)slot >= ItemSlotMax) return false;
+            EnsureItemSlots();
+            if (string.IsNullOrEmpty(itemIds[slot])) return false;
+            itemIds[slot] = "";
+            itemCooldowns[slot] = 0;
+            Changed();
+            return true;
+        }
+
+        public void ClearItems()
+        {
+            EnsureItemSlots();
+            for (int i = 0; i < ItemSlotMax; i++) { itemIds[i] = ""; itemCooldowns[i] = 0; }
+            Changed();
+        }
+
+        public void SetItemCooldown(int slot, int nodes)
+        {
+            if ((uint)slot >= ItemSlotMax) return;
+            EnsureItemSlots();
+            itemCooldowns[slot] = Mathf.Max(0, nodes);
+            Changed();
+        }
+
+        /// <summary>노드 하나를 클리어할 때마다 모든 쿨타임을 1씩 줄인다 (ClearNode가 부른다).</summary>
+        private void TickItemCooldowns()
+        {
+            EnsureItemSlots();
+            for (int i = 0; i < ItemSlotMax; i++)
+                if (itemCooldowns[i] > 0) itemCooldowns[i]--;
+        }
+
         /// <summary>구매. 골드가 모자라면 아무것도 하지 않고 false.</summary>
         public bool TrySpendGold(int price)
         {
@@ -470,6 +573,7 @@ namespace Data
         {
             clearedNodes++;
             nodeIndex++;
+            TickItemCooldowns();
             shopItems.Clear();
             shopRerollCount = 0;
             SyncPhaseWithCurrentNode();

@@ -34,9 +34,8 @@ namespace AI
         private EnemyActionType _lastAction;
         private int _repeatedActions;
 
-        private readonly Dice.DiceFaceResult[] _rolledFaces
-            = new Dice.DiceFaceResult[
-                Dice.DiceRoller.MaxRollsLimit];   // 굴림 횟수를 줄여도 배열은 상한 크기 그대로
+        private readonly List<Dice.DiceFaceResult> _rolledFaces
+            = new List<Dice.DiceFaceResult>(Dice.DiceRoller.MaxRollsLimit);   // 기본 3회로 시작하며 무한 주사위의 추가 굴림도 기록한다.
 
         public EnemyIntelligence Intelligence => _intelligence;
 
@@ -129,6 +128,7 @@ namespace AI
             _repeatedActions = 0;
 
             lastActionResult = default;
+            _rolledFaces.Clear();
             rollResultCount = 0;
         }
 
@@ -163,12 +163,17 @@ namespace AI
                     ? DiceRiskProfile.Aggressive
                     : _profile;
 
+            int? lastFace = context.RollCount > 0 && rollResultCount > 0
+                ? _rolledFaces[rollResultCount - 1].Value
+                : (int?)null;
+
             if (_intelligence != EnemyIntelligence.Normal)
             {
                 return DecideBossRoll(
                     context,
                     buffer,
-                    profile);
+                    profile,
+                    lastFace);
             }
 
             float stopScore = EnemyRollPolicy.StopScore(
@@ -195,7 +200,8 @@ namespace AI
 
                 if (slot == null ||
                     slot.Sealed ||
-                    slot.UsageLimitReached)
+                    slot.UsageLimitReached ||
+                    Dice.DiceRoller.WouldRollBeFatal(slot.Definition.Effect, context.SelfHp, context.SelfMaxHp))
                 {
                     continue;
                 }
@@ -214,14 +220,27 @@ namespace AI
                     _faces.Add(definition, faces);
                 }
 
-                float score = EnemyRollPolicy.Evaluate(
-                    faces,
-                    definition.Mode == Dice.DiceRollMode.Choose,
-                    context.RawTotal,
-                    context.TargetNumber,
-                    profile,
-                    out int value,
-                    out _);
+                int value = 0;
+                float score = definition.Effect switch
+                {
+                    Dice.DiceEffect.SwapTotals => context.RollCount + 1 >= Dice.DiceRoller.MaxRollsPerTurn || (context.RollableMask & (context.RollableMask - 1)) == 0
+                        ? EnemyRollPolicy.StopScore(context.TargetNumber * 2 / 3, context.TargetNumber, profile)
+                        : float.NegativeInfinity,
+                    Dice.DiceEffect.Fate => EnemyRollPolicy.EvaluateFate(context.RawTotal, context.TargetNumber, profile, out _, out _),
+                    Dice.DiceEffect.CopyLastFace => lastFace.HasValue
+                        ? EnemyRollPolicy.EvaluateFixedFace(lastFace.Value, context.RawTotal, context.TargetNumber, profile, out _)
+                        : float.NegativeInfinity,
+                    _ => EnemyRollPolicy.Evaluate(
+                        faces,
+                        definition.Mode == Dice.DiceRollMode.Choose,
+                        context.RawTotal,
+                        context.TargetNumber,
+                        profile,
+                        out value,
+                        out _,
+                        definition.Effect,
+                        slot.UsesThisBattle)
+                };
 
                 if (bestSlot >= 0 &&
                     score <= bestScore + EnemyRollPolicy.ScoreTolerance)
@@ -250,7 +269,8 @@ namespace AI
         private int DecideBossRoll(
             in Team.EnemyRollContext context,
             Dice.DiceSelection[] buffer,
-            DiceRiskProfile profile)
+            DiceRiskProfile profile,
+            int? lastFace)
         {
             uint mask = 0;
 
@@ -262,19 +282,20 @@ namespace AI
 
             for (int i = 0; i < count; i++)
             {
-                if ((context.RollableMask & (1u << i)) == 0)
-                    continue;
-
                 Dice.DiceSlot slot = context.Slots[i];
 
                 if (slot == null ||
                     slot.Sealed ||
-                    slot.UsageLimitReached)
+                    slot.UsageLimitReached ||
+                    Dice.DiceRoller.WouldRollBeFatal(slot.Definition.Effect, context.SelfHp, context.SelfMaxHp))
                 {
                     continue;
                 }
 
                 Dice.DiceDefinition definition = slot.Definition;
+                bool available = (context.RollableMask & (1u << i)) != 0;
+                if (!available && !(context.RollCount == 0 && definition.Effect == Dice.DiceEffect.CopyLastFace))
+                    continue;
 
                 if (!_faces.TryGetValue(
                     definition,
@@ -308,7 +329,8 @@ namespace AI
                 mask,
                 depth,
                 profile,
-                buffer);
+                buffer,
+                lastFace);
         }
 
         public Team.BattleAction DecideAction(
@@ -330,7 +352,8 @@ namespace AI
                 context.SelfOutcome == Team.RollOutcome.Burst,
                 context.SelfEffect,
                 context.SelfAttackBonus,
-                context.SelfEffectState);
+                context.SelfEffectState,
+                context.SelfDiceBoost);
 
             var player = new BattleFighterState(
                 context.OpponentHp,
@@ -339,7 +362,8 @@ namespace AI
                 context.OpponentTotal,
                 context.OpponentCounterLeft,
                 context.OpponentCounterBanned,
-                context.OpponentOutcome == Team.RollOutcome.Burst);
+                context.OpponentOutcome == Team.RollOutcome.Burst,
+                diceBoost: context.OpponentDiceBoost);
 
             var input = new EnemyActionContext(
                 enemy,
@@ -374,6 +398,7 @@ namespace AI
 
         public void OnTurnResolved(in Team.TurnResult result)
         {
+            _rolledFaces.Clear();
             rollResultCount = 0;
 
             // 실제 실행된 행동만 이력에 반영한다.
@@ -398,14 +423,11 @@ namespace AI
 
         public void OnRollResolved(in Dice.DiceRollBatch batch)
         {
-            if (batch.Count != 1 ||
-                rollResultCount >= _rolledFaces.Length)
-            {
-                throw new ArgumentException(
-                    "한 번에 1개·턴당 최대 3회의 실제 굴림 결과만 전달하세요.");
-            }
+            if (batch.Count != 1)
+                throw new ArgumentException("한 번에 한 주사위의 굴림 결과만 전달하세요.");
 
-            _rolledFaces[rollResultCount++] = batch.R0;
+            _rolledFaces.Add(batch.R0);
+            rollResultCount++;
         }
     }
 }

@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using DiceHero.GameSystem.Dice;
 
 namespace AI
 {
-    // ScriptableObject ¿øº»À» º¸°üÇÏÁö ¾Ê´Â, º¹»çµÈ ÁÖ»çÀ§ Á¤ÀÇ.
+    // ScriptableObject ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê´ï¿½, ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö»ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½.
     public sealed class EnemyDiceDefinition
     {
         private readonly int[] _faces;
@@ -11,23 +12,27 @@ namespace AI
         public string name { get; }
         public bool canChooseValue { get; }
         public int perBattleLimit { get; }
+        public bool hasFateEffect { get; }
+        public DiceEffect faceEffect { get; }
         public int faceCount => _faces.Length;
 
-        public EnemyDiceDefinition(string id, string name, int[] faces, bool canChooseValue = false, int perBattleLimit = 0)
+        public EnemyDiceDefinition(string id, string name, int[] faces, bool canChooseValue = false, int perBattleLimit = 0, bool hasFateEffect = false, DiceEffect faceEffect = DiceEffect.None)
         {
-            if (faces == null || faces.Length == 0) throw new ArgumentException("ÁÖ»çÀ§ ´«±ÝÀÌ ºñ¾î ÀÖ½À´Ï´Ù.");
+            if (faces == null || faces.Length == 0) throw new ArgumentException("ï¿½Ö»ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½Ö½ï¿½ï¿½Ï´ï¿½.");
             if (perBattleLimit < 0) throw new ArgumentOutOfRangeException(nameof(perBattleLimit));
             this.id = id ?? string.Empty;
             this.name = string.IsNullOrWhiteSpace(name) ? this.id : name;
             this.canChooseValue = canChooseValue;
             this.perBattleLimit = perBattleLimit;
+            this.hasFateEffect = hasFateEffect;
+            this.faceEffect = faceEffect;
             _faces = (int[])faces.Clone();
         }
 
         public int[] CopyFaces() => (int[])_faces.Clone();
     }
 
-    // ÇÑ ÀüÅõ¸¦ ÃÊ±âÈ­ÇÒ ¶§ ÇÑ ¹ø »ý¼ºÇÑ´Ù. ´ÙÀ½ ÅÏ¿¡¼­ ´Ù½Ã ÃßÃ·ÇÏÁö ¾Ê´Â´Ù.
+    // ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ê±ï¿½È­ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ñ´ï¿½. ï¿½ï¿½ï¿½ï¿½ ï¿½Ï¿ï¿½ï¿½ï¿½ ï¿½Ù½ï¿½ ï¿½ï¿½Ã·ï¿½ï¿½ï¿½ï¿½ ï¿½Ê´Â´ï¿½.
     public sealed class EnemyBattleData
     {
         private readonly EnemyDiceDefinition[] _dice;

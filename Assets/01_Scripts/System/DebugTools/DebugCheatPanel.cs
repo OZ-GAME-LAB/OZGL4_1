@@ -5,6 +5,7 @@ using Data;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Flow;
 using DiceHero.GameSystem.Hotkey;
+using DiceHero.GameSystem.Items;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -66,7 +67,7 @@ namespace DiceHero.GameSystem.DebugTools
         // 몬스터 목록
         private List<MonsterData> _bosses, _midBosses;
 
-        private bool _foldProgress = true, _foldBattle = true, _foldStats = true, _foldDice, _foldSummon, _foldCustom = true, _foldChar = true, _foldTune = true;
+        private bool _foldProgress = true, _foldBattle = true, _foldStats = true, _foldDice, _foldSummon, _foldCustom = true, _foldChar = true, _foldTune = true, _foldItem;
 
         /// <summary>추가 기능 버튼 등록 (게임 시작 전에 한 번). 예: Register("체력 전회복", c => c.FullHeal())</summary>
         public static void Register(string label, Func<DebugCheats, CheatResult> action)
@@ -192,6 +193,7 @@ namespace DiceHero.GameSystem.DebugTools
 
             DrawCharacterSection();   // 게임 씬 없이도(타이틀 씬) 항상 쓸 수 있다
             DrawTuningSection();
+            DrawItemSection();
 
             GUI.enabled = ready;
             if (!ready) GUILayout.Label("아래 기능은 게임 씬에서 런이 시작되면 쓸 수 있어요.");
@@ -305,6 +307,22 @@ namespace DiceHero.GameSystem.DebugTools
                 ("Rare", () => DebugTuningCheats.ForceRewardGrade(Grade.Rare)),
                 ("Legend", () => DebugTuningCheats.ForceRewardGrade(Grade.Legend)),
                 ("해제", () => DebugTuningCheats.ForceRewardGrade(null)));
+        }
+
+        private void DrawItemSection()
+        {
+            if (!Fold(ref _foldItem, "아이템 (패시브 5칸)")) return;
+
+            GUILayout.Label(DebugItemCheats.Summary());
+            Row(("모두 비우기", () => DebugItemCheats.Clear()),
+                ("쿨타임 초기화", () => DebugItemCheats.ResetCooldowns()));
+
+            var all = ItemCatalog.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                ItemDefinition d = all[i];
+                if (GUILayout.Button(d.Name + "  -  " + d.Desc, GUILayout.Height(20f))) Show(DebugItemCheats.Give(d.Id));
+            }
         }
 
         private void DrawCharacterSection()

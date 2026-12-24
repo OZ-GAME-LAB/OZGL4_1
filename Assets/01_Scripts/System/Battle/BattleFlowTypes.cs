@@ -50,6 +50,7 @@ namespace DiceHero.GameSystem.Battle
         public DiceInventory Inventory;
         public DiceRng PlayerRng;
         public EnemyBattleData Enemy;
+        public MonsterTier EnemyTier = MonsterTier.Normal;   // 아이템(특성 제거 등)이 일반/보스를 구분하는 데 쓴다
         public int TargetNumber;                         // 11 → 16 → 21 (진행도에 따라 호출 측이 결정)
         public BattleRuleSet Rules = BattleRuleSet.Default;
 
@@ -97,6 +98,7 @@ namespace DiceHero.GameSystem.Battle
         public IMonsterEffect SelfEffect;
         public int SelfAttackBonus;
         public int SelfEffectState;
+        public DiceActionBoost SelfDiceBoost, OpponentDiceBoost;
         public int OpponentCounterLeft;
         public bool SelfCounterBanned, OpponentCounterBanned;
         public int PlayerComboCount;

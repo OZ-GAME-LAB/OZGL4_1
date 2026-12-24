@@ -5,6 +5,7 @@ using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
+using DiceHero.GameSystem.Items;
 using System;
 
 namespace DiceHero.GameSystem.Battle
@@ -20,6 +21,7 @@ namespace DiceHero.GameSystem.Battle
     public sealed partial class BattleFlow
     {
         private readonly BossDebuffController _bossDebuffs = new BossDebuffController();
+        private readonly BattleItemEngine _items = new BattleItemEngine();
 
         private BattleSetup _setup;
         private readonly AI.MonsterEffect.MonsterEffectController _monsterEffect = new AI.MonsterEffect.MonsterEffectController();
@@ -45,6 +47,9 @@ namespace DiceHero.GameSystem.Battle
         private bool _presentationAck;
         private bool _pumping;
         private TurnResult _lastResult;
+        private DiceActionBoost _playerDiceBoost, _enemyDiceBoost;
+        private int _pendingDiceSlot = -1;
+        private bool _pendingBonusRoll;
 
         public bool AutoAdvancePresentation { get; set; }
         public BattlePhase Phase => _phase;
@@ -58,7 +63,7 @@ namespace DiceHero.GameSystem.Battle
         public bool CanPlayerStop =>
             _setup != null &&
             _phase == BattlePhase.Rolling &&
-            !_pTurn.Stopped &&
+            !_pTurn.Stopped && _pendingDiceSlot < 0 &&
             _pTurn.RollCount >= _setup.MinRollsBeforeStop &&
             _bossDebuffs.CanStop(
                 in _pTurn,
@@ -90,6 +95,9 @@ namespace DiceHero.GameSystem.Battle
 
             _setup = setup;
             _turnIndex = 0;
+            _playerDiceBoost = _enemyDiceBoost = default;
+            _pendingDiceSlot = -1;
+            _items.Begin(setup);   // 적 체력 동기화/특성 제거는 적 체력 확정 전에 적용
             _enemyHp = setup.Enemy.MaxHp;
             _enemyAttackBonus = 0;
             _enemyEffectState = 0;
@@ -129,6 +137,8 @@ namespace DiceHero.GameSystem.Battle
             _monsterEffect.End();
             _enemyAttackBonus = 0;
             _enemyEffectState = 0;
+            _items.End();
+            _pendingDiceSlot = -1;
 
             _setup.Inventory.SetLocked(false);
             _setup = null;
@@ -147,7 +157,12 @@ namespace DiceHero.GameSystem.Battle
         /// <param name="error">단계가 맞지 않거나 이미 스탑했으면 Stopped를 반환한다.</param>
         public bool TryPlayerRoll(ReadOnlySpan<DiceSelection> selection, out DiceRollError error)
         {
-            if (_phase != BattlePhase.Rolling || _pTurn.Stopped)
+            return TryPlayerRollCore(selection, -1, out error);
+        }
+
+        private bool TryPlayerRollCore(ReadOnlySpan<DiceSelection> selection, int choice, out DiceRollError error)
+        {
+            if (_phase != BattlePhase.Rolling || _pTurn.Stopped || _pendingDiceSlot >= 0)
             {
                 error = DiceRollError.Stopped;
                 return false;
@@ -155,11 +170,33 @@ namespace DiceHero.GameSystem.Battle
 
             var inv = _setup.Inventory;
             if (!DiceRoller.TryRoll(inv.Slots, inv.Capacity, selection, ref _pTurn, _setup.PlayerRng,
-                                    out DiceRollBatch batch, out error))
-                return false;
+                                    out DiceRollBatch batch, out error, _setup.TargetNumber, choice))
+            {
+                if (error != DiceRollError.ChoiceRequired) return false;
+                _pendingDiceSlot = selection[0].SlotIndex;
+                _pendingBonusRoll = false;
+                error = DiceRollError.None;
+                PublishDiceChoice();
+                return true;
+            }
+
+            return ProcessPlayerRoll(ref batch);
+        }
+
+        private bool ProcessPlayerRoll(ref DiceRollBatch batch)
+        {
+            DiceSlot slot = _setup.Inventory.GetSlot(batch.R0.SlotIndex);
+            DiceEffect effect = slot.Definition.Effect;
 
             // 보스 디버프 추가: 실제 굴림 결과를 전달한 뒤 표시·스탑 정보를 발행한다.
+            _items.OnPlayerRolled(ref _pTurn, ref batch);   // 첫 굴림 2배 등: 이벤트 발행 전에 batch를 고친다
             _bossDebuffs.OnPlayerRolled(in batch, _setup.TargetNumber);
+            if (effect == DiceEffect.BonusRollOnSix && batch.R0.Value == 6 && !_bossDebuffs.ForcePlayerBurst)
+            {
+                _pendingDiceSlot = batch.R0.SlotIndex;
+                _pendingBonusRoll = true;
+            }
+
             if (_setup.BossDebuff != null)
                 SystemEventBus.Publish(new DiceRolledEvent(true, in batch,
                     _bossDebuffs.HidePlayerFaces, CanPlayerStop, _bossDebuffs.ForcePlayerBurst));
@@ -170,11 +207,24 @@ namespace DiceHero.GameSystem.Battle
                 // 황금 주사위: 골드는 RunState에 바로 반영 (0 미만 보정 포함)
                 RunState p = _setup.Player;
                 int before = p.Gold;
-                p.AddGold(batch.GoldDelta);
-                SystemEventBus.Publish(new GoldDeltaEvent(batch.GoldDelta));
+                int goldDelta = ItemInventory.ScaleGoldGain(p, batch.GoldDelta);   // DP 획득량 증가 (양수만)
+                p.AddGold(goldDelta);
+                SystemEventBus.Publish(new GoldDeltaEvent(goldDelta));
                 if (p.Gold != before) SystemEventBus.Publish(new GoldChangedEvent(p.Gold, p.Gold - before));
             }
 
+            if (ApplyRollSelfDamage(true, effect)) return true;
+            if (_pendingDiceSlot >= 0)
+            {
+                PublishDiceChoice();
+                return true;
+            }
+
+            return FinishPlayerRoll();
+        }
+
+        private bool FinishPlayerRoll()
+        {
             // 보스 디버프 추가: 강제 버스트는 총합과 관계없이 즉시 턴 굴림을 종료한다.
             if (_bossDebuffs.ForcePlayerBurst && !_pTurn.Stopped)
             {
@@ -183,16 +233,54 @@ namespace DiceHero.GameSystem.Battle
                 return true;
             }
 
-            if (DiceRoller.IsOutOfDice(inv.Slots, inv.Capacity, in _pTurn))
+            if (!HasRollablePlayerDice)
                 StopPlayer();   // 더 굴릴 주사위가 없으면 자동 스탑
 
             Pump();
             return true;
         }
 
+        private void PublishDiceChoice()
+        {
+            DiceDefinition definition = _setup.Inventory.GetSlot(_pendingDiceSlot).Definition;
+            int first = 0, second = 1;
+            if (!_pendingBonusRoll)
+                DiceRoller.PeekFaceChoices(definition, _setup.PlayerRng, out first, out second);
+            SystemEventBus.Publish(new DiceChoiceRequestedEvent(_pendingDiceSlot, definition.Id, _pendingBonusRoll, first, second));
+        }
+
+        public bool TryChooseDiceOption(int option, out DiceRollError error)
+        {
+            if (_phase != BattlePhase.Rolling || _pendingDiceSlot < 0)
+            {
+                error = DiceRollError.Stopped;
+                return false;
+            }
+            if ((uint)option > 1)
+            {
+                error = DiceRollError.InvalidChoice;
+                return false;
+            }
+
+            int slotIndex = _pendingDiceSlot;
+            bool bonus = _pendingBonusRoll;
+            _pendingDiceSlot = -1;
+            error = DiceRollError.None;
+
+            if (bonus)
+            {
+                if (option == 0) return FinishPlayerRoll();
+                DiceRollBatch batch = DiceRoller.RollBonus(_setup.Inventory.GetSlot(slotIndex), slotIndex, ref _pTurn, _setup.PlayerRng);
+                return ProcessPlayerRoll(ref batch);
+            }
+
+            _singleSelection[0] = new DiceSelection(slotIndex);
+            return TryPlayerRollCore(new ReadOnlySpan<DiceSelection>(_singleSelection, 0, 1), option, out error);
+        }
+
         public bool TryPlayerStop(out BattleFlowError error)
         {
-            if (_phase != BattlePhase.Rolling || _pTurn.Stopped) { error = BattleFlowError.WrongPhase; return false; }
+            if (_phase != BattlePhase.Rolling || _pTurn.Stopped || _pendingDiceSlot >= 0) { error = BattleFlowError.WrongPhase; return false; }
             if (_pTurn.RollCount < _setup.MinRollsBeforeStop) { error = BattleFlowError.MustRollFirst; return false; }
 
             // 보스 디버프 추가: 루시퍼 등 스탑 제한을 같은 규칙으로 검사한다.
@@ -277,6 +365,8 @@ namespace DiceHero.GameSystem.Battle
             _eAction = BattleAction.None;
             _pActionReady = false;
             _presentationAck = false;
+            _items.BeginTurn();
+            _pendingDiceSlot = -1;
 
             // 보스 디버프 추가: 턴별 버스트·눈금 숨김 상태 갱신.
             _bossDebuffs.BeginTurn(_turnIndex);
@@ -286,6 +376,7 @@ namespace DiceHero.GameSystem.Battle
             SetPhase(BattlePhase.Rolling);
 
             RunEnemyRolls();
+            if (!IsActive) return;
 
             var inv = _setup.Inventory;
             if (DiceRoller.IsOutOfDice(inv.Slots, inv.Capacity, in _pTurn))
@@ -327,8 +418,18 @@ namespace DiceHero.GameSystem.Battle
                 if (n <= 0) break;
                 if (n > DiceRoller.MaxDicePerRoll) n = DiceRoller.MaxDicePerRoll;
 
+                int index = _enemyBuffer[0].SlotIndex;
+                DiceSlot slot = (uint)index < (uint)Math.Min(e.SlotCount, e.Slots.Length) ? e.Slots[index] : null;
+                int choice = -1;
+                int target = _setup.TargetNumber;
+                if (slot != null && DiceRoller.RequiresFaceChoice(slot.Definition.Effect))
+                {
+                    DiceRoller.PeekFaceChoices(slot.Definition, e.Rng, out int first, out int second);
+                    choice = AI.EnemyRollPolicy.PreferSecond(first, second, _eTurn.RawTotal, target, AI.DiceRiskProfile.Balanced) ? 1 : 0;
+                }
+
                 if (!DiceRoller.TryRoll(e.Slots, e.SlotCount, new ReadOnlySpan<DiceSelection>(_enemyBuffer, 0, n),
-                                        ref _eTurn, e.Rng, out DiceRollBatch batch, out DiceRollError error))
+                                        ref _eTurn, e.Rng, out DiceRollBatch batch, out DiceRollError error, target, choice))
                 {
                     Utils.LogWarning(ZString.Format("[BattleFlow] 적 굴리기 실패(AI 선택 오류): {0}", error));
                     break;
@@ -336,15 +437,38 @@ namespace DiceHero.GameSystem.Battle
 
                 if (e.Brain is IEnemyBattleLifecycle lifecycle)
                     lifecycle.OnRollResolved(in batch);
+
+                if (ApplyRollSelfDamage(false, slot.Definition.Effect)) return;
+                if (slot.Definition.Effect == DiceEffect.BonusRollOnSix && batch.R0.Value == 6)
+                    RunEnemyBonusRolls(e, slot, index, target);
             }
 
             _eTurn.Stop();
             SystemEventBus.Publish(new RollStoppedEvent(false, -1));   // 총합은 공개 전이라 -1
         }
 
+        private void RunEnemyBonusRolls(EnemyBattleData enemy, DiceSlot slot, int index, int target)
+        {
+            int[] faces = new int[slot.Definition.FaceCount];
+            for (int i = 0; i < faces.Length; i++) faces[i] = slot.Definition.GetFace(i);
+            const AI.DiceRiskProfile profile = AI.DiceRiskProfile.Balanced;
+            while (AI.EnemyRollPolicy.Evaluate(faces, false, _eTurn.RawTotal, target, profile, out _, out _) >
+                   AI.EnemyRollPolicy.StopScore(_eTurn.RawTotal, target, profile))
+            {
+                DiceRollBatch batch = DiceRoller.RollBonus(slot, index, ref _eTurn, enemy.Rng);
+                if (enemy.Brain is IEnemyBattleLifecycle lifecycle)
+                    lifecycle.OnRollResolved(in batch);
+                if (batch.R0.Value != 6) break;
+            }
+        }
+
         private void Reveal()
         {
             int target = _setup.TargetNumber;
+            DiceRoller.ResolveTotalEffects(ref _pTurn, ref _eTurn);
+            BankDiceBoost(ref _playerDiceBoost, in _pTurn);
+            BankDiceBoost(ref _enemyDiceBoost, in _eTurn);
+            _items.OnReveal(ref _pTurn, target, _bossDebuffs.ForcePlayerBurst);   // 버스트 방어
             int pTotal = _pTurn.Total;
             int eTotal = _eTurn.Total;
             _pOutcome = BattleResolver.Judge(pTotal, target);
@@ -395,6 +519,8 @@ namespace DiceHero.GameSystem.Battle
                     SelfEffect = eInput.Effect,
                     SelfAttackBonus = eInput.AttackBonus,
                     SelfEffectState = eInput.EffectState,
+                    SelfDiceBoost = eInput.DiceBoost,
+                    OpponentDiceBoost = pInput.DiceBoost,
                     OpponentAttack = pInput.Attack,
                     OpponentCounterLeft = _pCounterLeft,
                     SelfCounterBanned = eInput.CounterBanned,
@@ -415,6 +541,9 @@ namespace DiceHero.GameSystem.Battle
         {
             var input = new TurnInput(PlayerInput(_pAction), EnemyInput(_eAction), _setup.TargetNumber, _setup.Player.Combo);
             TurnResult r = BattleResolver.Resolve(in input, in _setup.Rules);
+            _playerDiceBoost.Consume(in r.Player);
+            _enemyDiceBoost.Consume(in r.Enemy);
+            _items.OnResolved(ref r, in input, _turnIndex);   // 아이템 효과로 결과 보정 (State 재계산)
 
             _monsterEffect.OnTurnResolved(in input, in r);
 
@@ -449,6 +578,11 @@ namespace DiceHero.GameSystem.Battle
                 return;
             }
 
+            EndBattle(state);
+        }
+
+        private void EndBattle(BattleState state)
+        {
             // 추가: 승리·패배로 전투가 끝날 때 정리한다.
             _bossDebuffs.End();
             _monsterEffect.End();
@@ -456,9 +590,38 @@ namespace DiceHero.GameSystem.Battle
             _enemyEffectState = 0;
 
             _setup.Inventory.SetLocked(false);
+            if (state == BattleState.PlayerWon) _items.OnBattleWon();   // 잠금이 풀린 뒤 (주사위 약탈)
+            _items.End();
+            _pendingDiceSlot = -1;
             _setup = null;
             SetPhase(BattlePhase.Ended);
             SystemEventBus.Publish(new BattleEndedEvent(state == BattleState.PlayerWon));
+        }
+
+        private bool ApplyRollSelfDamage(bool isPlayer, DiceEffect effect)
+        {
+            int damage = DiceRoller.GetRollSelfDamage(effect, isPlayer ? _setup.Player.MaxHp : _setup.Enemy.MaxHp);
+            if (damage == 0) return false;
+
+            int before = isPlayer ? _setup.Player.Hp : _enemyHp;
+            if (isPlayer) _setup.Player.TakeDamage(damage);
+            else _enemyHp = Math.Max(0, _enemyHp - damage);
+
+            int after = isPlayer ? _setup.Player.Hp : _enemyHp;
+            Utils.Log($"[희생 주사위] {(isPlayer ? "플레이어" : "적")} · HP {before} → {after}");
+            PublishHp();
+
+            if (after > 0) return false;
+
+            EndBattle(isPlayer ? BattleState.PlayerLost : BattleState.PlayerWon);
+            return true;
+        }
+
+        private static void BankDiceBoost(ref DiceActionBoost boost, in DiceTurnState turn)
+        {
+            boost.Attack += turn.AttackBoost;
+            boost.Heal += turn.HealBoost;
+            boost.Tyrant = turn.TyrantBlackjack;
         }
 
         // ================= 보조 =================
@@ -468,17 +631,17 @@ namespace DiceHero.GameSystem.Battle
             RunState p = _setup.Player;
             int attack = p.Atk - _setup.PlayerAttackPenalty;
             if (attack < 0) attack = 0;
-            // 기존 반환 경로를 유지하고 강제 버스트 경로만 추가한다.
-            if (_bossDebuffs.ForcePlayerBurst)
-                return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft,
-                    _setup.PlayerCounterBanned, action, true);
-            return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft, _setup.PlayerCounterBanned, action);
+            int pT = _pTurn.Total, eT = _eTurn.Total;
+            attack += _items.StatBonus(action, pT, eT);               // 아이템: 공격력 증가
+            int dmgBonus = _items.DamageBonus(action, pT, eT);        // 아이템: 공격 피해 증가
+            return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft,
+                _setup.PlayerCounterBanned, action, _bossDebuffs.ForcePlayerBurst, null, dmgBonus, 0, _playerDiceBoost);
         }
 
         private SideInput EnemyInput(BattleAction action)
         {
             EnemyBattleData e = _setup.Enemy;
-            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action, false, e.Effect, _enemyAttackBonus, _enemyEffectState);
+            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action, false, e.Effect, _enemyAttackBonus, _enemyEffectState, _enemyDiceBoost);
         }
 
         private void PublishEnemyDice(EnemyBattleData e)

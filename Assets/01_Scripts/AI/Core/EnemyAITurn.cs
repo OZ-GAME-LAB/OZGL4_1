@@ -15,6 +15,7 @@ namespace AI
         private readonly DiceTurnState _diceState;
         private readonly int _maxRollsPerTurn;
 
+        private int _lastFace;
         private int[] _lastRolledIndices = Array.Empty<int>();
         private int[] _lastRolledValues = Array.Empty<int>();
 
@@ -122,14 +123,14 @@ namespace AI
 
             int value = chosenValue;
 
-            if (!_dice[index].canChooseValue)
+            if (!_dice[index].canChooseValue && !_dice[index].hasFateEffect && _dice[index].faceEffect != DiceHero.GameSystem.Dice.DiceEffect.CopyLastFace)
             {
                 int faceIndex = selectFaceIndex(_faces[index].Length);
 
                 if (faceIndex < 0 || faceIndex >= _faces[index].Length)
                     throw new ArgumentOutOfRangeException(nameof(selectFaceIndex), "고정 눈금 인덱스가 범위를 벗어났습니다.");
 
-                value = _faces[index][faceIndex];
+                value = DiceHero.GameSystem.Dice.DiceRoller.GetAdjustedFace(_faces[index][faceIndex], _dice[index].faceEffect, _usesThisBattle[index], rawTotal, targetNumber);
             }
 
             long nextRaw = (long)rawTotal + value;
@@ -144,6 +145,7 @@ namespace AI
 
             _usesThisBattle[index]++;
             rawTotal = (int)nextRaw;
+            _lastFace = value;
 
             _lastRolledIndices = indices;
             _lastRolledValues = new[] { value };
@@ -223,6 +225,7 @@ namespace AI
         private bool IsAvailable(int index)
         {
             return !_diceState.IsUsed(index) &&
+                (_dice[index].faceEffect != DiceHero.GameSystem.Dice.DiceEffect.CopyLastFace || rollCount > 0) &&
                 (_dice[index].perBattleLimit == 0 ||
                 _usesThisBattle[index] < _dice[index].perBattleLimit);
         }
@@ -252,7 +255,8 @@ namespace AI
             for (int i = 0; i < _dice.Length; i++)
             {
                 if (!IsAvailable(i)) continue;
-                float score = EnemyRollPolicy.Evaluate(_faces[i], _dice[i].canChooseValue, rawTotal, targetNumber, riskProfile, out int value, out DiceProbabilityResult probability);
+                float score = EvaluateDie(i, out int value, out DiceProbabilityResult probability);
+
                 if (bestIndex >= 0 && score <= bestScore + _scoreTolerance) continue;
                 bestIndex = i;
                 bestValue = value;
@@ -270,6 +274,21 @@ namespace AI
                 best,
                 stopScore,
                 $"{riskName} · {(roll ? "주사위 1개를 굴린 뒤 다시 판단" : "스탑 점수가 높거나 같음")}");
+        }
+
+        private float EvaluateDie(int index, out int value, out DiceProbabilityResult probability)
+        {
+            EnemyDiceDefinition die = _dice[index];
+            if (die.hasFateEffect)
+                return EnemyRollPolicy.EvaluateFate(rawTotal, targetNumber, riskProfile, out value, out probability);
+
+            if (die.faceEffect == DiceHero.GameSystem.Dice.DiceEffect.CopyLastFace)
+            {
+                value = _lastFace;
+                return EnemyRollPolicy.EvaluateFixedFace(value, rawTotal, targetNumber, riskProfile, out probability);
+            }
+
+            return EnemyRollPolicy.Evaluate(_faces[index], die.canChooseValue, rawTotal, targetNumber, riskProfile, out value, out probability, die.faceEffect, _usesThisBattle[index]);
         }
 
         private void Stop(string reason)

@@ -46,7 +46,8 @@ MonoBehaviour:
     conditionType: 1
     conditionValue: 4
     enabled: 1
-    desc: "\uC804\uD22C \uC2DC\uC791 \uC2DC\n\uC8FC\uC0AC\uC704 1\uAC1C\uAC00 \uBD09\uC778\uB41C\uB2E4"
+    desc: "\uC804\uD22C \uC2DC\uC791 \uC2DC \uB9E4\uD134 \uB79C\uB364\uC73C\uB85C\n\uC8FC\uC0AC\uC704
+      1\uAC1C\uAC00 \uBD09\uC778\uB41C\uB2E4"
   - id: DEBUFF_BELPHEGOR
     bossId: BOSS_BELPHEGOR
     debuffType: 4
