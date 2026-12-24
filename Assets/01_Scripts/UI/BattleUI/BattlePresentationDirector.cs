@@ -23,6 +23,7 @@ namespace DiceHero.UI.Battle
     ///  매 순간 BattleStepEvent를 발행한다 (효과음은 이걸 구독하면 화면과 딱 맞는다). 캐릭터 동작과 이펙트는 BattleStage에 직접 시킨다.
     ///  데미지 계산의 공격력은 양쪽 모두 판정 결과에서 거꾸로 구한다 (RMS)
     /// 플레이어 총합은 굴림 연출이 끝날 때마다 갱신하고, 몬스터 총합은 공개 전까지 "?"로 숨긴다.
+    /// 벨페고르가 눈금을 숨긴 턴에는 플레이어 총합도 공개 전까지 "?"로 숨긴다.
     /// 화면의 총합은 음수도 그대로 보여 주고(-3), 행동할 때만 0으로 보정된다 (데미지 계산 시작 때 -3 → 0 튕김, RMS).
     /// 이 오브젝트가 없으면 전투가 연출 대기에서 멈추므로, UI 없이 테스트할 땐 BattleFlow.AutoAdvancePresentation = true.
     /// </summary>
@@ -64,6 +65,7 @@ namespace DiceHero.UI.Battle
         [Tooltip("버스트로 행동하지 못한 쪽의 배지를 보여 주는 시간")]
         [SerializeField, Min(0f)] private float _noActionSeconds = 0.6f;
 
+        private bool _hidePlayerTotal;
         private int _attackPenalty;   // 이번 전투의 플레이어 공격력 감소량 (마몬 디버프, 없으면 0) (RMS)
 
         private void Awake() => _banner.gameObject.SetActive(false);
@@ -101,14 +103,17 @@ namespace DiceHero.UI.Battle
         private void OnPhaseChanged(in BattlePhaseChangedEvent e)
         {
             if (e.Phase != BattlePhase.Rolling) return;
-            _playerTotal.ShowValue(0);     // 새 턴: 내 총합 0, 몬스터는 숨김
+            _hidePlayerTotal = e.HidePlayerTotal;
+            if (_hidePlayerTotal) _playerTotal.ShowHidden();
+            else _playerTotal.ShowValue(0);     // 새 턴: 내 총합 0, 몬스터는 숨김
             _enemyTotal.ShowHidden();
             HideBadges();
         }
 
         private void OnRollAnimationFinished(in RollAnimationFinishedEvent e)
         {
-            _playerTotal.ShowValue(e.RunningTotal);   // 굴리는 동안 내 총합은 계속 보인다
+            if (_hidePlayerTotal) return;
+            _playerTotal.ShowValue(e.RunningTotal);   // 일반 턴에는 굴리는 동안 내 총합을 계속 표시한다
             _playerTotal.Punch();
         }
 
