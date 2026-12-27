@@ -9,7 +9,6 @@ DEBUFF_SATAN,BOSS_SATAN,ForceBustOnMultipleOf6,6,MinLoop,3,TRUE,"총합 또는
 DEBUFF_LILITH,BOSS_LILITH,SealRandomDice,1,MinDiceCount,4,TRUE,"전투 시작 시 매턴 랜덤으로
 주사위 1개가 봉인된다",(소지 주사위가 4개 이상일 때만 등장)
 DEBUFF_BELPHEGOR,BOSS_BELPHEGOR,HideFaces,2,None,0,TRUE,"2턴에 한 번,
-주사위의 눈금을 볼 수 없다
-(총합은 보임)",
+주사위의 눈금을 볼 수 없다",
 DEBUFF_LUCIFER,BOSS_LUCIFER,ForceRollUntilBlackjack,3,MinLoop,3,TRUE,"최초 블랙잭 전까지,
 주사위가 최대 3회 강제로 굴려진다",(3루프 이상에서만 등장)

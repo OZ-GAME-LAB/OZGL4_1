@@ -5,11 +5,10 @@ namespace DiceHero.UI.Common
 {
     /// <summary>
     /// 주사위 설명 말풍선 문구. 마우스를 올렸을 때만 만들어서 평소에는 비용이 없다.
-    ///   황금 주사위            ← Dice 탭 Name
-    ///   [-3, 0, 0, 5, 7, 10]   ← Dice 탭 Faces
-    ///   나온 눈만큼 골드 획득  ← Dice 탭 Desc (특수 효과 주사위만: EffectType이 None이 아닐 때)
-    ///   전투당 1회 사용 가능   ← Dice 탭 PerBattleLimit (0이면 줄 없음)
-    /// 일반 주사위는 Desc가 눈 구성과 겹쳐서 넣지 않는다 (RMS).
+    ///   황금 주사위             ← Dice 탭 Name
+    ///   [-3, 0, 0, 5, 7, 10]    ← Dice 탭 Faces (정해진 눈이 없는 운명·교환·거울은 [특수])
+    ///   굴리면 돈이 나온다!...  ← Dice 탭 Desc (비어 있으면 줄 없음)
+    ///   *전투당 1회 사용 가능   ← Dice 탭 PerBattleLimit (0이면 줄 없음)
     /// </summary>
     public static class DiceInfoText
     {
@@ -23,9 +22,13 @@ namespace DiceHero.UI.Common
             {
                 sb.Append(data.name);
 
-                if (data.effectType != DiceEffectType.Fate && data.effectType != DiceEffectType.CopyLastFace && data.effectType != DiceEffectType.SwapTotals)
+                sb.AppendLine();
+                if (HasSpecialFaces(data.effectType))
                 {
-                    sb.AppendLine();
+                    sb.Append("[특수]");
+                }
+                else
+                {
                     sb.Append('[');   // 눈금: [1, 2, 3, 4, 5, 6]
                     int[] faces = data.faces;
                     for (int i = 0; i < faces.Length; i++)
@@ -36,8 +39,8 @@ namespace DiceHero.UI.Common
                     sb.Append(']');
                 }
 
-                // 특수 효과 설명은 시트 Desc에서 (문구는 시트에서 고친다)
-                if (data.effectType != DiceEffectType.None && !string.IsNullOrWhiteSpace(data.desc))
+                // 설명은 시트 Desc에서 (문구는 시트에서 고친다)
+                if (!string.IsNullOrWhiteSpace(data.desc))
                 {
                     sb.AppendLine();
                     sb.Append(data.desc.Trim());
@@ -46,12 +49,18 @@ namespace DiceHero.UI.Common
                 if (data.perBattleLimit > 0)
                 {
                     sb.AppendLine();
-                    sb.Append("전투당 ");
+                    sb.Append("*전투당 ");
                     sb.Append(data.perBattleLimit);
                     sb.Append("회 사용 가능");
                 }
                 return sb.ToString();
             }
         }
+
+        /// <summary>정해진 눈이 없고 굴릴 때 값이 결정되는 주사위인지 (운명 / 거울 / 교환).</summary>
+        private static bool HasSpecialFaces(DiceEffectType effect)
+            => effect == DiceEffectType.Fate
+            || effect == DiceEffectType.CopyLastFace
+            || effect == DiceEffectType.SwapTotals;
     }
 }
