@@ -3064,7 +3064,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 210, y: 0}
-  m_SizeDelta: {x: 192, y: 294}
+  m_SizeDelta: {x: 184, y: 266}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2550582006590180591
 CanvasRenderer:
@@ -6998,7 +6998,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 310}
+  m_SizeDelta: {x: 192, y: 280}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5323952948556456416
 CanvasRenderer:
@@ -7246,6 +7246,16 @@ MonoBehaviour:
     rare: {fileID: 21300000, guid: e98e354b08d884ef1a9979aa90c7d337, type: 3}
     epic: {fileID: 21300000, guid: f5860d86ee8da4c54b3a3e603504bcc9, type: 3}
     legend: {fileID: 21300000, guid: 991c2fab9c359484f826a1fa8eb52532, type: 3}
+  - label: ItemSlotUp
+    common: {fileID: 21300000, guid: 2d0d03f0305164a8bac096de500d1988, type: 3}
+    rare: {fileID: 21300000, guid: 2d0d03f0305164a8bac096de500d1988, type: 3}
+    epic: {fileID: 21300000, guid: 2d0d03f0305164a8bac096de500d1988, type: 3}
+    legend: {fileID: 21300000, guid: 2d0d03f0305164a8bac096de500d1988, type: 3}
+  - label: Item
+    common: {fileID: 21300000, guid: 7e88562f01ff14bffa8389938150ed52, type: 3}
+    rare: {fileID: 21300000, guid: 7e88562f01ff14bffa8389938150ed52, type: 3}
+    epic: {fileID: 21300000, guid: 7e88562f01ff14bffa8389938150ed52, type: 3}
+    legend: {fileID: 21300000, guid: 7e88562f01ff14bffa8389938150ed52, type: 3}
 --- !u!1 &2648934129701874036
 GameObject:
   m_ObjectHideFlags: 0
@@ -14903,7 +14913,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 192, y: 294}
+  m_SizeDelta: {x: 184, y: 266}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3217372982362038296
 CanvasRenderer:
@@ -17882,7 +17892,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 310}
+  m_SizeDelta: {x: 192, y: 280}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6919911442389129308
 CanvasRenderer:
@@ -22365,7 +22375,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 310}
+  m_SizeDelta: {x: 192, y: 280}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7822135935286285974
 CanvasRenderer:
@@ -23111,7 +23121,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -210, y: 0}
-  m_SizeDelta: {x: 192, y: 294}
+  m_SizeDelta: {x: 184, y: 266}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1924358850265007266
 CanvasRenderer:

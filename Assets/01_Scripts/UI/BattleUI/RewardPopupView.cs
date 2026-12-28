@@ -65,8 +65,8 @@ namespace DiceHero.UI.Battle
         [Header("아이콘")]
         [Tooltip("주사위 보상은 여기서 주사위 ID별 아이콘을 가져온다.")]
         [SerializeField] private DiceIconLibrary _diceIcons;
-        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal, RerollUp, HealUp. 종류마다 일반/희귀/영웅/전설 아이콘.")]
-        [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[9];
+        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal, RerollUp, HealUp, ItemSlotUp, Item(유물). 종류마다 일반/희귀/영웅/전설 아이콘.")]
+        [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[11];
 
         private RewardFlow _flow;
         private int _count;
@@ -90,6 +90,7 @@ namespace DiceHero.UI.Battle
         {
             SystemEventBus.Subscribe<RewardOffersGeneratedEvent>(OnOffers);
             SystemEventBus.Subscribe<RewardReplaceRequiredEvent>(OnReplaceRequired);
+            SystemEventBus.Subscribe<RewardItemReplaceRequiredEvent>(OnItemReplaceRequired);
             SystemEventBus.Subscribe<RewardClaimedEvent>(OnClaimed);
         }
 
@@ -97,6 +98,7 @@ namespace DiceHero.UI.Battle
         {
             SystemEventBus.Unsubscribe<RewardOffersGeneratedEvent>(OnOffers);
             SystemEventBus.Unsubscribe<RewardReplaceRequiredEvent>(OnReplaceRequired);
+            SystemEventBus.Unsubscribe<RewardItemReplaceRequiredEvent>(OnItemReplaceRequired);
             SystemEventBus.Unsubscribe<RewardClaimedEvent>(OnClaimed);
         }
 
@@ -138,6 +140,15 @@ namespace DiceHero.UI.Battle
             }
 
             _discard.Open(_dicePanel.Inventory, TryReplace, OnReplaceCancelled);
+        }
+
+        // 유물 칸이 모두 찼다. 교체할 유물을 고르는 화면이 아직 없어서, 멈추지 않게 취소하고 다른 보상을 고르게 한다 (임시)
+        private void OnItemReplaceRequired(in RewardItemReplaceRequiredEvent e)
+        {
+            _flow?.TryCancelReplace(out RewardError _);
+            _submitting = false;
+            ClearPick();
+            if ((uint)e.OfferIndex < (uint)_count) _cards[e.OfferIndex].ShowNotice("유물 칸이\n가득 찼다!");
         }
 
         private void OnClaimed(in RewardClaimedEvent e)

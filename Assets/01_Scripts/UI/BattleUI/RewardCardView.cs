@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Data;
+using DiceHero.GameSystem.Items;
 using DiceHero.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace DiceHero.UI.Battle
     ///  - 이 카드의 Button은 Transition = None (뒤집는 동안 interactable=false라 회색으로 물드는 것 방지).
     ///  - Content / Selected_Mark / Dim 하위 그래픽은 Raycast Target 끔. 클릭은 Card_Image가 받는다.
     ///  - 주사위 보상의 눈 구성은 카드에 적지 않고 TooltipTarget(같은 오브젝트)으로 보여 준다 (L4 TooltipView 필요).
+    ///  - 유물 보상은 카드에 두 줄 요약만 적고, 전체 설명은 말풍선으로 보여 준다 (문구는 ItemInfoText).
     /// 작성자: RMS
     /// </summary>
     public sealed class RewardCardView : MonoBehaviour
@@ -60,7 +62,7 @@ namespace DiceHero.UI.Battle
         [Tooltip("고른 카드를 위로 올리는 거리(px, 640×360 기준). 정수로 둔다. 0이면 움직이지 않는다.")]
         [SerializeField] private int _selectLift = 8;
 
-        [Header("주사위 설명 말풍선 (선택 사항)")]
+        [Header("주사위 / 유물 설명 말풍선 (선택 사항)")]
         [SerializeField] private TooltipTarget _tooltip;
 
         private int _index;
@@ -69,6 +71,7 @@ namespace DiceHero.UI.Battle
         private bool _available = true;
         private bool _revealed;
         private string _diceId;
+        private ItemDefinition _item;   // 유물 보상이면 그 유물, 아니면 null
 
         private RectTransform _rect;
         private Vector2 _basePos;
@@ -94,10 +97,11 @@ namespace DiceHero.UI.Battle
             DiceData dice = offer != null ? offer.Dice : null;
 
             // 주사위 보상은 실제로 받을 주사위 이름을 보여 준다
-            DiceHero.GameSystem.Items.ItemDefinition item = offer != null ? offer.Item : null;   // 유물 보상은 실제로 받을 유물 이름 / 설명
+            ItemDefinition item = offer != null ? offer.Item : null;   // 유물 보상은 실제로 받을 유물 이름 / 설명
             _nameLabel.text = dice != null ? dice.name : item != null ? item.Name : reward != null ? reward.name : "?";
-            _descLabel.text = item != null ? item.Desc : reward != null ? reward.desc : "";
+            _descLabel.text = item != null ? ItemInfoText.Short(item) : reward != null ? reward.desc : "";
             _diceId = dice != null ? offer.diceId : null;
+            _item = item;
 
             if (_icon != null)
             {
@@ -160,8 +164,16 @@ namespace DiceHero.UI.Battle
             if (_dim != null) _dim.SetActive(value || !_available);
         }
 
-        // 마우스를 올렸을 때만 호출된다. 앞면이 보이는 주사위 보상일 때만 말풍선을 띄운다.
-        private string BuildTooltip() => _revealed && !string.IsNullOrEmpty(_diceId) ? DiceInfoText.Build(_diceId) : null;
+        /// <summary>설명 칸에 안내 문구를 대신 보여 준다 (다음 Bind 때 원래 설명으로 돌아간다).</summary>
+        public void ShowNotice(string text) => _descLabel.text = text;
+
+        // 마우스를 올렸을 때만 호출된다. 앞면이 보이는 주사위 / 유물 보상일 때만 말풍선을 띄운다.
+        private string BuildTooltip()
+        {
+            if (!_revealed) return null;
+            if (!string.IsNullOrEmpty(_diceId)) return DiceInfoText.Build(_diceId);
+            return _item != null ? ItemInfoText.Full(_item) : null;
+        }
 
         private Sprite[] PickFrames(int grade)
         {
