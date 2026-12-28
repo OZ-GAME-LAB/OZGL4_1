@@ -35,6 +35,7 @@ namespace DiceHero.GameSystem.Battle
         public int EnemyId;
         public int MaxHp;
         public int Attack;
+        public int HealPower;
         public IMonsterEffect Effect;
         public int CounterCapacity = 1;
         public DiceSlot[] Slots;      // null = 빈칸
@@ -96,6 +97,7 @@ namespace DiceHero.GameSystem.Battle
 
         // 기대값 계산에 필요한 공개 상태. 실제 플레이어 선택은 전달하지 않는다.
         public int SelfAttack, OpponentAttack;
+        public int SelfHealPower, OpponentHealPower;
         public IMonsterEffect SelfEffect;
         public int SelfAttackBonus;
         public int SelfEffectState;

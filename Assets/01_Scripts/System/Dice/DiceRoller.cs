@@ -65,7 +65,7 @@ namespace DiceHero.GameSystem.Dice
                 if (slot.Definition.Effect == DiceEffect.ClampToTarget && targetNumber <= 0)
                     return Fail(DiceRollError.InvalidTarget, out error);
 
-                if (slot.Definition.Effect == DiceEffect.CopyLastFace && state.RollCount == 0)
+                if (slot.Definition.Effect == DiceEffect.CopyLastFace && !state.HasLastFace)
                     return Fail(DiceRollError.NoPreviousFace, out error);
 
                 if (RequiresFaceChoice(slot.Definition.Effect))
@@ -107,6 +107,7 @@ namespace DiceHero.GameSystem.Dice
                 RecordSpecialRoll(def.Effect, value, targetNumber, ref state);
                 slot.UsesThisBattle++;
                 state.LastFace = value;
+                state.HasLastFace = true;
                 if (def.Effect != DiceEffect.StealTotal) sum += value;
                 gold += goldDelta;
 
@@ -155,6 +156,7 @@ namespace DiceHero.GameSystem.Dice
             int value = slot.Definition.GetFace(faceIndex);
             state.RawTotal += value;
             state.LastFace = value;
+            state.HasLastFace = true;
             return new DiceRollBatch
             {
                 Count = 1,
@@ -226,7 +228,7 @@ namespace DiceHero.GameSystem.Dice
             {
                 DiceSlot slot = slots[i];
                 if (slot == null || slot.Sealed || slot.UsageLimitReached) continue;
-                if (slot.Definition.Effect == DiceEffect.CopyLastFace && state.RollCount == 0) continue;
+                if (slot.Definition.Effect == DiceEffect.CopyLastFace && !state.HasLastFace) continue;
                 uint bit = 1u << i;
                 if ((state.RolledMask & bit) != 0) continue;
                 mask |= bit;

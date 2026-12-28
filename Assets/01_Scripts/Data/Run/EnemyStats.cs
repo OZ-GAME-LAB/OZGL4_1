@@ -50,6 +50,20 @@ namespace Data
             return Math.Max(0, monster.atk + GameData.Config.GetLoopAtkStep(monster.tier) * PassedLoops(loop));
         }
 
+        /// <summary>기본 치유력에 현재 루프의 등급별 가산값을 더한다. 표의 마지막 값은 엔드리스에서도 유지한다.</summary>
+        public static int HealPower(MonsterData monster, int loop)
+        {
+            if (monster == null) return 0;
+            var row = GameData.FindEnemyLoopScaling(Math.Max(1, loop), out _, out _);
+            int bonus = row == null ? 0 : monster.tier switch
+            {
+                MonsterTier.Boss => row.bossHealAdd,
+                MonsterTier.MidBoss => row.midBossHealAdd,
+                _ => row.normalHealAdd,
+            };
+            return RoundStat((double)monster.heal + bonus, 0);
+        }
+
         /// <summary>몬스터 ID로. 없는 ID면 오류 로그를 남기고 0.</summary>
         public static int Hp(string monsterId, int loop) => Hp(Find(monsterId), loop);
 

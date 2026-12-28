@@ -10,7 +10,7 @@ namespace Data
     ///   EnemyDiceGenerator.GetOrCreate(run);   // RunFlow가 노드에 들어갈 때 부르고, 바로 저장한다
     ///
     /// - 노드에 이미 목록이 있으면 그대로 돌려준다 → 전투 중에 껐다 켜도 같은 주사위
-    /// - 없으면 GameData.GetEnemyDice로 뽑고(Monster 탭 고정 주사위 또는 EnemyDiceRate 탭 확률),
+    /// - 없으면 Monster 탭의 고정 목록 또는 루프별 등급 구성으로 뽑고,
     ///   확률로 뽑은 결과가 전부 마이너스면 첫 번째를 일반 주사위로 바꾼 뒤 노드에 넣는다
     /// </summary>
     public static class EnemyDiceGenerator
@@ -31,23 +31,111 @@ namespace Data
             {
                 MonsterData monster = node.HasMonster ? GameData.Monsters.Get(node.monsterId) : null;
                 if (monster == null) return Array.Empty<string>();
-                run.SetNodeEnemyDice(run.NodeIndex, Generate(monster, run.IsAfterMidBoss));
+                run.SetNodeEnemyDice(run.NodeIndex, Generate(monster, run.IsAfterMidBoss, run.Loop));
+            }
+            if (node.enemyDiceIds.Contains("DICE_MINUS"))
+            {
+                var ids = new List<string>(node.enemyDiceIds);
+                if (LimitMinusDice(ids)) run.SetNodeEnemyDice(run.NodeIndex, ids);
             }
             return node.enemyDiceIds;
         }
 
         /// <summary>
         /// 주사위를 새로 뽑는다 (RunState에 넣지 않음). 확률로 뽑았을 때만 마이너스 보정을 한다.
-        /// 시트에 고정 주사위(DiceIds)를 넣었다면 기획 의도이므로 그대로 둔다.
+        /// 시트에 고정 주사위(DiceIds)를 넣은 경우에도 DICE_MINUS 보유 제한은 적용한다.
         /// </summary>
-        public static List<string> Generate(MonsterData monster, bool afterMidBoss)
+        public static List<string> Generate(MonsterData monster, bool afterMidBoss, int loop = 1)
         {
             if (monster == null) return new List<string>();
 
-            List<string> ids = GameData.GetEnemyDice(monster, afterMidBoss);
             bool fixedDice = monster.diceIds != null && monster.diceIds.Length > 0;
+            List<string> ids = fixedDice ? new List<string>(monster.diceIds) : RollByGrade(monster.tier, GetCount(monster.tier, afterMidBoss, loop));
+            LimitMinusDice(ids);
             if (!fixedDice) RepairAllNegative(ids);
             return ids;
+        }
+
+        public static int GetCount(MonsterTier tier, bool afterMidBoss, int loop)
+        {
+            if (loop >= 3) return 5;
+            if (loop == 2) return 4;
+
+            EnemyDiceRateData rate = GameData.GetEnemyDiceRate(tier);
+            if (rate != null) return afterMidBoss ? rate.diceCountAfterMidBoss : rate.diceCount;
+            return tier == MonsterTier.Normal && !afterMidBoss ? 2 : 3;
+        }
+
+        private static List<string> RollByGrade(MonsterTier tier, int count)
+        {
+            var configurations = new List<(int common, int rare, int epic, int legend)>();
+            var limits = tier switch
+            {
+                MonsterTier.Boss => (0, 1, 1, 2, 1, 2, 1),
+                MonsterTier.MidBoss => (1, 2, 1, 3, 0, 1, 0),
+                _ => (1, count == 5 ? 5 : 3, 0, 1, 0, 0, 0)
+            };
+            var (minCommon, maxCommon, minRare, maxRare, minEpic, maxEpic, maxLegend) = limits;
+            for (int common = minCommon; common <= maxCommon; common++)
+            for (int rare = minRare; rare <= maxRare; rare++)
+            for (int epic = minEpic; epic <= maxEpic; epic++)
+            {
+                int legend = count - common - rare - epic;
+                if (legend >= 0 && legend <= maxLegend)
+                    configurations.Add((common, rare, epic, legend));
+            }
+
+            if (configurations.Count == 0)
+            {
+                Utils.LogError($"[EnemyDiceGenerator] {tier}의 주사위 {count}개에 맞는 등급 조합이 없습니다.");
+                return new List<string>();
+            }
+
+            var selected = configurations[UnityEngine.Random.Range(0, configurations.Count)];
+            var ids = new List<string>(count);
+            AddDice(ids, Grade.Common, selected.common);
+            AddDice(ids, Grade.Rare, selected.rare);
+            AddDice(ids, Grade.Epic, selected.epic);
+            AddDice(ids, Grade.Legend, selected.legend);
+            for (int i = ids.Count - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                (ids[i], ids[j]) = (ids[j], ids[i]);
+            }
+            return ids;
+        }
+
+        private static void AddDice(List<string> ids, Grade grade, int count)
+        {
+            if (count == 0) return;
+            var pool = GameData.GetEnemyDicePool(grade);
+            if (pool.Count == 0)
+            {
+                Utils.LogWarning($"[EnemyDiceGenerator] 사용 가능한 {grade} 주사위가 없어 일반 주사위로 대체합니다.");
+                for (int i = 0; i < count; i++) ids.Add(FallbackDiceId);
+                return;
+            }
+            for (int i = 0; i < count; i++)
+                ids.Add(pool[UnityEngine.Random.Range(0, pool.Count)].id);
+        }
+
+        public static bool LimitMinusDice(List<string> ids)
+        {
+            bool allowMinus = ids.Count >= 3;
+            bool kept = false;
+            bool changed = false;
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (!string.Equals(ids[i], "DICE_MINUS", StringComparison.Ordinal)) continue;
+                if (allowMinus && !kept)
+                    kept = true;
+                else
+                {
+                    ids[i] = FallbackDiceId;
+                    changed = true;
+                }
+            }
+            return changed;
         }
 
         /// <summary>

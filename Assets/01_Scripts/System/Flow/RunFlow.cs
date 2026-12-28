@@ -281,19 +281,18 @@ namespace DiceHero.GameSystem.Run
                 return new NodeEncounter(NodeType.Shop, run.Loop, index, 0, 0, false, "", DropSource.Normal);
 
             bool after = run.IsAfterMidBoss;
-            return new NodeEncounter(node.type, run.Loop, index, run.TargetNumber, EnemyDiceCount(node, after), after,
+            return new NodeEncounter(node.type, run.Loop, index, run.TargetNumber, EnemyDiceCount(node, after, run.Loop), after,
                                      node.monsterId, node.type.ToDropSource());
         }
 
         // 몬스터에 고정 주사위가 있으면 그 개수, 없으면 EnemyDiceRate 탭 (일반: 중간 보스 전 2개 → 이후 3개)
-        private static int EnemyDiceCount(NodeData node, bool afterMidBoss)
+        private static int EnemyDiceCount(NodeData node, bool afterMidBoss, int loop)
         {
+            if (node.HasEnemyDice) return node.enemyDiceIds.Count;
             MonsterData monster = node.HasMonster ? GameData.Monsters.Get(node.monsterId) : null;
             if (monster?.diceIds != null && monster.diceIds.Length > 0) return monster.diceIds.Length;
 
-            EnemyDiceRateData rate = GameData.GetEnemyDiceRate(node.type.ToMonsterTier());
-            if (rate == null) return afterMidBoss ? 3 : 2;
-            return afterMidBoss ? rate.diceCountAfterMidBoss : rate.diceCount;
+            return EnemyDiceGenerator.GetCount(monster?.tier ?? node.type.ToMonsterTier(), afterMidBoss, loop);
         }
 
         // ================= 종료 / 저장 =================

@@ -224,7 +224,7 @@ namespace AI
             double attackWeight = playerBurst ? 0d : 1.4d + (playerPower >= context.enemy.hp ? 1.2d : 0d);
             double missingPlayer = 1d - (double)context.player.hp / context.player.maxHp;
 
-            double healWeight = playerBurst ? 0d : missingPlayer > 0d && playerPower > 0 ? 0.35d + missingPlayer * 2.2d : 0.05d;
+            double healWeight = playerBurst ? 0d : HasHealingPower(context.player) ? 0.35d + missingPlayer * 2.2d : 0.05d;
             double counterWeight = playerCounterAllowed ? 0.25d + Math.Min(1d, (double)enemyPower / context.player.maxHp) * 0.75d + (enemyPower >= context.player.hp ? 0.6d : 0d) : 0d;
             double totalWeight = attackWeight + healWeight + counterWeight;
 
@@ -254,7 +254,7 @@ namespace AI
             int count = 0;
             actions[count++] = EnemyActionType.Attack;
 
-            if (CanHeal(context, state))
+            if (CanHeal(context))
                 actions[count++] = EnemyActionType.Heal;
 
             if (state.enemyCounterAllowed)
@@ -326,17 +326,18 @@ namespace AI
             if (state.baseline.enemy.hp > 0)
                 return false;
 
-            bool canHeal = CanHeal(context, state);
+            bool canHeal = CanHeal(context);
             if (canHeal && Simulate(context, EnemyActionType.Heal, EnemyActionType.Attack).enemy.hp > 0)
                 return false;
 
             return Simulate(context, EnemyActionType.Counter, EnemyActionType.Attack).enemy.hp > 0;
         }
 
-        private static bool CanHeal(EnemyActionContext context, EvaluationState state)
-        {
-            return context.enemy.hp < context.enemy.maxHp && state.enemyPower > 0;
-        }
+        private static bool CanHeal(EnemyActionContext context) => HasHealingPower(context.enemy);
+
+        private static bool HasHealingPower(BattleFighterState fighter)
+            => fighter.hp < fighter.maxHp &&
+               (fighter.sum > 0 || (long)fighter.healPower + fighter.diceBoost.Heal > 0);
 
         private static bool HasResponseToPlayerHeal(EnemyActionContext context, EvaluationState state)
         {
@@ -345,7 +346,7 @@ namespace AI
             if (attack.enemyResult.damageDealt > 0)
                 return true;
 
-            return CanHeal(context, state) &&
+            return CanHeal(context) &&
                    Simulate(context, EnemyActionType.Heal, EnemyActionType.Heal).enemyResult.healedAmount > 0;
         }
 
