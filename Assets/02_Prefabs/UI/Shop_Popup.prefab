@@ -659,6 +659,7 @@ RectTransform:
   - {fileID: 6137260930254655741}
   - {fileID: 5943605188552901217}
   - {fileID: 7156045964916962582}
+  - {fileID: 4549468044634087002}
   m_Father: {fileID: 1410850659316636239}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3588,6 +3589,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3121627370706545203}
   - component: {fileID: 4174298838067642434}
+  - component: {fileID: 8883835378327116656}
   m_Layer: 5
   m_Name: Shop_Popup
   m_TagString: Untagged
@@ -3657,13 +3659,9 @@ MonoBehaviour:
   _buyNoButton: {fileID: 8225433063717306098}
   _discard: {fileID: 0}
   _hideWhileOpen: []
-  _enterOffset: 220
-  _enterDuration: 0.35
-  _enterStagger: 0.08
-  _enterOvershoot: 1.4
-  _hoverLift: 4
-  _hoverUpSeconds: 0.12
-  _hoverDownSeconds: 0.1
+  _rowSlide: 24
+  _rowSeconds: 0.35
+  _rowStagger: 0.1
   _buyConfirmWindow: {fileID: 7439833887213809130}
   _popSeconds: 0.25
   _punchScale: 0.25
@@ -3710,6 +3708,31 @@ MonoBehaviour:
     rare: {fileID: 21300000, guid: ddd40c182aa6143febcd06b48c78458c, type: 3}
     epic: {fileID: 21300000, guid: ddd40c182aa6143febcd06b48c78458c, type: 3}
     legend: {fileID: 21300000, guid: ddd40c182aa6143febcd06b48c78458c, type: 3}
+  - label: HealUp
+    common: {fileID: 21300000, guid: 90c3030094a5740ba9a6efd000bc1182, type: 3}
+    rare: {fileID: 21300000, guid: e98e354b08d884ef1a9979aa90c7d337, type: 3}
+    epic: {fileID: 21300000, guid: f5860d86ee8da4c54b3a3e603504bcc9, type: 3}
+    legend: {fileID: 21300000, guid: 991c2fab9c359484f826a1fa8eb52532, type: 3}
+--- !u!114 &8883835378327116656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4753463632333097819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 20
+  _modal: 0
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 3838024484207840505}
+  _content: {fileID: 7204772974981208604}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &5028199461364401517
 GameObject:
   m_ObjectHideFlags: 0
@@ -5359,6 +5382,7 @@ GameObject:
   - component: {fileID: 4625616689711459671}
   - component: {fileID: 9055403680073526490}
   - component: {fileID: 3105366710420528816}
+  - component: {fileID: 1656863913775277517}
   m_Layer: 5
   m_Name: Buy_Confirm
   m_TagString: Untagged
@@ -5425,6 +5449,26 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1656863913775277517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6746726627704219660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 21
+  _modal: 1
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 856317422069397792}
+  _content: {fileID: 6746726627704219660}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &6753340026410221443
 GameObject:
   m_ObjectHideFlags: 0
@@ -6335,7 +6379,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &418626795493407471
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6352,7 +6396,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -90, y: 0}
+  m_AnchoredPosition: {x: -77, y: 0}
   m_SizeDelta: {x: 32, y: 32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7606974326144813609
@@ -6393,6 +6437,102 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &7996281178113209603
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4549468044634087002}
+  - component: {fileID: 3479110135121321819}
+  - component: {fileID: 3638006180272031299}
+  - component: {fileID: 7183793283351415300}
+  m_Layer: 5
+  m_Name: '[HotkeyFocusFrame]'
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &4549468044634087002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7996281178113209603}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1921166898893518087}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 32, y: 32}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &3479110135121321819
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7996281178113209603}
+  m_CullTransparentMesh: 1
+--- !u!114 &3638006180272031299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7996281178113209603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: a0f306cace00423facc1c8d23ba55acb, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 0
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 0.25
+--- !u!114 &7183793283351415300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7996281178113209603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 1
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
 --- !u!1 &8005309014300531905
 GameObject:
   m_ObjectHideFlags: 0
@@ -6427,7 +6567,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -27, y: 0}
+  m_AnchoredPosition: {x: -23, y: 0}
   m_SizeDelta: {x: 90, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7857108876409170960
