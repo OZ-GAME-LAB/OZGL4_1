@@ -11,6 +11,8 @@ namespace Data
         private static int? s_maxCounter;
         private static int? s_rewardRerollMax;
         private static Grade? s_forcedRewardGrade;
+        private static RewardType? s_forcedRewardType;
+        private static int? s_forcedRollValue;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => ResetAll();
@@ -31,6 +33,20 @@ namespace Data
             set => s_forcedRewardGrade = value;
         }
 
+        /// <summary>값이 있으면 보상 후보를 이 종류로만 뽑는다 (그 종류가 없거나 다 뽑았으면 평소처럼 다른 종류로 대신).</summary>
+        public static RewardType? ForcedRewardType
+        {
+            get => s_forcedRewardType;
+            set => s_forcedRewardType = value;
+        }
+
+        /// <summary>값이 있으면 플레이어가 주사위를 던질 때 나오는 눈을 항상 이 값으로 고정한다 (테스트 도구용, 적에게는 적용 안 됨).</summary>
+        public static int? ForcedRollValue
+        {
+            get => s_forcedRollValue;
+            set => s_forcedRollValue = value;
+        }
+
         public static void SetMaxCounter(int value) => s_maxCounter = Mathf.Max(1, value);
         public static void SetRewardRerollMax(int value) => s_rewardRerollMax = Mathf.Max(0, value);
 
@@ -39,6 +55,8 @@ namespace Data
             s_maxCounter = null;
             s_rewardRerollMax = null;
             s_forcedRewardGrade = null;
+            s_forcedRewardType = null;
+            s_forcedRollValue = null;
         }
     }
 }

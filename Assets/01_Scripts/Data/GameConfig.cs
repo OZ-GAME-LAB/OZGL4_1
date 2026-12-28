@@ -11,6 +11,7 @@ namespace Data
         [Header("시작 스탯")]
         public int startHP = 100;
         public int startATK = 0;
+        public int startHeal = 0;
         public int startCounter = 1;
         public int maxCounter = 3;
         [Tooltip("새 런 시작 Dopa. 테스트할 때만 올리고 커밋 전에 되돌린다.")]

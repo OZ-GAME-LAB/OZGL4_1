@@ -66,6 +66,7 @@ namespace Data
                     // EnemyId(int)는 쓰지 않는다. 몬스터 정보는 NodeEncounter.MonsterId로 찾을 것.
                     MaxHp = EnemyStats.Hp(monster, enc.LoopIndex),    // 루프 강화 적용
                     Attack = EnemyStats.Atk(monster, enc.LoopIndex),
+                    HealPower = EnemyStats.HealPower(monster, enc.LoopIndex),
                     Effect = AI.MonsterEffect.MonsterEffectRegistry.Get(monster.id),
                     Slots = slots,
                     SlotCount = slots.Length,
@@ -94,7 +95,7 @@ namespace Data
             bool isCurrentNode = run != null && run.Loop == enc.LoopIndex && run.NodeIndex == enc.NodeIndex
                                  && run.CurrentNode != null && run.CurrentNode.monsterId == enc.MonsterId;
             return isCurrentNode ? EnemyDiceGenerator.GetOrCreate(run)
-                                 : EnemyDiceGenerator.Generate(enc.Monster, enc.AfterMidBoss);
+                                 : EnemyDiceGenerator.Generate(enc.Monster, enc.AfterMidBoss, enc.LoopIndex);
         }
 
         private static DiceSlot[] BuildSlots(IReadOnlyList<string> diceIds)
@@ -128,9 +129,9 @@ namespace Data
             switch (debuff.debuffType)
             {
                 case DebuffType.AtkDown:
-                    // 마몬은 이번 작업에서 기존 처리를 유지한다.
+                    // 마몬의 비율을 실제 감소량으로 환산한다.
                     setup.PlayerAttackPenalty =
-                        Mathf.RoundToInt(debuff.param);
+                        debuff.enabled ? AI.BossDebuff.MammonDebuff.CalculatePenalty(setup.Player.Atk, Mathf.RoundToInt(debuff.param)) : 0;
                     break;
 
                 case DebuffType.BanCounter:

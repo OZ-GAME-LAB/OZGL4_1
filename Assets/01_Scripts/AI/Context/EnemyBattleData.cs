@@ -40,18 +40,20 @@ namespace AI
         public string monsterName { get; }
         public int hp { get; }
         public int attackPower { get; }
+        public int healPower { get; }
         public int targetNumber { get; }
         public int maxRollCount { get; }
         public float healHpRatio { get; }
         public IReadOnlyList<EnemyDiceDefinition> dice { get; }
         public string summary { get; }
 
-        public EnemyBattleData(string monsterId, string monsterName, int hp, int attackPower, int targetNumber, int maxRollCount, float healHpRatio, EnemyDiceDefinition[] dice, string summary)
+        public EnemyBattleData(string monsterId, string monsterName, int hp, int attackPower, int targetNumber, int maxRollCount, float healHpRatio, EnemyDiceDefinition[] dice, string summary, int healPower = 0)
         {
             this.monsterId = monsterId;
             this.monsterName = monsterName;
             this.hp = hp;
             this.attackPower = attackPower;
+            this.healPower = healPower;
             this.targetNumber = targetNumber;
             this.maxRollCount = maxRollCount;
             this.healHpRatio = healHpRatio;

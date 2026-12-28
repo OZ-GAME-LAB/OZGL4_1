@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Data.GameConfig
   startHP: 100
   startATK: 0
+  startHeal: 0
   startCounter: 1
   maxCounter: 3
   startGold: 0

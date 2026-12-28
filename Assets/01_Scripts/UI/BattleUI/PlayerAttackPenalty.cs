@@ -1,3 +1,5 @@
+// Assets/01_Scripts/UI/BattleUI/PlayerAttackPenalty.cs
+using AI.BossDebuff;
 using Data;
 using DiceHero.GameSystem.Run;
 using UnityEngine;
@@ -11,7 +13,7 @@ namespace DiceHero.UI.Battle
     /// </summary>
     public static class PlayerAttackPenalty
     {
-        /// <summary>시트에 적힌 감소량. 공격력 감소 디버프가 아니면 0.</summary>
+        /// <summary>시트에 적힌 감소 비율(%). 공격력 감소 디버프가 아니면 0.</summary>
         public static int From(in NodeEncounter encounter)
         {
             BossDebuffData debuff = encounter.IsBattle ? encounter.BossDebuff : null;
@@ -19,7 +21,7 @@ namespace DiceHero.UI.Battle
             return Mathf.Max(0, Mathf.RoundToInt(debuff.param));
         }
 
-        /// <summary>실제로 깎이는 양. 공격력은 0 아래로 내려가지 않으므로 가진 공격력까지만 깎인다.</summary>
-        public static int Applied(int attack, int penalty) => Mathf.Clamp(penalty, 0, Mathf.Max(0, attack));
+        /// <summary>실제로 깎이는 양. 전투 판정과 어긋나지 않도록 MammonDebuff의 계산을 그대로 쓴다.</summary>
+        public static int Applied(int attack, int percent) => MammonDebuff.CalculatePenalty(attack, percent);
     }
 }

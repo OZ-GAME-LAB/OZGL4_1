@@ -150,6 +150,7 @@ namespace DiceHero.GameSystem.Dice
         public uint RolledMask;     // bit i = i번 칸은 이번 턴에 이미 굴림 (주사위는 턴당 1회)
         public int RolledDiceCount;
         public int LastFace;
+        public bool HasLastFace;
         public bool SwapTotals;
         public int StealAmount;
         public bool TyrantBlackjack;
@@ -162,6 +163,7 @@ namespace DiceHero.GameSystem.Dice
         public int Total => RawTotal < 0 ? 0 : RawTotal;
 
         public void Reset() => this = default;
+        public void ResetForNextTurn() => this = new DiceTurnState { LastFace = LastFace, HasLastFace = HasLastFace };
         public void Stop() => Stopped = true;
     }
 }

@@ -50,12 +50,40 @@ namespace DiceHero.GameSystem.DebugTools
             return CheatResult.Success(grade.HasValue ? ZString.Format("보상 등급 고정: {0} (다음 후보부터)", grade.Value) : "보상 등급 고정 해제");
         }
 
-        public static string Summary()
+        /// <summary>보상 후보의 종류를 고정한다. null이면 해제 (그 종류가 없으면 평소처럼 다른 종류로 대신).</summary>
+        public static CheatResult ForceRewardType(RewardType? type)
+        {
+            RuntimeTuning.ForcedRewardType = type;
+            return CheatResult.Success(type.HasValue ? ZString.Format("보상 종류 고정: {0} (다음 후보부터, 보상 리롤로 바로 확인)", type.Value) : "보상 종류 고정 해제");
+        }
+
+        /// <summary>플레이어가 던진 주사위의 눈을 고정한다 (그 주사위에 없는 숫자여도 이 값으로 계산된다).</summary>
+        public static CheatResult SetForcedRoll(int value)
+        {
+            RuntimeTuning.ForcedRollValue = value;
+            return CheatResult.Success(ZString.Format("던진 값 고정: {0} (다음 굴림부터)", value));
+        }
+
+        public static CheatResult ClearForcedRoll()
+        {
+            RuntimeTuning.ForcedRollValue = null;
+            return CheatResult.Success("던진 값 고정 해제");
+        }
+
+        public static string RewardSummary()
         {
             Grade? g = RuntimeTuning.ForcedRewardGrade;
-            return ZString.Format("카운터 제한 {0} · 리롤 최대 {1} · 턴당 굴림 {2} · 보상 등급 {3}",
+            RewardType? t = RuntimeTuning.ForcedRewardType;
+            return ZString.Format("현재 고정 - 종류: {0} / 등급: {1}",
+                t.HasValue ? t.Value.ToString() : "랜덤", g.HasValue ? g.Value.ToString() : "랜덤");
+        }
+
+        public static string Summary()
+        {
+            int? forced = RuntimeTuning.ForcedRollValue;
+            return ZString.Format("카운터 제한 {0} · 리롤 최대 {1} · 턴당 굴림 {2} · 던진 값 {3}",
                 RuntimeTuning.MaxCounter, RuntimeTuning.RewardRerollMax, DiceRoller.MaxRollsPerTurn,
-                g.HasValue ? g.Value.ToString() : "랜덤");
+                forced.HasValue ? forced.Value.ToString() : "랜덤");
         }
     }
 }

@@ -22,8 +22,14 @@ namespace DiceHero.GameSystem.Dice
             set => s_maxRollsPerTurn = value < 1 ? 1 : (value > MaxRollsLimit ? MaxRollsLimit : value);
         }
 
+        /// <summary>
+        /// 테스트 도구용: 값이 있으면 이번 TryRoll에서 나오는 눈을 이 값으로 고정한다.
+        /// 플레이어 굴림을 부르는 쪽(BattleFlow)이 호출 직전에 넣고 직후에 비운다. 적 굴림에는 쓰지 않는다.
+        /// </summary>
+        public static int? ForcedValue;
+
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => s_maxRollsPerTurn = MaxRollsLimit;
+        private static void ResetStatics() { s_maxRollsPerTurn = MaxRollsLimit; ForcedValue = null; }
         private const int MaxSlotBits = 32;
 
         public static bool TryRoll(DiceSlot[] slots, int slotCount, ReadOnlySpan<DiceSelection> selection,
@@ -65,7 +71,7 @@ namespace DiceHero.GameSystem.Dice
                 if (slot.Definition.Effect == DiceEffect.ClampToTarget && targetNumber <= 0)
                     return Fail(DiceRollError.InvalidTarget, out error);
 
-                if (slot.Definition.Effect == DiceEffect.CopyLastFace && state.RollCount == 0)
+                if (slot.Definition.Effect == DiceEffect.CopyLastFace && !state.HasLastFace)
                     return Fail(DiceRollError.NoPreviousFace, out error);
 
                 if (RequiresFaceChoice(slot.Definition.Effect))
@@ -102,11 +108,18 @@ namespace DiceHero.GameSystem.Dice
                     DiceEffect.AdjustFaceDownOne => def.GetFace(faceIndex) - choiceIndex,
                     _ => GetAdjustedFace(def.GetFace(faceIndex), def.Effect, slot.UsesThisBattle, state.RawTotal, targetNumber)
                 };
+                if (ForcedValue.HasValue && def.Effect != DiceEffect.SwapTotals && def.Effect != DiceEffect.StealTotal)
+                {
+                    value = ForcedValue.Value;
+                    int forcedFace = def.IndexOfFace(value);
+                    if (forcedFace >= 0) faceIndex = forcedFace;   // 그 눈이 있으면 화면에도 그 눈이 보이게
+                }
                 int goldDelta = def.Effect == DiceEffect.GoldOnRoll ? value : 0;
 
                 RecordSpecialRoll(def.Effect, value, targetNumber, ref state);
                 slot.UsesThisBattle++;
                 state.LastFace = value;
+                state.HasLastFace = true;
                 if (def.Effect != DiceEffect.StealTotal) sum += value;
                 gold += goldDelta;
 
@@ -155,6 +168,7 @@ namespace DiceHero.GameSystem.Dice
             int value = slot.Definition.GetFace(faceIndex);
             state.RawTotal += value;
             state.LastFace = value;
+            state.HasLastFace = true;
             return new DiceRollBatch
             {
                 Count = 1,
@@ -226,7 +240,7 @@ namespace DiceHero.GameSystem.Dice
             {
                 DiceSlot slot = slots[i];
                 if (slot == null || slot.Sealed || slot.UsageLimitReached) continue;
-                if (slot.Definition.Effect == DiceEffect.CopyLastFace && state.RollCount == 0) continue;
+                if (slot.Definition.Effect == DiceEffect.CopyLastFace && !state.HasLastFace) continue;
                 uint bit = 1u << i;
                 if ((state.RolledMask & bit) != 0) continue;
                 mask |= bit;

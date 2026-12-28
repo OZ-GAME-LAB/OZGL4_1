@@ -31,6 +31,7 @@ namespace AI
         private readonly int _seed;
 
         private System.Random _random;
+        private int? _lastFace;
         private EnemyActionType _lastAction;
         private int _repeatedActions;
 
@@ -124,6 +125,7 @@ namespace AI
             _faces.Clear();
 
             _random = new System.Random(_seed);
+            _lastFace = null;
             _lastAction = EnemyActionType.None;
             _repeatedActions = 0;
 
@@ -163,9 +165,7 @@ namespace AI
                     ? DiceRiskProfile.Aggressive
                     : _profile;
 
-            int? lastFace = context.RollCount > 0 && rollResultCount > 0
-                ? _rolledFaces[rollResultCount - 1].Value
-                : (int?)null;
+            int? lastFace = _lastFace;
 
             if (_intelligence != EnemyIntelligence.Normal)
             {
@@ -356,7 +356,8 @@ namespace AI
                 context.SelfEffect,
                 context.SelfAttackBonus,
                 context.SelfEffectState,
-                context.SelfDiceBoost);
+                context.SelfDiceBoost,
+                context.SelfHealPower);
 
             var player = new BattleFighterState(
                 context.OpponentHp,
@@ -366,7 +367,8 @@ namespace AI
                 context.OpponentCounterLeft,
                 context.OpponentCounterBanned,
                 context.OpponentOutcome == Team.RollOutcome.Burst,
-                diceBoost: context.OpponentDiceBoost);
+                diceBoost: context.OpponentDiceBoost,
+                healPower: context.OpponentHealPower);
 
             var input = new EnemyActionContext(
                 enemy,
@@ -430,6 +432,7 @@ namespace AI
                 throw new ArgumentException("한 번에 한 주사위의 굴림 결과만 전달하세요.");
 
             _rolledFaces.Add(batch.R0);
+            _lastFace = batch.R0.Value;
             rollResultCount++;
         }
     }

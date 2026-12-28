@@ -37,6 +37,7 @@ namespace DiceHero.GameSystem.DebugTools
         private string _counterMaxText = "3";
         private string _rerollMaxText = "5";
         private string _rollsText = "3";
+        private string _forcedRollText = "6";
 
         private bool _open;
         private GameObject _blockRoot;       // 패널 뒤의 uGUI 버튼이 클릭되지 않게 막는 투명 차단막 (패널 크기만큼만)
@@ -67,7 +68,17 @@ namespace DiceHero.GameSystem.DebugTools
         // 몬스터 목록
         private List<MonsterData> _bosses, _midBosses;
 
-        private bool _foldProgress = true, _foldBattle = true, _foldStats = true, _foldDice, _foldSummon, _foldCustom = true, _foldChar = true, _foldTune = true, _foldItem;
+        // 구역 순서(드래그로 바꾸고 PlayerPrefs에 저장)와 펼침 상태
+        private const string OrderKey = "DebugPanel.SectionOrder";
+        private static readonly string[] DefaultOrder = { "char", "tune", "reward", "item", "progress", "battle", "stats", "dice", "summon", "custom" };
+        private readonly List<string> _order = new List<string>(DefaultOrder.Length);
+        private readonly HashSet<string> _sectionOpen = new HashSet<string> { "char", "tune", "reward", "progress", "battle", "stats", "custom" };
+        private readonly Dictionary<string, Rect> _handleRects = new Dictionary<string, Rect>();
+        private string _dragId;
+
+        // 진한 검정 창 배경 (기본 IMGUI 창은 반투명)
+        private Texture2D _bgTex;
+        private GUIStyle _windowStyle;
 
         /// <summary>추가 기능 버튼 등록 (게임 시작 전에 한 번). 예: Register("체력 전회복", c => c.FullHeal())</summary>
         public static void Register(string label, Func<DebugCheats, CheatResult> action)
@@ -88,8 +99,11 @@ namespace DiceHero.GameSystem.DebugTools
             _instance = go.AddComponent<DebugCheatPanel>();
         }
 
+        private void Awake() => LoadOrder();
+
         private void OnDestroy()
         {
+            if (_bgTex != null) Destroy(_bgTex);
             _cheats?.Dispose();
             if (_open) HotkeyManager.Suspended = false;
         }
@@ -114,7 +128,7 @@ namespace DiceHero.GameSystem.DebugTools
             float scale = Mathf.Max(1f, Screen.height / DesignHeight);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             _window.height = Mathf.Min(560f, Screen.height / scale - 20f);
-            _window = GUI.Window(0x0D1CE, _window, DrawWindow, "테스트 도구 (F1)");
+            _window = GUI.Window(0x0D1CE, _window, DrawWindow, "테스트 도구 (F1)", GetWindowStyle());
 
             if (e.type == EventType.Repaint) UpdateBlocker(scale);
         }
@@ -191,128 +205,314 @@ namespace DiceHero.GameSystem.DebugTools
             bool ready = _cheats != null && _cheats.IsReady;
             _scroll = GUILayout.BeginScrollView(_scroll);
 
-            DrawCharacterSection();   // 게임 씬 없이도(타이틀 씬) 항상 쓸 수 있다
-            DrawTuningSection();
-            DrawItemSection();
+            if (!ready) GUILayout.Label("진행 / 전투 / 수치 / 주사위 / 소환 / 추가 기능은 게임 씬에서 런이 시작되면 쓸 수 있어요.");
+            GUILayout.Label("왼쪽 ≡ 를 끌어서 구역 순서를 바꿀 수 있어요 (저장됨).");
 
-            GUI.enabled = ready;
-            if (!ready) GUILayout.Label("아래 기능은 게임 씬에서 런이 시작되면 쓸 수 있어요.");
-
-            if (Fold(ref _foldProgress, "진행 건너뛰기"))
-            {
-                Row(("상점까지", () => _cheats.SkipToNext(NodeType.Shop)),
-                    ("중간 보스까지", () => _cheats.SkipToNext(NodeType.MidBoss)));
-                Row(("최종 보스까지", () => _cheats.SkipToNext(NodeType.Boss)),
-                    ("다음 루프까지", () => _cheats.SkipToNextLoop()));
-                Row(("엔딩까지", () => _cheats.SkipToEnding()),
-                    ("▶ 다음 노드 바로 입장", () => _cheats.EnterNextNode()));
-            }
-
-            if (Fold(ref _foldBattle, "전투"))
-            {
-                Row(("적 즉시 처치", () => _cheats.KillEnemy()));
-
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("블랙잭 숫자", GUILayout.Width(80f));
-                _targetText = GUILayout.TextField(_targetText, GUILayout.Width(50f));
-                _targetKeep = GUILayout.Toggle(_targetKeep, "이후 전투도 고정");
-                if (GUILayout.Button("적용", GUILayout.Width(50f)) && TryInt(_targetText, out int t))
-                    Show(_cheats.SetTargetNumber(t, _targetKeep));
-                GUILayout.EndHorizontal();
-
-                IntRow("콤보 횟수", ref _comboText, "설정", n => _cheats.SetCombo(n));
-
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("적 특성", GUILayout.Width(80f));
-                _traitKeep = GUILayout.Toggle(_traitKeep, "이후 전투도 고정");
-                GUILayout.EndHorizontal();
-                Row(("카운터 외 피해 1", () => _cheats.SetEnemyTrait(EnemyTrait.CounterWeakness, _traitKeep)),
-                    ("공격·회복 반전", () => _cheats.SetEnemyTrait(EnemyTrait.InvertHealAttack, _traitKeep)),
-                    ("특성 해제", () => _cheats.SetEnemyTrait(EnemyTrait.None, false)));
-            }
-
-            if (Fold(ref _foldStats, "수치"))
-            {
-                IntRow("골드 +", ref _goldText, "추가", n => _cheats.AddGold(n));
-                IntRow("공격력 +", ref _atkText, "추가", n => _cheats.AddAttack(n));
-                IntRow("체력 +", ref _hpText, "추가", n => _cheats.AddHealth(n));
-                Row(("체력 전회복", () => _cheats.FullHeal()), ("주사위 슬롯 +1", () => _cheats.AddSlot()));
-            }
-
-            if (Fold(ref _foldDice, "주사위 추가"))
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("검색", GUILayout.Width(36f));
-                _diceFilter = GUILayout.TextField(_diceFilter);
-                GUILayout.EndHorizontal();
-
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("가득 차면 교체할 칸(0=안 함)", GUILayout.Width(190f));
-                string slotText = GUILayout.TextField(_replaceSlot.ToString(), GUILayout.Width(30f));
-                if (int.TryParse(slotText, out int slot)) _replaceSlot = Mathf.Clamp(slot, 0, 5);
-                GUILayout.EndHorizontal();
-
-                RefreshDiceView();
-                _diceScroll = GUILayout.BeginScrollView(_diceScroll, GUILayout.Height(150f));
-                for (int i = 0; i < _diceView.Count; i++)
-                    if (GUILayout.Button(_diceLabels[i], GUILayout.Height(20f)))
-                        Show(_cheats.AddDice(_diceView[i].id, _replaceSlot - 1));
-                GUILayout.EndScrollView();
-            }
-
-            if (Fold(ref _foldSummon, "보스 / 중간 보스 소환"))
-            {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label("몬스터 ID", GUILayout.Width(64f));
-                _monsterId = GUILayout.TextField(_monsterId);
-                if (GUILayout.Button("소환", GUILayout.Width(50f))) Show(_cheats.Summon(_monsterId.Trim()));
-                GUILayout.EndHorizontal();
-
-                _bosses ??= GameData.IsReady ? GameData.GetMonsters(MonsterTier.Boss) : new List<MonsterData>();
-                _midBosses ??= GameData.IsReady ? GameData.GetMonsters(MonsterTier.MidBoss) : new List<MonsterData>();
-
-                GUILayout.Label("최종 보스");
-                MonsterButtons(_bosses);
-                GUILayout.Label("중간 보스");
-                MonsterButtons(_midBosses);
-            }
-
-            if (Custom.Count > 0 && Fold(ref _foldCustom, "추가 기능"))
-            {
-                for (int i = 0; i < Custom.Count; i++)
-                    if (GUILayout.Button(Custom[i].Key)) Show(Custom[i].Value(_cheats));
-            }
+            for (int i = 0; i < _order.Count; i++) DrawSection(_order[i], ready);
 
             GUILayout.EndScrollView();
 
             GUI.enabled = true;
+            if (GUILayout.Button("구역 순서 초기화")) { LoadDefaultOrder(); Show(CheatResult.Success("구역 순서를 처음으로 되돌렸어요.")); }
             GUI.color = _messageOk ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.6f, 0.6f);
             GUILayout.Label(_message);
             GUI.color = Color.white;
             GUI.DragWindow(new Rect(0f, 0f, Width, 20f));
         }
 
+        // ───────────────────────── 구역 / 드래그 순서 ─────────────────────────
+
+        private static bool SectionInfo(string id, out string title, out bool needsRun)
+        {
+            needsRun = false;
+            switch (id)
+            {
+                case "char":     title = "캐릭터 해금"; return true;
+                case "tune":     title = "수치 조절 (카운터 / 리롤 / 굴림)"; return true;
+                case "reward":   title = "보상 선택 (종류 / 등급)"; return true;
+                case "item":     title = "아이템 (패시브 5칸)"; return true;
+                case "progress": title = "진행 건너뛰기"; needsRun = true; return true;
+                case "battle":   title = "전투"; needsRun = true; return true;
+                case "stats":    title = "수치"; needsRun = true; return true;
+                case "dice":     title = "주사위 추가"; needsRun = true; return true;
+                case "summon":   title = "보스 / 중간 보스 소환"; needsRun = true; return true;
+                case "custom":   title = "추가 기능"; needsRun = true; return true;
+                default:         title = id; return false;
+            }
+        }
+
+        private void DrawSection(string id, bool ready)
+        {
+            if (!SectionInfo(id, out string title, out bool needsRun)) return;
+            if (id == "custom" && Custom.Count == 0) return;
+
+            GUILayout.BeginHorizontal();
+            DrawHandle(id);
+            bool open = _sectionOpen.Contains(id);
+            bool now = GUILayout.Toggle(open, (open ? "▼ " : "▶ ") + title, GUI.skin.button);
+            if (now != open) { if (now) _sectionOpen.Add(id); else _sectionOpen.Remove(id); }
+            GUILayout.EndHorizontal();
+
+            if (!now) return;
+
+            bool prev = GUI.enabled;
+            GUI.enabled = prev && (!needsRun || ready);
+            switch (id)
+            {
+                case "char":     DrawCharacterSection(); break;
+                case "tune":     DrawTuningSection(); break;
+                case "reward":   DrawRewardSection(); break;
+                case "item":     DrawItemSection(); break;
+                case "progress": DrawProgressSection(); break;
+                case "battle":   DrawBattleSection(); break;
+                case "stats":    DrawStatsSection(); break;
+                case "dice":     DrawDiceSection(); break;
+                case "summon":   DrawSummonSection(); break;
+                case "custom":   DrawCustomSection(); break;
+            }
+            GUI.enabled = prev;
+        }
+
+        // ≡ 손잡이: 누른 채 다른 구역 위로 끌었다 놓으면 그 자리로 옮긴다
+        private void DrawHandle(string id)
+        {
+            Event e = Event.current;
+            int cid = GUIUtility.GetControlID(FocusType.Passive);
+            Rect r = GUILayoutUtility.GetRect(24f, 22f, GUILayout.Width(24f));
+
+            switch (e.GetTypeForControl(cid))
+            {
+                case EventType.Repaint:
+                    _handleRects[id] = r;
+                    GUI.Box(r, _dragId == id ? "◆" : "≡");
+                    if (_dragId != null && _dragId != id && FindDropTarget(e.mousePosition.y) == id)
+                    {
+                        Color prev = GUI.color;
+                        GUI.color = new Color(1f, 0.85f, 0.2f);
+                        GUI.DrawTexture(new Rect(0f, r.y - 3f, Width - 24f, 3f), Texture2D.whiteTexture);
+                        GUI.color = prev;
+                    }
+                    break;
+
+                case EventType.MouseDown:
+                    if (e.button == 0 && r.Contains(e.mousePosition))
+                    {
+                        GUIUtility.hotControl = cid;
+                        _dragId = id;
+                        e.Use();
+                    }
+                    break;
+
+                case EventType.MouseDrag:
+                    if (GUIUtility.hotControl == cid) e.Use();
+                    break;
+
+                case EventType.MouseUp:
+                    if (GUIUtility.hotControl == cid)
+                    {
+                        GUIUtility.hotControl = 0;
+                        MoveSection(_dragId, FindDropTarget(e.mousePosition.y));
+                        _dragId = null;
+                        e.Use();
+                    }
+                    break;
+            }
+        }
+
+        // 마우스 높이 위쪽에서 가장 가까운 구역 머리글 (맨 위보다 위면 첫 구역)
+        private string FindDropTarget(float y)
+        {
+            string target = null;
+            for (int i = 0; i < _order.Count; i++)
+            {
+                if (!_handleRects.TryGetValue(_order[i], out Rect r)) continue;
+                if (target == null || r.y <= y) target = _order[i];
+                if (r.y > y) break;
+            }
+            return target;
+        }
+
+        private void MoveSection(string id, string target)
+        {
+            if (id == null || target == null || id == target) return;
+            int from = _order.IndexOf(id), to = _order.IndexOf(target);
+            if (from < 0 || to < 0) return;
+            _order.RemoveAt(from);
+            _order.Insert(to, id);
+            SaveOrder();
+        }
+
+        private void LoadOrder()
+        {
+            _order.Clear();
+            string saved = PlayerPrefs.GetString(OrderKey, "");
+            if (saved.Length > 0)
+            {
+                foreach (string s in saved.Split(','))
+                    if (Array.IndexOf(DefaultOrder, s) >= 0 && !_order.Contains(s)) _order.Add(s);
+            }
+            // 새로 생긴 구역은 뒤에 붙인다
+            for (int i = 0; i < DefaultOrder.Length; i++)
+                if (!_order.Contains(DefaultOrder[i])) _order.Add(DefaultOrder[i]);
+        }
+
+        private void LoadDefaultOrder()
+        {
+            _order.Clear();
+            _order.AddRange(DefaultOrder);
+            SaveOrder();
+        }
+
+        private void SaveOrder()
+        {
+            PlayerPrefs.SetString(OrderKey, string.Join(",", _order));
+            PlayerPrefs.Save();
+        }
+
+        private GUIStyle GetWindowStyle()
+        {
+            if (_bgTex == null)
+            {
+                _bgTex = new Texture2D(1, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
+                _bgTex.SetPixel(0, 0, new Color(0.04f, 0.04f, 0.04f, 1f));   // 불투명 진한 검정
+                _bgTex.Apply();
+                _windowStyle = null;
+            }
+            if (_windowStyle == null)
+            {
+                _windowStyle = new GUIStyle(GUI.skin.window);
+                _windowStyle.normal.background = _bgTex;
+                _windowStyle.onNormal.background = _bgTex;
+                _windowStyle.normal.textColor = Color.white;
+                _windowStyle.onNormal.textColor = Color.white;
+            }
+            return _windowStyle;
+        }
+
+        // ───────────────────────── 구역 내용 ─────────────────────────
+
+        private void DrawProgressSection()
+        {
+            Row(("상점까지", () => _cheats.SkipToNext(NodeType.Shop)),
+                ("중간 보스까지", () => _cheats.SkipToNext(NodeType.MidBoss)));
+            Row(("최종 보스까지", () => _cheats.SkipToNext(NodeType.Boss)),
+                ("다음 루프까지", () => _cheats.SkipToNextLoop()));
+            Row(("엔딩까지", () => _cheats.SkipToEnding()),
+                ("▶ 다음 노드 바로 입장", () => _cheats.EnterNextNode()));
+        }
+
+        private void DrawBattleSection()
+        {
+            Row(("적 즉시 처치", () => _cheats.KillEnemy()));
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("블랙잭 숫자", GUILayout.Width(80f));
+            _targetText = GUILayout.TextField(_targetText, GUILayout.Width(50f));
+            _targetKeep = GUILayout.Toggle(_targetKeep, "이후 전투도 고정");
+            if (GUILayout.Button("적용", GUILayout.Width(50f)) && TryInt(_targetText, out int t))
+                Show(_cheats.SetTargetNumber(t, _targetKeep));
+            GUILayout.EndHorizontal();
+
+            IntRow("콤보 횟수", ref _comboText, "설정", n => _cheats.SetCombo(n));
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("적 특성", GUILayout.Width(80f));
+            _traitKeep = GUILayout.Toggle(_traitKeep, "이후 전투도 고정");
+            GUILayout.EndHorizontal();
+            Row(("카운터 외 피해 1", () => _cheats.SetEnemyTrait(EnemyTrait.CounterWeakness, _traitKeep)),
+                ("공격·회복 반전", () => _cheats.SetEnemyTrait(EnemyTrait.InvertHealAttack, _traitKeep)),
+                ("특성 해제", () => _cheats.SetEnemyTrait(EnemyTrait.None, false)));
+        }
+
+        private void DrawStatsSection()
+        {
+            IntRow("골드 +", ref _goldText, "추가", n => _cheats.AddGold(n));
+            IntRow("공격력 +", ref _atkText, "추가", n => _cheats.AddAttack(n));
+            IntRow("체력 +", ref _hpText, "추가", n => _cheats.AddHealth(n));
+            Row(("체력 전회복", () => _cheats.FullHeal()), ("주사위 슬롯 +1", () => _cheats.AddSlot()));
+        }
+
+        private void DrawDiceSection()
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("검색", GUILayout.Width(36f));
+            _diceFilter = GUILayout.TextField(_diceFilter);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("가득 차면 교체할 칸(0=안 함)", GUILayout.Width(190f));
+            string slotText = GUILayout.TextField(_replaceSlot.ToString(), GUILayout.Width(30f));
+            if (int.TryParse(slotText, out int slot)) _replaceSlot = Mathf.Clamp(slot, 0, 5);
+            GUILayout.EndHorizontal();
+
+            RefreshDiceView();
+            _diceScroll = GUILayout.BeginScrollView(_diceScroll, GUILayout.Height(150f));
+            for (int i = 0; i < _diceView.Count; i++)
+                if (GUILayout.Button(_diceLabels[i], GUILayout.Height(20f)))
+                    Show(_cheats.AddDice(_diceView[i].id, _replaceSlot - 1));
+            GUILayout.EndScrollView();
+        }
+
+        private void DrawSummonSection()
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("몬스터 ID", GUILayout.Width(64f));
+            _monsterId = GUILayout.TextField(_monsterId);
+            if (GUILayout.Button("소환", GUILayout.Width(50f))) Show(_cheats.Summon(_monsterId.Trim()));
+            GUILayout.EndHorizontal();
+
+            _bosses ??= GameData.IsReady ? GameData.GetMonsters(MonsterTier.Boss) : new List<MonsterData>();
+            _midBosses ??= GameData.IsReady ? GameData.GetMonsters(MonsterTier.MidBoss) : new List<MonsterData>();
+
+            GUILayout.Label("최종 보스");
+            MonsterButtons(_bosses);
+            GUILayout.Label("중간 보스");
+            MonsterButtons(_midBosses);
+        }
+
+        private void DrawCustomSection()
+        {
+            for (int i = 0; i < Custom.Count; i++)
+                if (GUILayout.Button(Custom[i].Key)) Show(Custom[i].Value(_cheats));
+        }
+
+        private void DrawRewardSection()
+        {
+            GUILayout.Label(DebugTuningCheats.RewardSummary());
+            GUILayout.Label("종류 (다음 보상 후보부터, 보상 창에서는 리롤로 바로 확인)");
+            Row(("주사위", () => DebugTuningCheats.ForceRewardType(RewardType.Dice)),
+                ("슬롯 +", () => DebugTuningCheats.ForceRewardType(RewardType.SlotUp)),
+                ("공격력 +", () => DebugTuningCheats.ForceRewardType(RewardType.AtkUp)),
+                ("최대 체력 +", () => DebugTuningCheats.ForceRewardType(RewardType.MaxHpUp)));
+            Row(("골드", () => DebugTuningCheats.ForceRewardType(RewardType.Gold)),
+                ("카운터 +", () => DebugTuningCheats.ForceRewardType(RewardType.CounterUp)),
+                ("회복", () => DebugTuningCheats.ForceRewardType(RewardType.Heal)),
+                ("리롤 +", () => DebugTuningCheats.ForceRewardType(RewardType.RerollUp)));
+            Row(("종류 해제", () => DebugTuningCheats.ForceRewardType(null)));
+
+            GUILayout.Label("등급 (일반 / 희귀 / 영웅 / 전설)");
+            Row(("일반", () => DebugTuningCheats.ForceRewardGrade(Grade.Common)),
+                ("희귀", () => DebugTuningCheats.ForceRewardGrade(Grade.Rare)),
+                ("영웅", () => DebugTuningCheats.ForceRewardGrade(Grade.Epic)),
+                ("전설", () => DebugTuningCheats.ForceRewardGrade(Grade.Legend)));
+            Row(("등급 해제", () => DebugTuningCheats.ForceRewardGrade(null)));
+        }
+
         private void DrawTuningSection()
         {
-            if (!Fold(ref _foldTune, "수치 조절 (카운터 / 리롤 / 굴림 / 보상 등급)")) return;
-
             GUILayout.Label(DebugTuningCheats.Summary());
             IntRow("카운터 제한", ref _counterMaxText, "적용", n => DebugTuningCheats.SetMaxCounter(n));
             IntRow("리롤 최대", ref _rerollMaxText, "적용", n => DebugTuningCheats.SetRewardRerollMax(n));
             IntRow("턴당 굴림", ref _rollsText, "적용", n => DebugTuningCheats.SetRollsPerTurn(n));
             Row(("보상 리롤 횟수 채우기", () => DebugTuningCheats.RefillReroll()));
 
-            GUILayout.Label("보상 등급 고정 (다음 보상 후보부터)");
-            Row(("Common", () => DebugTuningCheats.ForceRewardGrade(Grade.Common)),
-                ("Rare", () => DebugTuningCheats.ForceRewardGrade(Grade.Rare)),
-                ("Legend", () => DebugTuningCheats.ForceRewardGrade(Grade.Legend)),
-                ("해제", () => DebugTuningCheats.ForceRewardGrade(null)));
+            GUILayout.Label("던진 주사위 값 고정 (플레이어만, 다음 굴림부터)");
+            IntRow("고정할 눈", ref _forcedRollText, "고정", n => DebugTuningCheats.SetForcedRoll(n));
+            Row(("값 고정 해제", () => DebugTuningCheats.ClearForcedRoll()));
         }
 
         private void DrawItemSection()
         {
-            if (!Fold(ref _foldItem, "아이템 (패시브 5칸)")) return;
-
             GUILayout.Label(DebugItemCheats.Summary());
             Row(("모두 비우기", () => DebugItemCheats.Clear()),
                 ("쿨타임 초기화", () => DebugItemCheats.ResetCooldowns()));
@@ -327,8 +527,6 @@ namespace DiceHero.GameSystem.DebugTools
 
         private void DrawCharacterSection()
         {
-            if (!Fold(ref _foldChar, "캐릭터 해금")) return;
-
             if (_catalog == null)
             {
                 GUILayout.Label("  캐릭터 목록을 찾지 못했어요 (캐릭터 선택 패널이 있는 타이틀 씬에서 쓸 수 있어요).");

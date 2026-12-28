@@ -18,6 +18,9 @@ MonoBehaviour:
     normalAtkAdd: 0
     midBossAtkAdd: 0
     bossAtkAdd: 0
+    normalHealAdd: 0
+    midBossHealAdd: 0
+    bossHealAdd: 0
     atkMul: 1
     desc: "1\uB8E8\uD504"
   - loop: 2
@@ -25,6 +28,9 @@ MonoBehaviour:
     normalAtkAdd: 3
     midBossAtkAdd: 5
     bossAtkAdd: 7
+    normalHealAdd: 0
+    midBossHealAdd: 1
+    bossHealAdd: 1
     atkMul: 1
     desc: "2\uB8E8\uD504"
   - loop: 3
@@ -32,6 +38,9 @@ MonoBehaviour:
     normalAtkAdd: 6
     midBossAtkAdd: 10
     bossAtkAdd: 14
+    normalHealAdd: 1
+    midBossHealAdd: 1
+    bossHealAdd: 2
     atkMul: 1
     desc: "3\uB8E8\uD504"
   - loop: 4
@@ -39,6 +48,9 @@ MonoBehaviour:
     normalAtkAdd: 8
     midBossAtkAdd: 13
     bossAtkAdd: 18
+    normalHealAdd: 1
+    midBossHealAdd: 2
+    bossHealAdd: 3
     atkMul: 1
     desc: "4\uB8E8\uD504"
   - loop: 5
@@ -46,6 +58,9 @@ MonoBehaviour:
     normalAtkAdd: 9
     midBossAtkAdd: 14
     bossAtkAdd: 20
+    normalHealAdd: 2
+    midBossHealAdd: 3
+    bossHealAdd: 4
     atkMul: 1
     desc: "5\uB8E8\uD504"
   - loop: 6
@@ -53,6 +68,9 @@ MonoBehaviour:
     normalAtkAdd: 10
     midBossAtkAdd: 15
     bossAtkAdd: 22
+    normalHealAdd: 2
+    midBossHealAdd: 4
+    bossHealAdd: 6
     atkMul: 1
     desc: "6\uB8E8\uD504"
   - loop: 7
@@ -60,6 +78,9 @@ MonoBehaviour:
     normalAtkAdd: 11
     midBossAtkAdd: 16
     bossAtkAdd: 24
+    normalHealAdd: 3
+    midBossHealAdd: 4
+    bossHealAdd: 8
     atkMul: 1
     desc: "7\uB8E8\uD504"
   - loop: 8
@@ -67,6 +88,9 @@ MonoBehaviour:
     normalAtkAdd: 12
     midBossAtkAdd: 17
     bossAtkAdd: 26
+    normalHealAdd: 3
+    midBossHealAdd: 6
+    bossHealAdd: 10
     atkMul: 1
     desc: "8\uB8E8\uD504"
   - loop: 9
@@ -74,5 +98,8 @@ MonoBehaviour:
     normalAtkAdd: 13
     midBossAtkAdd: 18
     bossAtkAdd: 28
+    normalHealAdd: 4
+    midBossHealAdd: 7
+    bossHealAdd: 12
     atkMul: 1
     desc: "9\uB8E8\uD504"
