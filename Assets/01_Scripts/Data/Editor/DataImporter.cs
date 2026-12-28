@@ -452,6 +452,7 @@ namespace Data.EditorTools
         private static EnemyDiceRateData ParseEnemyDiceRate(CsvRow r)
         {
             bool hasRanges = r.HasColumn("MinLoop");
+            bool hasWeights = r.HasColumn("CommonWeight");
             int loop = hasRanges ? r.Int("MinLoop") : 1;
             int count = r.Int("DiceCount");
             var row = new EnemyDiceRateData
@@ -459,6 +460,7 @@ namespace Data.EditorTools
                 tier = r.Enum<MonsterTier>("Tier"),
                 minLoop = loop,
                 hasGradeRanges = hasRanges,
+                hasGradeWeights = hasWeights,
                 diceCount = count,
                 diceCountAfterMidBoss = loop == 1 && r.HasColumn("DiceCountAfterMidBoss")
                     ? r.Int("DiceCountAfterMidBoss", count)
@@ -477,6 +479,22 @@ namespace Data.EditorTools
             if (row.minLoop < 1)
                 throw new CsvDataException(r, "MinLoop", "1 이상이어야 합니다", r.Raw("MinLoop"));
 
+            if (hasWeights)
+            {
+                (row.commonWeight, row.commonMax) = ReadEnemyDiceWeight(r, "Common");
+                (row.rareWeight, row.rareMax) = ReadEnemyDiceWeight(r, "Rare");
+                (row.epicWeight, row.epicMax) = ReadEnemyDiceWeight(r, "Epic");
+                (row.legendWeight, row.legendMax) = ReadEnemyDiceWeight(r, "Legend");
+                int capacity = (row.commonWeight > 0 ? row.commonMax : 0)
+                    + (row.rareWeight > 0 ? row.rareMax : 0)
+                    + (row.epicWeight > 0 ? row.epicMax : 0)
+                    + (row.legendWeight > 0 ? row.legendMax : 0);
+                CheckEnemyDiceCount(r, "DiceCount", row.diceCount, 1, capacity);
+                if (loop == 1 && r.HasColumn("DiceCountAfterMidBoss"))
+                    CheckEnemyDiceCount(r, "DiceCountAfterMidBoss", row.diceCountAfterMidBoss, 1, capacity);
+                return row;
+            }
+
             (row.commonMin, row.commonMax) = ReadEnemyDiceRange(r, "Common");
             (row.rareMin, row.rareMax) = ReadEnemyDiceRange(r, "Rare");
             (row.epicMin, row.epicMax) = ReadEnemyDiceRange(r, "Epic");
@@ -487,6 +505,19 @@ namespace Data.EditorTools
             if (loop == 1 && r.HasColumn("DiceCountAfterMidBoss"))
                 CheckEnemyDiceCount(r, "DiceCountAfterMidBoss", row.diceCountAfterMidBoss, minimum, maximum);
             return row;
+        }
+
+        private static (int weight, int max) ReadEnemyDiceWeight(CsvRow r, string grade)
+        {
+            string weightColumn = grade + "Weight";
+            string maxColumn = grade + "Max";
+            int weight = r.Int(weightColumn, 0);
+            int max = r.Int(maxColumn, 0);
+            if (weight < 0 || weight > 10000)
+                throw new CsvDataException(r, weightColumn, "가중치는 0~10000 사이여야 합니다", r.Raw(weightColumn));
+            if (max < 0 || max > 5)
+                throw new CsvDataException(r, maxColumn, "최대 개수는 0~5 사이여야 합니다", r.Raw(maxColumn));
+            return (weight, max);
         }
 
         private static (int min, int max) ReadEnemyDiceRange(CsvRow r, string grade)

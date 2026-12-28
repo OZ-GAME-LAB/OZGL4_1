@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Core;
 
@@ -69,6 +69,8 @@ namespace Data
 
         private static List<string> RollByGrade(EnemyDiceRateData rate, int count)
         {
+            if (rate.hasGradeWeights) return RollWeightedDice(rate, count);
+
             var configurations = new List<(int common, int rare, int epic, int legend)>();
             for (int common = rate.commonMin; common <= rate.commonMax; common++)
                 for (int rare = rate.rareMin; rare <= rate.rareMax; rare++)
@@ -95,6 +97,60 @@ namespace Data
             {
                 int j = UnityEngine.Random.Range(0, i + 1);
                 (ids[i], ids[j]) = (ids[j], ids[i]);
+            }
+            return ids;
+        }
+
+        private static List<string> RollWeightedDice(EnemyDiceRateData rate, int count)
+        {
+            var grades = new[] { Grade.Common, Grade.Rare, Grade.Epic, Grade.Legend };
+            var weights = new[] { rate.commonWeight, rate.rareWeight, rate.epicWeight, rate.legendWeight };
+            var remaining = new[] { rate.commonMax, rate.rareMax, rate.epicMax, rate.legendMax };
+            var pools = new List<DiceData>[grades.Length];
+            for (int i = 0; i < grades.Length; i++)
+                if (weights[i] > 0 && remaining[i] > 0)
+                    pools[i] = GameData.GetEnemyDicePool(grades[i]);
+
+            var config = GameData.Config;
+            int minusLeft = AllowedCount(count, config.enemyMinusDiceMinCount, config.enemyMinusDiceMaxOwned);
+            int limitedLeft = AllowedCount(count, config.enemyLimitedDiceMinCount, config.enemyLimitedDiceMaxOwned);
+            var ids = new List<string>(count);
+
+            for (int slot = 0; slot < count; slot++)
+            {
+                int totalWeight = 0;
+                for (int i = 0; i < grades.Length; i++)
+                {
+                    if (remaining[i] == 0 || pools[i] == null) continue;
+                    if (minusLeft == 0) pools[i].RemoveAll(die => die.id == "DICE_MINUS");
+                    if (limitedLeft == 0) pools[i].RemoveAll(die => die.perBattleLimit > 0);
+                    if (pools[i].Count > 0) totalWeight += weights[i];
+                }
+
+                if (totalWeight == 0)
+                {
+                    Utils.LogError($"[EnemyDiceGenerator] {rate.Key}: 등급 상한과 적 주사위 보유 제한을 만족하는 후보가 부족합니다.");
+                    return new List<string>();
+                }
+
+                int roll = UnityEngine.Random.Range(0, totalWeight);
+                for (int i = 0; i < grades.Length; i++)
+                {
+                    var pool = pools[i];
+                    if (remaining[i] == 0 || pool == null || pool.Count == 0) continue;
+                    if (roll >= weights[i])
+                    {
+                        roll -= weights[i];
+                        continue;
+                    }
+
+                    DiceData die = pool[UnityEngine.Random.Range(0, pool.Count)];
+                    ids.Add(die.id);
+                    remaining[i]--;
+                    if (die.id == "DICE_MINUS") minusLeft--;
+                    if (die.perBattleLimit > 0) limitedLeft--;
+                    break;
+                }
             }
             return ids;
         }

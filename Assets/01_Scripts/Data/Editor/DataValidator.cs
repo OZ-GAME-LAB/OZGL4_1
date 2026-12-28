@@ -255,10 +255,10 @@ namespace Data.EditorTools
             {
                 if (e.hasGradeRanges)
                 {
-                    CheckEnemyPool(db, log, e.tier, Grade.Common, e.commonMax);
-                    CheckEnemyPool(db, log, e.tier, Grade.Rare, e.rareMax);
-                    CheckEnemyPool(db, log, e.tier, Grade.Epic, e.epicMax);
-                    CheckEnemyPool(db, log, e.tier, Grade.Legend, e.legendMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Common, e.hasGradeWeights && e.commonWeight == 0 ? 0 : e.commonMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Rare, e.hasGradeWeights && e.rareWeight == 0 ? 0 : e.rareMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Epic, e.hasGradeWeights && e.epicWeight == 0 ? 0 : e.epicMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Legend, e.hasGradeWeights && e.legendWeight == 0 ? 0 : e.legendMax);
                     continue;
                 }
 
