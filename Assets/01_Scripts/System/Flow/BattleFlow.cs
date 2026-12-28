@@ -95,6 +95,8 @@ namespace DiceHero.GameSystem.Battle
 
             _setup = setup;
             _turnIndex = 0;
+            _pTurn.Reset();
+            _eTurn.Reset();
             _playerDiceBoost = _enemyDiceBoost = default;
             _pendingDiceSlot = -1;
             _items.Begin(setup);   // 적 체력 동기화/특성 제거는 적 체력 확정 전에 적용
@@ -359,8 +361,8 @@ namespace DiceHero.GameSystem.Battle
         private void StartTurn()
         {
             _turnIndex++;
-            _pTurn.Reset();
-            _eTurn.Reset();
+            _pTurn.ResetForNextTurn();
+            _eTurn.ResetForNextTurn();
             _pAction = BattleAction.None;
             _eAction = BattleAction.None;
             _pActionReady = false;
@@ -518,6 +520,8 @@ namespace DiceHero.GameSystem.Battle
                     CanCounter = BattleResolver.CanChooseCounter(in eInput, _eOutcome, _pOutcome),
                     SelfCounterLeft = _eCounterLeft,
                     SelfAttack = eInput.Attack,
+                    SelfHealPower = eInput.HealPower,
+                    OpponentHealPower = pInput.HealPower,
                     SelfEffect = eInput.Effect,
                     SelfAttackBonus = eInput.AttackBonus,
                     SelfEffectState = eInput.EffectState,
@@ -634,16 +638,18 @@ namespace DiceHero.GameSystem.Battle
             int attack = p.Atk - _setup.PlayerAttackPenalty;
             if (attack < 0) attack = 0;
             int pT = _pTurn.Total, eT = _eTurn.Total;
-            attack += _items.StatBonus(action, pT, eT);               // 아이템: 공격력 증가
+            if (action != BattleAction.Heal)
+                attack += _items.StatBonus(action, pT, eT);               // 아이템: 공격력 증가
+            int healPower = p.HealPower + _items.StatBonus(BattleAction.Heal, pT, eT);
             int dmgBonus = _items.DamageBonus(action, pT, eT);        // 아이템: 공격 피해 증가
             return new SideInput(_pTurn.RawTotal, p.Hp, p.MaxHp, attack, _pCounterLeft,
-                _setup.PlayerCounterBanned, action, _bossDebuffs.ForcePlayerBurst, null, dmgBonus, 0, _playerDiceBoost);
+                _setup.PlayerCounterBanned, action, _bossDebuffs.ForcePlayerBurst, null, dmgBonus, 0, _playerDiceBoost, healPower);
         }
 
         private SideInput EnemyInput(BattleAction action)
         {
             EnemyBattleData e = _setup.Enemy;
-            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action, false, e.Effect, _enemyAttackBonus, _enemyEffectState, _enemyDiceBoost);
+            return new SideInput(_eTurn.RawTotal, _enemyHp, e.MaxHp, e.Attack, _eCounterLeft, false, action, false, e.Effect, _enemyAttackBonus, _enemyEffectState, _enemyDiceBoost, e.HealPower);
         }
 
         private void PublishEnemyDice(EnemyBattleData e)

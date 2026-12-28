@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace Data
@@ -36,6 +36,7 @@ namespace Data
         public MonsterTier tier;
         public int hp;
         public int atk;
+        public int heal;
         public string[] diceIds;            // 채우면 고정 주사위, 비우면 EnemyDiceRate 확률 배분 (GameData.GetEnemyDice)
         public string spriteKey;
         public bool enabled;
@@ -152,6 +153,9 @@ namespace Data
         public int normalAtkAdd;
         public int midBossAtkAdd;
         public int bossAtkAdd;
+        public int normalHealAdd;
+        public int midBossHealAdd;
+        public int bossHealAdd;
         public float atkMul;
         [TextArea] public string desc;
 

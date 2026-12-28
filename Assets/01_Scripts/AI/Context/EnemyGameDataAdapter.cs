@@ -50,7 +50,7 @@ namespace AI
             bool afterMidBoss = loop >= 2 || phase >= LoopPhase.MidBoss;
 
             List<string> ids = testDiceIds == null
-                ? GameData.GetEnemyDice(monster, afterMidBoss)
+                ? EnemyDiceGenerator.Generate(monster, afterMidBoss, loop)
                 : new List<string>(testDiceIds);
 
             if (ids.Count == 0 || ids.Count > config.maxSlot)
@@ -59,6 +59,7 @@ namespace AI
             bool randomAllocation = testDiceIds == null &&
                 (monster.diceIds == null || monster.diceIds.Length == 0);
 
+            if (testDiceIds == null) EnemyDiceGenerator.LimitMinusDice(ids);
             DiceData[] diceData = LoadDiceData(ids);
             bool repaired = randomAllocation && RepairAllNegativeDice(ids, diceData);
 
@@ -66,6 +67,7 @@ namespace AI
 
             int hp = monster.hp;
             int attack = monster.atk;
+            int healPower = applyLoopScaling ? EnemyStats.HealPower(monster, loop) : Math.Max(0, monster.heal);
 
             if (applyLoopScaling && GameData.FindEnemyLoopScaling(loop, out _, out _) != null)
             {
@@ -115,7 +117,7 @@ namespace AI
             int maxRolls = Math.Min(config.maxRollDice, DiceHero.GameSystem.Dice.DiceRoller.MaxRollsPerTurn);
 
             string summary =
-                $"{monster.name} [{monster.id}] · HP {hp} · 공격력 {attack}\n" +
+                $"{monster.name} [{monster.id}] · HP {hp} · 공격력 {attack} · 치유력 {healPower}\n" +
                 $"루프 {loop} / {phaseName} · 목표 {target} · 한 번에 1개 · 턴당 최대 {maxRolls}회 · 강화 {(applyLoopScaling ? "적용" : "미적용")}\n" +
                 $"주사위 구성 : {source}\n" +
                 string.Join("\n", diceDescriptions);
@@ -126,7 +128,7 @@ namespace AI
             if (monster.tier == MonsterTier.Boss)
                 summary += "\n보스 고유 디버프는 아직 자동 적용하지 않습니다.";
 
-            return new EnemyBattleData(monster.id, monster.name, hp, attack, target, maxRolls, config.enemyHealHpRatio, definitions, summary);
+            return new EnemyBattleData(monster.id, monster.name, hp, attack, target, maxRolls, config.enemyHealHpRatio, definitions, summary, healPower);
         }
 
         private static DiceData[] LoadDiceData(List<string> ids)

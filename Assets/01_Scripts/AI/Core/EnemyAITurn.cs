@@ -16,6 +16,7 @@ namespace AI
         private readonly int _maxRollsPerTurn;
 
         private int _lastFace;
+        private bool _hasLastFace;
         private int[] _lastRolledIndices = Array.Empty<int>();
         private int[] _lastRolledValues = Array.Empty<int>();
 
@@ -146,6 +147,7 @@ namespace AI
             _usesThisBattle[index]++;
             rawTotal = (int)nextRaw;
             _lastFace = value;
+            _hasLastFace = true;
 
             _lastRolledIndices = indices;
             _lastRolledValues = new[] { value };
@@ -225,7 +227,7 @@ namespace AI
         private bool IsAvailable(int index)
         {
             return !_diceState.IsUsed(index) &&
-                (_dice[index].faceEffect != DiceHero.GameSystem.Dice.DiceEffect.CopyLastFace || rollCount > 0) &&
+                (_dice[index].faceEffect != DiceHero.GameSystem.Dice.DiceEffect.CopyLastFace || _hasLastFace) &&
                 (_dice[index].perBattleLimit == 0 ||
                 _usesThisBattle[index] < _dice[index].perBattleLimit);
         }

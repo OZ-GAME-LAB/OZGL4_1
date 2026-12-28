@@ -25,6 +25,7 @@ namespace Data
         [SerializeField] private int hp;
         [SerializeField] private int maxHp;
         [SerializeField] private int atk;
+        [SerializeField] private int healPower;
         [SerializeField] private int counterCount;      // 전투당 카운터 사용 가능 횟수
 
         [Header("인벤토리")]
@@ -75,6 +76,7 @@ namespace Data
         public int Hp => hp;
         public int MaxHp => maxHp;
         public int Atk => atk;
+        public int HealPower => healPower;
         public int CounterCount => counterCount;
         /// <summary>열린 칸 수 (3 → 최대 5).</summary>
         public int SlotCount => diceSlots.Count;
@@ -186,6 +188,7 @@ namespace Data
                 maxHp = startHp,
                 hp = startHp,
                 atk = startAtk,
+                healPower = Mathf.Max(0, cfg.startHeal),
                 counterCount = cfg.startCounter,
                 gold = Mathf.Max(0, startGold),
                 rewardRerollLeft = Mathf.Min(RuntimeTuning.RewardRerollMax, RuntimeTuning.RewardRerollBase),

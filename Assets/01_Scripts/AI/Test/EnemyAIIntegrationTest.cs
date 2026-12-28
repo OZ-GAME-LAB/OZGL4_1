@@ -95,6 +95,7 @@ namespace AI
                 if (_initialComboCount < 0) throw new ArgumentException("시작 콤보는 0 이상이어야 합니다.");
                 EnemyDiceDefinition[] definitions;
                 int target = _targetNumber, enemyHp = _enemyHp, enemyAttack = _enemyAttackPower, maxRollCount = 3;
+                int enemyHealPower = 0;
                 int enemyMaxHp = _enemyMaxHp;
                 float healRatio = _healHpRatio;
                 string summary;
@@ -107,6 +108,7 @@ namespace AI
                     enemyHp = loaded.hp;
                     enemyMaxHp = loaded.hp;
                     enemyAttack = loaded.attackPower;
+                    enemyHealPower = loaded.healPower;
                     maxRollCount = loaded.maxRollCount;
                     healRatio = loaded.healHpRatio;
                     summary = loaded.summary;
@@ -127,7 +129,7 @@ namespace AI
                 string[] names = new string[definitions.Length];
                 for (int i = 0; i < definitions.Length; i++) names[i] = definitions[i].name;
                 BattleFighterState player = new BattleFighterState(_playerHp, _playerMaxHp, _playerAttackPower, 0, _playerCounterCount, _playerCounterBanned);
-                BattleFighterState enemy = new BattleFighterState(enemyHp, enemyMaxHp, enemyAttack, 0, _remainingCounterCount, _enemyCounterBanned);
+                BattleFighterState enemy = new BattleFighterState(enemyHp, enemyMaxHp, enemyAttack, 0, _remainingCounterCount, _enemyCounterBanned, healPower: enemyHealPower);
                 BattleTurnResolver.ValidateFighter(player);
                 BattleTurnResolver.ValidateFighter(enemy);
                 if (player.hp <= 0 || player.hp > player.maxHp || enemy.hp <= 0 || enemy.hp > enemy.maxHp || player.attackPower < 0 || enemy.attackPower < 0)

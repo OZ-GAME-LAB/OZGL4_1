@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -331,6 +331,7 @@ namespace Data.EditorTools
             tier = r.Enum<MonsterTier>("Tier"),
             hp = r.Int("HP"),
             atk = r.Int("ATK", 0),
+            heal = ReadOptionalHealingPower(r, "Heal"),
             diceIds = r.StrList("DiceIds"),
             spriteKey = r.Str("SpriteKey"),
             enabled = r.Bool("Enabled", true),
@@ -422,6 +423,15 @@ namespace Data.EditorTools
             return value;
         }
 
+        private static int ReadOptionalHealingPower(CsvRow row, string column)
+        {
+            if (!row.HasColumn(column)) return 0;
+            int value = row.Int(column, 0);
+            if (value < 0)
+                throw new CsvDataException(row, column, "치유력은 0 이상이어야 합니다.", row.Raw(column));
+            return value;
+        }
+
         private static LoopScalingData ParseLoopScaling(CsvRow r) => new LoopScalingData
         {
             loop = r.Int("Loop"),
@@ -429,6 +439,9 @@ namespace Data.EditorTools
             normalAtkAdd = ReadLoopAttackAdd(r, "NormalAtkAdd"),
             midBossAtkAdd = ReadLoopAttackAdd(r, "MidBossAtkAdd"),
             bossAtkAdd = ReadLoopAttackAdd(r, "BossAtkAdd"),
+            normalHealAdd = ReadOptionalHealingPower(r, "NormalHealAdd"),
+            midBossHealAdd = ReadOptionalHealingPower(r, "MidBossHealAdd"),
+            bossHealAdd = ReadOptionalHealingPower(r, "BossHealAdd"),
             atkMul = r.Float("AtkMul"),
             desc = r.Str("Desc"),
         };

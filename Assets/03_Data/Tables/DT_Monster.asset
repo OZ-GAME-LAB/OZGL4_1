@@ -18,6 +18,7 @@ MonoBehaviour:
     tier: 0
     hp: 20
     atk: 0
+    heal: 0
     diceIds: []
     spriteKey: SPR_Slime
     enabled: 1
@@ -28,6 +29,7 @@ MonoBehaviour:
     tier: 0
     hp: 23
     atk: 0
+    heal: 0
     diceIds: []
     spriteKey: SPR_Goblin
     enabled: 1
@@ -38,6 +40,7 @@ MonoBehaviour:
     tier: 0
     hp: 25
     atk: 0
+    heal: 0
     diceIds: []
     spriteKey: SPR_Skeleton
     enabled: 1
@@ -48,6 +51,7 @@ MonoBehaviour:
     tier: 0
     hp: 26
     atk: 0
+    heal: 0
     diceIds: []
     spriteKey: SPR_Zombie
     enabled: 1
@@ -58,6 +62,7 @@ MonoBehaviour:
     tier: 0
     hp: 28
     atk: 0
+    heal: 0
     diceIds: []
     spriteKey: SPR_Ogre
     enabled: 1
@@ -68,6 +73,7 @@ MonoBehaviour:
     tier: 1
     hp: 45
     atk: 1
+    heal: 1
     diceIds: []
     spriteKey: SPR_Vangaurd
     enabled: 1
@@ -78,6 +84,7 @@ MonoBehaviour:
     tier: 1
     hp: 45
     atk: 0
+    heal: 1
     diceIds: []
     spriteKey: SPR_Regenerator
     enabled: 1
@@ -88,6 +95,7 @@ MonoBehaviour:
     tier: 1
     hp: 42
     atk: 1
+    heal: 2
     diceIds: []
     spriteKey: SPR_Pursuer
     enabled: 1
@@ -98,6 +106,7 @@ MonoBehaviour:
     tier: 1
     hp: 40
     atk: 0
+    heal: 2
     diceIds: []
     spriteKey: SPR_Raider
     enabled: 1
@@ -109,6 +118,7 @@ MonoBehaviour:
     tier: 1
     hp: 44
     atk: 0
+    heal: 1
     diceIds: []
     spriteKey: SPR_Shaman
     enabled: 1
@@ -119,6 +129,7 @@ MonoBehaviour:
     tier: 1
     hp: 40
     atk: 1
+    heal: 2
     diceIds: []
     spriteKey: SPR_GateKeeper
     enabled: 1
@@ -129,6 +140,7 @@ MonoBehaviour:
     tier: 2
     hp: 80
     atk: 1
+    heal: 2
     diceIds: []
     spriteKey: SPR_Mammon
     enabled: 1
@@ -138,6 +150,7 @@ MonoBehaviour:
     tier: 2
     hp: 75
     atk: 1
+    heal: 2
     diceIds: []
     spriteKey: SPR_Abaddon
     enabled: 1
@@ -147,6 +160,7 @@ MonoBehaviour:
     tier: 2
     hp: 70
     atk: 1
+    heal: 2
     diceIds: []
     spriteKey: SPR_Satan
     enabled: 1
@@ -156,6 +170,7 @@ MonoBehaviour:
     tier: 2
     hp: 75
     atk: 1
+    heal: 2
     diceIds: []
     spriteKey: SPR_Lilith
     enabled: 1
@@ -166,6 +181,7 @@ MonoBehaviour:
     tier: 2
     hp: 80
     atk: 1
+    heal: 2
     diceIds: []
     spriteKey: SPR_Belphegor
     enabled: 1
@@ -175,6 +191,7 @@ MonoBehaviour:
     tier: 2
     hp: 70
     atk: 1
+    heal: 2
     diceIds: []
     spriteKey: SPR_Lucifer
     enabled: 1
