@@ -8,6 +8,12 @@ namespace Data
     /// </summary>
     public class GameConfig : ScriptableObject
     {
+        [Header("적 주사위 보유 제한")]
+        public int enemyMinusDiceMinCount = 3;
+        public int enemyMinusDiceMaxOwned = 1;
+        public int enemyLimitedDiceMinCount = 3;
+        public int enemyLimitedDiceMaxOwned = 1;
+
         [Header("시작 스탯")]
         public int startHP = 100;
         public int startATK = 0;

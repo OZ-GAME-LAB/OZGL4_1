@@ -156,7 +156,7 @@ namespace Data.EditorTools
                 {
                     if (db.enemyDiceRates == null)
                         log.Error($"[Monster] {m.id}: DiceIds가 비어 있는데 EnemyDiceRate 탭이 임포트되지 않았습니다 (SheetConfig에서 켜기).");
-                    else if (db.enemyDiceRates.Get(m.tier.ToString()) == null)
+                    else if (!db.enemyDiceRates.Rows.Any(row => row.tier == m.tier && row.minLoop <= 1))
                         log.Error($"[Monster] {m.id}: DiceIds가 비어 있는데 EnemyDiceRate 탭에 {m.tier} 행이 없습니다.");
                 }
                 if (db.dice == null) continue;
@@ -243,6 +243,15 @@ namespace Data.EditorTools
             if (db.enemyDiceRates == null) return;
             foreach (var e in db.enemyDiceRates.Rows)
             {
+                if (e.hasGradeRanges)
+                {
+                    CheckEnemyPool(db, log, e.tier, Grade.Common, e.commonMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Rare, e.rareMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Epic, e.epicMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Legend, e.legendMax);
+                    continue;
+                }
+
                 int sum = e.common + e.rare + e.legend;
                 if (sum != 100) log.Error($"[EnemyDiceRate] {e.tier}: 확률 합계가 {sum}입니다 (100이어야 함).");
                 if (e.diceCount < 1 || e.diceCountAfterMidBoss < 1)
@@ -258,7 +267,7 @@ namespace Data.EditorTools
         // 확률이 0보다 큰 등급에 적이 쓸 수 있는 주사위가 실제로 있는지
         private static void CheckEnemyPool(GameDatabase db, ImportLog log, MonsterTier tier, Grade grade, int rate)
         {
-            if (rate <= 0) return;
+            if (rate <= 0 || db.dice == null) return;
             bool hasPool = db.dice.Rows.Any(d => d.enabled && d.grade == grade && d.usableBy != UsableBy.Player);
             if (!hasPool)
                 log.Error($"[EnemyDiceRate] {tier}: {grade} 확률이 {rate}%인데 적이 쓸 수 있는 {grade} 주사위가 Dice 탭에 없습니다.");
