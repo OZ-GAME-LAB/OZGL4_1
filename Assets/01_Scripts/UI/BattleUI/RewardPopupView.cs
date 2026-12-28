@@ -113,7 +113,8 @@ namespace DiceHero.UI.Battle
 
                 RewardOffer offer = e.Get(i);
                 RewardData reward = offer.Reward;
-                bool available = offer.IsDice || (reward != null && run != null && RewardRoller.IsUseful(reward, run));
+                bool ownedItem = offer.IsItem && DiceHero.GameSystem.Items.ItemInventory.Owns(run, offer.itemId);   // 똑같은 유물은 못 고른다
+                bool available = offer.IsDice || (!ownedItem && reward != null && run != null && RewardRoller.IsUseful(reward, run));
                 _cards[i].Bind(offer, IconFor(offer, reward), available);
             }
 

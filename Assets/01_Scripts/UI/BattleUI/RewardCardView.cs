@@ -94,8 +94,9 @@ namespace DiceHero.UI.Battle
             DiceData dice = offer != null ? offer.Dice : null;
 
             // 주사위 보상은 실제로 받을 주사위 이름을 보여 준다
-            _nameLabel.text = dice != null ? dice.name : reward != null ? reward.name : "?";
-            _descLabel.text = reward != null ? reward.desc : "";
+            DiceHero.GameSystem.Items.ItemDefinition item = offer != null ? offer.Item : null;   // 유물 보상은 실제로 받을 유물 이름 / 설명
+            _nameLabel.text = dice != null ? dice.name : item != null ? item.Name : reward != null ? reward.name : "?";
+            _descLabel.text = item != null ? item.Desc : reward != null ? reward.desc : "";
             _diceId = dice != null ? offer.diceId : null;
 
             if (_icon != null)

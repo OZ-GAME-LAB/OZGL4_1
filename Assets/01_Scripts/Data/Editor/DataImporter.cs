@@ -356,8 +356,9 @@ namespace Data.EditorTools
         {
             var type = r.Enum<RewardType>("Type");
             bool isPercent = false;
-            // Dice 보상은 Value에 주사위 등급, 나머지는 수치 (체력 회복은 "40%"처럼 비율도 가능)
-            int amount = type == RewardType.Dice ? 0 : ReadRewardAmount(r, type, out isPercent);
+            // Dice 보상은 Value에 주사위 등급, Item 보상은 Value에 유물 등급(Epic / Legend), 나머지는 수치 (체력 회복은 "40%"처럼 비율도 가능)
+            bool gradeValue = type == RewardType.Dice || type == RewardType.Item;
+            int amount = gradeValue ? 0 : ReadRewardAmount(r, type, out isPercent);
             return new RewardData
             {
                 id = r.Str("Id", true),
@@ -365,7 +366,7 @@ namespace Data.EditorTools
                 type = type,
                 amount = amount,
                 isPercent = isPercent,
-                diceGrade = type == RewardType.Dice ? r.Enum<Grade>("Value") : Grade.Common,
+                diceGrade = gradeValue ? r.Enum<Grade>("Value") : Grade.Common,
                 grade = r.Enum<Grade>("Grade"),
                 weight = r.Int("Weight", 1),
                 inShop = r.Bool("InShop", true),

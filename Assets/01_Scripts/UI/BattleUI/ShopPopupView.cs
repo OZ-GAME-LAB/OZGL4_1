@@ -435,6 +435,7 @@ namespace DiceHero.UI.Battle
         {
             if (item == null) return "?";
             if (item.Dice != null) return item.Dice.name;
+            if (item.Item != null) return item.Item.Name;
             return item.Reward != null ? item.Reward.name : "?";
         }
 

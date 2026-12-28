@@ -72,6 +72,8 @@ namespace Data.EditorTools
                 if (i.cooldown == 0 && i.desc.Contains("{1}"))
                     log.Warn($"[Item] {i.id}: 설명에 {{1}}이 있는데 Cooldown이 0이라 쉬지 않고 매번 발동합니다.");
                 if (string.IsNullOrWhiteSpace(i.desc)) log.Warn($"[Item] {i.id}: Desc(설명)가 비어 있습니다.");
+                if (i.grade != Grade.Epic && i.grade != Grade.Legend)
+                    log.Warn($"[Item] {i.id}: 유물 등급은 Epic(영웅) 또는 Legend(전설)이어야 합니다.");
             }
         }
 
@@ -190,6 +192,14 @@ namespace Data.EditorTools
             foreach (var r in db.rewards.Rows.Where(r => r.enabled))
             {
                 if (r.weight <= 0) log.Error($"[Reward] {r.id}: Weight가 0 이하입니다.");
+                if (r.type == RewardType.Item)
+                {
+                    if (r.diceGrade != Grade.Epic && r.diceGrade != Grade.Legend)
+                        log.Error($"[Reward] {r.id}: 유물 보상의 Value(등급)는 Epic 또는 Legend여야 합니다.");
+                    else if (db.items != null && !db.items.Rows.Any(i => i.enabled && i.grade == r.diceGrade))
+                        log.Error($"[Reward] {r.id}: 지급할 {r.diceGrade} 등급 유물이 Item 탭에 없습니다 (Enabled 확인).");
+                    continue;
+                }
                 if (r.type != RewardType.Dice || db.dice == null) continue;
 
                 bool hasPool = db.dice.Rows.Any(d =>

@@ -69,7 +69,7 @@ namespace Data
         public RewardType type;
         public int amount;                  // type이 Dice가 아닐 때의 수치
         public bool isPercent;              // 체력 회복 전용: amount가 최대 체력의 % (시트 Value에 "40%"처럼 적는다)
-        public Grade diceGrade;             // type이 Dice일 때 지급할 주사위 등급
+        public Grade diceGrade;             // type이 Dice일 때 지급할 주사위 등급, Item일 때 지급할 유물 등급 (Epic / Legend)
         public Grade grade;
         public int weight;
         public bool inShop;

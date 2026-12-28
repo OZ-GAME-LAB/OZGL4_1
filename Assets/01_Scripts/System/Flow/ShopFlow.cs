@@ -6,6 +6,7 @@ using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
+using DiceHero.GameSystem.Items;
 
 namespace DiceHero.GameSystem.Shop
 {
@@ -47,6 +48,7 @@ namespace DiceHero.GameSystem.Shop
 
         private ShopPhase _phase = ShopPhase.Closed;
         private int _pendingIndex = -1;
+        private bool _pendingIsItem;   // 교체 대기 중인 품목이 유물인가 (아니면 주사위)
         private int _purchaseCount;
 
         /// <param name="completeNode">노드 종료 호출. 보통 () => runFlow.TryCompleteNode(NodeOutcome.Cleared)</param>
@@ -103,13 +105,29 @@ namespace DiceHero.GameSystem.Shop
                     return true;
                 }
             }
+            else if (item.IsItem)
+            {
+                ItemDefinition def = item.Item;
+                if (def == null) return Fail(index, ShopError.Invalid, out error);
+
+                // 같은 유물이 있으면 그 칸을 교체하고, 빈칸이 있으면 추가한다. 열린 칸이 모두 차면 교체할 칸을 고르게 한다
+                if (ItemInventory.FindSameRelic(_run, def) < 0 && ItemInventory.IsFull(_run))
+                {
+                    _phase = ShopPhase.ChoosingReplace;
+                    _pendingIndex = index;
+                    _pendingIsItem = true;
+                    error = ShopError.None;
+                    SystemEventBus.Publish(new ShopItemReplaceRequiredEvent(index, def.Id));
+                    return true;
+                }
+            }
             return Purchase(index, -1, out error);
         }
 
         /// <summary>교체 선택 확정. 고른 칸이 올바르지 않으면 선택 상태를 유지한 채 false.</summary>
         public bool TryConfirmReplace(int slotIndex, out ShopError error)
         {
-            if (_phase != ShopPhase.ChoosingReplace) return Fail(_pendingIndex, ShopError.WrongPhase, out error);
+            if (_phase != ShopPhase.ChoosingReplace || _pendingIsItem) return Fail(_pendingIndex, ShopError.WrongPhase, out error);
 
             if (!_inventory.IsValidSlot(slotIndex) || _inventory.IsEmpty(slotIndex))
                 return Fail(_pendingIndex, ShopError.InvalidReplaceSlot, out error);
@@ -123,21 +141,48 @@ namespace DiceHero.GameSystem.Shop
             return ok;
         }
 
+        /// <summary>유물 교체 선택 확정 (슬롯은 0부터, 열린 칸 중 유물이 있는 칸). 고른 칸이 올바르지 않으면 선택 상태를 유지한 채 false.</summary>
+        public bool TryConfirmItemReplace(int slotIndex, out ShopError error)
+        {
+            if (_phase != ShopPhase.ChoosingReplace || !_pendingIsItem) return Fail(_pendingIndex, ShopError.WrongPhase, out error);
+
+            if (slotIndex < 0 || slotIndex >= ItemInventory.OpenSlots(_run) || string.IsNullOrEmpty(_run.GetItemId(slotIndex)))
+                return Fail(_pendingIndex, ShopError.InvalidReplaceSlot, out error);
+
+            int index = _pendingIndex;
+            _phase = ShopPhase.Browsing;
+            _pendingIndex = -1;
+            _pendingIsItem = false;
+
+            bool ok = Purchase(index, slotIndex, out error);
+            SystemEventBus.Publish(new ShopReplaceClosedEvent());
+            return ok;
+        }
+
         public bool TryCancelReplace()
         {
             if (_phase != ShopPhase.ChoosingReplace) return false;
             _phase = ShopPhase.Browsing;
             _pendingIndex = -1;
+            _pendingIsItem = false;
             SystemEventBus.Publish(new ShopReplaceClosedEvent());
             return true;
         }
 
         private bool Purchase(int index, int replaceSlot, out ShopError error)
         {
-            int price = _run.ShopItems[index].Price;
+            ShopItem shopItem = _run.ShopItems[index];
+            int price = shopItem.Price;
 
             BuyResult result = ShopGenerator.TryBuy(_run, index, out string diceId);
             if (result != BuyResult.Ok) return Fail(index, Map(result), out error);
+
+            if (shopItem.IsItem && !PlaceItem(shopItem.Offer.itemId, replaceSlot))
+            {
+                _run.AddGold(price);   // 골드만 되돌린다. 사전 확인이 있어 정상이라면 여기 오지 않는다
+                Utils.LogError(ZString.Format("[Shop] 유물 {0} 반영 실패 → 골드 환불", shopItem.Offer.itemId));
+                return Fail(index, ShopError.PlacementFailed, out error);
+            }
 
             if (diceId != null && !PlaceDice(diceId, replaceSlot))
             {
@@ -156,6 +201,12 @@ namespace DiceHero.GameSystem.Shop
             SystemEventBus.Publish(new ShopPurchasedEvent(index, price, _run.Gold));
             return true;
         }
+
+        // 유물 API 호출은 이 한 곳. 칸을 안 골랐으면(-1) 같은 유물 교체 / 빈칸 추가, 골랐으면 그 칸 교체
+        private bool PlaceItem(string itemId, int replaceSlot)
+            => replaceSlot < 0
+                ? ItemInventory.TryAcquire(_run, itemId, out _, out _)
+                : ItemInventory.TryReplace(_run, replaceSlot, itemId, out _);
 
         // 인벤토리 API 호출은 이 한 곳. 시그니처가 다르면 여기만 고친다.
         private bool PlaceDice(string diceId, int replaceSlot)

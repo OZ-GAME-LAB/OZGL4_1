@@ -58,9 +58,13 @@ namespace DiceHero.GameSystem.Items
         public readonly string Desc;
         public readonly int Value;       // 효과 수치 N (종류마다 의미가 다름, 위 enum 주석 참고)
         public readonly int Cooldown;    // 발동 후 쉬는 노드 수. 0 = 쿨타임 없음
+        public readonly Grade Grade;     // 영웅(Epic) / 전설(Legend). 같은 효과(Kind)의 전설은 영웅보다 수치가 좋다
 
-        public ItemDefinition(string id, ItemKind kind, string name, string desc, int value, int cooldown)
-        { Id = id; Kind = kind; Name = name; Desc = desc; Value = value; Cooldown = cooldown; }
+        public ItemDefinition(string id, ItemKind kind, string name, string desc, int value, int cooldown, Grade grade = Grade.Epic)
+        { Id = id; Kind = kind; Name = name; Desc = desc; Value = value; Cooldown = cooldown; Grade = grade; }
+
+        /// <summary>같은 유물인가. 등급이 달라도 효과 종류(Kind)가 같으면 같은 유물이다 (중첩 불가).</summary>
+        public bool IsSameRelic(ItemDefinition other) => other != null && other.Kind == Kind;
     }
 
     /// <summary>
@@ -135,7 +139,7 @@ namespace DiceHero.GameSystem.Items
             foreach (ItemData row in table.Rows)
             {
                 var def = new ItemDefinition(row.id, row.kind, row.name,
-                    ZString.Format(row.desc, row.value, row.cooldown), row.value, row.cooldown);
+                    ZString.Format(row.desc, row.value, row.cooldown), row.value, row.cooldown, row.grade);
                 _byId[row.id] = def;
                 if (row.enabled) _all.Add(def);
             }

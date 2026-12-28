@@ -482,6 +482,7 @@ namespace DiceHero.GameSystem.DebugTools
             GUILayout.Label("종류 (다음 보상 후보부터, 보상 창에서는 리롤로 바로 확인)");
             Row(("주사위", () => DebugTuningCheats.ForceRewardType(RewardType.Dice)),
                 ("슬롯 +", () => DebugTuningCheats.ForceRewardType(RewardType.SlotUp)),
+                ("유물 칸 +", () => DebugTuningCheats.ForceRewardType(RewardType.ItemSlotUp)),
                 ("공격력 +", () => DebugTuningCheats.ForceRewardType(RewardType.AtkUp)),
                 ("최대 체력 +", () => DebugTuningCheats.ForceRewardType(RewardType.MaxHpUp)));
             Row(("골드", () => DebugTuningCheats.ForceRewardType(RewardType.Gold)),
@@ -515,13 +516,14 @@ namespace DiceHero.GameSystem.DebugTools
         {
             GUILayout.Label(DebugItemCheats.Summary());
             Row(("모두 비우기", () => DebugItemCheats.Clear()),
-                ("쿨타임 초기화", () => DebugItemCheats.ResetCooldowns()));
+                ("쿨타임 초기화", () => DebugItemCheats.ResetCooldowns()),
+                ("칸 +1 열기", () => DebugItemCheats.OpenSlot()));
 
             var all = ItemCatalog.All;
             for (int i = 0; i < all.Count; i++)
             {
                 ItemDefinition d = all[i];
-                if (GUILayout.Button(d.Name + "  -  " + d.Desc, GUILayout.Height(20f))) Show(DebugItemCheats.Give(d.Id));
+                if (GUILayout.Button("[" + ItemInventory.GradeLabel(d.Grade) + "] " + d.Name + "  -  " + d.Desc, GUILayout.Height(20f))) Show(DebugItemCheats.Give(d.Id));
             }
         }
 

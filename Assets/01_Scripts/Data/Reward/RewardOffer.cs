@@ -15,12 +15,16 @@ namespace Data
         /// <summary>주사위 보상일 때 실제로 줄 주사위 ID. 주사위 보상이 아니면 빈칸.</summary>
         public string diceId;
 
+        /// <summary>유물 보상일 때 실제로 줄 유물 ID (등급까지 정해진 것). 유물 보상이 아니면 빈칸.</summary>
+        public string itemId;
+
         public RewardOffer() { }
 
-        public RewardOffer(string rewardId, string diceId = "")
+        public RewardOffer(string rewardId, string diceId = "", string itemId = "")
         {
             this.rewardId = rewardId;
             this.diceId = diceId ?? "";
+            this.itemId = itemId ?? "";
         }
 
         /// <summary>보상 정보 (이름, 종류, 수치, 등급). UI 표시용.</summary>
@@ -31,6 +35,11 @@ namespace Data
 
         public bool IsDice => !string.IsNullOrEmpty(diceId);
 
-        public override string ToString() => IsDice ? $"{rewardId}({diceId})" : rewardId;
+        /// <summary>유물 보상이면 그 유물 정보, 아니면 null. UI 표시용.</summary>
+        public DiceHero.GameSystem.Items.ItemDefinition Item => IsItem ? DiceHero.GameSystem.Items.ItemCatalog.Get(itemId) : null;
+
+        public bool IsItem => !string.IsNullOrEmpty(itemId);
+
+        public override string ToString() => IsDice ? $"{rewardId}({diceId})" : IsItem ? $"{rewardId}({itemId})" : rewardId;
     }
 }

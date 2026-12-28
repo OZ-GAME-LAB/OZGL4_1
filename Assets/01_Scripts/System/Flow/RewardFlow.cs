@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Data;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
+using DiceHero.GameSystem.Items;
 
 namespace DiceHero.GameSystem.Reward
 {
@@ -22,6 +23,7 @@ namespace DiceHero.GameSystem.Reward
         private DiceInventory _inventory;
         private RewardPhase _phase = RewardPhase.Idle;
         private int _pendingIndex = -1;
+        private bool _pendingIsItem;   // 교체 대기 중인 보상이 유물인가 (아니면 주사위)
         private DropSource _source;
         private bool _hasSource;   // 이어 하기(BeginWithOffers)로 열면 없다 → 리롤 때 현재 노드에서 구한다
 
@@ -110,6 +112,28 @@ namespace DiceHero.GameSystem.Reward
                 error = RewardError.Unavailable;
                 return false;
             }
+            // 유물: 같은 유물이 있으면 그 칸을 교체, 빈칸이 있으면 추가, 열린 칸이 모두 차면 교체할 칸 선택 단계로
+            if (offer.IsItem)
+            {
+                if (offer.Item == null) { error = RewardError.Unavailable; return false; }
+                if (ItemInventory.TryAcquire(_run, offer.itemId, out _, out ItemAcquireResult got))
+                {
+                    Claim(offerIndex);
+                    error = RewardError.None;
+                    return true;
+                }
+                if (got == ItemAcquireResult.Full)
+                {
+                    _pendingIndex = offerIndex;
+                    _pendingIsItem = true;
+                    _phase = RewardPhase.AwaitingReplace;
+                    SystemEventBus.Publish(new RewardItemReplaceRequiredEvent(offer, offerIndex));
+                    error = RewardError.None;
+                    return true;
+                }
+                error = RewardError.Unavailable;   // 똑같은 유물을 이미 가짐 등
+                return false;
+            }
             // 그 외: 지금 효과가 없으면(카운터·슬롯 최대치 등) 고를 수 없음
             if (!RewardRoller.IsUseful(reward, _run)) { error = RewardError.Unavailable; return false; }
 
@@ -125,7 +149,7 @@ namespace DiceHero.GameSystem.Reward
         /// <summary>인벤토리가 꽉 찼을 때 교체할 칸을 골라 주사위 보상을 확정한다.</summary>
         public bool TryReplaceSlot(int slotIndex, out RewardError error)
         {
-            if (_phase != RewardPhase.AwaitingReplace) { error = RewardError.WrongPhase; return false; }
+            if (_phase != RewardPhase.AwaitingReplace || _pendingIsItem) { error = RewardError.WrongPhase; return false; }
 
             RewardOffer offer = _offers[_pendingIndex];
             if (!_inventory.TryReplace(slotIndex, offer.diceId, out InventoryError invError))
@@ -140,11 +164,29 @@ namespace DiceHero.GameSystem.Reward
             return true;
         }
 
+        /// <summary>유물 칸이 모두 찼을 때 교체할 유물 칸을 골라 유물 보상을 확정한다 (슬롯은 0부터, 열린 칸 중 유물이 있는 칸).</summary>
+        public bool TryReplaceItemSlot(int slotIndex, out RewardError error)
+        {
+            if (_phase != RewardPhase.AwaitingReplace || !_pendingIsItem) { error = RewardError.WrongPhase; return false; }
+
+            RewardOffer offer = _offers[_pendingIndex];
+            if (!ItemInventory.TryReplace(_run, slotIndex, offer.itemId, out ItemError itemError))
+            {
+                error = itemError == ItemError.InvalidSlot ? RewardError.InvalidSlot : RewardError.Unavailable;
+                return false;
+            }
+
+            Claim(_pendingIndex);
+            error = RewardError.None;
+            return true;
+        }
+
         /// <summary>교체를 취소하고 후보 선택 화면으로 돌아간다 (다른 보상을 고를 수 있다).</summary>
         public bool TryCancelReplace(out RewardError error)
         {
             if (_phase != RewardPhase.AwaitingReplace) { error = RewardError.WrongPhase; return false; }
             _pendingIndex = -1;
+            _pendingIsItem = false;
             _phase = RewardPhase.Offering;
             error = RewardError.None;
             return true;
@@ -163,6 +205,7 @@ namespace DiceHero.GameSystem.Reward
             for (int i = 0; i < offers.Count && i < RewardRules.OfferCount; i++)
                 if (offers[i] != null) _offers.Add(offers[i]);
             _pendingIndex = -1;
+            _pendingIsItem = false;
             _phase = RewardPhase.Offering;   // 단계 전환 후 발행 (핸들러가 바로 선택해도 안전)
             if (AutoSave && Data.Run.HasRun && Data.Run.Current == run) SaveManager.SaveRun(_offers);
 
@@ -174,6 +217,7 @@ namespace DiceHero.GameSystem.Reward
         {
             RewardOffer offer = _offers[index];
             _pendingIndex = -1;
+            _pendingIsItem = false;
             _phase = RewardPhase.Done;
             SystemEventBus.Publish(new RewardClaimedEvent(offer, index));
         }

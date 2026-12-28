@@ -14,23 +14,155 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Data.EnemyDiceRateTable
   rows:
   - tier: 0
-    common: 80
-    rare: 20
+    minLoop: 1
+    hasGradeRanges: 1
+    commonMin: 1
+    commonMax: 3
+    rareMin: 0
+    rareMax: 1
+    epicMin: 0
+    epicMax: 0
+    legendMin: 0
+    legendMax: 0
+    common: 0
+    rare: 0
     legend: 0
     diceCount: 2
     diceCountAfterMidBoss: 3
-    desc: "\uAE30\uD68D\uC11C 8-4"
+    desc: "1\uB8E8\uD504 \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+  - tier: 0
+    minLoop: 2
+    hasGradeRanges: 1
+    commonMin: 1
+    commonMax: 3
+    rareMin: 0
+    rareMax: 1
+    epicMin: 0
+    epicMax: 0
+    legendMin: 0
+    legendMax: 0
+    common: 0
+    rare: 0
+    legend: 0
+    diceCount: 4
+    diceCountAfterMidBoss: 4
+    desc: "2\uB8E8\uD504 \uC77C\uBC18 \uBAAC\uC2A4\uD130"
+  - tier: 0
+    minLoop: 3
+    hasGradeRanges: 1
+    commonMin: 4
+    commonMax: 5
+    rareMin: 0
+    rareMax: 1
+    epicMin: 0
+    epicMax: 0
+    legendMin: 0
+    legendMax: 0
+    common: 0
+    rare: 0
+    legend: 0
+    diceCount: 5
+    diceCountAfterMidBoss: 5
+    desc: "3\uB8E8\uD504 \uC774\uD6C4 \uC77C\uBC18 \uBAAC\uC2A4\uD130"
   - tier: 1
-    common: 50
-    rare: 50
+    minLoop: 1
+    hasGradeRanges: 1
+    commonMin: 1
+    commonMax: 2
+    rareMin: 1
+    rareMax: 3
+    epicMin: 0
+    epicMax: 1
+    legendMin: 0
+    legendMax: 0
+    common: 0
+    rare: 0
     legend: 0
     diceCount: 3
     diceCountAfterMidBoss: 3
-    desc: "\uBE44\uC728 \uC784\uC2DC\uAC12"
+    desc: "1\uB8E8\uD504 \uC911\uAC04 \uBCF4\uC2A4"
+  - tier: 1
+    minLoop: 2
+    hasGradeRanges: 1
+    commonMin: 1
+    commonMax: 2
+    rareMin: 1
+    rareMax: 3
+    epicMin: 0
+    epicMax: 1
+    legendMin: 0
+    legendMax: 0
+    common: 0
+    rare: 0
+    legend: 0
+    diceCount: 4
+    diceCountAfterMidBoss: 4
+    desc: "2\uB8E8\uD504 \uC911\uAC04 \uBCF4\uC2A4"
+  - tier: 1
+    minLoop: 3
+    hasGradeRanges: 1
+    commonMin: 1
+    commonMax: 2
+    rareMin: 1
+    rareMax: 3
+    epicMin: 0
+    epicMax: 1
+    legendMin: 0
+    legendMax: 0
+    common: 0
+    rare: 0
+    legend: 0
+    diceCount: 5
+    diceCountAfterMidBoss: 5
+    desc: "3\uB8E8\uD504 \uC774\uD6C4 \uC911\uAC04 \uBCF4\uC2A4"
   - tier: 2
-    common: 50
-    rare: 30
-    legend: 20
+    minLoop: 1
+    hasGradeRanges: 1
+    commonMin: 0
+    commonMax: 1
+    rareMin: 1
+    rareMax: 2
+    epicMin: 1
+    epicMax: 2
+    legendMin: 0
+    legendMax: 1
+    common: 0
+    rare: 0
+    legend: 0
     diceCount: 3
     diceCountAfterMidBoss: 3
-    desc: "\uBE44\uC728 \uC784\uC2DC\uAC12"
+    desc: "1\uB8E8\uD504 \uCD5C\uC885 \uBCF4\uC2A4"
+  - tier: 2
+    minLoop: 2
+    hasGradeRanges: 1
+    commonMin: 0
+    commonMax: 1
+    rareMin: 1
+    rareMax: 2
+    epicMin: 1
+    epicMax: 2
+    legendMin: 0
+    legendMax: 1
+    common: 0
+    rare: 0
+    legend: 0
+    diceCount: 4
+    diceCountAfterMidBoss: 4
+    desc: "2\uB8E8\uD504 \uCD5C\uC885 \uBCF4\uC2A4"
+  - tier: 2
+    minLoop: 3
+    hasGradeRanges: 1
+    commonMin: 0
+    commonMax: 1
+    rareMin: 1
+    rareMax: 2
+    epicMin: 1
+    epicMax: 2
+    legendMin: 0
+    legendMax: 1
+    common: 0
+    rare: 0
+    legend: 0
+    diceCount: 5
+    diceCountAfterMidBoss: 5
+    desc: "3\uB8E8\uD504 \uC774\uD6C4 \uCD5C\uC885 \uBCF4\uC2A4"
