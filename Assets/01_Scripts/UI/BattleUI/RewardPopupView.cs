@@ -28,6 +28,8 @@ namespace DiceHero.UI.Battle
     {
         [SerializeField] private GameObject _root;
         [SerializeField] private RewardCardView[] _cards;   // 3장
+        [Tooltip("보상 화면이 떠 있는 동안 숨길 것 (L1_HUD의 Node_Progress). 보상 화면에는 어두운 배경에 맞춘 노드 줄이 따로 있어서 겹쳐 보이지 않게 한다")]
+        [SerializeField] private GameObject _hideWhileOpen;
 
         [Header("버튼")]
         [FormerlySerializedAs("_skipButton")]
@@ -63,8 +65,8 @@ namespace DiceHero.UI.Battle
         [Header("아이콘")]
         [Tooltip("주사위 보상은 여기서 주사위 ID별 아이콘을 가져온다.")]
         [SerializeField] private DiceIconLibrary _diceIcons;
-        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal. 종류마다 일반/희귀/영웅/전설 아이콘.")]
-        [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[7];
+        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal, RerollUp, HealUp. 종류마다 일반/희귀/영웅/전설 아이콘.")]
+        [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[9];
 
         private RewardFlow _flow;
         private int _count;
@@ -120,7 +122,7 @@ namespace DiceHero.UI.Battle
 
             _picked = -1;
             _submitting = false;
-            _root.SetActive(true);
+            SetOpen(true);
             FlipAllAsync().Forget();
         }
 
@@ -141,9 +143,15 @@ namespace DiceHero.UI.Battle
         private void OnClaimed(in RewardClaimedEvent e)
         {
             if (_discard != null && _discard.IsOpen) _discard.Close();
-            _root.SetActive(false);
+            SetOpen(false);
             _picked = -1;
             _submitting = false;
+        }
+
+        private void SetOpen(bool open)
+        {
+            _root.SetActive(open);
+            if (_hideWhileOpen != null) _hideWhileOpen.SetActive(!open);
         }
 
         // ================= 연출 =================
