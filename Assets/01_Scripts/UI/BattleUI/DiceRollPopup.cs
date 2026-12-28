@@ -21,7 +21,7 @@ namespace DiceHero.UI.Battle
     /// 굴리는 동안은 _rollFrames(스프라이트 시트 프레임)를 스크립트로 바꿔 끼우고,
     /// 끝나면 나온 눈 값의 숫자 주사위 그림(_faces)을 보여 준다. 그림이 없는 값은 아이콘 + 숫자 텍스트로 대신한다.
     /// 벨페고르 디버프로 눈이 가려진 턴(DiceRolledEvent.HideFace)에는 나온 눈 대신 "?" 주사위를 보여 준다. 총합 표시 여부는 BattlePresentationDirector에서 처리한다. (RMS)
-    /// 굴러가는 그림과 숫자 주사위는 주사위 등급(일반/희귀/전설)에 맞는 색으로 보인다. 그림은 하나만 쓰고 셰이더가 색을 바꾼다. (RMS)
+    /// 굴러가는 그림과 숫자 주사위는 주사위 등급(일반/희귀/영웅/전설)에 맞는 색으로 보인다. 그림은 하나만 쓰고 셰이더가 색을 바꾼다. (RMS)
     /// Animator를 쓰지 않는 이유: UI에 Animator를 붙이면 재생하지 않을 때도 Canvas를 매 프레임 다시 그리고,
     /// 이 팝업의 다른 연출과 시간 기준(배속 무시)을 맞추기도 어렵다. (RMS: 프레임 굴림 추가)
     /// </summary>
@@ -81,6 +81,7 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Shader _gradeShader;
         [SerializeField] private GradeColors _common = new GradeColors(0x4A1E34, 0x662C44, 0xCC8492, 0xE6BCB2, 0xEFE8DC, 0xBEE0D2, 0xD3F3E6);
         [SerializeField] private GradeColors _rare = new GradeColors(0x06245E, 0x0B357F, 0x1F70E0, 0x45AEF8, 0x8CCBFF, 0xC6CEF5, 0xFFD0EA);
+        [SerializeField] private GradeColors _epic = new GradeColors(0x3E0C52, 0x5C1670, 0x9A34C0, 0xD84CC4, 0xFF82CE, 0xE8B9E6, 0xD2F0FF);
         [SerializeField] private GradeColors _legend = new GradeColors(0x4E1640, 0x6E2150, 0xE2654E, 0xFFA552, 0xFFDA66, 0xF8DDB3, 0xF1E0FF);
 
         private static readonly int InkId = Shader.PropertyToID("_Ink");
@@ -199,7 +200,10 @@ namespace DiceHero.UI.Battle
             if (_gradeMaterial == null) return;
             DiceData dice = GameData.GetDice(diceId);
             Grade grade = dice != null ? dice.grade : Grade.Common;
-            GradeColors c = grade == Grade.Legend ? _legend : grade == Grade.Rare ? _rare : _common;
+            GradeColors c = grade == Grade.Legend ? _legend
+                : grade == Grade.Epic ? _epic
+                : grade == Grade.Rare ? _rare
+                : _common;
 
             _gradeMaterial.SetColor(InkId, c.ink);
             _gradeMaterial.SetColor(OutlineId, c.outline);

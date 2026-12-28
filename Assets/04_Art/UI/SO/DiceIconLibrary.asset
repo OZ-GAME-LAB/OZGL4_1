@@ -21,6 +21,30 @@ MonoBehaviour:
     icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
   - diceId: DICE_D20
     icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_INVERT
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_GROWTH
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_DECAY
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_HEALING
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_DESTRUCTION
+    icon: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  - diceId: DICE_STEAL
+    icon: {fileID: 21300000, guid: fd42e6faffa396449b8bdcf640f929fa, type: 3}
+  - diceId: DICE_INFINITE
+    icon: {fileID: 21300000, guid: fd42e6faffa396449b8bdcf640f929fa, type: 3}
+  - diceId: DICE_GUARDIAN
+    icon: {fileID: 21300000, guid: fd42e6faffa396449b8bdcf640f929fa, type: 3}
+  - diceId: DICE_TYRANT
+    icon: {fileID: 21300000, guid: fd42e6faffa396449b8bdcf640f929fa, type: 3}
+  - diceId: DICE_MIRROR
+    icon: {fileID: 21300000, guid: fd42e6faffa396449b8bdcf640f929fa, type: 3}
+  - diceId: DICE_LUCKY
+    icon: {fileID: 21300000, guid: fd42e6faffa396449b8bdcf640f929fa, type: 3}
+  - diceId: DICE_TUNING
+    icon: {fileID: 21300000, guid: fd42e6faffa396449b8bdcf640f929fa, type: 3}
   - diceId: DICE_CHOOSE
     icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
   - diceId: DICE_GOLD
@@ -28,5 +52,9 @@ MonoBehaviour:
   - diceId: DICE_JACKPOT
     icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
   - diceId: DICE_ACE
+    icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
+  - diceId: DICE_FATE
+    icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
+  - diceId: DICE_SWAP
     icon: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
   _fallback: {fileID: 21300000, guid: fd7c150e37d8f11429f4c017f54f8462, type: 3}

@@ -15,4 +15,5 @@ MonoBehaviour:
   _material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   _common: {fileID: 21300000, guid: fd7c150e37d8f11429f4c017f54f8462, type: 3}
   _rare: {fileID: 21300000, guid: e285f5942ff4132449c70d5a0fb98e3c, type: 3}
+  _epic: {fileID: 21300000, guid: fd42e6faffa396449b8bdcf640f929fa, type: 3}
   _legend: {fileID: 21300000, guid: 828d659f78c38c94aaa6f9bb357daa89, type: 3}
