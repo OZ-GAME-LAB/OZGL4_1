@@ -119,7 +119,7 @@ namespace DiceHero.UI.Battle
         private void OnPhaseChanged(in BattlePhaseChangedEvent e)
         {
             _phase = e.Phase;
-            if (e.Phase == BattlePhase.Rolling) ResetTurn();   // 새 턴: 굴린 횟수·사용한 주사위 초기화
+            if (e.Phase is BattlePhase.Rolling or BattlePhase.Ended) ResetTurn();   // 새 턴·전투 끝: 굴린 횟수·사용한 주사위 초기화 (상점에서 주사위 칸이 어둡게 남지 않게)
             Refresh();
             if (e.Phase == BattlePhase.Rolling) FocusNext();
         }
