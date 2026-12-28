@@ -136,6 +136,7 @@ namespace Data
             {
                 case RewardType.Dice:      return offer.diceId;
                 case RewardType.AtkUp:     run.AddAtk(reward.amount); break;
+                case RewardType.HealUp:    run.AddHealPower(reward.amount); break;
                 case RewardType.MaxHpUp:   run.AddMaxHp(reward.amount); break;
                 case RewardType.Heal:      run.Heal(reward.GetHealAmount(run.MaxHp)); break;
                 case RewardType.Gold:      run.AddGold(DiceHero.GameSystem.Items.ItemInventory.ScaleGoldGain(run, reward.amount)); break;

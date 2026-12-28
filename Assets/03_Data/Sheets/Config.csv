@@ -2,6 +2,7 @@ Key,Value,Desc
 키,값,설명
 StartHP,100,시작 체력
 StartATK,0,시작 공격력
+StartHeal,0,시작 회복력
 StartCounter,1,전투당 시작 카운터 횟수
 MaxCounter,3,카운터 최대 횟수
 StartSlot,3,시작 인벤토리 칸 수
