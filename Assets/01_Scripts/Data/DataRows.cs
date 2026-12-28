@@ -169,6 +169,8 @@ namespace Data
         public MonsterTier tier;
         public int minLoop;
         public bool hasGradeRanges;
+        public bool hasGradeWeights;
+        public int commonWeight, rareWeight, epicWeight, legendWeight;
         public int commonMin, commonMax;
         public int rareMin, rareMax;
         public int epicMin, epicMax;
