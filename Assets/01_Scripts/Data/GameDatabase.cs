@@ -19,5 +19,6 @@ namespace Data
         public LoopScalingTable loopScaling;
         public EnemyDiceRateTable enemyDiceRates;
         public StoryTable story;
+        public ItemTable items;
     }
 }

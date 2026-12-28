@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using Core;
+using DiceHero.GameSystem.Items;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -176,6 +177,7 @@ namespace Data.EditorTools
                 case "LoopScaling": db.loopScaling = ImportRows<LoopScalingTable, LoopScalingData>(table, ParseLoopScaling, log); break;
                 case "EnemyDiceRate": db.enemyDiceRates = ImportRows<EnemyDiceRateTable, EnemyDiceRateData>(table, ParseEnemyDiceRate, log); break;
                 case "Story": db.story = ImportRows<StoryTable, StoryData>(table, ParseStory, log); break;
+                case "Item": db.items = ImportRows<ItemTable, ItemData>(table, ParseItem, log); break;
                 case "Character": CharacterImporter.Import(table, log); break;   // 표 대신 캐릭터 에셋에 바로 쓴다
                 default:
                     log.Warn($"[{name}] 임포터가 없는 탭이라 건너뜁니다. DataImporter.ImportTab에 추가하세요.");
@@ -464,6 +466,34 @@ namespace Data.EditorTools
             order = r.Int("Order", 0),
             text = r.Str("Text"),
         };
+
+        private static ItemData ParseItem(CsvRow r)
+        {
+            var kind = r.Enum<ItemKind>("Kind");
+            if (kind == ItemKind.None) throw new CsvDataException(r, "Kind", "유물 효과 종류를 골라야 합니다", r.Raw("Kind"));
+
+            int value = r.Int("Value", 0);
+            if (value < 0) throw new CsvDataException(r, "Value", "0 이상이어야 합니다", r.Raw("Value"));
+            int cooldown = r.Int("Cooldown", 0);
+            if (cooldown < 0) throw new CsvDataException(r, "Cooldown", "0 이상이어야 합니다", r.Raw("Cooldown"));
+
+            // 게임에서 문구를 만들 때 터지지 않게 여기서 미리 채워 본다
+            string desc = r.Str("Desc");
+            try { _ = string.Format(desc, value, cooldown); }
+            catch (FormatException) { throw new CsvDataException(r, "Desc", "중괄호는 {0}(Value)과 {1}(Cooldown)만 쓸 수 있습니다", desc); }
+
+            return new ItemData
+            {
+                id = r.Str("Id", true),
+                name = r.Str("Name", true),
+                kind = kind,
+                value = value,
+                cooldown = cooldown,
+                grade = r.Enum<Grade>("Grade"),
+                enabled = r.Bool("Enabled", true),
+                desc = desc,
+            };
+        }
 
         // ───────────────────────── 유틸 ─────────────────────────
 

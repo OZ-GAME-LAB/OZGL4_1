@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cysharp.Text;
+using Data;
 
 namespace DiceHero.GameSystem.Items
 {
@@ -63,7 +64,8 @@ namespace DiceHero.GameSystem.Items
     }
 
     /// <summary>
-    /// 코드로 등록한 아이템 목록. 수치/문구는 아래 Add 줄을 고치면 된다.
+    /// 아이템 목록. 수치/문구는 구글 시트 Item 탭에서 고친다 (게임 시작 때 GameDataLoader가 UseSheet로 넣는다).
+    /// 아래 Add 줄은 시트를 못 읽었거나 시트에 없는 ID일 때 쓰는 예비 값이다.
     /// Get("ITEM_BURSTGUARD") 처럼 ID(= "ITEM_" + 종류 이름 대문자)로 찾는다.
     /// </summary>
     public static class ItemCatalog
@@ -121,6 +123,25 @@ namespace DiceHero.GameSystem.Items
             _byId[id] = def;
         }
 
+        /// <summary>
+        /// 시트(Item 탭) 값으로 목록을 바꾼다. 표가 없거나 비어 있으면 코드 값을 그대로 쓴다.
+        /// Enabled를 끈 아이템은 All에서만 빠지고 Get으로는 찾아진다 (이미 가진 세이브가 깨지지 않게).
+        /// </summary>
+        public static void UseSheet(ItemTable table)
+        {
+            if (table == null || table.Rows.Count == 0) return;
+
+            _all.Clear();
+            foreach (ItemData row in table.Rows)
+            {
+                var def = new ItemDefinition(row.id, row.kind, row.name,
+                    ZString.Format(row.desc, row.value, row.cooldown), row.value, row.cooldown);
+                _byId[row.id] = def;
+                if (row.enabled) _all.Add(def);
+            }
+        }
+
+        /// <summary>새로 얻을 수 있는 아이템 전체 (시트에서 Enabled를 끈 것은 빠진다).</summary>
         public static IReadOnlyList<ItemDefinition> All => _all;
 
         public static ItemDefinition Get(string id)

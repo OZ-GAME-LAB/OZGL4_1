@@ -1,4 +1,5 @@
 using Core;
+using DiceHero.GameSystem.Items;
 using UnityEngine;
 
 namespace Data
@@ -22,6 +23,22 @@ namespace Data
             }
 
             GameData.Init(database);
+            ItemCatalog.UseSheet(database.items);   // 유물 수치·문구를 시트 값으로
         }
+
+#if UNITY_EDITOR
+        // 이 컴포넌트가 없는 씬에서 바로 Play해도 유물은 시트 값을 쓰게 한다 (빌드는 항상 첫 씬의 Awake를 거친다)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void UseItemSheetInEditor()
+        {
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:" + nameof(GameDatabase)))
+            {
+                var db = UnityEditor.AssetDatabase.LoadAssetAtPath<GameDatabase>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (db == null) continue;
+                ItemCatalog.UseSheet(db.items);
+                return;
+            }
+        }
+#endif
     }
 }

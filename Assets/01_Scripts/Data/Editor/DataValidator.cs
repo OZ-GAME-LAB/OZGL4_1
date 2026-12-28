@@ -1,4 +1,5 @@
 using System.Linq;
+using DiceHero.GameSystem.Items;
 using UnityEngine;
 
 namespace Data.EditorTools
@@ -20,6 +21,7 @@ namespace Data.EditorTools
             CheckEnemyDiceRates(db, log);
             CheckShopTalk(db, log);
             CheckCharacters(db, log);
+            CheckItems(db, log);
         }
 
         // 캐릭터 목록 (Character 탭 → 캐릭터 에셋). 시작 주사위가 Dice 탭·시작 칸 수와 맞는지 확인
@@ -54,6 +56,22 @@ namespace Data.EditorTools
                     log.Warn($"[Character] {c.Id}: UnlockType이 {c.UnlockKind}인데 UnlockValue가 0이라 처음부터 열립니다.");
                 if (c.UnlockKind != CharacterUnlockKind.Default && string.IsNullOrWhiteSpace(c.UnlockHint))
                     log.Warn($"[Character] {c.Id}: 잠긴 캐릭터인데 UnlockHint(해금 조건 문구)가 비어 있습니다.");
+            }
+        }
+
+        // 유물 (Item 탭). 수치가 빠져 효과가 없거나, 쿨타임이 빠져 매번 발동하는 줄을 찾는다
+        private static void CheckItems(GameDatabase db, ImportLog log)
+        {
+            if (db.items == null) return;
+            foreach (ItemData i in db.items.Rows.Where(i => i.enabled))
+            {
+                if (i.kind == ItemKind.DpPower && i.value < 1)
+                    log.Error($"[Item] {i.id}: DpPower의 Value는 1 이상이어야 합니다 (DP 몇마다 공격력 +1인지).");
+                else if (i.value == 0 && i.desc.Contains("{0}"))
+                    log.Warn($"[Item] {i.id}: 설명에 {{0}}이 있는데 Value가 0입니다.");
+                if (i.cooldown == 0 && i.desc.Contains("{1}"))
+                    log.Warn($"[Item] {i.id}: 설명에 {{1}}이 있는데 Cooldown이 0이라 쉬지 않고 매번 발동합니다.");
+                if (string.IsNullOrWhiteSpace(i.desc)) log.Warn($"[Item] {i.id}: Desc(설명)가 비어 있습니다.");
             }
         }
 

@@ -1,4 +1,5 @@
 using System;
+using DiceHero.GameSystem.Items;
 using UnityEngine;
 
 namespace Data
@@ -174,6 +175,22 @@ namespace Data
         [TextArea] public string desc;
 
         public string Key => tier.ToString();
+    }
+
+    /// <summary>유물 한 종류. 효과 자체는 코드(ItemKind)에 있고, 시트에서는 이름·수치·등급·문구를 정한다.</summary>
+    [Serializable]
+    public class ItemData : IDataRow
+    {
+        public string id;                   // 저장 파일에 남는 값. 한번 정하면 바꾸지 않는다
+        public string name;
+        public ItemKind kind;
+        public int value;                   // 효과 수치 (종류마다 의미가 다름)
+        public int cooldown;                // 발동 후 쉬는 노드 수. 0 = 없음
+        public Grade grade;
+        public bool enabled;
+        [TextArea] public string desc;      // {0} = value, {1} = cooldown
+
+        public string Key => id;
     }
 
     [Serializable]
