@@ -1,7 +1,7 @@
 Id,BossId,DebuffType,Param,ConditionType,ConditionValue,Enabled,Desc,
 고유 ID,보스 ID (Monster 탭),디버프 종류,디버프 수치,등장 조건 종류,등장 조건 값,사용 여부,설명,비고
-DEBUFF_MAMMON,BOSS_MAMMON,AtkDown,3,None,0,TRUE,"플레이어의 공격력을
--3 만큼 깎는다",
+DEBUFF_MAMMON,BOSS_MAMMON,AtkDown,30,None,0,TRUE,"플레이어의 공격력을
+-30% 만큼 깎는다","최소 1, 소수점은 반올림"
 DEBUFF_ABADDON,BOSS_ABADDON,BanCounter,0,None,0,TRUE,카운터 사용이 금지된다,
 DEBUFF_SATAN,BOSS_SATAN,ForceBustOnMultipleOf6,6,MinLoop,3,TRUE,"총합 또는
 주사위 눈이 6의 배수면

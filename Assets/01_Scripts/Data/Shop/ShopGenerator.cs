@@ -32,8 +32,6 @@ namespace Data
         /// <summary>가격 단위. 가격 범위 안에서 이 배수로만 나온다 (10~20 → 10, 15, 20).</summary>
         public const int PriceStep = 5;
 
-        private static readonly Grade[] GradeOrder = { Grade.Common, Grade.Rare, Grade.Legend };
-
         // ───────────────────────── 추첨 ─────────────────────────
 
         /// <summary>
@@ -48,7 +46,7 @@ namespace Data
         }
 
         /// <summary>
-        /// 품목을 새로 뽑는다 (RunState에 넣지 않음). Shop 탭의 등급별 개수만큼, 일반 → 희귀 → 전설 순서.
+        /// 품목을 새로 뽑는다 (RunState에 넣지 않음). Shop 탭의 등급별 개수만큼, 일반 → 희귀 → 영웅 → 전설 순서.
         /// - 판매 품목(InShop)만, 골드 보상은 제외, 같은 품목 중복 없음
         /// - 지금 사도 소용없는 품목(HP 가득인데 회복 등)은 빠진다
         /// - 다른 등급으로 대체하지 않는다. 후보가 모자라면 그 등급은 적게 나온다.
@@ -61,10 +59,10 @@ namespace Data
             var picked = new HashSet<string>(
                 GameData.Rewards.Rows.Where(r => r.type == RewardType.Gold).Select(r => r.id));
 
-            foreach (var grade in GradeOrder)
+            foreach (var grade in GradeOrder.LowToHigh)
             {
-                var shop = GameData.GetShop(grade);
-                if (shop == null || shop.count <= 0) continue;
+                // Shop 탭에 없는 등급은 팔지 않는다
+                if (!GameData.Shop.TryGet(grade.ToString(), out var shop) || shop.count <= 0) continue;
 
                 int made = 0;
                 for (int i = 0; i < shop.count; i++)

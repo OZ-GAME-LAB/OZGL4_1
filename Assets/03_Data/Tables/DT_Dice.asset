@@ -26,7 +26,7 @@ MonoBehaviour:
       \uB208\uC744\n\uC9C1\uC811 \uACE8\uB77C \uB358\uC9C4\uB2E4"
   - id: DICE_GOLD
     name: "\uD669\uAE08 \uC8FC\uC0AC\uC704"
-    faces: fdffffff000000000000000005000000070000000a000000
+    faces: 0300000006000000080000000a0000000d0000001b000000
     grade: 2
     usableBy: 0
     effectType: 1
@@ -57,16 +57,110 @@ MonoBehaviour:
     enabled: 1
     desc: "\uC5D0\uC774\uC2A4\uB294 \uC0C1\uD669\uC744\n\uAC00\uB9AC\uC9C0 \uC54A\uB294\uB2E4.\n1
       \uB610\uB294 11 \uC911 \uC6D0\uD558\uB294 \uB208\uC744 \uACE8\uB77C \uB358\uC9C4\uB2E4"
-  - id: DICE_ONESIX
-    name: "1, 6 \uC8FC\uC0AC\uC704"
-    faces: 010000000600000001000000060000000100000006000000
-    grade: 0
+  - id: DICE_FATE
+    name: "\uC6B4\uBA85\uC758 \uC8FC\uC0AC\uC704"
+    faces: 00000000
+    grade: 2
     usableBy: 2
-    effectType: 0
+    effectType: 3
+    perBattleLimit: 1
+    inRewardPool: 0
+    enabled: 1
+    desc: "\uACB0\uACFC\uB294 \uC774\uBBF8 \uC815\uD574\uC84C\uB2E4.\n\uD604\uC7AC
+      \uCD1D\uD569\uACFC \uBAA9\uD45C \uC22B\uC790\uC758 \uCC28\uC774\uB9CC\uD07C
+      \uB208\uC774 \uC815\uD574\uC9C4\uB2E4"
+  - id: DICE_SWAP
+    name: "\uAD50\uD658 \uC8FC\uC0AC\uC704"
+    faces: 00000000
+    grade: 2
+    usableBy: 2
+    effectType: 9
+    perBattleLimit: 1
+    inRewardPool: 0
+    enabled: 1
+    desc: "\uB124 \uAC70 \uC88B\uC544 \uBCF4\uC778\uB2E4?\n\uB098\uC640 \uC0C1\uB300\uC758
+      \uD604\uC7AC \uCD1D\uD569\uC744 \uC11C\uB85C \uB9DE\uBC14\uAFBC\uB2E4"
+  - id: DICE_STEAL
+    name: "\uAC15\uD0C8 \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 3
+    usableBy: 2
+    effectType: 10
+    perBattleLimit: 1
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uB124 \uAC83\uB3C4 \uB0B4 \uAC83,\n\uB0B4 \uAC83\uB3C4 \uB0B4 \uAC83.\n\uB098\uC628
+      \uB208\uB9CC\uD07C \uC0C1\uB300 \uCD1D\uD569\uC744 \uBE7C\uC557\uC544 \uB0B4
+      \uCD1D\uD569\uC5D0 \uB354\uD55C\uB2E4"
+  - id: DICE_INFINITE
+    name: "\uBB34\uD55C \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 3
+    usableBy: 2
+    effectType: 11
     perBattleLimit: 0
     inRewardPool: 1
     enabled: 1
-    desc: "\uBAA8 \uC544\uB2C8\uBA74 \uB3C4"
+    desc: "\uD55C \uD310\uB9CC \uB354!\r\n6\uC774 \uB098\uC62C \uB54C\uB9C8\uB2E4
+      \uC774 \uC8FC\uC0AC\uC704\uB97C \uCD94\uAC00\uB85C \uAD74\uB9B4 \uC218 \uC788\uB2E4"
+  - id: DICE_GUARDIAN
+    name: "\uC218\uD638\uC790\uC758 \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 3
+    usableBy: 2
+    effectType: 7
+    perBattleLimit: 1
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uC120\uC740 \uB118\uC9C0 \uC54A\uB294\uB2E4.\n\uC774 \uC8FC\uC0AC\uC704\uB85C
+      \uBC84\uC2A4\uD2B8 \uC2DC \uBAA9\uD45C \uC22B\uC790\uC5D0 \uB9DE\uCDB0\uC9C4\uB2E4"
+  - id: DICE_MIRROR
+    name: "\uAC70\uC6B8 \uC8FC\uC0AC\uC704"
+    faces: 00000000
+    grade: 3
+    usableBy: 2
+    effectType: 6
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uBAA8\uBC29\uC740 \uCC3D\uC870\uC758 \uC5B4\uBA38\uB2C8.\n\uC9C1\uC804\uC5D0
+      \uAD74\uB9B0 \uC8FC\uC0AC\uC704\uC758 \uB208\uC744 \uBCF5\uC81C\uD55C\uB2E4\n(\uCCAB
+      \uAD74\uB9BC\uC5D4 \uC0AC\uC6A9\uBD88\uAC00)"
+  - id: DICE_LUCKY
+    name: "\uD589\uC6B4\uC758 \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 3
+    usableBy: 2
+    effectType: 13
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uD589\uC6B4\uC740\n\uB450 \uBC88 \uCC3E\uC544\uC628\uB2E4!\n2\uBC88 \uB358\uC838\uC11C
+      \uC6D0\uD558\uB294\n\uACB0\uACFC\uB97C \uACE0\uB978\uB2E4"
+  - id: DICE_TUNING
+    name: "\uC870\uC728 \uC8FC\uC0AC\uC704"
+    faces: 020000000300000004000000050000000600000007000000
+    grade: 3
+    usableBy: 2
+    effectType: 14
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uC544, \uB531 1\uB9CC\n\uC791\uC558\uC5B4\uB3C4...\n\uB098\uC628 \uB208\uC744
+      \uADF8\uB300\uB85C \uC4F0\uAC70\uB098 1 \uC904\uC5EC\uC11C \uC0AC\uC6A9\uD560
+      \uC218 \uC788\uB2E4"
+  - id: DICE_TYRANT
+    name: "\uD3ED\uAD70\uC758 \uC8FC\uC0AC\uC704"
+    faces: fafffffffdffffff000000000c0000000f00000012000000
+    grade: 3
+    usableBy: 2
+    effectType: 12
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uB9C8\uC9C0\uB9C9\uC740 \uC5B8\uC81C\uB098 \uC9D0\uC758 \uCC28\uB840\uB2E4.\n\uB9C8\uC9C0\uB9C9\uC5D0
+      \uAD74\uB824 \uBE14\uB799\uC7AD \uC131\uACF5 \uC2DC \uACF5\uACA9 \uD53C\uD574\uAC00
+      \uCD94\uAC00\uB85C 2\uBC30"
   - id: DICE_BALANCE
     name: "\uADE0\uD615 \uC8FC\uC0AC\uC704"
     faces: 020000000200000003000000030000000400000004000000
@@ -109,6 +203,84 @@ MonoBehaviour:
     inRewardPool: 1
     enabled: 1
     desc: "\uBA74\uC774 \uB9CE\uC73C\uBA74\n\uACE0\uBBFC\uB3C4 \uB9CE\uC544\uC9C4\uB2E4"
+  - id: DICE_INVERT
+    name: "\uBC18\uC804 \uC8FC\uC0AC\uC704"
+    faces: 060000000900000006000000090000000600000009000000
+    grade: 1
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uB4A4\uC9D1\uC73C\uBA74 9,\n\uB2E4\uC2DC \uB4A4\uC9D1\uC73C\uBA74 6"
+  - id: DICE_GROWTH
+    name: "\uC131\uC7A5 \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 1
+    usableBy: 2
+    effectType: 4
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uACBD\uD5D8\uC740\n\uBC30\uC2E0\uD558\uC9C0 \uC54A\uB294\uB2E4.\n\uC804\uD22C
+      \uC911 \uC0AC\uC6A9\uD560 \uB54C\uB9C8\uB2E4 \uB208\uC774 1\uC529 \uCEE4\uC9C4\uB2E4\n(\uCD5C\uB300
+      +3)"
+  - id: DICE_DECAY
+    name: "\uC1E0\uD1F4 \uC8FC\uC0AC\uC704"
+    faces: 0700000008000000090000000a0000000b0000000c000000
+    grade: 1
+    usableBy: 2
+    effectType: 5
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uB098\uB3C4 \uC655\uB144\uC5D4\n\uC798\uB098\uAC14\uB294\uB370...\n\uC804\uD22C
+      \uC911 \uC0AC\uC6A9\uD560 \uB54C\uB9C8\uB2E4 \uB208\uC774 1\uC529 \uC791\uC544\uC9C4\uB2E4\n(\uCD5C\uC18C
+      1)"
+  - id: DICE_HEALING
+    name: "\uCE58\uC720 \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 1
+    usableBy: 2
+    effectType: 15
+    perBattleLimit: 1
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uAD74\uB9AC\uB294 \uAC83\uB3C4\n\uCE58\uB8CC\uC758 \uC77C\uD658\uC774\uB2E4.\n\uB098\uC628
+      \uB208\uB9CC\uD07C \uB2E4\uC74C \uD790\uC758 \uD68C\uBCF5\uB825\uC774 \uC624\uB978\uB2E4"
+  - id: DICE_DESTRUCTION
+    name: "\uD30C\uAD34 \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 1
+    usableBy: 2
+    effectType: 16
+    perBattleLimit: 1
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uC77C\uB2E8\uC740\n\uBD80\uC218\uACE0 \uC0DD\uAC01\uD558\uC790.\n\uB098\uC628
+      \uB208\uB9CC\uD07C \uB2E4\uC74C \uACF5\uACA9\uC758 \uACF5\uACA9\uB825\uC774
+      \uC624\uB978\uB2E4"
+  - id: DICE_SACRIFICE
+    name: "\uD76C\uC0DD \uC8FC\uC0AC\uC704"
+    faces: 08000000090000000a0000000b0000000c0000000d000000
+    grade: 0
+    usableBy: 2
+    effectType: 8
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uD798\uC5D0\uB294 \uB300\uAC00\uAC00\n\uB530\uB974\uB294 \uBC95.\n\uAD74\uB9B4
+      \uB54C\uB9C8\uB2E4 \uCD5C\uB300 \uCCB4\uB825\uC758 5%\uB9CC\uD07C \uD53C\uD574\uB97C\n\uBC1B\uB294\uB2E4"
+  - id: DICE_ONESIX
+    name: "1, 6 \uC8FC\uC0AC\uC704"
+    faces: 010000000600000001000000060000000100000006000000
+    grade: 0
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uBAA8 \uC544\uB2C8\uBA74 \uB3C4"
   - id: DICE_NORMAL
     name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704"
     faces: 010000000200000003000000040000000500000006000000
@@ -161,16 +333,6 @@ MonoBehaviour:
     enabled: 1
     desc: "\uB300\uBC15 \uC544\uB2C8\uBA74 \uCABD\uBC15!\n\uB9C8\uC774\uB108\uC2A4
       \uB208 \uB610\uB294 \uB192\uC740 \uB208\uC774 \uB098\uC628\uB2E4"
-  - id: DICE_INVERT
-    name: "\uBC18\uC804 \uC8FC\uC0AC\uC704"
-    faces: 060000000900000006000000090000000600000009000000
-    grade: 1
-    usableBy: 2
-    effectType: 0
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uB4A4\uC9D1\uC73C\uBA74 9,\n\uB2E4\uC2DC \uB4A4\uC9D1\uC73C\uBA74 6"
   - id: DICE_TIMID
     name: "\uC18C\uC2EC\uD55C \uC8FC\uC0AC\uC704"
     faces: 000000000100000001000000020000000200000003000000
@@ -243,165 +405,3 @@ MonoBehaviour:
     inRewardPool: 1
     enabled: 1
     desc: "\uC138\uC0C1\uC5D0\uC11C \uAC00\uC7A5\n\uC544\uB984\uB2E4\uC6B4 \uBE44\uC728,\n1.61803"
-  - id: DICE_FATE
-    name: "\uC6B4\uBA85\uC758 \uC8FC\uC0AC\uC704"
-    faces: 00000000
-    grade: 2
-    usableBy: 2
-    effectType: 3
-    perBattleLimit: 1
-    inRewardPool: 0
-    enabled: 1
-    desc: "\uACB0\uACFC\uB294 \uC774\uBBF8 \uC815\uD574\uC84C\uB2E4.\n\uD604\uC7AC
-      \uCD1D\uD569\uACFC \uBAA9\uD45C \uC22B\uC790\uC758 \uCC28\uC774\uB9CC\uD07C
-      \uB208\uC774 \uC815\uD574\uC9C4\uB2E4"
-  - id: DICE_SWAP
-    name: "\uAD50\uD658 \uC8FC\uC0AC\uC704"
-    faces: 00000000
-    grade: 2
-    usableBy: 2
-    effectType: 9
-    perBattleLimit: 1
-    inRewardPool: 0
-    enabled: 1
-    desc: "\uB124 \uAC70 \uC88B\uC544 \uBCF4\uC778\uB2E4?\n\uB098\uC640 \uC0C1\uB300\uC758
-      \uD604\uC7AC \uCD1D\uD569\uC744 \uC11C\uB85C \uB9DE\uBC14\uAFBC\uB2E4"
-  - id: DICE_STEAL
-    name: "\uAC15\uD0C8 \uC8FC\uC0AC\uC704"
-    faces: 010000000200000003000000040000000500000006000000
-    grade: 3
-    usableBy: 2
-    effectType: 10
-    perBattleLimit: 1
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uB124 \uAC83\uB3C4 \uB0B4 \uAC83,\n\uB0B4 \uAC83\uB3C4 \uB0B4 \uAC83.\n\uB098\uC628
-      \uB208\uB9CC\uD07C \uC0C1\uB300 \uCD1D\uD569\uC744 \uBE7C\uC557\uC544 \uB0B4
-      \uCD1D\uD569\uC5D0 \uB354\uD55C\uB2E4"
-  - id: DICE_INFINITE
-    name: "\uBB34\uD55C \uC8FC\uC0AC\uC704"
-    faces: 010000000200000003000000040000000500000006000000
-    grade: 3
-    usableBy: 2
-    effectType: 11
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uD55C \uD310\uB9CC \uB354!\r\n6\uC774 \uB098\uC62C \uB54C\uB9C8\uB2E4
-      \uC774 \uC8FC\uC0AC\uC704\uB97C \uCD94\uAC00\uB85C \uAD74\uB9B4 \uC218 \uC788\uB2E4"
-  - id: DICE_GUARDIAN
-    name: "\uC218\uD638\uC790\uC758 \uC8FC\uC0AC\uC704"
-    faces: 010000000200000003000000040000000500000006000000
-    grade: 3
-    usableBy: 2
-    effectType: 7
-    perBattleLimit: 1
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uC120\uC740 \uB118\uC9C0 \uC54A\uB294\uB2E4.\n\uC774 \uC8FC\uC0AC\uC704\uB85C
-      \uBC84\uC2A4\uD2B8 \uC2DC \uBAA9\uD45C \uC22B\uC790\uC5D0 \uB9DE\uCDB0\uC9C4\uB2E4"
-  - id: DICE_TYRANT
-    name: "\uD3ED\uAD70\uC758 \uC8FC\uC0AC\uC704"
-    faces: fafffffffdffffff000000000c0000000f00000012000000
-    grade: 3
-    usableBy: 2
-    effectType: 12
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uB9C8\uC9C0\uB9C9\uC740 \uC5B8\uC81C\uB098 \uC9D0\uC758 \uCC28\uB840\uB2E4.\n\uB9C8\uC9C0\uB9C9\uC5D0
-      \uAD74\uB824 \uBE14\uB799\uC7AD \uC131\uACF5 \uC2DC \uACF5\uACA9 \uD53C\uD574\uAC00
-      \uCD94\uAC00\uB85C 2\uBC30"
-  - id: DICE_MIRROR
-    name: "\uAC70\uC6B8 \uC8FC\uC0AC\uC704"
-    faces: 00000000
-    grade: 3
-    usableBy: 2
-    effectType: 6
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uBAA8\uBC29\uC740 \uCC3D\uC870\uC758 \uC5B4\uBA38\uB2C8.\n\uC9C1\uC804\uC5D0
-      \uAD74\uB9B0 \uC8FC\uC0AC\uC704\uC758 \uB208\uC744 \uBCF5\uC81C\uD55C\uB2E4\n(\uCCAB
-      \uAD74\uB9BC\uC5D4 \uC0AC\uC6A9\uBD88\uAC00)"
-  - id: DICE_LUCKY
-    name: "\uD589\uC6B4\uC758 \uC8FC\uC0AC\uC704"
-    faces: 010000000200000003000000040000000500000006000000
-    grade: 3
-    usableBy: 2
-    effectType: 13
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uD589\uC6B4\uC740\n\uB450 \uBC88 \uCC3E\uC544\uC628\uB2E4!\n2\uBC88 \uB358\uC838\uC11C
-      \uC6D0\uD558\uB294\n\uACB0\uACFC\uB97C \uACE0\uB978\uB2E4"
-  - id: DICE_TUNING
-    name: "\uC870\uC728 \uC8FC\uC0AC\uC704"
-    faces: 020000000300000004000000050000000600000007000000
-    grade: 3
-    usableBy: 2
-    effectType: 14
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uC544, \uB531 1\uB9CC\n\uC791\uC558\uC5B4\uB3C4...\n\uB098\uC628 \uB208\uC744
-      \uADF8\uB300\uB85C \uC4F0\uAC70\uB098 1 \uC904\uC5EC\uC11C \uC0AC\uC6A9\uD560
-      \uC218 \uC788\uB2E4"
-  - id: DICE_GROWTH
-    name: "\uC131\uC7A5 \uC8FC\uC0AC\uC704"
-    faces: 010000000200000003000000040000000500000006000000
-    grade: 1
-    usableBy: 2
-    effectType: 4
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uACBD\uD5D8\uC740\n\uBC30\uC2E0\uD558\uC9C0 \uC54A\uB294\uB2E4.\n\uC804\uD22C
-      \uC911 \uC0AC\uC6A9\uD560 \uB54C\uB9C8\uB2E4 \uB208\uC774 1\uC529 \uCEE4\uC9C4\uB2E4\n(\uCD5C\uB300
-      +3)"
-  - id: DICE_DECAY
-    name: "\uC1E0\uD1F4 \uC8FC\uC0AC\uC704"
-    faces: 0700000008000000090000000a0000000b0000000c000000
-    grade: 1
-    usableBy: 2
-    effectType: 5
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uB098\uB3C4 \uC655\uB144\uC5D4\n\uC798\uB098\uAC14\uB294\uB370...\n\uC804\uD22C
-      \uC911 \uC0AC\uC6A9\uD560 \uB54C\uB9C8\uB2E4 \uB208\uC774 1\uC529 \uC791\uC544\uC9C4\uB2E4\n(\uCD5C\uC18C
-      1)"
-  - id: DICE_HEALING
-    name: "\uCE58\uC720 \uC8FC\uC0AC\uC704"
-    faces: 010000000200000003000000040000000500000006000000
-    grade: 1
-    usableBy: 2
-    effectType: 15
-    perBattleLimit: 1
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uAD74\uB9AC\uB294 \uAC83\uB3C4\n\uCE58\uB8CC\uC758 \uC77C\uD658\uC774\uB2E4.\n\uB098\uC628
-      \uB208\uB9CC\uD07C \uB2E4\uC74C \uD790\uC758 \uD68C\uBCF5\uB825\uC774 \uC624\uB978\uB2E4"
-  - id: DICE_DESTRUCTION
-    name: "\uD30C\uAD34 \uC8FC\uC0AC\uC704"
-    faces: 010000000200000003000000040000000500000006000000
-    grade: 1
-    usableBy: 2
-    effectType: 16
-    perBattleLimit: 1
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uC77C\uB2E8\uC740\n\uBD80\uC218\uACE0 \uC0DD\uAC01\uD558\uC790.\n\uB098\uC628
-      \uB208\uB9CC\uD07C \uB2E4\uC74C \uACF5\uACA9\uC758 \uACF5\uACA9\uB825\uC774
-      \uC624\uB978\uB2E4"
-  - id: DICE_SACRIFICE
-    name: "\uD76C\uC0DD \uC8FC\uC0AC\uC704"
-    faces: 08000000090000000a0000000b0000000c0000000d000000
-    grade: 0
-    usableBy: 2
-    effectType: 8
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uD798\uC5D0\uB294 \uB300\uAC00\uAC00\n\uB530\uB974\uB294 \uBC95.\n\uAD74\uB9B4
-      \uB54C\uB9C8\uB2E4 \uCD5C\uB300 \uCCB4\uB825\uC758 5%\uB9CC\uD07C \uD53C\uD574\uB97C\n\uBC1B\uB294\uB2E4"
