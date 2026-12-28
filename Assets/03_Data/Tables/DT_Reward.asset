@@ -79,6 +79,17 @@ MonoBehaviour:
     inShop: 1
     enabled: 1
     desc: "\uD68C\uBCF5\uB825 +4"
+  - id: RWD_ITEM_L
+    name: "\uC720\uBB3C"
+    type: 10
+    amount: 0
+    isPercent: 0
+    diceGrade: 2
+    grade: 2
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uC804\uC124 \uB4F1\uAE09 \uC720\uBB3C \uD68D\uB4DD"
   - id: RWD_DICE_E
     name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
     type: 0
@@ -156,6 +167,17 @@ MonoBehaviour:
     inShop: 1
     enabled: 1
     desc: "\uD68C\uBCF5\uB825 +3"
+  - id: RWD_ITEM_E
+    name: "\uC720\uBB3C"
+    type: 10
+    amount: 0
+    isPercent: 0
+    diceGrade: 3
+    grade: 3
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uC601\uC6C5 \uB4F1\uAE09 \uC720\uBB3C \uD68D\uB4DD"
   - id: RWD_REROLL_R
     name: "\uBCF4\uC0C1 \uB9AC\uB864 \uCD94\uAC00\uAD8C"
     type: 7

@@ -6,6 +6,7 @@ RWD_HP_L,최대 체력,MaxHpUp,20,Legend,1,TRUE,TRUE,플레이어 최대 체력 
 RWD_GOLD_L,도파민 파편,Gold,80,Legend,1,FALSE,TRUE,도파민 파편 +80
 RWD_HEAL_L,체력 회복,Heal,100%,Legend,1,TRUE,TRUE,최대 체력의 100% 회복
 RWD_HEALUP_L,회복력,HealUp,4,Legend,1,TRUE,TRUE,회복력 +4
+RWD_ITEM_L,유물,Item,Legend,Legend,1,TRUE,TRUE,전설 등급 유물 획득
 RWD_DICE_E,커스텀 주사위,Dice,Epic,Epic,1,TRUE,TRUE,영웅 등급 주사위 획득
 RWD_HEAL_E,체력 회복,Heal,60%,Epic,1,TRUE,TRUE,최대 체력의 60% 회복
 RWD_ATK_E,공격력,AtkUp,2,Epic,1,TRUE,TRUE,플레이어 공격력 +2
@@ -14,6 +15,7 @@ RWD_GOLD_E,도파민 파편,Gold,50,Epic,1,FALSE,TRUE,도파민 파편 +50
 RWD_COUNTER_R,카운터 횟수,CounterUp,1,Epic,1,TRUE,TRUE,"카운터 횟수 +1
 (최대 3회)"
 RWD_HEALUP_E,회복력,HealUp,3,Epic,1,TRUE,TRUE,회복력 +3
+RWD_ITEM_E,유물,Item,Epic,Epic,1,TRUE,TRUE,영웅 등급 유물 획득
 RWD_REROLL_R,보상 리롤 추가권,RerollUp,1,Rare,1,TRUE,TRUE,루프당 보상 리롤 +1 (최대 5회)
 RWD_SLOT_L,주사위 슬롯,SlotUp,1,Rare,1,TRUE,TRUE,"주사위 슬롯 +1
 (최대 5칸)"
