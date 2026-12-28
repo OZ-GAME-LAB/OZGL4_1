@@ -73,14 +73,14 @@ namespace Data.Test
             Check("뽑힌 주사위는 모두 적이 쓸 수 있는 주사위", usableOk);
             Check("전부 마이너스인 구성이 한 번도 안 나옴 (보정 적용)", noAllMinus);
 
-            // 시트에 고정 주사위를 넣은 몬스터는 전부 마이너스여도 기획 의도로 보고 그대로 둔다
+            // 시트에 고정 주사위를 넣은 몬스터도 마이너스 주사위 보유 제한을 적용한다.
             var fixedMinus = new MonsterData
             {
                 id = "TEST_FIXED", name = "테스트", tier = MonsterTier.Normal, hp = 10, enabled = true,
                 diceIds = new[] { "DICE_MINUS", "DICE_MINUS" },
             };
-            Check("고정 주사위는 보정하지 않고 그대로",
-                EnemyDiceGenerator.Generate(fixedMinus, false).SequenceEqual(new[] { "DICE_MINUS", "DICE_MINUS" }));
+            Check("고정 주사위 2개면 마이너스 제외",
+                EnemyDiceGenerator.Generate(fixedMinus, false).SequenceEqual(new[] { EnemyDiceGenerator.FallbackDiceId, EnemyDiceGenerator.FallbackDiceId }));
 
             Check("몬스터 없음 → 빈 목록", EnemyDiceGenerator.Generate(null, false).Count == 0);
         }

@@ -14,11 +14,11 @@ namespace Data
     {
         private const float HighTotalRatio = 0.8f;   // 플레이어 총합이 목표의 80% 이상이면 "높은 합"
 
-        private int _lastFace;
+        private int? _lastFace;
 
-        void IEnemyBattleLifecycle.OnBattleStarted() => _lastFace = 0;
+        void IEnemyBattleLifecycle.OnBattleStarted() => _lastFace = null;
         void IEnemyBattleLifecycle.OnRollResolved(in DiceRollBatch batch) => _lastFace = batch.R0.Value;
-        void IEnemyBattleLifecycle.OnTurnResolved(in TurnResult result) => _lastFace = 0;
+        void IEnemyBattleLifecycle.OnTurnResolved(in TurnResult result) { }
 
         public int DecideRoll(in EnemyRollContext context, DiceSelection[] buffer)
         {
@@ -42,8 +42,8 @@ namespace Data
                 }
                 else if (def.Effect == DiceEffect.CopyLastFace)
                 {
-                    if (context.RollCount > 0)
-                        Consider(i, _lastFace, 0, context, buffer);
+                    if (_lastFace.HasValue)
+                        Consider(i, _lastFace.Value, 0, context, buffer);
                 }
                 else if (def.Mode == DiceRollMode.Choose)
                 {

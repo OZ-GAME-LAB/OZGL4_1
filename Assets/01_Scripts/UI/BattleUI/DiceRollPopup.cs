@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Cysharp.Text;
 using Cysharp.Threading.Tasks;
 using Data;
@@ -113,20 +114,49 @@ namespace DiceHero.UI.Battle
         private void OnDiceRolled(in DiceRolledEvent e)
         {
             if (!e.IsPlayer) return;
-            PlayAsync(e.Batch.R0, e.Batch.RunningRawTotal, e.HideFace).Forget();
+            PlayAsync(e.Batch.R0, e.Batch.RunningRawTotal, e.HideFace, SkipNextRoll).Forget();
+            SkipNextRoll = false;
         }
 
-        private async UniTaskVoid PlayAsync(DiceFaceResult face, int runningTotal, bool hideFace)
+        /// <summary>
+        /// 다음 굴림 결과는 연출 없이 끝낸다. 선택 팝업(DiceChoicePopup)이 PreviewAsync로 이미 굴리는 모습을 보여 준 주사위용.
+        /// </summary>
+        public bool SkipNextRoll { get; set; }
+
+        /// <summary>
+        /// 굴리는 모습만 보여 준다. 결과가 확정된 것이 아니라서 총합을 갱신하는 RollAnimationFinishedEvent는 보내지 않는다.
+        /// </summary>
+        public async UniTask PreviewAsync(string diceId, int value)
+        {
+            IsPlaying = true;
+            await ShowRollAsync(diceId, value, false, this.GetCancellationTokenOnDestroy());
+            IsPlaying = false;
+        }
+
+        private async UniTaskVoid PlayAsync(DiceFaceResult face, int runningTotal, bool hideFace, bool skip)
         {
             var ct = this.GetCancellationTokenOnDestroy();
             IsPlaying = true;
+
+            // 연출이 없어도 한 프레임은 기다린다. 다른 곳이 DiceRolledEvent를 모두 받은 뒤에 "끝났다"를 알려야 한다
+            if (skip) await UniTask.Yield(PlayerLoopTiming.Update, ct);
+            else await ShowRollAsync(face.DefinitionId, face.Value, hideFace, ct);
+
+            IsPlaying = false;
+            UIEventBus.Publish(new RollAnimationFinishedEvent(face.SlotIndex, face.DefinitionId, face.Value, runningTotal));
+        }
+
+        // 굴러가는 그림 → 결과 → 잠깐 멈춤 → 닫기
+        private async UniTask ShowRollAsync(string diceId, int value, bool hideFace, CancellationToken ct)
+        {
+            UIEventBus.Publish(new RollAnimationStartedEvent(diceId));
             _root.SetActive(true);
             _valueLabel.text = "";
-            Sprite icon = _icons != null ? _icons.Get(face.DefinitionId) : null;
+            Sprite icon = _icons != null ? _icons.Get(diceId) : null;
 
             // 굴림 프레임과 숫자 주사위는 등급 색으로. 아이콘은 이미 등급별 그림이라 색을 바꾸지 않는다
             bool usesFrames = _rollFrames != null && _rollFrames.Length > 0;
-            ApplyGradeColor(face.DefinitionId);
+            ApplyGradeColor(diceId);
             _diceImage.material = usesFrames ? _gradeMaterial : null;
 
             Transform dice = _diceImage.transform;
@@ -157,7 +187,7 @@ namespace DiceHero.UI.Battle
             }
 
             // 결과 표시: 숫자 주사위 그림이 있으면 그것만, 없으면 아이콘 + 숫자 텍스트
-            if (TryGetFace(face.Value, hideFace, out Sprite faceSprite))
+            if (TryGetFace(value, hideFace, out Sprite faceSprite))
             {
                 dice.DOKill(true);
                 dice.localRotation = Quaternion.identity;
@@ -183,7 +213,7 @@ namespace DiceHero.UI.Battle
                 }
                 _valueLabel.gameObject.SetActive(true);
                 if (hideFace) _valueLabel.text = "?";
-                else _valueLabel.SetTextFormat("{0}", face.Value);
+                else _valueLabel.SetTextFormat("{0}", value);
                 _valueLabel.transform.DOKill(true);
                 _valueLabel.transform.DOPunchScale(Vector3.one * 0.4f, 0.3f).SetLink(gameObject);
             }
@@ -191,8 +221,13 @@ namespace DiceHero.UI.Battle
             await UniTask.Delay(TimeSpan.FromSeconds(_holdSeconds), DelayType.UnscaledDeltaTime, cancellationToken: ct);
 
             _root.SetActive(false);
-            IsPlaying = false;
-            UIEventBus.Publish(new RollAnimationFinishedEvent(face.SlotIndex, face.DefinitionId, face.Value, runningTotal));
+        }
+
+        /// <summary>이 주사위의 등급 색을 입힌 머티리얼 (선택 팝업이 숫자 주사위를 같은 색으로 보여 줄 때). 셰이더가 없으면 null.</summary>
+        public Material GetGradeMaterial(string diceId)
+        {
+            ApplyGradeColor(diceId);
+            return _gradeMaterial;
         }
 
         private void ApplyGradeColor(string diceId)

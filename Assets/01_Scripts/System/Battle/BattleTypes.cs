@@ -29,6 +29,7 @@ namespace DiceHero.GameSystem.Battle
         public readonly int Hp;
         public readonly int MaxHp;
         public readonly int Attack;
+        public readonly int HealPower;
         public readonly int CounterLeft;
         public readonly bool CounterBanned;   // 보스 디버프(아바돈) 등
         public readonly BattleAction Action;
@@ -40,7 +41,7 @@ namespace DiceHero.GameSystem.Battle
         public readonly DiceActionBoost DiceBoost;
         public readonly int EffectState;   // 효과별 전투 상태. 실제 결과를 다음 턴과 AI에 전달한다.
 
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0, DiceActionBoost diceBoost = default)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0, DiceActionBoost diceBoost = default, int healPower = 0)
         {
             Total = total; Hp = hp; MaxHp = maxHp; Attack = attack;
             CounterLeft = counterLeft; CounterBanned = counterBanned; Action = action;
@@ -51,10 +52,11 @@ namespace DiceHero.GameSystem.Battle
             AttackBonus = attackBonus;
             EffectState = effectState;
             DiceBoost = diceBoost;
+            HealPower = healPower;
         }
 
         // 추가: 강제 버스트 전달용 생성자.
-        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0, DiceActionBoost diceBoost = default)
+        public SideInput(int total, int hp, int maxHp, int attack, int counterLeft, bool counterBanned, BattleAction action, bool forceBurst, IMonsterEffect effect = null, int attackBonus = 0, int effectState = 0, DiceActionBoost diceBoost = default, int healPower = 0)
             : this(
                 total,
                 hp,
@@ -66,7 +68,8 @@ namespace DiceHero.GameSystem.Battle
                 effect,
                 attackBonus,
                 effectState,
-                diceBoost)
+                diceBoost,
+                healPower)
         {
             ForceBurst = forceBurst;
         }
