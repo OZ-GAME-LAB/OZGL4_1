@@ -6,6 +6,7 @@ using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Reward;
 using DiceHero.UI.Common;
+using DiceHero.UI.Events;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -79,6 +80,7 @@ namespace DiceHero.UI.Battle
         private int _picked = -1;
         private bool _flipping;
         private bool _submitting;   // [다음]을 누르고 결과를 기다리는 중 (교체 팝업 포함)
+        private bool _waitingOpen;   // 후보는 정해졌고, DP 연출이 끝나기를 기다리는 중
 
         /// <summary>보상 흐름(RewardFlow)을 가진 쪽(흐름 관리 코드)이 넘겨 준다.</summary>
         public void Init(RewardFlow flow) => _flow = flow;
@@ -130,7 +132,16 @@ namespace DiceHero.UI.Battle
 
             _picked = -1;
             _submitting = false;
+            _waitingOpen = true;
+            DpGainView.WhenFinished(Open);   // 처치 DP 연출이 끝난 뒤에 연다 (연출 중이 아니면 바로)
+        }
+
+        private void Open()
+        {
+            if (!_waitingOpen) return;   // 기다리는 사이 보상이 이미 끝난 경우
+            _waitingOpen = false;
             SetOpen(true);
+            UIEventBus.Publish(new RewardPopupOpenedEvent());
             FlipAllAsync().Forget();
         }
 
@@ -166,6 +177,7 @@ namespace DiceHero.UI.Battle
         {
             if (_discard != null && _discard.IsOpen) _discard.Close();
             if (_itemReplace != null && _itemReplace.IsOpen) _itemReplace.Close();
+            _waitingOpen = false;
             SetOpen(false);
             _picked = -1;
             _submitting = false;
