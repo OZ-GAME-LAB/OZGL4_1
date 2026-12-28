@@ -4,6 +4,19 @@ namespace Data
 
     public enum Grade { Common, Rare, Legend, Epic }
 
+    /// <summary>
+    /// 등급의 낮은 순서. Epic(영웅)은 저장된 번호를 지키려고 enum 맨 뒤에 있으므로,
+    /// 등급을 비교하거나 정렬할 때는 (int)grade 대신 Rank()를 쓴다.
+    /// </summary>
+    public static class GradeOrder
+    {
+        /// <summary>일반 → 희귀 → 영웅 → 전설. 읽기 전용.</summary>
+        public static readonly Grade[] LowToHigh = { Grade.Common, Grade.Rare, Grade.Epic, Grade.Legend };
+
+        /// <summary>일반 0, 희귀 1, 영웅 2, 전설 3.</summary>
+        public static int Rank(this Grade grade) => System.Array.IndexOf(LowToHigh, grade);
+    }
+
     public enum UsableBy { Player, Enemy, Both }
 
     public enum DiceEffectType { None, Gold, Choose, Fate, GrowFaces, DecayFaces, CopyLastFace, ClampToTarget, SelfDamageOnRoll, SwapTotals, StealTotal, BonusRollOnSix, BlackjackDamageBoost, ChooseFromTwoRolls, AdjustFaceDownOne, HealPowerBoost, AttackPowerBoost }

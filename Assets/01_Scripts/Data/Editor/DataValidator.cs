@@ -1,4 +1,5 @@
 using System.Linq;
+using UnityEngine;
 
 namespace Data.EditorTools
 {
@@ -184,14 +185,21 @@ namespace Data.EditorTools
             if (db.dropRates == null) return;
             foreach (var d in db.dropRates.Rows)
             {
-                int sum = d.common + d.rare + d.legend;
-                if (sum != 100) log.Error($"[DropRate] {d.source}: 확률 합계가 {sum}입니다 (100이어야 함).");
+                float sum = d.Sum;
+                if (Mathf.Abs(sum - 100f) > 0.01f) log.Error($"[DropRate] {d.source}: 확률 합계가 {sum}입니다 (100이어야 함).");
+                if (GradeOrder.LowToHigh.Any(g => d.GetRate(g) < 0f)) log.Error($"[DropRate] {d.source}: 음수 확률이 있습니다.");
             }
         }
 
         private static void CheckShop(GameDatabase db, ImportLog log)
         {
             if (db.shop == null) return;
+            foreach (var grade in GradeOrder.LowToHigh)
+            {
+                if (!db.shop.TryGet(grade.ToString(), out _))
+                    log.Warn($"[Shop] {grade} 등급 줄이 없어 상점에 나오지 않습니다.");
+            }
+
             foreach (var s in db.shop.Rows)
             {
                 if (s.priceMin > s.priceMax) log.Error($"[Shop] {s.grade}: PriceMin({s.priceMin})이 PriceMax({s.priceMax})보다 큽니다.");

@@ -70,14 +70,19 @@ namespace Data.Test
             // ⑤ 적용
             var a = RunState.CreateNew();
             a.TakeDamage(30);
+            // 수치는 시트에서 바뀌므로 숫자를 고정하지 않는다
+            int atk = GameData.GetReward("RWD_ATK_R").amount;
             RewardRoller.Apply(new RewardOffer("RWD_ATK_R"), a);
-            Check("공격력 +3 적용", a.Atk == 3);
+            Check($"공격력 +{atk} 적용", a.Atk == atk);
+            int gold = GameData.GetReward("RWD_GOLD_R").amount;
             RewardRoller.Apply(new RewardOffer("RWD_GOLD_R"), a);
-            Check("골드 +20 적용", a.Gold == 20);
+            Check($"골드 +{gold} 적용", a.Gold == gold);
+            int healed = Mathf.Min(a.MaxHp, a.Hp + GameData.GetReward("RWD_HEAL_C").GetHealAmount(a.MaxHp));
             RewardRoller.Apply(new RewardOffer("RWD_HEAL_C"), a);
-            Check("체력 10 회복 (70 → 80)", a.Hp == 80);
+            Check($"체력 회복 (70 → {healed})", a.Hp == healed);
+            int maxHp = a.MaxHp + GameData.GetReward("RWD_HP_R").amount;
             RewardRoller.Apply(new RewardOffer("RWD_HP_R"), a);
-            Check("최대 체력 +10 (80/100 → 80/110, 현재 HP는 그대로)", a.Hp == 80 && a.MaxHp == 110);
+            Check($"최대 체력 → {maxHp}, 현재 HP는 그대로", a.Hp == healed && a.MaxHp == maxHp);
             RewardRoller.Apply(new RewardOffer("RWD_COUNTER_R"), a);
             RewardRoller.Apply(new RewardOffer("RWD_SLOT_L"), a);
             Check("카운터 +1, 슬롯 +1", a.CounterCount == 2 && a.SlotCount == 4);
@@ -101,7 +106,7 @@ namespace Data.Test
         {
             var run = RunState.CreateNew();
             run.TakeDamage(1);   // 회복 보상도 후보에 들어가게
-            var counts = new Dictionary<Grade, int> { { Grade.Common, 0 }, { Grade.Rare, 0 }, { Grade.Legend, 0 } };
+            var counts = GradeOrder.LowToHigh.ToDictionary(g => g, _ => 0);
             int total = 0;
 
             for (int i = 0; i < rollsPerSource; i++)
@@ -114,15 +119,11 @@ namespace Data.Test
             }
 
             var rate = GameData.GetDropRate(source);
-            float c = counts[Grade.Common] * 100f / total;
-            float r = counts[Grade.Rare] * 100f / total;
-            float l = counts[Grade.Legend] * 100f / total;
+            bool ok = GradeOrder.LowToHigh.All(g => Mathf.Abs(counts[g] * 100f / total - rate.GetRate(g)) <= tolerancePercent);
+            string actual = string.Join(" / ", GradeOrder.LowToHigh.Select(g => $"{counts[g] * 100f / total:F1}"));
+            string expected = string.Join(" / ", GradeOrder.LowToHigh.Select(g => rate.GetRate(g)));
 
-            bool ok = Mathf.Abs(c - rate.common) <= tolerancePercent &&
-                      Mathf.Abs(r - rate.rare) <= tolerancePercent &&
-                      Mathf.Abs(l - rate.legend) <= tolerancePercent;
-
-            Check($"{source} 등급 비율 {c:F1} / {r:F1} / {l:F1} (기대 {rate.common} / {rate.rare} / {rate.legend})", ok);
+            Check($"{source} 등급 비율 {actual} (기대 {expected})", ok);
         }
 
         private HashSet<RewardType> RollTypes(RunState run, int times)

@@ -20,9 +20,10 @@ namespace Data
         // 뽑은 등급에 후보가 없을 때 대신 찾아볼 순서 (낮은 등급 먼저, 그래도 없으면 높은 등급)
         private static readonly Dictionary<Grade, Grade[]> FallbackOrder = new Dictionary<Grade, Grade[]>
         {
-            { Grade.Legend, new[] { Grade.Legend, Grade.Rare, Grade.Common } },
-            { Grade.Rare,   new[] { Grade.Rare, Grade.Common, Grade.Legend } },
-            { Grade.Common, new[] { Grade.Common, Grade.Rare, Grade.Legend } },
+            { Grade.Legend, new[] { Grade.Legend, Grade.Epic, Grade.Rare, Grade.Common } },
+            { Grade.Epic,   new[] { Grade.Epic, Grade.Rare, Grade.Common, Grade.Legend } },
+            { Grade.Rare,   new[] { Grade.Rare, Grade.Common, Grade.Epic, Grade.Legend } },
+            { Grade.Common, new[] { Grade.Common, Grade.Rare, Grade.Epic, Grade.Legend } },
         };
 
         // ───────────────────────── 추첨 ─────────────────────────
@@ -48,7 +49,7 @@ namespace Data
             var picked = new HashSet<string>();
             for (int i = 0; i < count; i++)
             {
-                Grade rolled = RuntimeTuning.ForcedRewardGrade ?? GameData.RollGrade(rate.common, rate.rare, rate.legend);   // 고정 등급은 테스트 도구용
+                Grade rolled = RuntimeTuning.ForcedRewardGrade ?? rate.Pick(UnityEngine.Random.value);   // 고정 등급은 테스트 도구용
 
                 RewardOffer offer = null;
                 foreach (var grade in FallbackOrder[rolled])
@@ -125,7 +126,7 @@ namespace Data
                 case RewardType.Dice:      return offer.diceId;
                 case RewardType.AtkUp:     run.AddAtk(reward.amount); break;
                 case RewardType.MaxHpUp:   run.AddMaxHp(reward.amount); break;
-                case RewardType.Heal:      run.Heal(reward.amount); break;
+                case RewardType.Heal:      run.Heal(reward.GetHealAmount(run.MaxHp)); break;
                 case RewardType.Gold:      run.AddGold(DiceHero.GameSystem.Items.ItemInventory.ScaleGoldGain(run, reward.amount)); break;
                 case RewardType.CounterUp: run.AddCounter(reward.amount); break;
                 case RewardType.SlotUp:    run.AddSlot(reward.amount); break;

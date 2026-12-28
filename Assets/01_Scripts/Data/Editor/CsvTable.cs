@@ -78,6 +78,9 @@ namespace Data.EditorTools
             return index < _cells.Length ? _cells[index].Trim() : "";
         }
 
+        /// <summary>시트에 이 컬럼이 있는지 (나중에 추가된 컬럼을 확인할 때).</summary>
+        public bool HasColumn(string column) => _table.HasColumn(column);
+
         public bool IsEmpty(string column) => Raw(column).Length == 0;
 
         public string Str(string column, bool required = false)

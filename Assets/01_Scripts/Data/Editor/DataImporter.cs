@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -351,13 +352,16 @@ namespace Data.EditorTools
         private static RewardData ParseReward(CsvRow r)
         {
             var type = r.Enum<RewardType>("Type");
+            bool isPercent = false;
+            // Dice 보상은 Value에 주사위 등급, 나머지는 수치 (체력 회복은 "40%"처럼 비율도 가능)
+            int amount = type == RewardType.Dice ? 0 : ReadRewardAmount(r, type, out isPercent);
             return new RewardData
             {
                 id = r.Str("Id", true),
                 name = r.Str("Name"),
                 type = type,
-                // Dice 보상은 Value에 주사위 등급, 나머지는 수치
-                amount = type == RewardType.Dice ? 0 : r.Int("Value"),
+                amount = amount,
+                isPercent = isPercent,
                 diceGrade = type == RewardType.Dice ? r.Enum<Grade>("Value") : Grade.Common,
                 grade = r.Enum<Grade>("Grade"),
                 weight = r.Int("Weight", 1),
@@ -367,12 +371,29 @@ namespace Data.EditorTools
             };
         }
 
+        private static int ReadRewardAmount(CsvRow r, RewardType type, out bool isPercent)
+        {
+            string raw = r.Raw("Value");
+            isPercent = raw.EndsWith("%");
+            if (!isPercent) return r.Int("Value");
+
+            if (type != RewardType.Heal)
+                throw new CsvDataException(r, "Value", "%는 체력 회복(Heal)에만 쓸 수 있습니다", raw);
+
+            // 구글 시트가 "40.00%"로 내보내도 읽는다
+            if (!float.TryParse(raw.TrimEnd('%').Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float percent)
+                || percent != Mathf.Round(percent) || percent < 1f || percent > 100f)
+                throw new CsvDataException(r, "Value", "1% ~ 100% 사이의 정수여야 합니다", raw);
+            return (int)percent;
+        }
+
         private static DropRateData ParseDropRate(CsvRow r) => new DropRateData
         {
             source = r.Enum<DropSource>("Source"),
-            common = r.Int("Common"),
-            rare = r.Int("Rare"),
-            legend = r.Int("Legend"),
+            common = r.Float("Common"),
+            rare = r.Float("Rare"),
+            epic = r.HasColumn("Epic") ? r.Float("Epic") : 0f,   // 영웅 칸을 넣기 전 시트도 읽는다
+            legend = r.Float("Legend"),
             desc = r.Str("Desc"),
         };
 
