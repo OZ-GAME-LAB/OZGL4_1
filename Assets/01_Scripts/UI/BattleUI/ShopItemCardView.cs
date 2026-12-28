@@ -142,25 +142,38 @@ namespace DiceHero.UI.Battle
             if (_button != null) _button.interactable = !locked;
         }
 
-        // ================= 연출 (움직임은 ShopPopupView가 정하고, 카드는 자기 크기 강조만 맡는다) =================
+        // ================= 연출 (움직임은 ShopPopupView가 정하고, 카드는 자기 아이콘 강조만 맡는다) =================
 
         public RectTransform Rect => (RectTransform)transform;
 
-        /// <summary>구매했을 때 크기 강조. 위치 트윈(등장)과 겹치지 않게 자기 트윈만 정리한다.</summary>
+        private CanvasGroup _fade;
+
+        /// <summary>목록이 서서히 나타날 때 쓰는 투명도. 없으면 붙인다.</summary>
+        public CanvasGroup Fade
+        {
+            get
+            {
+                if (_fade == null && !TryGetComponent(out _fade)) _fade = gameObject.AddComponent<CanvasGroup>();
+                return _fade;
+            }
+        }
+
+        /// <summary>구매했을 때 아이콘만 커졌다 돌아온다 (줄 전체를 키우면 프레임 밖으로 나간다).</summary>
         public void PlayPunch(float scale, float seconds)
         {
             StopPunch();
-            _punch = transform.DOPunchScale(Vector3.one * scale, seconds)
+            if (_icon == null) return;
+            _punch = _icon.transform.DOPunchScale(Vector3.one * scale, seconds)
                 .SetUpdate(true)            // 배속과 상관없이 (다른 UI 연출과 같게)
                 .SetLink(gameObject);
         }
 
-        /// <summary>강조를 멈추고 크기를 원래대로 (상점을 닫을 때·다시 등장할 때).</summary>
+        /// <summary>강조를 멈추고 아이콘 크기를 원래대로 (상점을 닫을 때·다시 등장할 때).</summary>
         public void StopPunch()
         {
             if (_punch != null && _punch.IsActive()) _punch.Kill();
             _punch = null;
-            transform.localScale = Vector3.one;
+            if (_icon != null) _icon.transform.localScale = Vector3.one;
         }
 
         /// <summary>시트 설명의 줄바꿈을 띄어쓰기로 바꿔 한 줄로 만든다.</summary>

@@ -86,27 +86,19 @@ namespace DiceHero.UI.Battle
         [Tooltip("끄지 않고 투명하게 + 클릭 막기만 한다 (HUD 스크립트가 이벤트를 계속 받도록). 위쪽 HUD(설정 버튼 등)는 넣지 않는다.")]
         [SerializeField] private GameObject[] _hideWhileOpen;
 
-        // 연출 기본값은 전투 화면(민서님 ActionCardsPanel·선공 마크·TotalView)과 같게 맞춰 둠 → 통일감
-        [Header("카드 등장 연출 (상점 열림·다시 굴리기, 행동 카드와 같은 값)")]
-        [Tooltip("시작 위치: 제자리보다 이만큼 아래에서 올라온다 (640×360 기준 px)")]
-        [SerializeField] private float _enterOffset = 220f;
-        [SerializeField, Min(0.05f)] private float _enterDuration = 0.35f;
-        [Tooltip("카드 사이 시간 차 (초). 클수록 물결이 느리게 퍼진다.")]
-        [SerializeField, Min(0f)] private float _enterStagger = 0.08f;
-        [Tooltip("도착할 때 튀어 오르는 정도. 0이면 튕김 없이 멈춘다.")]
-        [SerializeField, Min(0f)] private float _enterOvershoot = 1.4f;
-
-        [Header("마우스 올림 연출 ([다시 굴리기]·[나가기] 버튼만, 카드는 테두리로 표시)")]
-        [Tooltip("올라오는 높이 (640×360 기준 px, 정수 권장). 0이면 올라오지 않는다")]
-        [SerializeField, Min(0f)] private float _hoverLift = 4f;
-        [SerializeField, Min(0.01f)] private float _hoverUpSeconds = 0.12f;
-        [SerializeField, Min(0.01f)] private float _hoverDownSeconds = 0.10f;
+        [Header("목록 등장 연출 (상점 열림·다시 굴리기)")]
+        [Tooltip("시작 위치: 제자리보다 이만큼 왼쪽에서 밀려 나오며 서서히 나타난다 (640×360 기준 px)")]
+        [SerializeField] private float _rowSlide = 24f;
+        [Tooltip("한 줄이 나타나는 시간 (초)")]
+        [SerializeField, Min(0.05f)] private float _rowSeconds = 0.35f;
+        [Tooltip("줄 사이 시간 차 (초). 위에서부터 차례로 나온다.")]
+        [SerializeField, Min(0f)] private float _rowStagger = 0.1f;
 
         [Header("팝 / 강조 연출")]
         [Tooltip("구매 확인 팝업에서 튀어나오게 할 창 (배경 Blocker 말고 가운데 상자). 비우면 연출 없이 켠다.")]
         [SerializeField] private RectTransform _buyConfirmWindow;
         [SerializeField, Min(0.05f)] private float _popSeconds = 0.25f;
-        [Tooltip("구매한 카드와 DP 글자가 커졌다 돌아오는 정도")]
+        [Tooltip("구매한 품목의 아이콘과 DP 글자가 커졌다 돌아오는 정도")]
         [SerializeField, Min(0f)] private float _punchScale = 0.25f;
         [SerializeField, Min(0.05f)] private float _punchSeconds = 0.25f;
 
@@ -153,57 +145,6 @@ namespace DiceHero.UI.Battle
         private bool _entering;                   // 등장 중에는 클릭을 받지 않는다
         private LayoutGroup _grid;                // 카드 그리드 (상점이 열려 있는 동안 끈다)
 
-        private ButtonLift _rerollLift;           // [다시 굴리기] 마우스 올림
-        private ButtonLift _leaveLift;            // [나가기] 마우스 올림
-        private bool _rerollEntering;             // [다시 굴리기]도 등장 연출 중 (등장 트윈이 위치를 맡음)
-
-        /// <summary>
-        /// 그리드 밖 버튼(Root 바로 아래)의 마우스 올림. 프리팹에 놓인 자리를 기준으로 위아래로만 움직인다.
-        /// 올릴지 말지는 ShopPopupView.RefreshButtonLifts가 정한다.
-        /// </summary>
-        private sealed class ButtonLift
-        {
-            public readonly Button Button;
-            public readonly RectTransform Rect;
-            public readonly Vector2 Base;
-            public bool Hover;
-            private Tween _tween;
-
-            public ButtonLift(Button button, Action onHoverChanged)
-            {
-                Button = button;
-                Rect = (RectTransform)button.transform;
-                Base = Rect.anchoredPosition;
-                if (!button.TryGetComponent(out PointerHoverRelay relay))
-                    relay = button.gameObject.AddComponent<PointerHoverRelay>();
-                relay.HoverChanged += on => { Hover = on; onHoverChanged(); };
-            }
-
-            public void MoveTo(bool up, float lift, float upSeconds, float downSeconds, GameObject link)
-            {
-                Vector2 target = Base + Vector2.up * (up ? lift : 0f);
-                if (Rect.anchoredPosition == target && (_tween == null || !_tween.IsActive())) return;
-                KillTween();
-                SetHoverPadding(Rect, up ? lift : 0f);
-                _tween = Rect.DOAnchorPos(target, up ? upSeconds : downSeconds)
-                    .SetEase(Ease.OutQuad).SetUpdate(true).SetLink(link);
-            }
-
-            public void KillTween()
-            {
-                if (_tween != null && _tween.IsActive()) _tween.Kill();
-                _tween = null;
-                SetHoverPadding(Rect, 0f);
-            }
-
-            /// <summary>상점을 닫을 때: 마우스 상태를 지우고 제자리로 (꺼지는 동안에는 PointerExit가 오지 않을 수 있다).</summary>
-            public void Reset()
-            {
-                Hover = false;
-                KillTween();
-                Rect.anchoredPosition = Base;
-            }
-        }
 
         private ShopFlow Flow => _shop != null ? _shop.Flow : null;
         private bool IsReplacing => Flow != null && Flow.Phase == ShopPhase.ChoosingReplace;
@@ -224,12 +165,10 @@ namespace DiceHero.UI.Battle
             if (_leaveButton != null)
             {
                 _leaveButton.onClick.AddListener(OnLeave);
-                _leaveLift = new ButtonLift(_leaveButton, RefreshButtonLifts);
             }
             if (_rerollButton != null)
             {
                 _rerollButton.onClick.AddListener(OnReroll);
-                _rerollLift = new ButtonLift(_rerollButton, RefreshButtonLifts);
             }
             if (_rerollCostLabel != null) _costColor = _rerollCostLabel.color;
             if (_buyYesButton != null) _buyYesButton.onClick.AddListener(OnBuyYes);
@@ -272,7 +211,7 @@ namespace DiceHero.UI.Battle
             _root.SetActive(true);
             SetHudHidden(true);
             SetPlayerVisible(false);
-            PlayEnter(withReroll: true);   // [다시 굴리기]도 마지막 순번으로 올라온다
+            PlayEnter();
             LoadSheetLines();   // 상점에 들어올 때마다 시트 대사를 다시 읽는다 (에디터에서 Import한 내용 바로 반영)
             Say(PickLine(StoryType.ShopEnter));
         }
@@ -289,7 +228,7 @@ namespace DiceHero.UI.Battle
         {
             Refresh();
             Punch(_dopaLabel);
-            PlayEnter(withReroll: true);   // 새 진열과 [다시 굴리기]가 처음 열릴 때처럼 올라온다
+            PlayEnter();   // 새 진열도 처음 열릴 때처럼 나온다
             Say(PickLine(StoryType.ShopReroll));   // 시트에 없으면 말풍선은 그대로
         }
 
@@ -514,17 +453,14 @@ namespace DiceHero.UI.Battle
             if (_rerollButton != null) _rerollButton.interactable = Flow != null && !locked && run != null && run.HasShopItems;
             if (_leaveButton != null) _leaveButton.interactable = Flow != null && !locked;
 
-            RefreshButtonLifts();
         }
 
         // ================= 연출 =================
 
         /// <summary>
-        /// 보이는 카드가 아래에서 물결처럼 올라온다 (ActionCardsPanel.PlayEnter와 같은 방식).
-        /// withReroll = true면 [다시 굴리기]도 마지막 순번으로 같이 올라온다.
-        /// (지금은 상점이 열릴 때와 다시 굴린 직후 모두 true)
+        /// 목록이 위에서부터 한 줄씩, 왼쪽에서 살짝 밀려 나오며 서서히 나타난다. 버튼은 움직이지 않는다.
         /// </summary>
-        private void PlayEnter(bool withReroll)
+        private void PlayEnter()
         {
             KillEnter();
 
@@ -539,9 +475,6 @@ namespace DiceHero.UI.Battle
             }
 
             _entering = true;
-            _rerollEntering = withReroll && _rerollLift != null;
-            if (_rerollEntering) _rerollLift.KillTween();   // 등장 트윈이 위치를 맡는다
-            RefreshButtonLifts();                            // 올라오는 동안 [다시 굴리기]는 내려 둔다 (누를 수 없음)
             _enterSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)   // 배속과 상관없이
                 .Pause();   // 시작은 다음 프레임에 (PlayEnterNextFrameAsync)
             int order = 0;
@@ -552,16 +485,12 @@ namespace DiceHero.UI.Battle
 
                 RectTransform rect = _cards[i].Rect;
                 _basePositions[i] = rect.anchoredPosition;
-                rect.anchoredPosition = _basePositions[i] + Vector2.down * _enterOffset;
-                _enterSeq.Insert(order++ * _enterStagger,
-                    rect.DOAnchorPos(_basePositions[i], _enterDuration).SetEase(Ease.OutBack, _enterOvershoot));
-            }
-            if (_rerollEntering)
-            {
-                // 마지막 카드 다음 순번으로 같은 방식으로 올라온다
-                _rerollLift.Rect.anchoredPosition = _rerollLift.Base + Vector2.down * _enterOffset;
-                _enterSeq.Insert(order * _enterStagger,
-                    _rerollLift.Rect.DOAnchorPos(_rerollLift.Base, _enterDuration).SetEase(Ease.OutBack, _enterOvershoot));
+                rect.anchoredPosition = _basePositions[i] + Vector2.left * _rowSlide;
+                CanvasGroup fade = _cards[i].Fade;
+                fade.alpha = 0f;
+                float at = order++ * _rowStagger;
+                _enterSeq.Insert(at, rect.DOAnchorPos(_basePositions[i], _rowSeconds).SetEase(Ease.OutQuad));
+                _enterSeq.Insert(at, DOTween.To(() => fade.alpha, a => fade.alpha = a, 1f, _rowSeconds).SetEase(Ease.OutQuad));
             }
             _enterSeq.OnComplete(FinishEnter);
             PlayEnterNextFrameAsync(_enterSeq).Forget();
@@ -584,38 +513,9 @@ namespace DiceHero.UI.Battle
         {
             for (int i = 0; i < _cards.Length; i++)
                 if (_cards[i].gameObject.activeSelf) _cards[i].Rect.anchoredPosition = _basePositions[i];   // 정확히 제자리 (픽셀 맞춤)
-            if (_rerollEntering) _rerollLift.Rect.anchoredPosition = _rerollLift.Base;
-            _rerollEntering = false;
             _enterSeq = null;
             _entering = false;
             // 그리드는 여기서 다시 켜지 않는다 (상점을 닫을 때·다음 등장 때 KillEnter가 다시 켠다)
-
-            // 등장 중에 마우스를 올려 두었던 [다시 굴리기]는 지금 올린다
-            RefreshButtonLifts();
-        }
-
-        /// <summary>
-        /// [다시 굴리기]·[나가기] 들어 올림. 팝업 중·잠김이면 내린다.
-        /// [다시 굴리기]는 품목이 올라오는 동안 누를 수 없으니 내려 두고, 자기 등장 중에는 등장 트윈에 맡긴다.
-        /// </summary>
-        private void RefreshButtonLifts()
-        {
-            bool canLift = !IsBusy && _root.activeSelf;
-            if (_rerollLift != null && !_rerollEntering)
-                _rerollLift.MoveTo(_rerollLift.Hover && canLift && !_entering && _rerollButton.interactable,
-                                   _hoverLift, _hoverUpSeconds, _hoverDownSeconds, gameObject);
-            if (_leaveLift != null)
-                _leaveLift.MoveTo(_leaveLift.Hover && canLift && _leaveButton.interactable,
-                                  _hoverLift, _hoverUpSeconds, _hoverDownSeconds, gameObject);
-        }
-
-        /// <summary>
-        /// 올라가 있는 동안 마우스 인식 범위를 올라간 만큼 아래로 늘린다 (Raycast Padding은 음수가 넓힘, y = 아래쪽).
-        /// 늘리지 않으면 아래쪽 끝에 커서를 뒀을 때 올라감 → 벗어남 → 내려옴이 반복돼 떨린다.
-        /// </summary>
-        private static void SetHoverPadding(RectTransform rect, float lift)
-        {
-            if (rect.TryGetComponent(out Graphic graphic)) graphic.raycastPadding = new Vector4(0f, -lift, 0f, 0f);
         }
 
         private void KillEnter()
@@ -623,8 +523,7 @@ namespace DiceHero.UI.Battle
             if (_enterSeq != null && _enterSeq.IsActive()) _enterSeq.Kill();
             _enterSeq = null;
             _entering = false;
-            if (_rerollEntering && _rerollLift != null) _rerollLift.Rect.anchoredPosition = _rerollLift.Base;   // 등장 도중 끊기면 제자리로
-            _rerollEntering = false;
+            for (int i = 0; i < _cards.Length; i++) _cards[i].Fade.alpha = 1f;   // 등장 도중 끊겨도 흐린 채로 남지 않게
             RestoreGrid();   // 닫을 때 / 다음 등장에서 자리를 다시 계산하기 전에 그리드를 켠다
         }
 
@@ -639,8 +538,6 @@ namespace DiceHero.UI.Battle
             KillEnter();
             for (int i = 0; i < _cards.Length; i++) _cards[i].StopPunch();
             // 위치는 되돌리지 않아도 된다: 다음에 열 때 PlayEnter가 그리드를 다시 계산한다
-            _rerollLift?.Reset();   // 버튼은 그리드 밖이라 직접 제자리로
-            _leaveLift?.Reset();
             if (_dopaLabel != null) { _dopaLabel.transform.DOKill(); _dopaLabel.transform.localScale = Vector3.one; }
         }
 
