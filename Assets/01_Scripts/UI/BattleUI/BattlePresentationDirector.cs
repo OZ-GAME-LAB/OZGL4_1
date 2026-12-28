@@ -270,7 +270,9 @@ namespace DiceHero.UI.Battle
             TotalView total = isPlayer ? _playerTotal : _enemyTotal;
             if (total.BeginCalculation(me.Total)) await Wait(_clampSeconds, ct);   // 음수 총합이 0으로 바뀌며 튕긴다
 
-            total.PlayAttackStep(me.Total, AttackFromResult(me), isPlayer ? ReducedAttack() : 0);
+            // 회복에는 공격력 대신 회복력이 더해진다 (RMS)
+            if (me.Action == BattleAction.Heal) total.PlayHealStep(me.Total, BonusFromResult(me));
+            else total.PlayAttackStep(me.Total, BonusFromResult(me), isPlayer ? ReducedAttack() : 0);
             await Wait(_actionRevealSeconds, ct);
 
             if (!total.PlayComboStep(me.MultiplierPercent, me.Power)) return;
@@ -374,9 +376,10 @@ namespace DiceHero.UI.Battle
             if (_enemyBadge != null) _enemyBadge.Hide();
         }
 
+        // 공격이면 더해진 공격력, 회복이면 더해진 회복력 (RMS)
         // 판정 결과에는 공격력이 따로 없어서 수치에서 거꾸로 구한다: Power = (총합 + 공격력) × 배율
         // 플레이어도 같은 방식: Run.Current.Atk를 그대로 쓰면 마몬 디버프(공격력 감소)가 빠진다 (RMS)
-        private static int AttackFromResult(in SideResult s)
+        private static int BonusFromResult(in SideResult s)
         {
             if (s.MultiplierPercent <= 0) return 0;
             int baseValue = (int)Math.Round(s.Power * 100.0 / s.MultiplierPercent);
