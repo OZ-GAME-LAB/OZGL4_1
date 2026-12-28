@@ -30,6 +30,7 @@ namespace DiceHero.GameSystem.Flow
 
             // 정수 Range의 상한은 제외되므로 한 칸 아래에서 뽑고 1을 더한다.
             int amount = Random.Range(min - 1, max) + 1;
+            amount = DiceHero.GameSystem.Items.ItemInventory.ScaleGoldGain(run, amount);   // 도파민 수집가: 처치 DP도 늘어난다
             amount = System.Math.Min(amount, int.MaxValue - run.Gold);
             if (amount == 0) return;
 

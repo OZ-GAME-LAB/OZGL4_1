@@ -69,7 +69,7 @@ namespace Data
         public RewardType type;
         public int amount;                  // type이 Dice가 아닐 때의 수치
         public bool isPercent;              // 체력 회복 전용: amount가 최대 체력의 % (시트 Value에 "40%"처럼 적는다)
-        public Grade diceGrade;             // type이 Dice일 때 지급할 주사위 등급
+        public Grade diceGrade;             // type이 Dice일 때 지급할 주사위 등급, Item일 때 지급할 유물 등급 (Epic / Legend)
         public Grade grade;
         public int weight;
         public bool inShop;
@@ -167,6 +167,12 @@ namespace Data
     public class EnemyDiceRateData : IDataRow
     {
         public MonsterTier tier;
+        public int minLoop;
+        public bool hasGradeRanges;
+        public int commonMin, commonMax;
+        public int rareMin, rareMax;
+        public int epicMin, epicMax;
+        public int legendMin, legendMax;
         public int common;
         public int rare;
         public int legend;
@@ -174,7 +180,7 @@ namespace Data
         public int diceCountAfterMidBoss;
         [TextArea] public string desc;
 
-        public string Key => tier.ToString();
+        public string Key => $"{tier}:{Math.Max(1, minLoop)}";
     }
 
     /// <summary>유물 한 종류. 효과 자체는 코드(ItemKind)에 있고, 시트에서는 이름·수치·등급·문구를 정한다.</summary>

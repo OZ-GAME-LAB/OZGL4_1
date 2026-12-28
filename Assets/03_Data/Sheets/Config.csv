@@ -34,3 +34,7 @@ DropDpMidBossMin,20,중간 보스 처치 시 최소 지급 DP
 DropDpMidBossMax,30,중간 보스 처치 시 최대 지급 DP
 DropDpBossMin,50,최종 보스 처치 시 최소 지급 DP
 DropDpBossMax,60,최종 보스 처치 시 최대 지급 DP
+EnemyMinusDiceMinCount,3,적이 마이너스 주사위를 소지할 수 있는 최소 주사위 수
+EnemyMinusDiceMaxOwned,1,적의 마이너스 주사위 최대 소지 개수
+EnemyLimitedDiceMinCount,3,적이 전투당 사용 제한 주사위를 소지할 수 있는 최소 주사위 수
+EnemyLimitedDiceMaxOwned,1,적의 전투당 사용 제한 주사위 최대 소지 개수

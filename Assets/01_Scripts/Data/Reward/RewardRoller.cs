@@ -95,7 +95,7 @@ namespace Data
             while (candidates.Count > 0)
             {
                 var reward = PickWeighted(candidates);
-                var offer = MakeOffer(reward);
+                var offer = MakeOffer(reward, run);
                 if (offer != null) return offer;
                 candidates.Remove(reward);
             }
@@ -115,6 +115,7 @@ namespace Data
                 case RewardType.CounterUp: return run.CounterCount < RuntimeTuning.MaxCounter;
                 case RewardType.RerollUp:  return run.RewardRerollCapacity < RuntimeTuning.RewardRerollMax;
                 case RewardType.SlotUp:    return run.SlotCount < cfg.maxSlot;
+                case RewardType.ItemSlotUp: return run.ItemSlotsOpen < RunState.ItemSlotMax;
                 case RewardType.Heal:      return run.Hp < run.MaxHp;
                 default:                   return true;
             }
@@ -143,6 +144,8 @@ namespace Data
                 case RewardType.CounterUp: run.AddCounter(reward.amount); break;
                 case RewardType.SlotUp:    run.AddSlot(reward.amount); break;
                 case RewardType.RerollUp:  run.AddRewardRerollBonus(reward.amount); break;
+                case RewardType.ItemSlotUp: DiceHero.GameSystem.Items.ItemInventory.TryOpenSlot(run, reward.amount); break;
+                case RewardType.Item:      break;   // 유물은 칸 선택이 필요할 수 있어서 RewardFlow / ShopFlow가 ItemInventory로 직접 넣는다
                 default:
                     Utils.LogError($"[RewardRoller] 처리하지 않는 보상 종류: {reward.type} ({reward.id})");
                     break;
@@ -152,13 +155,28 @@ namespace Data
 
         // ───────────────────────── 내부 ─────────────────────────
 
-        private static RewardOffer MakeOffer(RewardData reward)
+        private static RewardOffer MakeOffer(RewardData reward, RunState run)
         {
+            if (reward.type == RewardType.Item) return MakeItemOffer(reward, run);
             if (reward.type != RewardType.Dice) return new RewardOffer(reward.id);
 
             var pool = GameData.GetRewardDicePool(reward.diceGrade);
             if (pool.Count == 0) return null;
             return new RewardOffer(reward.id, pool[UnityEngine.Random.Range(0, pool.Count)].id);
+        }
+
+        // 그 등급(영웅 / 전설) 유물 중 이미 갖고 있는 것은 빼고 하나. 남은 게 없으면 null (이 보상은 후보에서 빠진다)
+        private static RewardOffer MakeItemOffer(RewardData reward, RunState run)
+        {
+            var pool = new List<DiceHero.GameSystem.Items.ItemDefinition>();
+            foreach (var def in DiceHero.GameSystem.Items.ItemCatalog.All)
+            {
+                if (def.Grade != reward.diceGrade) continue;
+                if (DiceHero.GameSystem.Items.ItemInventory.Owns(run, def.Id)) continue;
+                pool.Add(def);
+            }
+            if (pool.Count == 0) return null;
+            return new RewardOffer(reward.id, "", pool[UnityEngine.Random.Range(0, pool.Count)].Id);
         }
 
         /// <summary>Weight 비율로 하나 뽑기. Weight가 모두 0 이하면 균등.</summary>

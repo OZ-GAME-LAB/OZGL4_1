@@ -54,7 +54,17 @@ namespace Data
 
         public static DropRateData GetDropRate(DropSource source) => Find(DropRates, source.ToString());
         public static ShopData GetShop(Grade grade) => Find(Shop, grade.ToString());
-        public static EnemyDiceRateData GetEnemyDiceRate(MonsterTier tier) => Find(EnemyDiceRates, tier.ToString());
+        public static EnemyDiceRateData GetEnemyDiceRate(MonsterTier tier, int loop = 1)
+        {
+            EnemyDiceRateData selected = null;
+            int currentLoop = Math.Max(1, loop);
+            foreach (var row in EnemyDiceRates.Rows)
+            {
+                if (row.tier != tier || Math.Max(1, row.minLoop) > currentLoop) continue;
+                if (selected == null || row.minLoop > selected.minLoop) selected = row;
+            }
+            return selected;
+        }
 
         /// <summary>보스 ID로 디버프 찾기. 디버프가 없거나 꺼져 있으면 null.</summary>
         public static BossDebuffData GetBossDebuff(string bossId)
@@ -152,6 +162,7 @@ namespace Data
             var result = new List<string>();
             var rate = GetEnemyDiceRate(tier);
             if (rate == null) return result;
+            if (rate.hasGradeRanges) return EnemyDiceGenerator.Generate(new MonsterData { tier = tier }, afterMidBoss);
 
             int count = afterMidBoss ? rate.diceCountAfterMidBoss : rate.diceCount;
             for (int i = 0; i < count; i++)

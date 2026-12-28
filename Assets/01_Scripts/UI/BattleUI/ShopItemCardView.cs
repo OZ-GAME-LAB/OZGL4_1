@@ -91,7 +91,8 @@ namespace DiceHero.UI.Battle
             RewardData reward = item != null ? item.Reward : null;
             DiceData dice = item != null ? item.Dice : null;
 
-            if (_nameLabel != null) _nameLabel.text = dice != null ? dice.name : reward != null ? reward.name : "?";
+            DiceHero.GameSystem.Items.ItemDefinition itemDef = item != null ? item.Item : null;   // 유물 품목은 실제 유물 이름 / 설명
+            if (_nameLabel != null) _nameLabel.text = dice != null ? dice.name : itemDef != null ? itemDef.Name : reward != null ? reward.name : "?";
             if (_priceLabel != null)
             {
                 // 상점을 처음 열 때는 Awake보다 Bind가 먼저 불린다 → 빨갛게 칠하기 전에 여기서 원래 색을 저장한다
@@ -100,7 +101,7 @@ namespace DiceHero.UI.Battle
                 _priceLabel.color = state == BuyResult.NotEnoughGold ? _notEnoughPriceColor : _priceColor;
             }
             _diceId = dice != null ? dice.id : null;
-            _rewardDesc = dice == null && reward != null ? reward.desc : null;
+            _rewardDesc = dice != null ? null : itemDef != null ? itemDef.Desc : reward != null ? reward.desc : null;
             // Awake보다 Bind가 먼저 불릴 수 있어서 여기서 찾는다
             if (_descLabel == null)
             {

@@ -35,6 +35,11 @@ namespace Data
 
         public bool IsDice => offer != null && offer.IsDice;
 
+        /// <summary>유물 품목이면 그 유물 정보, 아니면 null. UI 표시용.</summary>
+        public DiceHero.GameSystem.Items.ItemDefinition Item => offer?.Item;
+
+        public bool IsItem => offer != null && offer.IsItem;
+
         /// <summary>품목 등급 (진열 순서 / 색 표시용).</summary>
         public Grade Grade => Reward != null ? Reward.grade : Grade.Common;
 
@@ -43,7 +48,7 @@ namespace Data
 
         internal ShopItem Clone()
         {
-            var copy = offer != null ? new RewardOffer(offer.rewardId, offer.diceId) : null;
+            var copy = offer != null ? new RewardOffer(offer.rewardId, offer.diceId, offer.itemId) : null;
             return new ShopItem(copy, price) { sold = sold };
         }
 

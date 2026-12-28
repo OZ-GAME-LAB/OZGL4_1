@@ -55,6 +55,7 @@ namespace Data
         [Header("아이템 (패시브 5칸)")]
         [SerializeField] private List<string> itemIds = new List<string>();      // 칸마다 아이템 ID, "" = 빈칸 (길이는 필요할 때 5로 맞춘다)
         [SerializeField] private List<int> itemCooldowns = new List<int>();      // 칸마다 남은 쿨타임(노드 수)
+        [SerializeField] private int itemSlotsOpen = ItemSlotStart;               // 열려 있는 유물 칸 수 (보상으로 늘어남, 최대 ItemSlotMax)
 
         [Header("상점")]
         [SerializeField] private List<ShopItem> shopItems = new List<ShopItem>();   // 지금 상점의 품목 (나가면 비움)
@@ -101,7 +102,8 @@ namespace Data
         public bool IsSlotEmpty(int index) => index >= 0 && index < diceSlots.Count && string.IsNullOrEmpty(diceSlots[index]);
         public int Gold => gold;
 
-        public const int ItemSlotMax = 5;
+        public const int ItemSlotMax = 5;      // 유물 칸 최대 (보상으로 여기까지 열 수 있다)
+        public const int ItemSlotStart = 3;    // 처음부터 열려 있는 유물 칸
 
         /// <summary>루프마다 채워지는 보상 리롤 횟수 = 기본 + 보상으로 얻은 누적 (최대치까지).</summary>
         public int RewardRerollCapacity => Mathf.Min(RuntimeTuning.RewardRerollMax, RuntimeTuning.RewardRerollBase + rewardRerollBonus);
@@ -334,6 +336,29 @@ namespace Data
             while (itemCooldowns.Count < ItemSlotMax) itemCooldowns.Add(0);
         }
 
+        /// <summary>지금 열려 있는 유물 칸 수 (3~5). 예전 저장에서 4·5번 칸이 차 있으면 그 칸까지 열린 것으로 본다.</summary>
+        public int ItemSlotsOpen
+        {
+            get
+            {
+                EnsureItemSlots();
+                int open = Mathf.Clamp(itemSlotsOpen, ItemSlotStart, ItemSlotMax);
+                for (int i = ItemSlotMax - 1; i >= open; i--)
+                    if (!string.IsNullOrEmpty(itemIds[i])) { open = i + 1; break; }
+                return open;
+            }
+        }
+
+        /// <summary>유물 칸을 amount개 더 연다. 이미 최대(5)면 false.</summary>
+        public bool TryOpenItemSlot(int amount = 1)
+        {
+            int open = ItemSlotsOpen;
+            if (amount <= 0 || open >= ItemSlotMax) return false;
+            itemSlotsOpen = Mathf.Min(ItemSlotMax, open + amount);
+            Changed();
+            return true;
+        }
+
         public string GetItemId(int slot)
         {
             if ((uint)slot >= ItemSlotMax) return "";
@@ -365,7 +390,8 @@ namespace Data
             slot = -1;
             if (string.IsNullOrEmpty(itemId)) return false;
             EnsureItemSlots();
-            for (int i = 0; i < ItemSlotMax; i++)
+            int open = ItemSlotsOpen;
+            for (int i = 0; i < open; i++)
             {
                 if (!string.IsNullOrEmpty(itemIds[i])) continue;
                 itemIds[i] = itemId;
@@ -379,7 +405,7 @@ namespace Data
 
         public bool TryReplaceItem(int slot, string itemId)
         {
-            if ((uint)slot >= ItemSlotMax || string.IsNullOrEmpty(itemId)) return false;
+            if ((uint)slot >= ItemSlotMax || slot >= ItemSlotsOpen || string.IsNullOrEmpty(itemId)) return false;
             EnsureItemSlots();
             itemIds[slot] = itemId;
             itemCooldowns[slot] = 0;

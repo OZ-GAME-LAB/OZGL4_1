@@ -167,6 +167,7 @@ namespace Data
             if (item.Reward == null) return BuyResult.Invalid;
             if (item.Sold) return BuyResult.SoldOut;
             if (!RewardRoller.IsUseful(item.Reward, run)) return BuyResult.NotUseful;
+            if (item.IsItem && DiceHero.GameSystem.Items.ItemInventory.Owns(run, item.Offer.itemId)) return BuyResult.NotUseful;   // 이미 가진 유물
             if (run.Gold < item.Price) return BuyResult.NotEnoughGold;
             return BuyResult.Ok;
         }

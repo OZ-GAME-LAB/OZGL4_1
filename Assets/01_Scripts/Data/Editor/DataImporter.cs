@@ -356,8 +356,9 @@ namespace Data.EditorTools
         {
             var type = r.Enum<RewardType>("Type");
             bool isPercent = false;
-            // Dice 보상은 Value에 주사위 등급, 나머지는 수치 (체력 회복은 "40%"처럼 비율도 가능)
-            int amount = type == RewardType.Dice ? 0 : ReadRewardAmount(r, type, out isPercent);
+            // Dice 보상은 Value에 주사위 등급, Item 보상은 Value에 유물 등급(Epic / Legend), 나머지는 수치 (체력 회복은 "40%"처럼 비율도 가능)
+            bool gradeValue = type == RewardType.Dice || type == RewardType.Item;
+            int amount = gradeValue ? 0 : ReadRewardAmount(r, type, out isPercent);
             return new RewardData
             {
                 id = r.Str("Id", true),
@@ -365,7 +366,7 @@ namespace Data.EditorTools
                 type = type,
                 amount = amount,
                 isPercent = isPercent,
-                diceGrade = type == RewardType.Dice ? r.Enum<Grade>("Value") : Grade.Common,
+                diceGrade = gradeValue ? r.Enum<Grade>("Value") : Grade.Common,
                 grade = r.Enum<Grade>("Grade"),
                 weight = r.Int("Weight", 1),
                 inShop = r.Bool("InShop", true),
@@ -448,16 +449,62 @@ namespace Data.EditorTools
             desc = r.Str("Desc"),
         };
 
-        private static EnemyDiceRateData ParseEnemyDiceRate(CsvRow r) => new EnemyDiceRateData
+        private static EnemyDiceRateData ParseEnemyDiceRate(CsvRow r)
         {
-            tier = r.Enum<MonsterTier>("Tier"),
-            common = r.Int("Common"),
-            rare = r.Int("Rare"),
-            legend = r.Int("Legend"),
-            diceCount = r.Int("DiceCount"),
-            diceCountAfterMidBoss = r.Int("DiceCountAfterMidBoss"),
-            desc = r.Str("Desc"),
-        };
+            bool hasRanges = r.HasColumn("MinLoop");
+            int loop = hasRanges ? r.Int("MinLoop") : 1;
+            int count = r.Int("DiceCount");
+            var row = new EnemyDiceRateData
+            {
+                tier = r.Enum<MonsterTier>("Tier"),
+                minLoop = loop,
+                hasGradeRanges = hasRanges,
+                diceCount = count,
+                diceCountAfterMidBoss = loop == 1 && r.HasColumn("DiceCountAfterMidBoss")
+                    ? r.Int("DiceCountAfterMidBoss", count)
+                    : count,
+                desc = r.Str("Desc"),
+            };
+
+            if (!hasRanges)
+            {
+                row.common = r.Int("Common");
+                row.rare = r.Int("Rare");
+                row.legend = r.Int("Legend");
+                return row;
+            }
+
+            if (row.minLoop < 1)
+                throw new CsvDataException(r, "MinLoop", "1 이상이어야 합니다", r.Raw("MinLoop"));
+
+            (row.commonMin, row.commonMax) = ReadEnemyDiceRange(r, "Common");
+            (row.rareMin, row.rareMax) = ReadEnemyDiceRange(r, "Rare");
+            (row.epicMin, row.epicMax) = ReadEnemyDiceRange(r, "Epic");
+            (row.legendMin, row.legendMax) = ReadEnemyDiceRange(r, "Legend");
+            int minimum = row.commonMin + row.rareMin + row.epicMin + row.legendMin;
+            int maximum = row.commonMax + row.rareMax + row.epicMax + row.legendMax;
+            CheckEnemyDiceCount(r, "DiceCount", row.diceCount, minimum, maximum);
+            if (loop == 1 && r.HasColumn("DiceCountAfterMidBoss"))
+                CheckEnemyDiceCount(r, "DiceCountAfterMidBoss", row.diceCountAfterMidBoss, minimum, maximum);
+            return row;
+        }
+
+        private static (int min, int max) ReadEnemyDiceRange(CsvRow r, string grade)
+        {
+            string minColumn = grade + "Min";
+            string maxColumn = grade + "Max";
+            int min = r.Int(minColumn);
+            int max = r.Int(maxColumn);
+            if (min < 0 || max < min || max > 5)
+                throw new CsvDataException(r, maxColumn, "0 ≤ 최소 ≤ 최대 ≤ 5이어야 합니다", r.Raw(maxColumn));
+            return (min, max);
+        }
+
+        private static void CheckEnemyDiceCount(CsvRow r, string column, int count, int minimum, int maximum)
+        {
+            if (count < 1 || count > 5 || count < minimum || count > maximum)
+                throw new CsvDataException(r, column, $"1~5개이며 등급별 합계 범위 {minimum}~{maximum}에 속해야 합니다", r.Raw(column));
+        }
 
         private static StoryData ParseStory(CsvRow r) => new StoryData
         {

@@ -14,13 +14,25 @@ namespace DiceHero.GameSystem.DebugTools
             if (def == null) return CheatResult.Fail("없는 아이템이에요.");
 
             var run = Data.Run.Current;
-            if (ItemInventory.TryAdd(run, itemId, out int slot, out _))
-                return CheatResult.Success(ZString.Format("{0}번 칸에 '{1}' 지급", slot + 1, def.Name));
+            if (ItemInventory.TryAcquire(run, itemId, out int slot, out ItemAcquireResult result))
+                return CheatResult.Success(result == ItemAcquireResult.Replaced
+                    ? ZString.Format("같은 유물이 있어 {0}번 칸을 '{1}'(으)로 교체", slot + 1, def.Name)
+                    : ZString.Format("{0}번 칸에 '{1}' 지급", slot + 1, def.Name));
+            if (result == ItemAcquireResult.AlreadyOwned)
+                return CheatResult.Fail(ZString.Format("이미 같은 '{0}'을(를) 갖고 있어요.", def.Name));
 
-            int last = ItemInventory.Capacity - 1;
+            int last = ItemInventory.OpenSlots(run) - 1;   // 열린 칸이 가득 차면 마지막 열린 칸을 교체
             if (ItemInventory.TryReplace(run, last, itemId, out ItemError err))
                 return CheatResult.Success(ZString.Format("가득 차서 {0}번 칸을 '{1}'(으)로 교체", last + 1, def.Name));
             return CheatResult.Fail(ZString.Format("지급 실패: {0}", err));
+        }
+
+        public static CheatResult OpenSlot()
+        {
+            if (!Data.Run.HasRun) return CheatResult.Fail("진행 중인 런이 없어요.");
+            var run = Data.Run.Current;
+            if (!ItemInventory.TryOpenSlot(run)) return CheatResult.Fail("이미 5칸이 모두 열려 있어요.");
+            return CheatResult.Success(ZString.Format("유물 칸 열림 ({0}/{1})", ItemInventory.OpenSlots(run), ItemInventory.Capacity));
         }
 
         public static CheatResult Clear()
@@ -44,9 +56,10 @@ namespace DiceHero.GameSystem.DebugTools
             var run = Data.Run.Current;
             using (var sb = ZString.CreateStringBuilder())
             {
+                int open = ItemInventory.OpenSlots(run);
                 for (int i = 0; i < ItemInventory.Capacity; i++)
                 {
-                    string d = ItemInventory.Describe(run, i);
+                    string d = i < open ? ItemInventory.Describe(run, i) : "(잠김)";
                     sb.Append(i + 1); sb.Append(": "); sb.Append(d.Length == 0 ? "-" : d);
                     if (i < ItemInventory.Capacity - 1) sb.Append("\n");
                 }

@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 65e82bbe8271bab40867c52e0f20ed02, type: 3}
   m_Name: DT_GameConfig
   m_EditorClassIdentifier: Assembly-CSharp::Data.GameConfig
+  enemyMinusDiceMinCount: 3
+  enemyMinusDiceMaxOwned: 1
+  enemyLimitedDiceMinCount: 3
+  enemyLimitedDiceMaxOwned: 1
   startHP: 100
   startATK: 0
   startHeal: 0

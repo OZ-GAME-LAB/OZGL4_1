@@ -72,6 +72,8 @@ namespace Data.EditorTools
                 if (i.cooldown == 0 && i.desc.Contains("{1}"))
                     log.Warn($"[Item] {i.id}: 설명에 {{1}}이 있는데 Cooldown이 0이라 쉬지 않고 매번 발동합니다.");
                 if (string.IsNullOrWhiteSpace(i.desc)) log.Warn($"[Item] {i.id}: Desc(설명)가 비어 있습니다.");
+                if (i.grade != Grade.Epic && i.grade != Grade.Legend)
+                    log.Warn($"[Item] {i.id}: 유물 등급은 Epic(영웅) 또는 Legend(전설)이어야 합니다.");
             }
         }
 
@@ -156,7 +158,7 @@ namespace Data.EditorTools
                 {
                     if (db.enemyDiceRates == null)
                         log.Error($"[Monster] {m.id}: DiceIds가 비어 있는데 EnemyDiceRate 탭이 임포트되지 않았습니다 (SheetConfig에서 켜기).");
-                    else if (db.enemyDiceRates.Get(m.tier.ToString()) == null)
+                    else if (!db.enemyDiceRates.Rows.Any(row => row.tier == m.tier && row.minLoop <= 1))
                         log.Error($"[Monster] {m.id}: DiceIds가 비어 있는데 EnemyDiceRate 탭에 {m.tier} 행이 없습니다.");
                 }
                 if (db.dice == null) continue;
@@ -190,6 +192,14 @@ namespace Data.EditorTools
             foreach (var r in db.rewards.Rows.Where(r => r.enabled))
             {
                 if (r.weight <= 0) log.Error($"[Reward] {r.id}: Weight가 0 이하입니다.");
+                if (r.type == RewardType.Item)
+                {
+                    if (r.diceGrade != Grade.Epic && r.diceGrade != Grade.Legend)
+                        log.Error($"[Reward] {r.id}: 유물 보상의 Value(등급)는 Epic 또는 Legend여야 합니다.");
+                    else if (db.items != null && !db.items.Rows.Any(i => i.enabled && i.grade == r.diceGrade))
+                        log.Error($"[Reward] {r.id}: 지급할 {r.diceGrade} 등급 유물이 Item 탭에 없습니다 (Enabled 확인).");
+                    continue;
+                }
                 if (r.type != RewardType.Dice || db.dice == null) continue;
 
                 bool hasPool = db.dice.Rows.Any(d =>
@@ -243,6 +253,15 @@ namespace Data.EditorTools
             if (db.enemyDiceRates == null) return;
             foreach (var e in db.enemyDiceRates.Rows)
             {
+                if (e.hasGradeRanges)
+                {
+                    CheckEnemyPool(db, log, e.tier, Grade.Common, e.commonMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Rare, e.rareMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Epic, e.epicMax);
+                    CheckEnemyPool(db, log, e.tier, Grade.Legend, e.legendMax);
+                    continue;
+                }
+
                 int sum = e.common + e.rare + e.legend;
                 if (sum != 100) log.Error($"[EnemyDiceRate] {e.tier}: 확률 합계가 {sum}입니다 (100이어야 함).");
                 if (e.diceCount < 1 || e.diceCountAfterMidBoss < 1)
@@ -258,7 +277,7 @@ namespace Data.EditorTools
         // 확률이 0보다 큰 등급에 적이 쓸 수 있는 주사위가 실제로 있는지
         private static void CheckEnemyPool(GameDatabase db, ImportLog log, MonsterTier tier, Grade grade, int rate)
         {
-            if (rate <= 0) return;
+            if (rate <= 0 || db.dice == null) return;
             bool hasPool = db.dice.Rows.Any(d => d.enabled && d.grade == grade && d.usableBy != UsableBy.Player);
             if (!hasPool)
                 log.Error($"[EnemyDiceRate] {tier}: {grade} 확률이 {rate}%인데 적이 쓸 수 있는 {grade} 주사위가 Dice 탭에 없습니다.");

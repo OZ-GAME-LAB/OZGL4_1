@@ -35,7 +35,7 @@ namespace DiceHero.GameSystem.Run
 
         // ── 루프 1 고정 배치 (노드 번호는 1부터) ──
         /// <summary>루프 1의 중간 보스 위치 (노드 번호). 고정.</summary>
-        public int Loop1MidBossNode = 6;
+        public int Loop1MidBossNode = 5;
 
         /// <summary>루프 1의 상점 위치 범위 (노드 번호, 양끝 포함). 이 안에서 무작위 1곳.</summary>
         public int Loop1ShopMinNode = 7;
