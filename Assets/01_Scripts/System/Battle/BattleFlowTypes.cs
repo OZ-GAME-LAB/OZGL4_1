@@ -78,6 +78,7 @@ namespace DiceHero.GameSystem.Battle
         public int SlotCount;
         public int SelfHp, SelfMaxHp;
         public int OpponentHp, OpponentMaxHp;
+        public int FinisherMinTotal;
     }
 
     /// <summary>적 행동 선택용 정보. 총합 공개 후이므로 적은 플레이어의 총합을 알고 있다.</summary>

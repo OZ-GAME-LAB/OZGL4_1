@@ -5,14 +5,14 @@ namespace AI.BossDebuff
 {
     public sealed class MammonDebuff : IBossDebuff
     {
-        private readonly int _penalty;
+        private readonly int _percent;
 
         private BattleSetup _setup;
         private int _previousPenalty;
 
-        public MammonDebuff(int penalty)
+        public MammonDebuff(int percent)
         {
-            _penalty = penalty;
+            _percent = percent;
         }
 
         public void Begin(BattleSetup setup)
@@ -25,7 +25,13 @@ namespace AI.BossDebuff
             _setup = setup;
             _previousPenalty = setup.PlayerAttackPenalty;
 
-            setup.PlayerAttackPenalty = _penalty;
+            setup.PlayerAttackPenalty = CalculatePenalty(setup.Player.Atk, _percent);
+        }
+
+        public static int CalculatePenalty(int attack, int percent)
+        {
+            long value = (long)Math.Max(0, attack) * Math.Clamp(percent, 0, 100);
+            return value == 0 ? 0 : Math.Max(1, (int)((value + 50) / 100));
         }
 
         public void End()
