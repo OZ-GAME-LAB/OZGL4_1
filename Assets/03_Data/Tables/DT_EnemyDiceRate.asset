@@ -16,7 +16,12 @@ MonoBehaviour:
   - tier: 0
     minLoop: 1
     hasGradeRanges: 1
-    commonMin: 1
+    hasGradeWeights: 1
+    commonWeight: 92
+    rareWeight: 8
+    epicWeight: 0
+    legendWeight: 0
+    commonMin: 0
     commonMax: 3
     rareMin: 0
     rareMax: 1
@@ -33,8 +38,13 @@ MonoBehaviour:
   - tier: 0
     minLoop: 2
     hasGradeRanges: 1
-    commonMin: 1
-    commonMax: 3
+    hasGradeWeights: 1
+    commonWeight: 83
+    rareWeight: 17
+    epicWeight: 0
+    legendWeight: 0
+    commonMin: 0
+    commonMax: 4
     rareMin: 0
     rareMax: 1
     epicMin: 0
@@ -50,7 +60,12 @@ MonoBehaviour:
   - tier: 0
     minLoop: 3
     hasGradeRanges: 1
-    commonMin: 4
+    hasGradeWeights: 1
+    commonWeight: 75
+    rareWeight: 25
+    epicWeight: 0
+    legendWeight: 0
+    commonMin: 0
     commonMax: 5
     rareMin: 0
     rareMax: 1
@@ -67,9 +82,14 @@ MonoBehaviour:
   - tier: 1
     minLoop: 1
     hasGradeRanges: 1
-    commonMin: 1
-    commonMax: 2
-    rareMin: 1
+    hasGradeWeights: 1
+    commonWeight: 56
+    rareWeight: 35
+    epicWeight: 9
+    legendWeight: 0
+    commonMin: 0
+    commonMax: 3
+    rareMin: 0
     rareMax: 3
     epicMin: 0
     epicMax: 1
@@ -84,9 +104,14 @@ MonoBehaviour:
   - tier: 1
     minLoop: 2
     hasGradeRanges: 1
-    commonMin: 1
-    commonMax: 2
-    rareMin: 1
+    hasGradeWeights: 1
+    commonWeight: 56
+    rareWeight: 35
+    epicWeight: 9
+    legendWeight: 0
+    commonMin: 0
+    commonMax: 4
+    rareMin: 0
     rareMax: 3
     epicMin: 0
     epicMax: 1
@@ -101,9 +126,14 @@ MonoBehaviour:
   - tier: 1
     minLoop: 3
     hasGradeRanges: 1
-    commonMin: 1
-    commonMax: 2
-    rareMin: 1
+    hasGradeWeights: 1
+    commonWeight: 56
+    rareWeight: 35
+    epicWeight: 9
+    legendWeight: 0
+    commonMin: 0
+    commonMax: 5
+    rareMin: 0
     rareMax: 3
     epicMin: 0
     epicMax: 1
@@ -118,11 +148,16 @@ MonoBehaviour:
   - tier: 2
     minLoop: 1
     hasGradeRanges: 1
+    hasGradeWeights: 1
+    commonWeight: 38
+    rareWeight: 38
+    epicWeight: 20
+    legendWeight: 4
     commonMin: 0
-    commonMax: 1
-    rareMin: 1
+    commonMax: 3
+    rareMin: 0
     rareMax: 2
-    epicMin: 1
+    epicMin: 0
     epicMax: 2
     legendMin: 0
     legendMax: 1
@@ -135,11 +170,16 @@ MonoBehaviour:
   - tier: 2
     minLoop: 2
     hasGradeRanges: 1
+    hasGradeWeights: 1
+    commonWeight: 38
+    rareWeight: 38
+    epicWeight: 20
+    legendWeight: 4
     commonMin: 0
-    commonMax: 1
-    rareMin: 1
+    commonMax: 4
+    rareMin: 0
     rareMax: 2
-    epicMin: 1
+    epicMin: 0
     epicMax: 2
     legendMin: 0
     legendMax: 1
@@ -152,11 +192,16 @@ MonoBehaviour:
   - tier: 2
     minLoop: 3
     hasGradeRanges: 1
+    hasGradeWeights: 1
+    commonWeight: 38
+    rareWeight: 38
+    epicWeight: 20
+    legendWeight: 4
     commonMin: 0
-    commonMax: 1
-    rareMin: 1
+    commonMax: 5
+    rareMin: 0
     rareMax: 2
-    epicMin: 1
+    epicMin: 0
     epicMax: 2
     legendMin: 0
     legendMax: 1
