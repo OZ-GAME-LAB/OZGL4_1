@@ -257,6 +257,14 @@ namespace Data
             Changed();
         }
 
+        /// <summary>이번 런 동안 힐 행동에 더해지는 회복력을 높인다.</summary>
+        public void AddHealPower(int amount)
+        {
+            if (amount <= 0 || healPower == int.MaxValue) return;
+            healPower = (int)Math.Min(int.MaxValue, (long)healPower + amount);
+            Changed();
+        }
+
         /// <summary>카운터 횟수 +1. 최대치(3)면 false.</summary>
         public bool AddCounter(int amount = 1)
         {

@@ -9,7 +9,7 @@ namespace DiceHero.UI.Battle
     /// 캐릭터 옆 총합 표시 하나 (플레이어용 / 몬스터용 각각 1개).
     /// 색: 목표 숫자에 가까워질수록 흰색 → 노란색 → 주황색(깜빡임), 목표를 넘으면 회색(버스트).
     /// 몬스터 총합은 공개 전까지 "?"로 숨긴다. 데미지 계산 과정(6 → 8 → 16)을 단계별로 보여 주는 연출도 맡는다 (단계 순서는 Director가 정한다).
-    /// 보조 문구 (RMS): "+28 ATK!"는 _calcLabel, "x2.25"는 _comboLabel에 따로 띄운다.
+    /// 보조 문구 (RMS): "+28 ATK!"와 "+2 HEAL!"은 _calcLabel, "x2.25"는 _comboLabel에 따로 띄운다.
     ///   두 문구 모두 나타나면서 서서히 위로 떠오르다 사라진다 (배속과 상관없이).
     ///   떠오르는 시작 위치는 프리팹에 놓인 자리라, 문구 위치는 프리팹에서 옮기면 된다.
     /// </summary>
@@ -18,7 +18,7 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _label;
 
         [Header("보조 문구 (없어도 됨)")]
-        [Tooltip("공격력 문구: \"+28 ATK!\"")]
+        [Tooltip("공격력 / 회복력 문구: \"+28 ATK!\", \"+2 HEAL!\"")]
         [SerializeField] private TMP_Text _calcLabel;
         [Tooltip("콤보 배율 문구: \"x2.25\". 비워 두면 공격력 문구 칸을 같이 쓴다")]
         [SerializeField] private TMP_Text _comboLabel;
@@ -132,6 +132,19 @@ namespace DiceHero.UI.Battle
                 PlayPopup(_atkPopup, ZString.Format("+{0} ATK!", attack));
             if (attack <= 0) return true;   // 전부 깎여서 더할 값이 없다
             _label.SetTextFormat("{0}", total + attack);
+            Punch();
+            return true;
+        }
+
+        /// <summary>
+        /// 1단계 (회복할 때): "+회복력 HEAL!"을 띄우고 총합에 더한다. 회복력이 0이면 아무것도 안 하고 false. (RMS)
+        /// 회복에는 공격력이 더해지지 않으므로 공격력 감소(마몬)도 표시하지 않는다.
+        /// </summary>
+        public bool PlayHealStep(int total, int healPower)
+        {
+            if (healPower <= 0) return false;
+            PlayPopup(_atkPopup, ZString.Format("+{0} HEAL!", healPower));
+            _label.SetTextFormat("{0}", total + healPower);
             Punch();
             return true;
         }
