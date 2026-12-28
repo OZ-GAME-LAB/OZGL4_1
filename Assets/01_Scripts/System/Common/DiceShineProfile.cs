@@ -13,17 +13,19 @@ namespace DiceHero.UI.Common
         [SerializeField] private Material _material;
         [SerializeField] private Sprite _common;
         [SerializeField] private Sprite _rare;
+        [SerializeField] private Sprite _epic;
         [SerializeField] private Sprite _legend;
 
         public Material Material => _material;
 
-        /// <summary>1 = 일반, 2 = 희귀, 3 = 전설, 0 = 주사위 아이콘이 아님 (반짝이지 않는다).</summary>
+        /// <summary>1 = 일반, 2 = 희귀, 3 = 전설, 4 = 영웅, 0 = 주사위 아이콘이 아님 (반짝이지 않는다).</summary>
         public int GradeOf(Sprite sprite)
         {
             if (sprite == null) return 0;
             if (sprite == _common) return 1;
             if (sprite == _rare) return 2;
-            return sprite == _legend ? 3 : 0;
+            if (sprite == _legend) return 3;
+            return sprite == _epic ? 4 : 0;
         }
     }
 }

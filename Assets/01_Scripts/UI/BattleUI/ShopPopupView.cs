@@ -117,18 +117,22 @@ namespace DiceHero.UI.Battle
             public string label;   // 자동으로 채워짐. 인스펙터에서 Element 대신 종류 이름이 보이게
             public Sprite common;
             public Sprite rare;
+            public Sprite epic;
             public Sprite legend;
 
             public Sprite Get(Grade grade)
             {
-                Sprite s = grade == Grade.Legend ? legend : grade == Grade.Rare ? rare : common;
+                Sprite s = grade == Grade.Legend ? legend
+                    : grade == Grade.Epic ? epic
+                    : grade == Grade.Rare ? rare
+                    : common;
                 return s != null ? s : common;
             }
         }
 
         [Header("아이콘 (보상 화면과 같은 에셋을 쓰면 된다)")]
         [SerializeField] private DiceIconLibrary _diceIcons;
-        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal. 종류마다 일반/희귀/전설 아이콘.")]
+        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal. 종류마다 일반/희귀/영웅/전설 아이콘.")]
         [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[7];
 
         private ShopNodeHandler _shop;

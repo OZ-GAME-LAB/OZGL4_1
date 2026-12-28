@@ -15,6 +15,9 @@ Shader "DiceHero/UI/Dice Shine"
         [Header(Rare)]
         _RareCore ("Core", Color) = (0.7686, 0.9647, 1, 1)
         _RareEdge ("Edge", Color) = (0.7765, 0.6353, 1, 1)
+        [Header(Epic)]
+        _EpicCore ("Core", Color) = (1, 0.8784, 0.9725, 1)
+        _EpicEdge ("Edge", Color) = (0.7137, 0.4627, 1, 1)
         [Header(Legend)]
         _LegendCore ("Core", Color) = (1, 1, 0.7686, 1)
         _LegendEdge ("Edge", Color) = (1, 0.6588, 0.1176, 1)
@@ -78,7 +81,7 @@ Shader "DiceHero/UI/Dice Shine"
                 float4 vertex : POSITION;
                 float4 color : COLOR;
                 float2 uv : TEXCOORD0;
-                float4 shine : TEXCOORD1;   // xy = 주사위 안의 위치(0~1), z = 등급(0 = 없음, 1 일반, 2 희귀, 3 전설), w = 시작 시차
+                float4 shine : TEXCOORD1;   // xy = 주사위 안의 위치(0~1), z = 등급(0 = 없음, 1 일반, 2 희귀, 3 전설, 4 영웅), w = 시작 시차
             };
 
             struct v2f
@@ -93,7 +96,7 @@ Shader "DiceHero/UI/Dice Shine"
             sampler2D _MainTex;
             float4 _MainTex_ST;
             float4 _ClipRect;
-            fixed4 _CommonCore, _CommonEdge, _RareCore, _RareEdge, _LegendCore, _LegendEdge;
+            fixed4 _CommonCore, _CommonEdge, _RareCore, _RareEdge, _LegendCore, _LegendEdge, _EpicCore, _EpicEdge;
             float _Strength, _Width, _Period, _Sweep;
 
             v2f vert(appdata v)
@@ -141,8 +144,8 @@ Shader "DiceHero/UI/Dice Shine"
                     band = ceil(band * 4) / 4;   // 밝기를 4단계로 끊는다
 
                     // 3) 줄기 가운데는 Core, 가장자리는 Edge
-                    float3 core = grade > 2.5 ? _LegendCore.rgb : grade > 1.5 ? _RareCore.rgb : _CommonCore.rgb;
-                    float3 edge = grade > 2.5 ? _LegendEdge.rgb : grade > 1.5 ? _RareEdge.rgb : _CommonEdge.rgb;
+                    float3 core = grade > 3.5 ? _EpicCore.rgb : grade > 2.5 ? _LegendCore.rgb : grade > 1.5 ? _RareCore.rgb : _CommonCore.rgb;
+                    float3 edge = grade > 3.5 ? _EpicEdge.rgb : grade > 2.5 ? _LegendEdge.rgb : grade > 1.5 ? _RareEdge.rgb : _CommonEdge.rgb;
                     float3 shine = lerp(ToGamma(edge), ToGamma(core), smoothstep(0.35, 0.9, band));
 
                     // 4) 점과 외곽선처럼 어두운 곳은 빛나지 않게

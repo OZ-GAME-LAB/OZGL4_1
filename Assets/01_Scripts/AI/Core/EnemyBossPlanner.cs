@@ -24,6 +24,7 @@ namespace AI
         private Dice.DiceSlot[] _slots;
         private bool[] _choose;
         private int _target;
+        private int _finisherMinTotal;
         private DiceRiskProfile _profile;
 
         public int Select(
@@ -42,6 +43,7 @@ namespace AI
             _slots = context.Slots;
             _choose = choose;
             _target = context.TargetNumber;
+            _finisherMinTotal = context.FinisherMinTotal;
             _profile = profile;
 
             depth = Math.Min(
@@ -134,7 +136,7 @@ namespace AI
             if (effect == Dice.DiceEffect.SwapTotals)
             {
                 chosenValue = 0;
-                return depth <= 1 || nextMask == 0 ? Stop(_target * 2 / 3) : double.NegativeInfinity;
+                return _finisherMinTotal == 0 && (depth <= 1 || nextMask == 0) ? Stop(_target * 2 / 3) : double.NegativeInfinity;
             }
 
             if (effect == Dice.DiceEffect.CopyLastFace)
@@ -155,7 +157,7 @@ namespace AI
                 {
                     int second = effect == Dice.DiceEffect.ChooseFromTwoRolls ? faces[j] : faces[i] - 1;
                     int current = (int)Math.Max(int.MinValue, Math.Min(int.MaxValue, total));
-                    int face = EnemyRollPolicy.PreferSecond(faces[i], second, current, _target, DiceRiskProfile.Balanced) ? second : faces[i];
+                    int face = EnemyRollPolicy.PreferSecond(faces[i], second, current, _target, DiceRiskProfile.Balanced, _finisherMinTotal) ? second : faces[i];
                     expected += Search(total + face, nextMask, depth - 1, face);
                 }
                 return expected / (faces.Length * optionCount);
@@ -209,7 +211,8 @@ namespace AI
             return EnemyRollPolicy.StopScore(
                 value,
                 _target,
-                _profile);
+                _profile,
+                _finisherMinTotal);
         }
     }
 }

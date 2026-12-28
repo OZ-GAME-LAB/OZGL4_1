@@ -411,7 +411,9 @@ namespace DiceHero.GameSystem.Battle
                     SelfHp = _enemyHp,
                     SelfMaxHp = e.MaxHp,
                     OpponentHp = p.Hp,
-                    OpponentMaxHp = p.MaxHp
+                    OpponentMaxHp = p.MaxHp,
+                    FinisherMinTotal = AI.EnemyRollPolicy.FinisherMinimum(p.Hp, _setup.TargetNumber,
+                        (long)e.Attack + _enemyAttackBonus + _eTurn.AttackBoost + (e.Effect?.GetAttackBonus(BattleAction.Attack, _enemyHp, e.MaxHp) ?? 0))
                 };
 
                 int n = e.Brain.DecideRoll(in ctx, _enemyBuffer);
@@ -425,7 +427,7 @@ namespace DiceHero.GameSystem.Battle
                 if (slot != null && DiceRoller.RequiresFaceChoice(slot.Definition.Effect))
                 {
                     DiceRoller.PeekFaceChoices(slot.Definition, e.Rng, out int first, out int second);
-                    choice = AI.EnemyRollPolicy.PreferSecond(first, second, _eTurn.RawTotal, target, AI.DiceRiskProfile.Balanced) ? 1 : 0;
+                    choice = AI.EnemyRollPolicy.PreferSecond(first, second, _eTurn.RawTotal, target, AI.DiceRiskProfile.Balanced, ctx.FinisherMinTotal) ? 1 : 0;
                 }
 
                 if (!DiceRoller.TryRoll(e.Slots, e.SlotCount, new ReadOnlySpan<DiceSelection>(_enemyBuffer, 0, n),
@@ -440,20 +442,20 @@ namespace DiceHero.GameSystem.Battle
 
                 if (ApplyRollSelfDamage(false, slot.Definition.Effect)) return;
                 if (slot.Definition.Effect == DiceEffect.BonusRollOnSix && batch.R0.Value == 6)
-                    RunEnemyBonusRolls(e, slot, index, target);
+                    RunEnemyBonusRolls(e, slot, index, target, ctx.FinisherMinTotal);
             }
 
             _eTurn.Stop();
             SystemEventBus.Publish(new RollStoppedEvent(false, -1));   // 총합은 공개 전이라 -1
         }
 
-        private void RunEnemyBonusRolls(EnemyBattleData enemy, DiceSlot slot, int index, int target)
+        private void RunEnemyBonusRolls(EnemyBattleData enemy, DiceSlot slot, int index, int target, int finisherMinTotal)
         {
             int[] faces = new int[slot.Definition.FaceCount];
             for (int i = 0; i < faces.Length; i++) faces[i] = slot.Definition.GetFace(i);
             const AI.DiceRiskProfile profile = AI.DiceRiskProfile.Balanced;
-            while (AI.EnemyRollPolicy.Evaluate(faces, false, _eTurn.RawTotal, target, profile, out _, out _) >
-                   AI.EnemyRollPolicy.StopScore(_eTurn.RawTotal, target, profile))
+            while (AI.EnemyRollPolicy.Evaluate(faces, false, _eTurn.RawTotal, target, profile, out _, out _, finisherMinTotal: finisherMinTotal) >
+                   AI.EnemyRollPolicy.StopScore(_eTurn.RawTotal, target, profile, finisherMinTotal))
             {
                 DiceRollBatch batch = DiceRoller.RollBonus(slot, index, ref _eTurn, enemy.Rng);
                 if (enemy.Brain is IEnemyBattleLifecycle lifecycle)

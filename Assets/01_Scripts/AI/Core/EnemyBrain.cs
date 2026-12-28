@@ -179,7 +179,8 @@ namespace AI
             float stopScore = EnemyRollPolicy.StopScore(
                 context.RawTotal,
                 context.TargetNumber,
-                profile);
+                profile,
+                context.FinisherMinTotal);
 
             float bestScore = float.NegativeInfinity;
             int bestSlot = -1;
@@ -223,12 +224,13 @@ namespace AI
                 int value = 0;
                 float score = definition.Effect switch
                 {
+                    Dice.DiceEffect.SwapTotals when context.FinisherMinTotal > 0 => float.NegativeInfinity,
                     Dice.DiceEffect.SwapTotals => context.RollCount + 1 >= Dice.DiceRoller.MaxRollsPerTurn || (context.RollableMask & (context.RollableMask - 1)) == 0
                         ? EnemyRollPolicy.StopScore(context.TargetNumber * 2 / 3, context.TargetNumber, profile)
                         : float.NegativeInfinity,
-                    Dice.DiceEffect.Fate => EnemyRollPolicy.EvaluateFate(context.RawTotal, context.TargetNumber, profile, out _, out _),
+                    Dice.DiceEffect.Fate => EnemyRollPolicy.EvaluateFate(context.RawTotal, context.TargetNumber, profile, out _, out _, context.FinisherMinTotal),
                     Dice.DiceEffect.CopyLastFace => lastFace.HasValue
-                        ? EnemyRollPolicy.EvaluateFixedFace(lastFace.Value, context.RawTotal, context.TargetNumber, profile, out _)
+                        ? EnemyRollPolicy.EvaluateFixedFace(lastFace.Value, context.RawTotal, context.TargetNumber, profile, out _, context.FinisherMinTotal)
                         : float.NegativeInfinity,
                     _ => EnemyRollPolicy.Evaluate(
                         faces,
@@ -239,7 +241,8 @@ namespace AI
                         out value,
                         out _,
                         definition.Effect,
-                        slot.UsesThisBattle)
+                        slot.UsesThisBattle,
+                        context.FinisherMinTotal)
                 };
 
                 if (bestSlot >= 0 &&

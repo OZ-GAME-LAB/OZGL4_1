@@ -556,6 +556,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _icon: {fileID: 4463136804626520730}
   _nameLabel: {fileID: 5237195935444531298}
   _priceLabel: {fileID: 5738119327266858385}
@@ -635,7 +636,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -1225,6 +1226,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _icon: {fileID: 1674228046764595168}
   _nameLabel: {fileID: 2463605771727413840}
   _priceLabel: {fileID: 76482460515294657}
@@ -1606,6 +1608,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _icon: {fileID: 3374738369556323830}
   _nameLabel: {fileID: 6404556720696479645}
   _priceLabel: {fileID: 2978057142437929803}
@@ -2896,7 +2899,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -3218,31 +3221,38 @@ MonoBehaviour:
   - label: "Dice (\uBE44\uC6CC \uB460)"
     common: {fileID: 0}
     rare: {fileID: 0}
+    epic: {fileID: 0}
     legend: {fileID: 0}
   - label: SlotUp
     common: {fileID: 0}
     rare: {fileID: 0}
+    epic: {fileID: 0}
     legend: {fileID: 0}
   - label: AtkUp
-    common: {fileID: 0}
-    rare: {fileID: 0}
-    legend: {fileID: 0}
+    common: {fileID: 21300000, guid: d7264190383a54321a63da7af20bccbf, type: 3}
+    rare: {fileID: 21300000, guid: 396e8241d93e24681ae50bc568107a37, type: 3}
+    epic: {fileID: 21300000, guid: ed2917b542be94594b23043cf9364955, type: 3}
+    legend: {fileID: 21300000, guid: feb397a572d4341919f54582593959d7, type: 3}
   - label: MaxHpUp
-    common: {fileID: 0}
-    rare: {fileID: 0}
-    legend: {fileID: 0}
+    common: {fileID: 21300000, guid: ae8c547b52a86487294fa5c5abe1adea, type: 3}
+    rare: {fileID: 21300000, guid: 5d479310253454a7493068bc7bafae8b, type: 3}
+    epic: {fileID: 21300000, guid: 2b3635d2c7e9e4959a159cf4cca625e1, type: 3}
+    legend: {fileID: 21300000, guid: 2f2588252b75946358f087376c87f28f, type: 3}
   - label: Gold
     common: {fileID: 0}
     rare: {fileID: 0}
+    epic: {fileID: 0}
     legend: {fileID: 0}
   - label: CounterUp
     common: {fileID: 0}
     rare: {fileID: 0}
+    epic: {fileID: 0}
     legend: {fileID: 0}
   - label: Heal
-    common: {fileID: 0}
-    rare: {fileID: 0}
-    legend: {fileID: 0}
+    common: {fileID: 21300000, guid: 6244898442f1d490aa2d1250624adaac, type: 3}
+    rare: {fileID: 21300000, guid: 7b5b0cc9be07c4253962468546ce1e53, type: 3}
+    epic: {fileID: 21300000, guid: 9291cfd17682941f89e1dafb329cec39, type: 3}
+    legend: {fileID: 21300000, guid: f41f7d9f8a05b40bfbb1d4082cd89385, type: 3}
 --- !u!1 &5454461675490904986
 GameObject:
   m_ObjectHideFlags: 0
@@ -3438,7 +3448,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -3664,7 +3674,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -3965,7 +3975,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -4682,6 +4692,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _icon: {fileID: 7798004315848026229}
   _nameLabel: {fileID: 3551507485083415306}
   _priceLabel: {fileID: 2559823989948026742}
@@ -4761,7 +4772,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 76221117dc1a5f14c9afac9cf8a95bff, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -4983,6 +4994,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _icon: {fileID: 8484834027152106196}
   _nameLabel: {fileID: 3583204373632313234}
   _priceLabel: {fileID: 2809847588478544110}
@@ -5912,6 +5924,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _icon: {fileID: 4271376982993925378}
   _nameLabel: {fileID: 7158552747900748803}
   _priceLabel: {fileID: 2294101135688047429}
