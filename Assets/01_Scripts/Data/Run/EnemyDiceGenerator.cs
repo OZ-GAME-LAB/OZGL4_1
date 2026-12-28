@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Core;
 
@@ -32,12 +32,11 @@ namespace Data
                 MonsterData monster = node.HasMonster ? GameData.Monsters.Get(node.monsterId) : null;
                 if (monster == null) return Array.Empty<string>();
                 run.SetNodeEnemyDice(run.NodeIndex, Generate(monster, run.IsAfterMidBoss, run.Loop));
+                return node.enemyDiceIds;
             }
-            if (node.enemyDiceIds.Contains("DICE_MINUS"))
-            {
-                var ids = new List<string>(node.enemyDiceIds);
-                if (LimitMinusDice(ids)) run.SetNodeEnemyDice(run.NodeIndex, ids);
-            }
+
+            var ids = new List<string>(node.enemyDiceIds);
+            if (ApplyPossessionLimits(ids)) run.SetNodeEnemyDice(run.NodeIndex, ids);
             return node.enemyDiceIds;
         }
 
@@ -51,7 +50,7 @@ namespace Data
 
             bool fixedDice = monster.diceIds != null && monster.diceIds.Length > 0;
             List<string> ids = fixedDice ? new List<string>(monster.diceIds) : RollByGrade(monster.tier, GetCount(monster.tier, afterMidBoss, loop));
-            LimitMinusDice(ids);
+            ApplyPossessionLimits(ids);
             if (!fixedDice) RepairAllNegative(ids);
             return ids;
         }
@@ -77,13 +76,13 @@ namespace Data
             };
             var (minCommon, maxCommon, minRare, maxRare, minEpic, maxEpic, maxLegend) = limits;
             for (int common = minCommon; common <= maxCommon; common++)
-            for (int rare = minRare; rare <= maxRare; rare++)
-            for (int epic = minEpic; epic <= maxEpic; epic++)
-            {
-                int legend = count - common - rare - epic;
-                if (legend >= 0 && legend <= maxLegend)
-                    configurations.Add((common, rare, epic, legend));
-            }
+                for (int rare = minRare; rare <= maxRare; rare++)
+                    for (int epic = minEpic; epic <= maxEpic; epic++)
+                    {
+                        int legend = count - common - rare - epic;
+                        if (legend >= 0 && legend <= maxLegend)
+                            configurations.Add((common, rare, epic, legend));
+                    }
 
             if (configurations.Count == 0)
             {
@@ -93,10 +92,10 @@ namespace Data
 
             var selected = configurations[UnityEngine.Random.Range(0, configurations.Count)];
             var ids = new List<string>(count);
-            AddDice(ids, Grade.Common, selected.common);
-            AddDice(ids, Grade.Rare, selected.rare);
-            AddDice(ids, Grade.Epic, selected.epic);
-            AddDice(ids, Grade.Legend, selected.legend);
+            AddDice(ids, Grade.Common, selected.common, count);
+            AddDice(ids, Grade.Rare, selected.rare, count);
+            AddDice(ids, Grade.Epic, selected.epic, count);
+            AddDice(ids, Grade.Legend, selected.legend, count);
             for (int i = ids.Count - 1; i > 0; i--)
             {
                 int j = UnityEngine.Random.Range(0, i + 1);
@@ -105,10 +104,12 @@ namespace Data
             return ids;
         }
 
-        private static void AddDice(List<string> ids, Grade grade, int count)
+        private static void AddDice(List<string> ids, Grade grade, int count, int totalCount)
         {
             if (count == 0) return;
             var pool = GameData.GetEnemyDicePool(grade);
+            if (totalCount < 3)
+                pool.RemoveAll(die => die.perBattleLimit > 0 || die.id == "DICE_MINUS");
             if (pool.Count == 0)
             {
                 Utils.LogWarning($"[EnemyDiceGenerator] 사용 가능한 {grade} 주사위가 없어 일반 주사위로 대체합니다.");
@@ -117,6 +118,31 @@ namespace Data
             }
             for (int i = 0; i < count; i++)
                 ids.Add(pool[UnityEngine.Random.Range(0, pool.Count)].id);
+        }
+
+        private static bool ApplyPossessionLimits(List<string> ids)
+        {
+            bool changed = LimitMinusDice(ids);
+            int remainingLimitedDice = ids.Count >= 3 ? 1 : 0;
+
+            for (int i = 0; i < ids.Count; i++)
+            {
+                DiceData die = GameData.Dice.Get(ids[i]);
+                if (die == null || die.perBattleLimit <= 0) continue;
+                if (remainingLimitedDice > 0)
+                {
+                    remainingLimitedDice--;
+                    continue;
+                }
+
+                // 이미 저장된 목록과 고정 목록은 다시 추첨하지 않고 제한된 칸만 바꾼다.
+                var sameGrade = GameData.GetEnemyDicePool(die.grade);
+                DiceData replacement = sameGrade.Find(candidate =>
+                    candidate.perBattleLimit == 0 && candidate.id != "DICE_MINUS");
+                ids[i] = replacement?.id ?? FallbackDiceId;
+                changed = true;
+            }
+            return changed;
         }
 
         public static bool LimitMinusDice(List<string> ids)
