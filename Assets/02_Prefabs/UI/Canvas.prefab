@@ -3006,14 +3006,14 @@ MonoBehaviour:
     - {fileID: 21300000, guid: b08332287adf2ef40b6c76af14100466, type: 3}
     - {fileID: 21300000, guid: 5ef5f5cb1ba6de0459033a4f6485c2cc, type: 3}
   - frames:
-    - {fileID: 21300000, guid: 3aee47c9b1582bb4b9064550fc039b32, type: 3}
-    - {fileID: 21300000, guid: e06c4bce08966724c9deb9b6ceb1f245, type: 3}
-    - {fileID: 21300000, guid: 7d6c013ebed7a5748be729c95688bd1c, type: 3}
-    - {fileID: 21300000, guid: ee9f6049efb1bca4bace51761b176654, type: 3}
-    - {fileID: 21300000, guid: 63e6059a212cb8a4d84ca7ec0b7b7a18, type: 3}
-    - {fileID: 21300000, guid: 91b0d68d5b703224f89c3e4008b65408, type: 3}
-    - {fileID: 21300000, guid: b08332287adf2ef40b6c76af14100466, type: 3}
-    - {fileID: 21300000, guid: 5ef5f5cb1ba6de0459033a4f6485c2cc, type: 3}
+    - {fileID: 21300000, guid: 3cafcc6a84b66fb458b9373771ab8a7e, type: 3}
+    - {fileID: 21300000, guid: 94811de1c40d7894f8d1bb10ff6eba96, type: 3}
+    - {fileID: 21300000, guid: 586e568ab447ed445b92761380950c55, type: 3}
+    - {fileID: 21300000, guid: 5e081ec852737cd47bebb23e7f3ccf4c, type: 3}
+    - {fileID: 21300000, guid: 3990eab035b89114494f67e2ee1d6c60, type: 3}
+    - {fileID: 21300000, guid: ab324e8361b15b24e8ac969a6bb17aa1, type: 3}
+    - {fileID: 21300000, guid: 95ba946a8f3038e439566fae0707e02a, type: 3}
+    - {fileID: 21300000, guid: bcecf3e82ec23454ba54c1bf5d72ac56, type: 3}
   - frames:
     - {fileID: 21300000, guid: 7f2e3fb5564b13049b106d3cf77ddc47, type: 3}
     - {fileID: 21300000, guid: ec9f125cbb39d9549b1672c6543d60c5, type: 3}
@@ -3023,6 +3023,15 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 864f0437f82c16141855ad4ed651f51b, type: 3}
     - {fileID: 21300000, guid: 3004a6b25fa607d4d9bcb513b42eb676, type: 3}
     - {fileID: 21300000, guid: 1dfe3ec4bafcf2249a303ecb602d0d5c, type: 3}
+  - frames:
+    - {fileID: 21300000, guid: a550eeccc8c46cc4193cbb51b79463ce, type: 3}
+    - {fileID: 21300000, guid: f1de030278ed15a42b6f9816bd1b91af, type: 3}
+    - {fileID: 21300000, guid: 2c3945a27440be74f9d9cad77ac0bb66, type: 3}
+    - {fileID: 21300000, guid: 2193d54b41a485c4eb3d247c5ee2226a, type: 3}
+    - {fileID: 21300000, guid: 93c09c9a5ba3c80498c552284b462563, type: 3}
+    - {fileID: 21300000, guid: 637725208ae95ed4b9154419a1f13311, type: 3}
+    - {fileID: 21300000, guid: 20eb9de2bd9c35646af81cf46fa6ed98, type: 3}
+    - {fileID: 21300000, guid: bb3ebb51fdd6bfc459d421b711852f3b, type: 3}
   _framesPerSecond: 12
   _windowBg: {fileID: 3030452942807800996}
   _content: {fileID: 8704804218869093182}
@@ -3034,6 +3043,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _selectedMark: {fileID: 0}
   _dim: {fileID: 2462832437384915784}
   _selectLift: 8
@@ -6830,34 +6840,42 @@ MonoBehaviour:
   - label: "Dice (\uBE44\uC6CC \uB460)"
     common: {fileID: 0}
     rare: {fileID: 0}
+    epic: {fileID: 0}
     legend: {fileID: 0}
   - label: SlotUp
     common: {fileID: 21300000, guid: 458c868742fc14081842631e0219002d, type: 3}
     rare: {fileID: 0}
+    epic: {fileID: 0}
     legend: {fileID: 0}
   - label: AtkUp
     common: {fileID: 21300000, guid: d7264190383a54321a63da7af20bccbf, type: 3}
     rare: {fileID: 21300000, guid: 396e8241d93e24681ae50bc568107a37, type: 3}
-    legend: {fileID: 21300000, guid: ed2917b542be94594b23043cf9364955, type: 3}
+    epic: {fileID: 21300000, guid: ed2917b542be94594b23043cf9364955, type: 3}
+    legend: {fileID: 21300000, guid: feb397a572d4341919f54582593959d7, type: 3}
   - label: MaxHpUp
     common: {fileID: 21300000, guid: ae8c547b52a86487294fa5c5abe1adea, type: 3}
     rare: {fileID: 21300000, guid: 5d479310253454a7493068bc7bafae8b, type: 3}
-    legend: {fileID: 21300000, guid: 2b3635d2c7e9e4959a159cf4cca625e1, type: 3}
+    epic: {fileID: 21300000, guid: 2b3635d2c7e9e4959a159cf4cca625e1, type: 3}
+    legend: {fileID: 21300000, guid: 2f2588252b75946358f087376c87f28f, type: 3}
   - label: Gold
     common: {fileID: 21300000, guid: 9dcf2d4a2893148b48136a2676b09e9e, type: 3}
     rare: {fileID: 0}
+    epic: {fileID: 0}
     legend: {fileID: 0}
   - label: CounterUp
     common: {fileID: 21300000, guid: 96aaf078512c64a17bdef1d8186e6e10, type: 3}
     rare: {fileID: 0}
+    epic: {fileID: 0}
     legend: {fileID: 0}
   - label: Heal
     common: {fileID: 21300000, guid: 6244898442f1d490aa2d1250624adaac, type: 3}
     rare: {fileID: 21300000, guid: 7b5b0cc9be07c4253962468546ce1e53, type: 3}
-    legend: {fileID: 21300000, guid: 9291cfd17682941f89e1dafb329cec39, type: 3}
+    epic: {fileID: 21300000, guid: 9291cfd17682941f89e1dafb329cec39, type: 3}
+    legend: {fileID: 21300000, guid: f41f7d9f8a05b40bfbb1d4082cd89385, type: 3}
   - label: RerollUp
     common: {fileID: 21300000, guid: ddd40c182aa6143febcd06b48c78458c, type: 3}
     rare: {fileID: 21300000, guid: ddd40c182aa6143febcd06b48c78458c, type: 3}
+    epic: {fileID: 21300000, guid: ddd40c182aa6143febcd06b48c78458c, type: 3}
     legend: {fileID: 21300000, guid: ddd40c182aa6143febcd06b48c78458c, type: 3}
 --- !u!1 &2648934129701874036
 GameObject:
@@ -13972,14 +13990,14 @@ MonoBehaviour:
     - {fileID: 21300000, guid: b08332287adf2ef40b6c76af14100466, type: 3}
     - {fileID: 21300000, guid: 5ef5f5cb1ba6de0459033a4f6485c2cc, type: 3}
   - frames:
-    - {fileID: 21300000, guid: 3aee47c9b1582bb4b9064550fc039b32, type: 3}
-    - {fileID: 21300000, guid: e06c4bce08966724c9deb9b6ceb1f245, type: 3}
-    - {fileID: 21300000, guid: 7d6c013ebed7a5748be729c95688bd1c, type: 3}
-    - {fileID: 21300000, guid: ee9f6049efb1bca4bace51761b176654, type: 3}
-    - {fileID: 21300000, guid: 63e6059a212cb8a4d84ca7ec0b7b7a18, type: 3}
-    - {fileID: 21300000, guid: 91b0d68d5b703224f89c3e4008b65408, type: 3}
-    - {fileID: 21300000, guid: b08332287adf2ef40b6c76af14100466, type: 3}
-    - {fileID: 21300000, guid: 5ef5f5cb1ba6de0459033a4f6485c2cc, type: 3}
+    - {fileID: 21300000, guid: 3cafcc6a84b66fb458b9373771ab8a7e, type: 3}
+    - {fileID: 21300000, guid: 94811de1c40d7894f8d1bb10ff6eba96, type: 3}
+    - {fileID: 21300000, guid: 586e568ab447ed445b92761380950c55, type: 3}
+    - {fileID: 21300000, guid: 5e081ec852737cd47bebb23e7f3ccf4c, type: 3}
+    - {fileID: 21300000, guid: 3990eab035b89114494f67e2ee1d6c60, type: 3}
+    - {fileID: 21300000, guid: ab324e8361b15b24e8ac969a6bb17aa1, type: 3}
+    - {fileID: 21300000, guid: 95ba946a8f3038e439566fae0707e02a, type: 3}
+    - {fileID: 21300000, guid: bcecf3e82ec23454ba54c1bf5d72ac56, type: 3}
   - frames:
     - {fileID: 21300000, guid: 7f2e3fb5564b13049b106d3cf77ddc47, type: 3}
     - {fileID: 21300000, guid: ec9f125cbb39d9549b1672c6543d60c5, type: 3}
@@ -13989,6 +14007,15 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 864f0437f82c16141855ad4ed651f51b, type: 3}
     - {fileID: 21300000, guid: 3004a6b25fa607d4d9bcb513b42eb676, type: 3}
     - {fileID: 21300000, guid: 1dfe3ec4bafcf2249a303ecb602d0d5c, type: 3}
+  - frames:
+    - {fileID: 21300000, guid: a550eeccc8c46cc4193cbb51b79463ce, type: 3}
+    - {fileID: 21300000, guid: f1de030278ed15a42b6f9816bd1b91af, type: 3}
+    - {fileID: 21300000, guid: 2c3945a27440be74f9d9cad77ac0bb66, type: 3}
+    - {fileID: 21300000, guid: 2193d54b41a485c4eb3d247c5ee2226a, type: 3}
+    - {fileID: 21300000, guid: 93c09c9a5ba3c80498c552284b462563, type: 3}
+    - {fileID: 21300000, guid: 637725208ae95ed4b9154419a1f13311, type: 3}
+    - {fileID: 21300000, guid: 20eb9de2bd9c35646af81cf46fa6ed98, type: 3}
+    - {fileID: 21300000, guid: bb3ebb51fdd6bfc459d421b711852f3b, type: 3}
   _framesPerSecond: 12
   _windowBg: {fileID: 160624191042020760}
   _content: {fileID: 8276159074302434923}
@@ -14000,6 +14027,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _selectedMark: {fileID: 0}
   _dim: {fileID: 8979288772264901651}
   _selectLift: 8
@@ -16597,6 +16625,14 @@ MonoBehaviour:
     front: {r: 0.54901963, g: 0.79607844, b: 1, a: 1}
     ridge: {r: 0.7764706, g: 0.80784315, b: 0.9607843, a: 1}
     top: {r: 1, g: 0.8156863, b: 0.91764706, a: 1}
+  _epic:
+    ink: {r: 0.24313726, g: 0.047058824, b: 0.32156864, a: 1}
+    outline: {r: 0.36078432, g: 0.08627451, b: 0.4392157, a: 1}
+    side: {r: 0.6039216, g: 0.20392157, b: 0.7529412, a: 1}
+    edge: {r: 0.84705883, g: 0.29803923, b: 0.76862746, a: 1}
+    front: {r: 1, g: 0.50980395, b: 0.80784315, a: 1}
+    ridge: {r: 0.9098039, g: 0.7254902, b: 0.9019608, a: 1}
+    top: {r: 0.8235294, g: 0.9411765, b: 1, a: 1}
   _legend:
     ink: {r: 0.30588236, g: 0.08627451, b: 0.2509804, a: 1}
     outline: {r: 0.43137255, g: 0.12941177, b: 0.3137255, a: 1}
@@ -17922,7 +17958,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &5319599608843092877
 RectTransform:
   m_ObjectHideFlags: 0
@@ -21674,14 +21710,14 @@ MonoBehaviour:
     - {fileID: 21300000, guid: b08332287adf2ef40b6c76af14100466, type: 3}
     - {fileID: 21300000, guid: 5ef5f5cb1ba6de0459033a4f6485c2cc, type: 3}
   - frames:
-    - {fileID: 21300000, guid: 3aee47c9b1582bb4b9064550fc039b32, type: 3}
-    - {fileID: 21300000, guid: e06c4bce08966724c9deb9b6ceb1f245, type: 3}
-    - {fileID: 21300000, guid: 7d6c013ebed7a5748be729c95688bd1c, type: 3}
-    - {fileID: 21300000, guid: ee9f6049efb1bca4bace51761b176654, type: 3}
-    - {fileID: 21300000, guid: 63e6059a212cb8a4d84ca7ec0b7b7a18, type: 3}
-    - {fileID: 21300000, guid: 91b0d68d5b703224f89c3e4008b65408, type: 3}
-    - {fileID: 21300000, guid: b08332287adf2ef40b6c76af14100466, type: 3}
-    - {fileID: 21300000, guid: 5ef5f5cb1ba6de0459033a4f6485c2cc, type: 3}
+    - {fileID: 21300000, guid: 3cafcc6a84b66fb458b9373771ab8a7e, type: 3}
+    - {fileID: 21300000, guid: 94811de1c40d7894f8d1bb10ff6eba96, type: 3}
+    - {fileID: 21300000, guid: 586e568ab447ed445b92761380950c55, type: 3}
+    - {fileID: 21300000, guid: 5e081ec852737cd47bebb23e7f3ccf4c, type: 3}
+    - {fileID: 21300000, guid: 3990eab035b89114494f67e2ee1d6c60, type: 3}
+    - {fileID: 21300000, guid: ab324e8361b15b24e8ac969a6bb17aa1, type: 3}
+    - {fileID: 21300000, guid: 95ba946a8f3038e439566fae0707e02a, type: 3}
+    - {fileID: 21300000, guid: bcecf3e82ec23454ba54c1bf5d72ac56, type: 3}
   - frames:
     - {fileID: 21300000, guid: 7f2e3fb5564b13049b106d3cf77ddc47, type: 3}
     - {fileID: 21300000, guid: ec9f125cbb39d9549b1672c6543d60c5, type: 3}
@@ -21691,6 +21727,15 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 864f0437f82c16141855ad4ed651f51b, type: 3}
     - {fileID: 21300000, guid: 3004a6b25fa607d4d9bcb513b42eb676, type: 3}
     - {fileID: 21300000, guid: 1dfe3ec4bafcf2249a303ecb602d0d5c, type: 3}
+  - frames:
+    - {fileID: 21300000, guid: a550eeccc8c46cc4193cbb51b79463ce, type: 3}
+    - {fileID: 21300000, guid: f1de030278ed15a42b6f9816bd1b91af, type: 3}
+    - {fileID: 21300000, guid: 2c3945a27440be74f9d9cad77ac0bb66, type: 3}
+    - {fileID: 21300000, guid: 2193d54b41a485c4eb3d247c5ee2226a, type: 3}
+    - {fileID: 21300000, guid: 93c09c9a5ba3c80498c552284b462563, type: 3}
+    - {fileID: 21300000, guid: 637725208ae95ed4b9154419a1f13311, type: 3}
+    - {fileID: 21300000, guid: 20eb9de2bd9c35646af81cf46fa6ed98, type: 3}
+    - {fileID: 21300000, guid: bb3ebb51fdd6bfc459d421b711852f3b, type: 3}
   _framesPerSecond: 12
   _windowBg: {fileID: 1253031751521765385}
   _content: {fileID: 7054299080272222660}
@@ -21702,6 +21747,7 @@ MonoBehaviour:
   - {r: 1, g: 1, b: 1, a: 1}
   - {r: 0.30980393, g: 0.6392157, b: 1, a: 1}
   - {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+  - {r: 1, g: 0.43529412, b: 0.78431374, a: 1}
   _selectedMark: {fileID: 0}
   _dim: {fileID: 7157348929658100850}
   _selectLift: 8
@@ -23972,37 +24018,9 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2074683060141406745}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[2].rare
-      value: 
-      objectReference: {fileID: 21300000, guid: 396e8241d93e24681ae50bc568107a37, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[3].rare
-      value: 
-      objectReference: {fileID: 21300000, guid: 5d479310253454a7493068bc7bafae8b, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[6].rare
-      value: 
-      objectReference: {fileID: 21300000, guid: 7b5b0cc9be07c4253962468546ce1e53, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _typeIcons.Array.data[1].common
       value: 
       objectReference: {fileID: 21300000, guid: 458c868742fc14081842631e0219002d, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[2].common
-      value: 
-      objectReference: {fileID: 21300000, guid: d7264190383a54321a63da7af20bccbf, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[2].legend
-      value: 
-      objectReference: {fileID: 21300000, guid: ed2917b542be94594b23043cf9364955, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[3].common
-      value: 
-      objectReference: {fileID: 21300000, guid: ae8c547b52a86487294fa5c5abe1adea, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[3].legend
-      value: 
-      objectReference: {fileID: 21300000, guid: 2b3635d2c7e9e4959a159cf4cca625e1, type: 3}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _typeIcons.Array.data[4].common
       value: 
@@ -24011,14 +24029,6 @@ PrefabInstance:
       propertyPath: _typeIcons.Array.data[5].common
       value: 
       objectReference: {fileID: 21300000, guid: 96aaf078512c64a17bdef1d8186e6e10, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[6].common
-      value: 
-      objectReference: {fileID: 21300000, guid: 6244898442f1d490aa2d1250624adaac, type: 3}
-    - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
-      propertyPath: _typeIcons.Array.data[6].legend
-      value: 
-      objectReference: {fileID: 21300000, guid: 9291cfd17682941f89e1dafb329cec39, type: 3}
     - target: {fileID: 4444266961864572489, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1

@@ -22,16 +22,17 @@ namespace DiceHero.UI.Battle
     {
         [SerializeField] private Button _button;
 
-        [Header("등급 테두리 (0 = Common 흰색, 1 = Rare 파란색, 2 = Legend 노란색)")]
+        [Header("등급 테두리 (0 = Common 흰색, 1 = Rare 파란색, 2 = Legend 노란색, 3 = Epic 마젠타)")]
         [SerializeField] private Image _frame;
         [Tooltip("등급별 테두리 스프라이트. 비어 있는 등급은 스프라이트를 바꾸지 않고 아래 색만 입힌다.")]
-        [SerializeField] private Sprite[] _frameByGrade = new Sprite[3];
+        [SerializeField] private Sprite[] _frameByGrade = new Sprite[4];
         [Tooltip("스프라이트가 없을 때 _frame에 입힐 등급 색 (UI 가이드 '등급' 색, 임시값).")]
         [SerializeField] private Color[] _gradeColors =
         {
             Color.white,
             new Color32(0x4F, 0xA3, 0xFF, 0xFF),
             new Color32(0xFF, 0xD2, 0x3F, 0xFF),
+            new Color32(0xFF, 0x6F, 0xC8, 0xFF),   // Epic은 enum 순서상 맨 뒤
         };
 
         [Header("내용")]
@@ -100,7 +101,7 @@ namespace DiceHero.UI.Battle
                 _icon.enabled = icon != null;
             }
 
-            int grade = item != null ? Mathf.Clamp((int)item.Grade, 0, 2) : 0;
+            int grade = item != null ? (int)item.Grade : 0;
             if (_frame != null)
             {
                 Sprite s = _frameByGrade != null && grade < _frameByGrade.Length ? _frameByGrade[grade] : null;
