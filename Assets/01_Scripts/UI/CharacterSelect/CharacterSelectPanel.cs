@@ -34,7 +34,7 @@ namespace DiceHero.UI.Title
             public GameObject root;      // 주사위가 없으면 끈다
             public Image icon;
             public TMP_Text nameLabel;
-            public TMP_Text descLabel;   // 효과 (Dice 시트 desc)
+            public TMP_Text descLabel;   // 눈 구성 (Dice 시트 Faces)
         }
 
         [Header("데이터")]
@@ -472,8 +472,25 @@ namespace DiceHero.UI.Title
                 }
                 // 이름은 Dice 시트의 name, 없으면 ID 그대로
                 if (row.nameLabel != null) row.nameLabel.SetText(dice != null && !string.IsNullOrEmpty(dice.name) ? dice.name : ids[i]);
-                if (row.descLabel != null) row.descLabel.SetText(dice != null ? dice.desc ?? "" : "");
+                if (row.descLabel != null) row.descLabel.SetText(FacesText(dice));
             }
+        }
+
+        /// <summary>
+        /// 주사위 눈 구성 한 줄: "1, 3, 5, 7, 9, 11". 6면보다 많고 1씩 이어지면 "1~20"으로 줄인다.
+        /// 눈이 정해져 있지 않은 주사위(운명, 거울, 교환)는 설명 첫 줄을 보여 준다.
+        /// </summary>
+        private static string FacesText(DiceData dice)
+        {
+            if (dice == null) return "";
+            if (dice.effectType is DiceEffectType.Fate or DiceEffectType.CopyLastFace or DiceEffectType.SwapTotals
+                || dice.faces == null || dice.faces.Length == 0)
+                return (dice.desc ?? "").Split('\n')[0].Trim();
+
+            int[] faces = dice.faces;
+            bool sequential = faces.Length > 6;
+            for (int i = 1; i < faces.Length && sequential; i++) sequential = faces[i] == faces[i - 1] + 1;
+            return sequential ? $"{faces[0]}~{faces[faces.Length - 1]}" : string.Join(", ", faces);
         }
 
         private void UpdateButtons()
