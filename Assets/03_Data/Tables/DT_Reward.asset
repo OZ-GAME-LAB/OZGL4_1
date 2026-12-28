@@ -17,36 +17,29 @@ MonoBehaviour:
     name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
     type: 0
     amount: 0
+    isPercent: 0
     diceGrade: 2
     grade: 2
     weight: 1
     inShop: 1
     enabled: 1
     desc: "\uC804\uC124 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
-  - id: RWD_SLOT_L
-    name: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F"
-    type: 1
-    amount: 1
-    diceGrade: 0
-    grade: 1
-    weight: 1
-    inShop: 1
-    enabled: 1
-    desc: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F +1\n(\uCD5C\uB300 5\uCE78)"
   - id: RWD_ATK_L
     name: "\uACF5\uACA9\uB825"
     type: 2
-    amount: 5
+    amount: 3
+    isPercent: 0
     diceGrade: 0
     grade: 2
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +5"
+    desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +3"
   - id: RWD_HP_L
     name: "\uCD5C\uB300 \uCCB4\uB825"
     type: 3
     amount: 20
+    isPercent: 0
     diceGrade: 0
     grade: 2
     weight: 1
@@ -56,9 +49,76 @@ MonoBehaviour:
   - id: RWD_GOLD_L
     name: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8"
     type: 4
-    amount: 50
+    amount: 80
+    isPercent: 0
     diceGrade: 0
     grade: 2
+    weight: 1
+    inShop: 0
+    enabled: 1
+    desc: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8 +80"
+  - id: RWD_HEAL_L
+    name: "\uCCB4\uB825 \uD68C\uBCF5"
+    type: 6
+    amount: 100
+    isPercent: 1
+    diceGrade: 0
+    grade: 2
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uCD5C\uB300 \uCCB4\uB825\uC758 100% \uD68C\uBCF5"
+  - id: RWD_DICE_E
+    name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
+    type: 0
+    amount: 0
+    isPercent: 0
+    diceGrade: 3
+    grade: 3
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uC601\uC6C5 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
+  - id: RWD_HEAL_E
+    name: "\uCCB4\uB825 \uD68C\uBCF5"
+    type: 6
+    amount: 60
+    isPercent: 1
+    diceGrade: 0
+    grade: 3
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uCD5C\uB300 \uCCB4\uB825\uC758 60% \uD68C\uBCF5"
+  - id: RWD_ATK_E
+    name: "\uACF5\uACA9\uB825"
+    type: 2
+    amount: 2
+    isPercent: 0
+    diceGrade: 0
+    grade: 3
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +2"
+  - id: RWD_HP_E
+    name: "\uCD5C\uB300 \uCCB4\uB825"
+    type: 3
+    amount: 15
+    isPercent: 0
+    diceGrade: 0
+    grade: 3
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uD50C\uB808\uC774\uC5B4 \uCD5C\uB300 \uCCB4\uB825 +15"
+  - id: RWD_GOLD_E
+    name: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8"
+    type: 4
+    amount: 50
+    isPercent: 0
+    diceGrade: 0
+    grade: 3
     weight: 1
     inShop: 0
     enabled: 1
@@ -67,36 +127,62 @@ MonoBehaviour:
     name: "\uCE74\uC6B4\uD130 \uD69F\uC218"
     type: 5
     amount: 1
+    isPercent: 0
     diceGrade: 0
-    grade: 1
+    grade: 3
     weight: 1
     inShop: 1
     enabled: 1
     desc: "\uCE74\uC6B4\uD130 \uD69F\uC218 +1\n(\uCD5C\uB300 3\uD68C)"
+  - id: RWD_REROLL_R
+    name: "\uBCF4\uC0C1 \uB9AC\uB864 \uCD94\uAC00\uAD8C"
+    type: 7
+    amount: 1
+    isPercent: 0
+    diceGrade: 0
+    grade: 1
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uB8E8\uD504\uB2F9 \uBCF4\uC0C1 \uB9AC\uB864 +1 (\uCD5C\uB300 5\uD68C)"
+  - id: RWD_SLOT_L
+    name: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F"
+    type: 1
+    amount: 1
+    isPercent: 0
+    diceGrade: 0
+    grade: 1
+    weight: 1
+    inShop: 1
+    enabled: 1
+    desc: "\uC8FC\uC0AC\uC704 \uC2AC\uB86F +1\n(\uCD5C\uB300 5\uCE78)"
   - id: RWD_HEAL_R
     name: "\uCCB4\uB825 \uD68C\uBCF5"
     type: 6
-    amount: 20
+    amount: 40
+    isPercent: 1
     diceGrade: 0
     grade: 1
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uCCB4\uB825 20 \uD68C\uBCF5"
+    desc: "\uCD5C\uB300 \uCCB4\uB825\uC758 40% \uD68C\uBCF5"
   - id: RWD_ATK_R
     name: "\uACF5\uACA9\uB825"
     type: 2
-    amount: 3
+    amount: 1
+    isPercent: 0
     diceGrade: 0
     grade: 1
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +3"
+    desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +1"
   - id: RWD_HP_R
     name: "\uCD5C\uB300 \uCCB4\uB825"
     type: 3
     amount: 10
+    isPercent: 0
     diceGrade: 0
     grade: 1
     weight: 1
@@ -107,6 +193,7 @@ MonoBehaviour:
     name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
     type: 0
     amount: 0
+    isPercent: 0
     diceGrade: 1
     grade: 1
     weight: 1
@@ -116,17 +203,19 @@ MonoBehaviour:
   - id: RWD_GOLD_R
     name: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8"
     type: 4
-    amount: 20
+    amount: 30
+    isPercent: 0
     diceGrade: 0
     grade: 1
     weight: 1
     inShop: 0
     enabled: 1
-    desc: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8 +20"
+    desc: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8 +30"
   - id: RWD_DICE_C
     name: "\uCEE4\uC2A4\uD140 \uC8FC\uC0AC\uC704"
     type: 0
     amount: 0
+    isPercent: 0
     diceGrade: 0
     grade: 0
     weight: 1
@@ -136,27 +225,30 @@ MonoBehaviour:
   - id: RWD_HEAL_C
     name: "\uCCB4\uB825 \uD68C\uBCF5"
     type: 6
-    amount: 10
+    amount: 20
+    isPercent: 1
     diceGrade: 0
     grade: 0
     weight: 1
     inShop: 1
     enabled: 1
-    desc: "\uCCB4\uB825 10 \uD68C\uBCF5"
+    desc: "\uCD5C\uB300 \uCCB4\uB825\uC758 20% \uD68C\uBCF5"
   - id: RWD_ATK_C
     name: "\uACF5\uACA9\uB825"
     type: 2
     amount: 1
+    isPercent: 0
     diceGrade: 0
     grade: 0
     weight: 1
-    inShop: 1
-    enabled: 1
+    inShop: 0
+    enabled: 0
     desc: "\uD50C\uB808\uC774\uC5B4 \uACF5\uACA9\uB825 +1"
   - id: RWD_HP_C
     name: "\uCD5C\uB300 \uCCB4\uB825"
     type: 3
     amount: 5
+    isPercent: 0
     diceGrade: 0
     grade: 0
     weight: 1
@@ -166,10 +258,11 @@ MonoBehaviour:
   - id: RWD_GOLD_C
     name: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8"
     type: 4
-    amount: 5
+    amount: 15
+    isPercent: 0
     diceGrade: 0
     grade: 0
     weight: 1
     inShop: 0
     enabled: 1
-    desc: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8 +5"
+    desc: "\uB3C4\uD30C\uBBFC \uD30C\uD3B8 +15"

@@ -14,17 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Data.ShopTable
   rows:
   - grade: 0
-    count: 3
-    priceMin: 10
-    priceMax: 20
+    count: 2
+    priceMin: 30
+    priceMax: 40
     desc: "\uC77C\uBC18 \uB4F1\uAE09 \uD488\uBAA9 (\uAE30\uD68D\uC11C 7-3)"
   - grade: 1
     count: 2
-    priceMin: 25
-    priceMax: 45
+    priceMin: 50
+    priceMax: 80
     desc: "\uD76C\uADC0 \uB4F1\uAE09 \uD488\uBAA9 (\uAE30\uD68D\uC11C 7-3)"
+  - grade: 3
+    count: 1
+    priceMin: 100
+    priceMax: 150
+    desc: "\uC601\uC6C5 \uB4F1\uAE09 \uD488\uBAA9 (\uAE30\uD68D\uC11C 7-3)"
   - grade: 2
     count: 1
-    priceMin: 120
-    priceMax: 150
+    priceMin: 200
+    priceMax: 250
     desc: "\uC804\uC124 \uB4F1\uAE09 \uD488\uBAA9 (\uAE30\uD68D\uC11C 7-3)"

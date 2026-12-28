@@ -320,7 +320,7 @@ namespace Data.EditorTools
         // 클수록 먼저 고른다. 등급 한 단계 = 10점
         private static float Value(RewardOffer offer, RunState run)
         {
-            float value = 1f + (int)offer.Reward.grade * 10f;
+            float value = 1f + offer.Reward.grade.Rank() * 10f;
             switch (offer.Reward.type)
             {
                 case RewardType.Dice:

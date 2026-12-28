@@ -23,9 +23,9 @@ MON_MID_SHAMAN,마족 주술사,MidBoss,44,0,1,,SPR_Shaman,TRUE,"짝수 턴에 '
 힐, 카운터는 제외"
 MON_MID_GATEKEEPER,마족 수문장,MidBoss,40,1,2,,SPR_GateKeeper,TRUE,"일반 '공격' 피해 2 감소
 블랙잭, 카운터 피해는 제외"
-BOSS_MAMMON,"탐욕의 징수원, 마몬",Boss,80,1,,,SPR_Mammon,TRUE,공격력 감소
-BOSS_ABADDON,"침묵의 심판관, 아바돈",Boss,75,1,,,SPR_Abaddon,TRUE,카운터 금지
-BOSS_SATAN,"666의 악마, 사탄",Boss,70,1,,,SPR_Satan,TRUE,6의 배수 강제 버스트
-BOSS_LILITH,"속박의 마녀, 릴리스",Boss,75,1,,,SPR_Lilith,TRUE,턴 마다 랜덤으로 주사위 1개 봉인
-BOSS_BELPHEGOR,"환영의 군주, 벨페고르",Boss,80,1,,,SPR_Belphegor,TRUE,2턴에 한 번 눈금 숨김
-BOSS_LUCIFER,"세뇌의 악마, 루시퍼",Boss,70,1,,,SPR_Lucifer,TRUE,첫 블랙잭 전까지 스톱 불가능 (3루프 이상)
+BOSS_MAMMON,"탐욕의 징수원, 마몬",Boss,80,1,2,,SPR_Mammon,TRUE,공격력 감소
+BOSS_ABADDON,"침묵의 심판관, 아바돈",Boss,75,1,2,,SPR_Abaddon,TRUE,카운터 금지
+BOSS_SATAN,"666의 악마, 사탄",Boss,70,1,2,,SPR_Satan,TRUE,6의 배수 강제 버스트
+BOSS_LILITH,"속박의 마녀, 릴리스",Boss,75,1,2,,SPR_Lilith,TRUE,턴 마다 랜덤으로 주사위 1개 봉인
+BOSS_BELPHEGOR,"환영의 군주, 벨페고르",Boss,80,1,2,,SPR_Belphegor,TRUE,2턴에 한 번 눈금 숨김
+BOSS_LUCIFER,"세뇌의 악마, 루시퍼",Boss,70,1,2,,SPR_Lucifer,TRUE,첫 블랙잭 전까지 스톱 불가능 (3루프 이상)

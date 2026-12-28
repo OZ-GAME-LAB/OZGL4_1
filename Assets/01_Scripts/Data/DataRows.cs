@@ -66,6 +66,7 @@ namespace Data
         public string name;
         public RewardType type;
         public int amount;                  // type이 Dice가 아닐 때의 수치
+        public bool isPercent;              // 체력 회복 전용: amount가 최대 체력의 % (시트 Value에 "40%"처럼 적는다)
         public Grade diceGrade;             // type이 Dice일 때 지급할 주사위 등급
         public Grade grade;
         public int weight;
@@ -74,18 +75,50 @@ namespace Data
         [TextArea] public string desc;
 
         public string Key => id;
+
+        /// <summary>체력 회복 보상이 실제로 채워 주는 양 (비율이면 소수점 올림).</summary>
+        public int GetHealAmount(int maxHp) => isPercent ? (maxHp * amount + 99) / 100 : amount;
     }
 
+    /// <summary>등급별 보상 확률 (%, 합 100). 1.5처럼 소수도 된다.</summary>
     [Serializable]
     public class DropRateData : IDataRow
     {
         public DropSource source;
-        public int common;
-        public int rare;
-        public int legend;
+        public float common;
+        public float rare;
+        public float epic;
+        public float legend;
         [TextArea] public string desc;
 
         public string Key => source.ToString();
+
+        public float Sum => common + rare + epic + legend;
+
+        public float GetRate(Grade grade) => grade switch
+        {
+            Grade.Common => common,
+            Grade.Rare => rare,
+            Grade.Epic => epic,
+            Grade.Legend => legend,
+            _ => 0f,
+        };
+
+        /// <summary>0~1 난수로 등급 하나를 고른다. 확률이 0인 등급은 나오지 않는다.</summary>
+        public Grade Pick(float random01)
+        {
+            float roll = random01 * Sum;
+            Grade last = Grade.Common;
+            foreach (Grade grade in GradeOrder.LowToHigh)
+            {
+                float rate = GetRate(grade);
+                if (rate <= 0f) continue;
+                if (roll < rate) return grade;
+                roll -= rate;
+                last = grade;
+            }
+            return last;
+        }
     }
 
     [Serializable]

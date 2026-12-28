@@ -85,22 +85,24 @@ namespace Data.Test
             // 고정 후보로 반영 확인
             var offers = new List<RewardOffer>
             {
-                new RewardOffer("RWD_ATK_R"),                 // 0: 공격력 +3
-                new RewardOffer("RWD_GOLD_R"),                // 1: 골드 +20
+                new RewardOffer("RWD_ATK_R"),                 // 0: 공격력
+                new RewardOffer("RWD_GOLD_R"),                // 1: 골드
                 new RewardOffer("RWD_DICE_R", "DICE_GIANT"),  // 2: 주사위
             };
 
             flow = new RewardFlow { AutoSave = false };
             flow.BeginWithOffers(run, inv, offers);
             _claimEvents = 0;
-            Check("공격력 보상 → RunState 공격력 +3, Done, Claimed 이벤트",
-                flow.TryChoose(0, out _) && run.Atk == 3 && flow.Phase == RewardPhase.Done && _claimEvents == 1);
+            int atk = GameData.GetReward("RWD_ATK_R").amount;
+            Check($"공격력 보상 → RunState 공격력 +{atk}, Done, Claimed 이벤트",
+                flow.TryChoose(0, out _) && run.Atk == atk && flow.Phase == RewardPhase.Done && _claimEvents == 1);
 
             flow = new RewardFlow { AutoSave = false };
             flow.BeginWithOffers(run, inv, offers);
             _goldDelta = 0;
-            Check("골드 보상 → RunState 골드 +20, GoldChangedEvent +20",
-                flow.TryChoose(1, out _) && run.Gold == 20 && _goldDelta == 20);
+            int gold = GameData.GetReward("RWD_GOLD_R").amount;
+            Check($"골드 보상 → RunState 골드 +{gold}, GoldChangedEvent +{gold}",
+                flow.TryChoose(1, out _) && run.Gold == gold && _goldDelta == gold);
 
             flow = new RewardFlow { AutoSave = false };
             flow.BeginWithOffers(run, inv, offers);

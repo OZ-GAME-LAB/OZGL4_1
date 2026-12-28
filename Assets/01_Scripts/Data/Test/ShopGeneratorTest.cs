@@ -47,14 +47,10 @@ namespace Data.Test
             {
                 var items = ShopGenerator.Generate(hurt);
 
-                int c = items.Count(i => i.Grade == Grade.Common);
-                int r = items.Count(i => i.Grade == Grade.Rare);
-                int l = items.Count(i => i.Grade == Grade.Legend);
-                if (c != GameData.GetShop(Grade.Common).count || r != GameData.GetShop(Grade.Rare).count ||
-                    l != GameData.GetShop(Grade.Legend).count) countOk = false;
+                if (!GradeOrder.LowToHigh.All(g => items.Count(i => i.Grade == g) == GameData.GetShop(g).count)) countOk = false;
 
                 for (int i = 1; i < items.Count; i++)
-                    if (items[i].Grade < items[i - 1].Grade) orderOk = false;
+                    if (items[i].Grade.Rank() < items[i - 1].Grade.Rank()) orderOk = false;
 
                 if (items.Select(i => i.Offer.rewardId).Distinct().Count() != items.Count) noDup = false;
 
@@ -79,8 +75,8 @@ namespace Data.Test
                 }
             }
 
-            Check("등급별 개수 (Shop 탭 Count, 일반 3 / 희귀 2 / 전설 1)", countOk);
-            Check("일반 → 희귀 → 전설 순서", orderOk);
+            Check("등급별 개수 (Shop 탭 Count)", countOk);
+            Check("일반 → 희귀 → 영웅 → 전설 순서", orderOk);
             Check("같은 품목 중복 없음", noDup);
             Check("골드 보상 안 나옴", noGold);
             Check("InShop 품목만, 처음엔 품절 아님", inShopOk);
@@ -141,7 +137,8 @@ namespace Data.Test
 
             run.TakeDamage(20);
             r = ShopGenerator.TryBuy(run, 1, out _);
-            Check("회복 구매 → HP 80→90, 골드 40→25", r == BuyResult.Ok && run.Hp == 90 && run.Gold == 25);
+            int healed = Mathf.Min(run.MaxHp, 80 + GameData.GetReward("RWD_HEAL_C").GetHealAmount(run.MaxHp));
+            Check($"회복 구매 → HP 80→{healed}, 골드 40→25", r == BuyResult.Ok && run.Hp == healed && run.Gold == 25);
 
             int before = run.DiceCount;
             r = ShopGenerator.TryBuy(run, 2, out _);
@@ -197,9 +194,7 @@ namespace Data.Test
             int gold = run.Gold;
 
             var r = ShopGenerator.TryReroll(run);
-            bool gradesOk = run.ShopItems.Count(i => i.Grade == Grade.Common) == GameData.GetShop(Grade.Common).count &&
-                            run.ShopItems.Count(i => i.Grade == Grade.Rare) == GameData.GetShop(Grade.Rare).count &&
-                            run.ShopItems.Count(i => i.Grade == Grade.Legend) == GameData.GetShop(Grade.Legend).count;
+            bool gradesOk = GradeOrder.LowToHigh.All(g => run.ShopItems.Count(i => i.Grade == g) == GameData.GetShop(g).count);
             Check($"1번째 → Dopa -{baseCost}, 굴린 횟수 1",
                 r == BuyResult.Ok && run.Gold == gold - baseCost && run.ShopRerollCount == 1);
             Check("새 진열: 품절 없음, 등급 구성 그대로", run.ShopItems.All(i => !i.Sold) && gradesOk);
