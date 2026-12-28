@@ -171,8 +171,11 @@ namespace DiceHero.GameSystem.Battle
             }
 
             var inv = _setup.Inventory;
-            if (!DiceRoller.TryRoll(inv.Slots, inv.Capacity, selection, ref _pTurn, _setup.PlayerRng,
-                                    out DiceRollBatch batch, out error, _setup.TargetNumber, choice))
+            DiceRoller.ForcedValue = RuntimeTuning.ForcedRollValue;   // 테스트 도구: 던진 값 고정 (플레이어만)
+            bool rolled = DiceRoller.TryRoll(inv.Slots, inv.Capacity, selection, ref _pTurn, _setup.PlayerRng,
+                                             out DiceRollBatch batch, out error, _setup.TargetNumber, choice);
+            DiceRoller.ForcedValue = null;
+            if (!rolled)
             {
                 if (error != DiceRollError.ChoiceRequired) return false;
                 _pendingDiceSlot = selection[0].SlotIndex;

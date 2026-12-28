@@ -52,10 +52,20 @@ namespace Data
                 Grade rolled = RuntimeTuning.ForcedRewardGrade ?? rate.Pick(UnityEngine.Random.value);   // 고정 등급은 테스트 도구용
 
                 RewardOffer offer = null;
+                RewardType? forcedType = RuntimeTuning.ForcedRewardType;   // 고정 종류도 테스트 도구용
                 foreach (var grade in FallbackOrder[rolled])
                 {
-                    offer = PickOffer(grade, run, picked, shopOnly: false);
+                    offer = PickOffer(grade, run, picked, shopOnly: false, forcedType);
                     if (offer != null) break;
+                }
+                if (offer == null && forcedType.HasValue)
+                {
+                    // 고정한 종류가 없거나 다 나왔으면 종류 제한 없이 다시 뽑는다
+                    foreach (var grade in FallbackOrder[rolled])
+                    {
+                        offer = PickOffer(grade, run, picked, shopOnly: false);
+                        if (offer != null) break;
+                    }
                 }
 
                 if (offer == null)
@@ -74,10 +84,11 @@ namespace Data
         /// 한 등급 안에서 보상 하나를 뽑아 후보로 만든다 (주사위 보상이면 주사위까지 정함).
         /// 없으면 null. 상점 품목 추첨에서도 같이 쓴다 (shopOnly = true).
         /// </summary>
-        public static RewardOffer PickOffer(Grade grade, RunState run, ICollection<string> excludeIds, bool shopOnly)
+        public static RewardOffer PickOffer(Grade grade, RunState run, ICollection<string> excludeIds, bool shopOnly, RewardType? onlyType = null)
         {
             var candidates = GameData.GetRewards(grade, shopOnly)
-                .Where(r => (excludeIds == null || !excludeIds.Contains(r.id)) && IsUseful(r, run))
+                .Where(r => (excludeIds == null || !excludeIds.Contains(r.id)) && IsUseful(r, run)
+                            && (!onlyType.HasValue || r.type == onlyType.Value))
                 .ToList();
 
             // 주사위를 줄 수 없는 주사위 보상(그 등급 주사위가 없음)을 만나면 빼고 다시 뽑는다

@@ -22,8 +22,14 @@ namespace DiceHero.GameSystem.Dice
             set => s_maxRollsPerTurn = value < 1 ? 1 : (value > MaxRollsLimit ? MaxRollsLimit : value);
         }
 
+        /// <summary>
+        /// 테스트 도구용: 값이 있으면 이번 TryRoll에서 나오는 눈을 이 값으로 고정한다.
+        /// 플레이어 굴림을 부르는 쪽(BattleFlow)이 호출 직전에 넣고 직후에 비운다. 적 굴림에는 쓰지 않는다.
+        /// </summary>
+        public static int? ForcedValue;
+
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => s_maxRollsPerTurn = MaxRollsLimit;
+        private static void ResetStatics() { s_maxRollsPerTurn = MaxRollsLimit; ForcedValue = null; }
         private const int MaxSlotBits = 32;
 
         public static bool TryRoll(DiceSlot[] slots, int slotCount, ReadOnlySpan<DiceSelection> selection,
@@ -102,6 +108,12 @@ namespace DiceHero.GameSystem.Dice
                     DiceEffect.AdjustFaceDownOne => def.GetFace(faceIndex) - choiceIndex,
                     _ => GetAdjustedFace(def.GetFace(faceIndex), def.Effect, slot.UsesThisBattle, state.RawTotal, targetNumber)
                 };
+                if (ForcedValue.HasValue && def.Effect != DiceEffect.SwapTotals && def.Effect != DiceEffect.StealTotal)
+                {
+                    value = ForcedValue.Value;
+                    int forcedFace = def.IndexOfFace(value);
+                    if (forcedFace >= 0) faceIndex = forcedFace;   // 그 눈이 있으면 화면에도 그 눈이 보이게
+                }
                 int goldDelta = def.Effect == DiceEffect.GoldOnRoll ? value : 0;
 
                 RecordSpecialRoll(def.Effect, value, targetNumber, ref state);

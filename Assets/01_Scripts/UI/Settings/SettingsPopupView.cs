@@ -68,7 +68,6 @@ namespace DiceHero.UI.Settings
         [SerializeField] private TMP_Text _sfxValue;
 
         [Header("화면")]
-        [SerializeField] private SettingsStepper _fullscreen;
         [SerializeField] private SettingsStepper _resolution;
 
         [Header("게임")]
@@ -89,7 +88,6 @@ namespace DiceHero.UI.Settings
         [Header("문구")]
         [SerializeField] private string _onLabel = "켜짐";
         [SerializeField] private string _offLabel = "꺼짐";
-        [SerializeField] private string _resolutionLockedLabel = "전체화면";
         [SerializeField] private string _toTitleMessage = "타이틀로 돌아갈까요?\n지금 전투는 마지막 저장 지점부터\n이어 할 수 있습니다.";
         [SerializeField] private string _quitMessage = "게임을 종료할까요?";
 
@@ -202,7 +200,6 @@ namespace DiceHero.UI.Settings
             BindSlider(_bgmSlider, AudioChannel.Bgm);
             BindSlider(_sfxSlider, AudioChannel.Vfx);
 
-            if (_fullscreen != null) _fullscreen.Changed += i => GameSettings.SetFullscreen(i == 1);
             if (_resolution != null) _resolution.Changed += i => GameSettings.SetResolution(i);
             if (_gameSpeed != null) _gameSpeed.Changed += i => GameSettings.SetGameSpeedIndex(i);
             if (_tutorialSkip != null) _tutorialSkip.Changed += i => GameSettings.SetTutorialAutoSkip(i == 1);
@@ -254,11 +251,9 @@ namespace DiceHero.UI.Settings
 
         private void RefreshDisplay()
         {
-            if (_fullscreen != null) _fullscreen.Setup(_toggleLabels, GameSettings.IsFullscreen ? 1 : 0);
             if (_resolution != null)
             {
                 _resolution.Setup(_resolutionLabels, GameSettings.ResolutionIndex, GameSettings.IsResolutionAvailable);
-                _resolution.SetLocked(!GameSettings.CanChangeResolution, _resolutionLockedLabel);
             }
             RefreshNavigation();   // 해상도가 잠기면 건너뛰어야 한다
         }

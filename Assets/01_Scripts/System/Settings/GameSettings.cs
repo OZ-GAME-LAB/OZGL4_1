@@ -12,7 +12,7 @@ namespace DiceHero.GameSystem.Settings
     /// 첫 접근 때 자동으로 불러오고, 씬이 열리기 전에 화면 / 배속을 적용한다 (따로 부팅 코드를 부를 필요 없음).
     ///
     ///   GameSettings.SetVolume(AudioChannel.Bgm, 0.5f);
-    ///   GameSettings.SetResolution(2);  GameSettings.SetFullscreen(false);
+    ///   GameSettings.SetResolution(2);
     ///   GameSettings.SetGameSpeedIndex(3);
     ///   GameSettings.RequestClose();    // 저장 + SettingsCloseRequestedEvent
     ///
@@ -84,14 +84,7 @@ namespace DiceHero.GameSystem.Settings
         // ───────────────────────── 화면 ─────────────────────────
 
         public static int ResolutionIndex => Data.resolutionIndex;
-        public static bool IsFullscreen => Data.fullscreen;
         public static int ResolutionCount => SettingsOptions.Resolutions.Length;
-
-        /// <summary>
-        /// 전체화면에서는 모니터 해상도를 그대로 쓰므로 해상도 단계가 적용되지 않는다 (UI는 단계 선택을 비활성화).
-        /// 기준 화면(640x360)은 IntegerCanvasScaler가 정수 배율로 맞춘다.
-        /// </summary>
-        public static bool CanChangeResolution => !Data.fullscreen;
 
         public static Vector2Int GetResolution(int index) => SettingsOptions.Resolutions[index];
 
@@ -113,23 +106,9 @@ namespace DiceHero.GameSystem.Settings
             return true;
         }
 
-        public static void SetFullscreen(bool fullscreen)
-        {
-            if (Data.fullscreen == fullscreen) return;
-            Data.fullscreen = fullscreen;
-            _dirty = true;
-            ApplyDisplay();
-            PublishDisplay();
-        }
-
         private static void ApplyDisplay()
         {
-            if (Data.fullscreen)
-            {
-                // 테두리 없는 전체화면: 모니터 해상도 그대로
-                Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
-                return;
-            }
+            // 전체화면 옵션은 없다: 항상 창 모드. 기준 화면(640x360)은 IntegerCanvasScaler가 정수 배율로 맞춘다.
             Vector2Int r = SettingsOptions.Resolutions[Data.resolutionIndex];
             Screen.SetResolution(r.x, r.y, FullScreenMode.Windowed);
         }
@@ -137,7 +116,7 @@ namespace DiceHero.GameSystem.Settings
         private static void PublishDisplay()
         {
             Vector2Int r = SettingsOptions.Resolutions[Data.resolutionIndex];
-            SystemEventBus.Publish(new DisplayChangedEvent(Data.resolutionIndex, r.x, r.y, Data.fullscreen));
+            SystemEventBus.Publish(new DisplayChangedEvent(Data.resolutionIndex, r.x, r.y, false));
         }
 
         private static int LargestAvailableResolution()

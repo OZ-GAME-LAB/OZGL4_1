@@ -37,7 +37,7 @@ namespace DiceHero.GameSystem.Settings
         public float vfx = 0.8f;
 
         public int resolutionIndex = SettingsOptions.UnsetResolution;
-        public bool fullscreen = true;
+        [System.Obsolete("전체화면 옵션 제거됨. 예전 저장 파일 호환용으로만 남김")] public bool fullscreen;
 
         public bool tutorialAutoSkip;
         public int gameSpeedIndex;
