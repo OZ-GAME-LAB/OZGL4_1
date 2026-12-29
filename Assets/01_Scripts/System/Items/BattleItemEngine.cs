@@ -268,9 +268,18 @@ namespace DiceHero.GameSystem.Items
             // 4) 격턴 재생
             if (p.HpAfter > 0 && (turnIndex & 1) == 0)
             {
+                int healPower = _run.HealPower;   // 회복력 기준 (공격력 아님)
                 for (int i = 0; i < _eqCount; i++)
-                    if (_eq[i].Def.Kind == ItemKind.SelfRegen)
-                        Heal(ref p, Min1(atk * _eq[i].Def.Value / 100));
+                {
+                    if (_eq[i].Def.Kind != ItemKind.SelfRegen) continue;
+                    int healed = Heal(ref p, Min1(healPower * _eq[i].Def.Value / 100));
+                    if (healed > 0)
+                    {
+                        // 회복 숫자가 화면에 나오도록 기록 (턴 끝 회복으로 표시됨)
+                        p.HealedAmount += healed;
+                        p.EffectAmount += healed;
+                    }
+                }
             }
 
             // 5) 사망 방지 (적이 살아 있을 때만): 버티기 → 부활
@@ -403,10 +412,13 @@ namespace DiceHero.GameSystem.Items
 
         private static int Min1(int v) => v < 1 ? 1 : v;
 
-        private static void Heal(ref SideResult s, int amount)
+        private static int Heal(ref SideResult s, int amount)
         {
             int room = s.MaxHp - s.HpAfter;
-            s.HpAfter += amount < room ? amount : room;
+            int healed = amount < room ? amount : room;
+            if (healed < 0) healed = 0;
+            s.HpAfter += healed;
+            return healed;
         }
 
         private static void Damage(ref SideResult s, int amount)
