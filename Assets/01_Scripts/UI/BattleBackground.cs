@@ -16,10 +16,17 @@ namespace DiceHero.UI
         [SerializeField] private Sprite _castle;
         [Tooltip("상점이 열려 있는 동안 쓸 배경 (비우면 상점에서도 배경을 바꾸지 않음)")]
         [SerializeField] private Sprite _shop;
+        [Tooltip("움직이는 상점 배경. 재생할 순서대로 넣는다 (비우면 위의 _shop 그림을 그대로 씀)")]
+        [SerializeField] private Sprite[] _shopFrames;
+        [Tooltip("움직이는 상점 배경의 초당 장수. 게임 배속과 상관없이 일정하고, 일시정지하면 같이 멈춘다.")]
+        [SerializeField, Min(1f)] private float _shopFps = 10f;
 
         private int _mapLength;
         private bool _inShop;
         private Sprite _beforeShop;   // 상점을 나가면 돌아갈 배경
+        private float _shopTime;
+
+        private bool HasShopFrames => _shopFrames != null && _shopFrames.Length > 0;
 
         private void OnEnable()
         {
@@ -40,10 +47,27 @@ namespace DiceHero.UI
         // 노드 진입 이벤트 없이 열리는 경우(이어 하기)도 있어서 NodeType.Shop이 아니라 상점 이벤트로 바꾼다.
         private void OnShopOpened(in ShopOpenedEvent e)
         {
-            if (_shop == null) return;
-            if (!_inShop) _beforeShop = _renderer.sprite;
+            if (_shop == null && !HasShopFrames) return;
+            if (!_inShop)
+            {
+                _beforeShop = _renderer.sprite;
+                _shopTime = 0f;
+            }
             _inShop = true;
-            SetSprite(_shop);
+            ShowShop();
+        }
+
+        private void Update()
+        {
+            if (!_inShop || !HasShopFrames || Time.timeScale <= 0f) return;
+            _shopTime += Time.unscaledDeltaTime;
+            ShowShop();
+        }
+
+        private void ShowShop()
+        {
+            Sprite next = HasShopFrames ? _shopFrames[(int)(_shopTime * _shopFps) % _shopFrames.Length] : _shop;
+            if (next != null) SetSprite(next);   // 빈 칸이 섞여 있으면 앞 그림을 유지
         }
 
         private void OnShopClosed(in ShopClosedEvent e)
