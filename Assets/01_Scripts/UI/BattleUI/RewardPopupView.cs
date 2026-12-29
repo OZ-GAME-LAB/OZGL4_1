@@ -6,6 +6,7 @@ using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Reward;
 using DiceHero.UI.Common;
+using DiceHero.UI.Events;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
@@ -19,6 +20,7 @@ namespace DiceHero.UI.Battle
     ///  3) [다음] = RewardFlow.TryChoose로 확정 → RewardClaimedEvent → 화면 닫힘 (다음 노드 진행은 흐름 관리 코드)
     ///  4) 슬롯이 꽉 찬 주사위 보상 → RewardReplaceRequiredEvent → 버리기 팝업(DiscardPopupView)
     ///     [예] = TryReplaceSlot (바로 다음 노드), [다시 고르기] = TryCancelReplace (보상 선택으로)
+    ///     유물 칸이 꽉 찬 유물 보상 → RewardItemReplaceRequiredEvent → 유물 교체 팝업(ItemReplacePopup)
     ///  5) [리롤] = RewardRerollButton(성우님)이 RewardFlow.TryReroll 호출 → 새 후보로 1)부터 다시.
     ///     카드가 뒤집히는 동안과 확정을 기다리는 동안에는 여기서 버튼을 잠근다 (연타하면 뒤집기가 겹친다)
     /// 이 스크립트는 항상 켜져 있는 Reward_Popup에 붙이고, 보이는 부분은 _root로 켜고 끈다.
@@ -41,6 +43,9 @@ namespace DiceHero.UI.Battle
         [SerializeField] private DiscardPopupView _discard;
         [Tooltip("지금 가진 주사위 목록을 읽는 곳 (L1_HUD의 DiceRollPanel)")]
         [SerializeField] private DiceRollPanel _dicePanel;
+
+        [Header("유물 교체 (유물 칸이 꽉 찼을 때)")]
+        [SerializeField] private ItemReplacePopup _itemReplace;
 
         /// <summary>보상 종류 하나의 등급별 아이콘. 비어 있는 등급은 Common 아이콘을 쓴다.</summary>
         [System.Serializable]
@@ -65,14 +70,17 @@ namespace DiceHero.UI.Battle
         [Header("아이콘")]
         [Tooltip("주사위 보상은 여기서 주사위 ID별 아이콘을 가져온다.")]
         [SerializeField] private DiceIconLibrary _diceIcons;
-        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal, RerollUp, HealUp. 종류마다 일반/희귀/영웅/전설 아이콘.")]
-        [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[9];
+        [Tooltip("유물 보상은 여기서 유물별 아이콘을 가져온다. 비워 두면 아래 Item 칸의 등급별 아이콘을 쓴다.")]
+        [SerializeField] private ItemIconLibrary _itemIcons;
+        [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal, RerollUp, HealUp, ItemSlotUp, Item(유물). 종류마다 일반/희귀/영웅/전설 아이콘.")]
+        [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[11];
 
         private RewardFlow _flow;
         private int _count;
         private int _picked = -1;
         private bool _flipping;
         private bool _submitting;   // [다음]을 누르고 결과를 기다리는 중 (교체 팝업 포함)
+        private bool _waitingOpen;   // 후보는 정해졌고, DP 연출이 끝나기를 기다리는 중
 
         /// <summary>보상 흐름(RewardFlow)을 가진 쪽(흐름 관리 코드)이 넘겨 준다.</summary>
         public void Init(RewardFlow flow) => _flow = flow;
@@ -90,6 +98,7 @@ namespace DiceHero.UI.Battle
         {
             SystemEventBus.Subscribe<RewardOffersGeneratedEvent>(OnOffers);
             SystemEventBus.Subscribe<RewardReplaceRequiredEvent>(OnReplaceRequired);
+            SystemEventBus.Subscribe<RewardItemReplaceRequiredEvent>(OnItemReplaceRequired);
             SystemEventBus.Subscribe<RewardClaimedEvent>(OnClaimed);
         }
 
@@ -97,6 +106,7 @@ namespace DiceHero.UI.Battle
         {
             SystemEventBus.Unsubscribe<RewardOffersGeneratedEvent>(OnOffers);
             SystemEventBus.Unsubscribe<RewardReplaceRequiredEvent>(OnReplaceRequired);
+            SystemEventBus.Unsubscribe<RewardItemReplaceRequiredEvent>(OnItemReplaceRequired);
             SystemEventBus.Unsubscribe<RewardClaimedEvent>(OnClaimed);
         }
 
@@ -122,7 +132,16 @@ namespace DiceHero.UI.Battle
 
             _picked = -1;
             _submitting = false;
+            _waitingOpen = true;
+            DpGainView.WhenFinished(Open);   // 처치 DP 연출이 끝난 뒤에 연다 (연출 중이 아니면 바로)
+        }
+
+        private void Open()
+        {
+            if (!_waitingOpen) return;   // 기다리는 사이 보상이 이미 끝난 경우
+            _waitingOpen = false;
             SetOpen(true);
+            UIEventBus.Publish(new RewardPopupOpenedEvent());
             FlipAllAsync().Forget();
         }
 
@@ -140,9 +159,25 @@ namespace DiceHero.UI.Battle
             _discard.Open(_dicePanel.Inventory, TryReplace, OnReplaceCancelled);
         }
 
+        private void OnItemReplaceRequired(in RewardItemReplaceRequiredEvent e)
+        {
+            if (_itemReplace == null)
+            {
+                // 유물 교체 팝업이 연결되지 않았으면 멈추지 않게 취소하고 다른 보상을 고르게 한다
+                Utils.LogWarning("[RewardPopup] 유물 교체 팝업(Item Replace) 연결이 비어 있어 선택을 취소합니다.");
+                OnReplaceCancelled();
+                if ((uint)e.OfferIndex < (uint)_count) _cards[e.OfferIndex].ShowNotice("유물 칸이\n가득 찼다!");
+                return;
+            }
+
+            _itemReplace.Open(e.Offer.Item, TryReplaceItem, OnReplaceCancelled);
+        }
+
         private void OnClaimed(in RewardClaimedEvent e)
         {
             if (_discard != null && _discard.IsOpen) _discard.Close();
+            if (_itemReplace != null && _itemReplace.IsOpen) _itemReplace.Close();
+            _waitingOpen = false;
             SetOpen(false);
             _picked = -1;
             _submitting = false;
@@ -218,13 +253,21 @@ namespace DiceHero.UI.Battle
             // 성공하면 RewardClaimedEvent(→ 닫힘) 또는 RewardReplaceRequiredEvent(→ 버리기 팝업)가 온다
         }
 
-        // ================= 주사위 교체 =================
+        // ================= 주사위 / 유물 교체 =================
 
         private bool TryReplace(int slotIndex)
         {
             if (_flow == null) return false;
             if (_flow.TryReplaceSlot(slotIndex, out RewardError error)) return true;   // RewardClaimedEvent → 닫힘
             Utils.LogWarning($"[RewardPopup] 교체 실패: {error}");
+            return false;
+        }
+
+        private bool TryReplaceItem(int slotIndex)
+        {
+            if (_flow == null) return false;
+            if (_flow.TryReplaceItemSlot(slotIndex, out RewardError error)) return true;   // RewardClaimedEvent → 닫힘
+            Utils.LogWarning($"[RewardPopup] 유물 교체 실패: {error}");
             return false;
         }
 
@@ -246,6 +289,11 @@ namespace DiceHero.UI.Battle
         private Sprite IconFor(RewardOffer offer, RewardData reward)
         {
             if (offer.IsDice) return _diceIcons != null ? _diceIcons.Get(offer.diceId) : null;
+            if (offer.IsItem && _itemIcons != null)
+            {
+                Sprite itemIcon = _itemIcons.Get(offer.itemId);
+                if (itemIcon != null) return itemIcon;
+            }
             if (reward == null || _typeIcons == null) return null;
             int t = (int)reward.type;
             return t >= 0 && t < _typeIcons.Length ? _typeIcons[t].Get(reward.grade) : null;
