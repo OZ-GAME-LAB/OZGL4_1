@@ -34,12 +34,13 @@ namespace DiceHero.GameSystem.Audio
             SystemEventBus.Subscribe<ShopReplaceRequiredEvent>(OnShopReplace);
             SystemEventBus.Subscribe<ShopClosedEvent>(OnShopClosed);
 
-            SystemEventBus.Subscribe<RewardOffersGeneratedEvent>(OnRewardOpened);
+            UIEventBus.Subscribe<RewardPopupOpenedEvent>(OnRewardOpened);
             SystemEventBus.Subscribe<RewardReplaceRequiredEvent>(OnRewardReplace);
             SystemEventBus.Subscribe<RewardClaimedEvent>(OnRewardClaimed);
             SystemEventBus.Subscribe<GoldChangedEvent>(OnGoldChanged);
 
             SystemEventBus.Subscribe<DiceRolledEvent>(OnDiceRolled);
+            UIEventBus.Subscribe<RollAnimationStartedEvent>(OnRollStarted);
             UIEventBus.Subscribe<RollAnimationFinishedEvent>(OnRollFinished);
             UIEventBus.Subscribe<StopPressedEvent>(OnStopPressed);
             UIEventBus.Subscribe<ActionPressedEvent>(OnActionPressed);
@@ -72,12 +73,13 @@ namespace DiceHero.GameSystem.Audio
             SystemEventBus.Unsubscribe<ShopReplaceRequiredEvent>(OnShopReplace);
             SystemEventBus.Unsubscribe<ShopClosedEvent>(OnShopClosed);
 
-            SystemEventBus.Unsubscribe<RewardOffersGeneratedEvent>(OnRewardOpened);
+            UIEventBus.Unsubscribe<RewardPopupOpenedEvent>(OnRewardOpened);
             SystemEventBus.Unsubscribe<RewardReplaceRequiredEvent>(OnRewardReplace);
             SystemEventBus.Unsubscribe<RewardClaimedEvent>(OnRewardClaimed);
             SystemEventBus.Unsubscribe<GoldChangedEvent>(OnGoldChanged);
 
             SystemEventBus.Unsubscribe<DiceRolledEvent>(OnDiceRolled);
+            UIEventBus.Unsubscribe<RollAnimationStartedEvent>(OnRollStarted);
             UIEventBus.Unsubscribe<RollAnimationFinishedEvent>(OnRollFinished);
             UIEventBus.Unsubscribe<StopPressedEvent>(OnStopPressed);
             UIEventBus.Unsubscribe<ActionPressedEvent>(OnActionPressed);
@@ -123,7 +125,8 @@ namespace DiceHero.GameSystem.Audio
 
         // ================= 보상 =================
 
-        private void OnRewardOpened(in RewardOffersGeneratedEvent e) => Play(SfxId.RewardOpen);
+        // 보상 화면은 처치 DP 연출이 끝난 뒤에 열리므로, 후보가 정해질 때가 아니라 화면이 실제로 열릴 때 낸다
+        private void OnRewardOpened(in RewardPopupOpenedEvent e) => Play(SfxId.RewardOpen);
         private void OnRewardReplace(in RewardReplaceRequiredEvent e) => Play(SfxId.PopupOpen);
 
         private void OnRewardClaimed(in RewardClaimedEvent e)
@@ -144,8 +147,12 @@ namespace DiceHero.GameSystem.Audio
 
         private void OnDiceRolled(in DiceRolledEvent e)
         {
-            if (!e.IsPlayer) return;   // 적의 굴림은 공개 전이라 소리로도 알리지 않는다
-            _rolling = true;
+            if (e.IsPlayer) _rolling = true;   // 소리는 화면에서 구르기 시작할 때 (OnRollStarted)
+        }
+
+        // 행운·조율 주사위는 눈을 고르기 전에 먼저 구르므로, 굴림이 확정될 때가 아니라 구르는 모습에 맞춘다 (행운은 두 번 온다)
+        private void OnRollStarted(in RollAnimationStartedEvent e)
+        {
             Play(SfxId.DiceRoll);
             Play(SfxId.DiceLand);      // 눈이 나오는 순간에 맞춰 표의 Delay만큼 늦게 난다 (DiceRollPopup의 Roll Seconds)
         }

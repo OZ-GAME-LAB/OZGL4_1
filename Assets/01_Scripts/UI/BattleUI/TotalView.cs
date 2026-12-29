@@ -11,6 +11,7 @@ namespace DiceHero.UI.Battle
     /// 몬스터 총합은 공개 전까지 "?"로 숨긴다. 데미지 계산 과정(6 → 8 → 16)을 단계별로 보여 주는 연출도 맡는다 (단계 순서는 Director가 정한다).
     /// 보조 문구 (RMS): "+28 ATK!"와 "+2 HEAL!"은 _calcLabel, "x2.25"는 _comboLabel에 따로 띄운다.
     ///   두 문구 모두 나타나면서 서서히 위로 떠오르다 사라진다 (배속과 상관없이).
+    /// 블랙잭이면 번쩍이며 커지고, 버스트면 떨다가 기울어져 떨어진다. 기울어진 숫자는 다음에 값을 바꿀 때 제자리로 돌아온다 (RMS).
     ///   떠오르는 시작 위치는 프리팹에 놓인 자리라, 문구 위치는 프리팹에서 옮기면 된다.
     /// </summary>
     public sealed class TotalView : MonoBehaviour
@@ -44,21 +45,39 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Color _near = new Color(1f, 0.92f, 0.2f);
         [SerializeField] private Color _close = new Color(1f, 0.55f, 0.1f);
         [SerializeField] private Color _bust = new Color(0.55f, 0.55f, 0.55f);
+        [Tooltip("버스트로 떨리는 동안의 색. 떨어진 뒤에는 위의 Bust 색이 된다")]
+        [SerializeField] private Color _bustShake = new Color(1f, 0.3f, 0.3f);
         [Tooltip("공격력 감소 디버프(마몬)로 깎인 양: \"+5 ATK! -3\"의 -3")]
         [SerializeField] private Color _attackDown = new Color(1f, 0.3f, 0.3f);
         [SerializeField, Min(0)] private int _nearDistance = 5;    // 목표까지 이 이하면 노란색
         [SerializeField, Min(0)] private int _closeDistance = 2;   // 목표까지 이 이하면 주황색 + 깜빡임
         [SerializeField] private float _blinkSeconds = 0.25f;
 
+        [Header("블랙잭 / 버스트 (공개 순간)")]
+        [Tooltip("블랙잭 때 번쩍이며 커지는 크기")]
+        [SerializeField, Min(1f)] private float _blackjackScale = 1.9f;
+        [SerializeField, Min(0.05f)] private float _blackjackSeconds = 0.35f;
+        [Tooltip("버스트 때 좌우로 떠는 세기 (px)")]
+        [SerializeField, Min(0f)] private float _bustShakePixels = 3f;
+        [SerializeField, Min(0.05f)] private float _bustShakeSeconds = 0.3f;
+        [Tooltip("버스트로 떨어지는 거리 (px)")]
+        [SerializeField, Min(0f)] private float _bustDrop = 9f;
+        [Tooltip("떨어진 뒤 기울어진 각도")]
+        [SerializeField] private float _bustTilt = -14f;
+
         private int _target;
         private int _shown;      // 지금 화면에 보이는 숫자 (음수 → 0 보정 순간을 알기 위해)
         private Tween _blink;
+
+        private Vector2 _home;          // 숫자의 원래 자리
+        private Sequence _outcomeSeq;   // 블랙잭 / 버스트 연출
 
         private Popup _atkPopup;
         private Popup _comboPopup;
 
         private void Awake()
         {
+            _home = _label.rectTransform.anchoredPosition;
             _atkPopup = new Popup(_calcLabel);
             _comboPopup = _comboLabel != null ? new Popup(_comboLabel) : _atkPopup;
             HideCalc();
@@ -69,6 +88,7 @@ namespace DiceHero.UI.Battle
         /// <summary>공개 전 상태.</summary>
         public void ShowHidden()
         {
+            ResetOutcome();
             StopBlink();
             _label.text = "?";
             _label.color = _normal;
@@ -78,6 +98,7 @@ namespace DiceHero.UI.Battle
         /// <summary>총합 표시. 음수도 그대로 보여 준다 (마이너스 주사위).</summary>
         public void ShowValue(int total)
         {
+            ResetOutcome();
             _shown = total;
             _label.SetTextFormat("{0}", total);
             HideCalc();
@@ -98,6 +119,56 @@ namespace DiceHero.UI.Battle
                 .SetUpdate(true).SetLink(gameObject);
         }
 
+        // ================= 블랙잭 / 버스트 (공개 순간, RMS) =================
+
+        /// <summary>블랙잭: 하얗게 번쩍이며 커졌다가 color로 물든다. 배속과 상관없이.</summary>
+        public void PlayBlackjack(Color color)
+        {
+            ResetOutcome();
+            StopBlink();
+            Transform t = _label.transform;
+            t.DOKill(true);
+
+            _label.color = Color.white;
+            t.localScale = Vector3.one * _blackjackScale;
+            _outcomeSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)
+                .Insert(0f, t.DOScale(1f, _blackjackSeconds).SetEase(Ease.OutBack))
+                .Insert(0f, _label.DOColor(color, _blackjackSeconds));
+        }
+
+        /// <summary>버스트: 빨갛게 떨다가 기울어지며 툭 떨어지고 회색이 된다. 다음에 값을 바꿀 때까지 그대로 있다.</summary>
+        public void PlayBust()
+        {
+            ResetOutcome();
+            StopBlink();
+            RectTransform rect = _label.rectTransform;
+            rect.DOKill(true);
+
+            _label.color = _bustShake;
+            float dropSeconds = 0.3f;
+            _outcomeSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)
+                .Append(DOTween.To(() => 0f, x =>
+                {
+                    float offset = Mathf.Sin(x * Mathf.PI * 10f) * _bustShakePixels;
+                    rect.anchoredPosition = _home + new Vector2(Mathf.Round(offset), 0f);
+                }, 1f, _bustShakeSeconds).SetEase(Ease.Linear))
+                .Append(rect.DOAnchorPosY(_home.y - _bustDrop, dropSeconds).SetEase(Ease.OutBounce))
+                .Join(rect.DOLocalRotate(new Vector3(0f, 0f, _bustTilt), dropSeconds).SetEase(Ease.OutBack))
+                .Join(_label.DOColor(_bust, dropSeconds));
+        }
+
+        // 연출을 멈추고 숫자를 원래 자리·크기·각도로
+        private void ResetOutcome()
+        {
+            if (_outcomeSeq == null) return;
+            _outcomeSeq.Kill();
+            _outcomeSeq = null;
+            RectTransform rect = _label.rectTransform;
+            rect.anchoredPosition = _home;
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = Vector3.one;
+        }
+
         // ================= 데미지 계산 (단계별) =================
         // BattlePresentationDirector가 양쪽을 같은 박자로 맞추려고 단계마다 따로 부른다.
         // 예: 6 → (+2 ATK!) 8 → (x2) 16
@@ -108,6 +179,7 @@ namespace DiceHero.UI.Battle
         /// </summary>
         public bool BeginCalculation(int total)
         {
+            ResetOutcome();
             StopBlink();
             HideCalc();
             _label.color = _normal;

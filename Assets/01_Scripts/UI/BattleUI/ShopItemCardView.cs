@@ -16,8 +16,8 @@ namespace DiceHero.UI.Battle
     /// 설정
     ///  - 클릭은 이 카드의 Button이 받는다. 아이콘·글자·장식 그래픽은 Raycast Target을 끈다.
     ///  - 등급 테두리는 _frame 하나에 등급별 스프라이트를 바꿔 끼운다 (스프라이트가 없으면 색만 바꾼다).
-    ///  - 설명 한 줄(_descLabel)은 주사위면 눈 구성, 그 밖은 시트 설명. 비워 두면 자식 Desc_Text를 찾아 쓴다.
-    ///  - 말풍선은 _showTooltip을 켰을 때만 뜬다 (설명이 목록에 바로 보여서 기본은 끔).
+    ///  - 설명 한 줄(_descLabel)은 주사위면 눈 구성, 유물이면 짧은 요약(전체 설명은 말풍선), 그 밖은 시트 설명. 비워 두면 자식 Desc_Text를 찾아 쓴다.
+    ///  - 말풍선은 유물이거나 _showTooltip을 켰을 때만 뜬다 (그 밖은 설명이 목록에 바로 보여서 기본은 끔).
     /// </summary>
     public sealed class ShopItemCardView : MonoBehaviour
     {
@@ -54,7 +54,7 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Color _notEnoughPriceColor = new Color32(0xE0, 0x4A, 0x4A, 0xFF);
 
         [Header("설명 말풍선 (선택 사항)")]
-        [Tooltip("켜면 마우스를 올리거나 단축키로 고를 때 말풍선으로 전체 설명을 띄운다.")]
+        [Tooltip("켜면 마우스를 올리거나 단축키로 고를 때 말풍선으로 전체 설명을 띄운다. 유물은 꺼도 항상 뜬다.")]
         [SerializeField] private bool _showTooltip;
         [Tooltip("이 카드에 붙은 TooltipTarget. 카드 자신에 TooltipTarget이 있으면 이 칸보다 그쪽을 쓴다 (다른 카드 것을 잘못 연결해도 안전).")]
         [SerializeField] private TooltipTarget _tooltip;
@@ -65,6 +65,7 @@ namespace DiceHero.UI.Battle
         private bool _priceColorSaved;
         private string _diceId;
         private string _rewardDesc;   // 주사위가 아닌 품목 설명 (시트 Reward.Desc)
+        private DiceHero.GameSystem.Items.ItemDefinition _item;   // 유물 품목 (아니면 null)
         private Tween _punch;
 
         private void Awake()
@@ -73,7 +74,7 @@ namespace DiceHero.UI.Battle
 
             TooltipTarget own = GetComponent<TooltipTarget>();
             if (own != null) _tooltip = own;
-            if (_tooltip != null && _showTooltip) _tooltip.TextProvider = BuildTooltip;
+            if (_tooltip != null) _tooltip.TextProvider = BuildTooltip;
         }
 
         public void Init(int index, Action<int> onClick)
@@ -100,6 +101,7 @@ namespace DiceHero.UI.Battle
                 _priceLabel.SetTextFormat("{0}{1}", item != null ? item.Price : 0, _currencySuffix);
                 _priceLabel.color = state == BuyResult.NotEnoughGold ? _notEnoughPriceColor : _priceColor;
             }
+            _item = dice == null ? itemDef : null;
             _diceId = dice != null ? dice.id : null;
             _rewardDesc = dice != null ? null : itemDef != null ? itemDef.Desc : reward != null ? reward.desc : null;
             // Awake보다 Bind가 먼저 불릴 수 있어서 여기서 찾는다
@@ -109,7 +111,8 @@ namespace DiceHero.UI.Battle
                 if (desc != null) _descLabel = desc.GetComponent<TMP_Text>();
             }
             if (_descLabel != null)
-                _descLabel.text = dice != null ? DiceFacesText.Build(dice) : OneLine(_rewardDesc);
+                _descLabel.text = dice != null ? DiceFacesText.Build(dice)
+                    : OneLine(_item != null ? ItemInfoText.Short(_item) : _rewardDesc);   // 유물 설명은 길어서 한 줄에 안 들어간다
 
             if (_icon != null)
             {
@@ -181,9 +184,11 @@ namespace DiceHero.UI.Battle
         private static string OneLine(string text)
             => string.IsNullOrEmpty(text) ? "" : text.Replace("\r", "").Replace('\n', ' ').Trim();
 
-        /// <summary>주사위는 눈 구성(보상 화면과 같은 문구), 그 밖의 품목은 시트 설명. 둘 다 없으면 말풍선을 띄우지 않는다.</summary>
+        /// <summary>유물은 이름 + 전체 설명, 주사위는 눈 구성(보상 화면과 같은 문구), 그 밖의 품목은 시트 설명. 둘 다 없으면 말풍선을 띄우지 않는다.</summary>
         private string BuildTooltip()
         {
+            if (_item != null) return ItemInfoText.Full(_item);
+            if (!_showTooltip) return null;
             if (!string.IsNullOrEmpty(_diceId)) return DiceInfoText.Build(_diceId);
             return string.IsNullOrEmpty(_rewardDesc) ? null : _rewardDesc;
         }

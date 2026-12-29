@@ -50,3 +50,6 @@ MonoBehaviour:
   - name: Character
     gid: 2022058361
     enabled: 1
+  - name: Item
+    gid: 706202554
+    enabled: 1

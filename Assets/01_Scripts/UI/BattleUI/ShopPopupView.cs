@@ -124,6 +124,8 @@ namespace DiceHero.UI.Battle
 
         [Header("아이콘 (보상 화면과 같은 에셋을 쓰면 된다)")]
         [SerializeField] private DiceIconLibrary _diceIcons;
+        [Tooltip("유물 아이콘 (보상 화면과 같은 ItemIconLibrary)")]
+        [SerializeField] private ItemIconLibrary _itemIcons;
         [Tooltip("RewardType 순서: Dice(비워 둠), SlotUp, AtkUp, MaxHpUp, Gold, CounterUp, Heal. 종류마다 일반/희귀/영웅/전설 아이콘.")]
         [SerializeField] private GradeIcons[] _typeIcons = new GradeIcons[7];
 
@@ -553,6 +555,7 @@ namespace DiceHero.UI.Battle
         {
             if (item == null) return null;
             if (item.IsDice) return _diceIcons != null ? _diceIcons.Get(item.Offer.diceId) : null;
+            if (item.IsItem) return _itemIcons != null ? _itemIcons.Get(item.Item) : null;   // 유물
             RewardData reward = item.Reward;
             if (reward == null || _typeIcons == null) return null;
             int t = (int)reward.type;

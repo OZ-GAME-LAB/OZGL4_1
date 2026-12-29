@@ -42,6 +42,7 @@ GameObject:
   - component: {fileID: 7360950030405194343}
   - component: {fileID: 8246023727080155097}
   - component: {fileID: 223308604764138881}
+  - component: {fileID: 4757877592234002124}
   m_Layer: 0
   m_Name: BattleStage
   m_TagString: Untagged
@@ -110,7 +111,6 @@ MonoBehaviour:
     pixemFallbackSeconds: 0.5
   _entranceDistance: 2.4
   _entranceSeconds: 0.8
-  _exitSeconds: 0.4
   _effects: {fileID: 223308604764138881}
   _playerEffectOffset: {x: 0, y: 0}
   _enemyEffectOffset: {x: 0, y: 0}
@@ -154,11 +154,32 @@ MonoBehaviour:
     prefab: {fileID: 3557972392200986549, guid: 5b0dddca182b5b347a11ee12e572cb4b, type: 3}
     scale: 0.48
     offset: {x: 0, y: 0}
+  _loopHeal:
+    prefab: {fileID: 6496042868320135213, guid: fc73d3c8181205e4d8e9d165f2c75e5d, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
   _miss:
     prefab: {fileID: 2863410776861503517, guid: 4d892f7307314ff44a800ce60789698f, type: 3}
     scale: 0.48
     offset: {x: 0, y: 0}
   _sortingOrder: 20
+--- !u!114 &4757877592234002124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 936901247834969833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a65053d980fa3fc46977caf558e239ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.BattleImpact
+  _hitStopSeconds: 0.08
+  _shakePixels: 5
+  _maxShakePixels: 9
+  _shakeSeconds: 0.35
+  _stepSeconds: 0.03
 --- !u!1 &3079871863329405182
 GameObject:
   m_ObjectHideFlags: 0

@@ -72,6 +72,7 @@ namespace DiceHero.UI.Settings
 
         [Header("게임")]
         [SerializeField] private SettingsStepper _gameSpeed;
+        [SerializeField] private SettingsStepper _introSkip;
         [SerializeField] private SettingsStepper _tutorialSkip;
         [SerializeField] private Button _creditsButton;
         [SerializeField] private Button _toTitleButton;
@@ -202,6 +203,7 @@ namespace DiceHero.UI.Settings
 
             if (_resolution != null) _resolution.Changed += i => GameSettings.SetResolution(i);
             if (_gameSpeed != null) _gameSpeed.Changed += i => GameSettings.SetGameSpeedIndex(i);
+            if (_introSkip != null) _introSkip.Changed += i => GameSettings.SetIntroAutoSkip(i == 1);
             if (_tutorialSkip != null) _tutorialSkip.Changed += i => GameSettings.SetTutorialAutoSkip(i == 1);
 
             if (_creditsButton != null) _creditsButton.onClick.AddListener(OnCredits);
@@ -236,6 +238,7 @@ namespace DiceHero.UI.Settings
             SetSlider(_sfxSlider, AudioChannel.Vfx);
 
             if (_gameSpeed != null) _gameSpeed.Setup(SpeedLabels, GameSettings.GameSpeedIndex);
+            if (_introSkip != null) _introSkip.Setup(_toggleLabels, GameSettings.IntroAutoSkip ? 1 : 0);
             if (_tutorialSkip != null) _tutorialSkip.Setup(_toggleLabels, GameSettings.TutorialAutoSkip ? 1 : 0);
             _refreshing = false;
 

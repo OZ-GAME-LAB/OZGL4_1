@@ -217,14 +217,13 @@ namespace DiceHero.UI.Title
                 }
             }
 
-            if (_introPlayer != null && !(_introOnlyFirstTime && IntroPlayer.HasSeen))
+            if (_introPlayer != null && !GameSettings.IntroAutoSkip && !(_introOnlyFirstTime && IntroPlayer.HasSeen))
             {
                 _busy = true;
                 SetMenuInteractable(false);
-                await _introPlayer.PlayAsync(StoryType.Intro, _introVisuals, this.GetCancellationTokenOnDestroy());
+                // 게임 씬이 열릴 때까지 검은 화면으로 덮어 둔다 (안 그러면 불러오는 동안 캐릭터 선택창이 다시 보인다)
+                await _introPlayer.PlayAsync(StoryType.Intro, _introVisuals, this.GetCancellationTokenOnDestroy(), keepCovered: true);
                 IntroPlayer.MarkSeen();
-                _busy = false;
-                Refresh();
             }
             RunLaunch.RequestNewGame(character);
             LoadGameScene().Forget();
@@ -238,6 +237,7 @@ namespace DiceHero.UI.Title
                 Utils.LogError(ZString.Format("[Title] 씬 '{0}'을 불러올 수 없습니다 (Build Settings 등록 확인).", _gameSceneName));
                 ShowNotice("게임 화면을 불러올 수 없습니다.");
                 _busy = false;
+                if (_introPlayer != null) _introPlayer.Hide();
                 if (_characterSelect != null) _characterSelect.Close();
                 Refresh();
                 return;
