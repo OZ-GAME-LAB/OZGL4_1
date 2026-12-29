@@ -149,7 +149,8 @@ namespace DiceHero.UI.Battle
 
         private void OnBattleStep(in BattleStepEvent e)
         {
-            if (e.Step == BattleStep.Heal && e.IsBlackjack && e.Action == BattleAction.Heal)
+            // 같은 턴에 유물로 한 번 더 회복할 때는 다시 다가가지 않는다 (진짜 블랙잭 회복은 항상 PrepareHeal이 먼저 온다)
+            if (e.Step == BattleStep.Heal && e.IsBlackjack && e.Action == BattleAction.Heal && (_waiting || _zoomInSeconds <= 0f))
                 Burst(e.ActorIsPlayer, _healZoom, _healBackgroundColor, _healHoldSeconds);
             else if (e.Step == BattleStep.Hit && e.Amount > 0 && IsBlackjackHit(e.ActorIsPlayer, _turn, out float power))
                 PlayHit(!e.ActorIsPlayer, power);
