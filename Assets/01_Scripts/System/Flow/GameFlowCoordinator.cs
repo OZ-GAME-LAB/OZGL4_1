@@ -74,6 +74,7 @@ namespace DiceHero.GameSystem.Flow
         private bool _tutorialActive;
         private NodeEncounter _tutorialEncounter;
         private List<RewardOffer> _tutorialOffers;
+        private CharacterStartStats? _startCharacter;   // 튜토리얼 뒤 새 런을 같은 캐릭터로 시작하기 위해 기억
 
         // ───────────────────────── 생성 ─────────────────────────
 
@@ -182,6 +183,7 @@ namespace DiceHero.GameSystem.Flow
             if (!_initialized) return;
 
             RunLaunchMode mode = RunLaunch.Consume(out ulong seed, out IReadOnlyList<RewardOffer> pending, out CharacterStartStats? character);
+            _startCharacter = character;
 
             if (mode == RunLaunchMode.Continue)
             {
@@ -285,13 +287,11 @@ namespace DiceHero.GameSystem.Flow
             _tutorial.Stop();
         }
 
-        // 마지막 대사까지 봤다: 체력을 되돌리고 다음부터 안 뜨게 한 뒤 다음 노드로.
+        // 마지막 대사까지 봤다: 튜토리얼 결과를 전부 버리고 새 런을 1노드부터 시작한다.
         private void OnTutorialFinished()
         {
             EndTutorial();
-            GameSettings.SetTutorialAutoSkip(true);
-            RestorePlayerAfterTutorial();
-            if (RunFlow.Phase == RunPhase.Map) GoNextNode();
+            RestartRunAfterTutorial();
         }
 
         private void OnTutorialSkipped() => SkipTutorialAsync().Forget();
@@ -305,25 +305,19 @@ namespace DiceHero.GameSystem.Flow
                    && (BattleFlow.Phase == BattlePhase.Revealing || BattleFlow.Phase == BattlePhase.Resolving))
                 await UniTask.Yield(PlayerLoopTiming.Update, ct);
 
-            NodeEncounter enc = _tutorialEncounter;
             EndTutorial();
             if (BattleFlow.IsActive) BattleFlow.Abort();
-
-            GameSettings.SetTutorialAutoSkip(true);
-            RestorePlayerAfterTutorial();
-
-            BattleSetup setup = SetupFactory.Create(enc);
-            _battleDpGranted = false;
-            if (setup == null || !BattleFlow.Begin(setup))
-                Utils.LogError("[GameFlow] 튜토리얼 건너뛰기 뒤 전투를 시작하지 못했습니다.");
+            RestartRunAfterTutorial();
         }
 
-        private static void RestorePlayerAfterTutorial()
+        // 새 런 시작 (체력, 주사위, 골드, 맵 전부 초기화). 이후 튜토리얼은 뜨지 않는다.
+        private void RestartRunAfterTutorial()
         {
-            RunState run = Data.Run.Current;
-            if (run == null) return;
-            run.Heal(run.MaxHp);
-            run.SetComboFromBattle(0);
+            GameSettings.SetTutorialAutoSkip(true);
+            IsAwaitingNextNode = false;
+            _battleDpGranted = false;
+            RunFlow.Begin((ulong)DateTime.Now.Ticks, _startCharacter);
+            AdvanceNextFrame();   // 첫 노드는 버튼 없이 바로 들어간다
         }
 
         private void OnBattleEnded(in BattleEndedEvent e)
