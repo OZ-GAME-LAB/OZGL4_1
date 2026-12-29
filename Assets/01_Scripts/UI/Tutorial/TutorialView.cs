@@ -6,9 +6,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace DiceHero.UI.Tutorial
 {
@@ -66,6 +63,8 @@ namespace DiceHero.UI.Tutorial
         private readonly Vector3[] _corners = new Vector3[4];
         private bool _clickEnabled;
         private bool _clicked;
+        private TutorialTarget[] _targets;   // 지금 강조 중인 대상 (매 프레임 위치를 다시 읽는다)
+        private bool _holeShown;
 
         private void Awake()
         {
@@ -80,22 +79,22 @@ namespace DiceHero.UI.Tutorial
             _root.gameObject.SetActive(false);
         }
 
+        // 주사위 칸 / 행동 카드는 등장 연출·레이아웃 갱신 중에 위치가 바뀌므로 매 프레임 구멍을 다시 맞춘다.
+        private void LateUpdate()
+        {
+            if (!_root.gameObject.activeInHierarchy) return;
+
+            // 선택된 버튼이 Enter / Space로 눌리지 않게 선택을 계속 비운다
+            EventSystem es = EventSystem.current;
+            if (es != null && es.currentSelectedGameObject != null) es.SetSelectedGameObject(null);
+
+            if (_targets != null) RefreshHole();
+        }
+
         private void Update()
         {
             if (!_clickEnabled || !_root.gameObject.activeInHierarchy) return;
-            if (HotkeyInput.Down(HotkeyAction.Submit) || SpaceDown()) _clicked = true;
-        }
-
-        private static bool SpaceDown()
-        {
-#if ENABLE_INPUT_SYSTEM
-            Keyboard k = Keyboard.current;
-            return k != null && k.spaceKey.wasPressedThisFrame;
-#elif ENABLE_LEGACY_INPUT_MANAGER
-            return Input.GetKeyDown(KeyCode.Space);
-#else
-            return false;
-#endif
+            if (HotkeyInput.DownRaw(HotkeyAction.Submit)) _clicked = true;   // Enter / Space
         }
 
         // ───────────────────────── 공개 ─────────────────────────
@@ -104,6 +103,7 @@ namespace DiceHero.UI.Tutorial
 
         public void Close()
         {
+            _targets = null;
             _clickEnabled = false;
             _root.gameObject.SetActive(false);
         }
@@ -136,19 +136,40 @@ namespace DiceHero.UI.Tutorial
             }
             if (_clickHint != null) _clickHint.SetActive(hasLine && advanceByClick);
 
-            bool hole = targets != null && targets.Length > 0 && TryGetUnion(targets, out Rect union);
-            if (hole)
+            _targets = targets != null && targets.Length > 0 ? targets : null;
+            _holeShown = false;
+            ShowDim(false, _dimColor);   // 대상 위치가 잡히기 전에는 전체를 가려 둔다
+            if (_holeBlocker != null) _holeBlocker.gameObject.SetActive(false);
+            if (_targets != null) RefreshHole();
+        }
+
+        private void RefreshHole()
+        {
+            if (!TryGetUnion(_targets, out Rect union) || union.width < 1f || union.height < 1f)
             {
-                TryGetUnion(targets, out union);
-                LayoutDim(union);
+                if (_holeShown)
+                {
+                    _holeShown = false;
+                    ShowDim(false, _dimColor);
+                    if (_holeBlocker != null) _holeBlocker.gameObject.SetActive(false);
+                }
+                return;
             }
-            ShowDim(hole, _dimColor);
-            if (_holeBlocker != null) _holeBlocker.gameObject.SetActive(hole && advanceByClick);
+
+            LayoutDim(union);
+            if (!_holeShown)
+            {
+                _holeShown = true;
+                ShowDim(true, _dimColor);
+            }
+            if (_holeBlocker != null) _holeBlocker.gameObject.SetActive(_clickEnabled);
         }
 
         /// <summary>대사 없이 입력만 막는 상태 (굴림 연출 / 판정 연출을 기다리는 동안).</summary>
         public void Wait()
         {
+            _targets = null;
+            _holeShown = false;
             _clicked = false;
             _clickEnabled = false;
             if (_dialogue != null) _dialogue.SetActive(false);
@@ -246,19 +267,41 @@ namespace DiceHero.UI.Tutorial
                 RectTransform rt = Get(targets[i]);
                 if (rt == null || !rt.gameObject.activeInHierarchy) continue;
 
-                rt.GetWorldCorners(_corners);
-                for (int c = 0; c < 4; c++)
-                {
-                    Vector3 p = _root.InverseTransformPoint(_corners[c]);
-                    if (p.x < min.x) min.x = p.x;
-                    if (p.y < min.y) min.y = p.y;
-                    if (p.x > max.x) max.x = p.x;
-                    if (p.y > max.y) max.y = p.y;
-                }
+                // 주사위 칸 묶음은 컨테이너가 칸보다 넓을 수 있어 켜진 칸 자체의 범위를 쓴다
+                if (targets[i] == TutorialTarget.DiceSlots && AddChildren(rt, ref min, ref max)) { any = true; continue; }
+
+                AddRect(rt, ref min, ref max);
                 any = true;
             }
 
             union = any ? Rect.MinMaxRect(min.x - _padding, min.y - _padding, max.x + _padding, max.y + _padding) : default;
+            return any;
+        }
+
+        private void AddRect(RectTransform rt, ref Vector2 min, ref Vector2 max)
+        {
+            rt.GetWorldCorners(_corners);
+            for (int c = 0; c < 4; c++)
+            {
+                Vector3 p = _root.InverseTransformPoint(_corners[c]);
+                if (p.x < min.x) min.x = p.x;
+                if (p.y < min.y) min.y = p.y;
+                if (p.x > max.x) max.x = p.x;
+                if (p.y > max.y) max.y = p.y;
+            }
+        }
+
+        private bool AddChildren(RectTransform parent, ref Vector2 min, ref Vector2 max)
+        {
+            bool any = false;
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                if (parent.GetChild(i) is RectTransform child && child.gameObject.activeSelf)
+                {
+                    AddRect(child, ref min, ref max);
+                    any = true;
+                }
+            }
             return any;
         }
 
