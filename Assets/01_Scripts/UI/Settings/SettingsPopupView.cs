@@ -34,6 +34,8 @@ namespace DiceHero.UI.Settings
         public sealed class Section
         {
             public Button tab;
+            [Tooltip("탭 안쪽 색판. 탭 버튼의 Image는 고른 탭의 금색 테두리로 쓴다.")]
+            public Image tabFill;
             [Tooltip("이 구역의 제목. 탭을 누르면 이 줄이 스크롤 맨 위로 온다.")]
             public RectTransform header;
         }
@@ -46,12 +48,14 @@ namespace DiceHero.UI.Settings
         [Header("탭 + 스크롤")]
         [SerializeField] private ScrollRect _scroll;
         [SerializeField] private Section[] _sections = Array.Empty<Section>();
-        [SerializeField] private Color _tabOnColor = Color.white;
-        [SerializeField] private Color _tabOffColor = new Color(0.55f, 0.55f, 0.55f, 1f);
+        [Tooltip("고른 탭의 테두리 색. 탭 아래의 선(Tab_Line)과 같은 색으로 둔다.")]
+        [SerializeField] private Color _tabBorderColor = new Color32(0xE6, 0xAD, 0x40, 0xFF);
+        [SerializeField] private Color _tabFillOnColor = new Color32(0x65, 0x54, 0x7A, 0xFF);
+        [SerializeField] private Color _tabFillOffColor = new Color32(0x2E, 0x24, 0x38, 0xFF);
         [Tooltip("선택된 탭의 글자 색.")]
         [SerializeField] private Color _tabTextOnColor = new Color(1f, 0.82f, 0.4f, 1f);
         [Tooltip("선택되지 않은 탭의 글자 색.")]
-        [SerializeField] private Color _tabTextOffColor = new Color(0.22f, 0.13f, 0.05f, 1f);
+        [SerializeField] private Color _tabTextDimColor = new Color32(0xA8, 0x9C, 0xB4, 0xFF);
         [Tooltip("두 번째 구역부터(화면, 게임) 제목 위에 더할 빈 공간. 실행할 때 적용된다.")]
         [SerializeField] private float _sectionGap = 10f;
         [Tooltip("탭을 눌렀을 때 스크롤이 이동하는 시간 (초).")]
@@ -91,6 +95,8 @@ namespace DiceHero.UI.Settings
         [SerializeField] private string _offLabel = "꺼짐";
         [SerializeField] private string _toTitleMessage = "타이틀로 돌아갈까요?\n지금 전투는 마지막 저장 지점부터\n이어 할 수 있습니다.";
         [SerializeField] private string _quitMessage = "게임을 종료할까요?";
+
+        private const float TabBorder = 2f;   // 고른 탭의 테두리와 탭 아래 선의 두께
 
         private static readonly string[] SpeedLabels = { "1배", "1.5배", "2배", "4배" };
 
@@ -498,13 +504,24 @@ namespace DiceHero.UI.Settings
                     if (TryGetSectionOffset(i, out float y) && y <= current + 8f) active = i;
             }
 
-            for (int i = 0; i < _sections.Length; i++)
+            for (int i = 0; i < _sections.Length; i++) PaintTab(i, i == active);
+        }
+
+        // 도감 탭과 같은 폴더 모양. 고른 탭만 색판이 아래 선까지 덮어 내용과 이어져 보인다
+        private void PaintTab(int index, bool on)
+        {
+            Button tab = _sections[index].tab;
+            if (tab == null || tab.targetGraphic == null) return;
+            tab.targetGraphic.color = on ? _tabBorderColor : Color.clear;
+
+            Image fill = _sections[index].tabFill;
+            if (fill != null)
             {
-                Button tab = _sections[i].tab;
-                if (tab == null || tab.targetGraphic == null) continue;
-                tab.targetGraphic.color = i == active ? _tabOnColor : _tabOffColor;
-                if (i < _tabTexts.Length && _tabTexts[i] != null) _tabTexts[i].color = i == active ? _tabTextOnColor : _tabTextOffColor;
+                fill.color = on ? _tabFillOnColor : _tabFillOffColor;
+                fill.rectTransform.offsetMin = new Vector2(TabBorder, on ? 0f : TabBorder);
             }
+
+            if (index < _tabTexts.Length && _tabTexts[index] != null) _tabTexts[index].color = on ? _tabTextOnColor : _tabTextDimColor;
         }
 
         // 키보드로 고른 줄이 스크롤 밖이면 보이는 곳까지 옮긴다
