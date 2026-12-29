@@ -197,6 +197,7 @@ namespace DiceHero.UI.Battle
                 case BattleAction.Attack: await PlayAttackTurn(isPlayer, r, ct); break;
 
                 case BattleAction.Heal:
+                    if (Impact != null) await Wait(Impact.PrepareHeal(isPlayer, r), ct);   // 블랙잭 회복이면 먼저 다가간다 (RMS)
                     PlayHeal(isPlayer, r, me.HealedAmount);
                     if (me.DamageDealt > 0)   // 회복 반전 특성: 회복이 상대에게 피해로도 들어간다
                     {
@@ -292,6 +293,7 @@ namespace DiceHero.UI.Battle
         /// <summary>공격 동작을 시작하고 상대에게 닿을 때까지 기다린다.</summary>
         private async UniTask Swing(bool isPlayer, TurnResult r, CancellationToken ct)
         {
+            if (Impact != null) await Wait(Impact.PrepareHit(isPlayer, r), ct);   // 블랙잭 타격이면 먼저 다가간다 (RMS)
             if (Stage != null) Stage.PlayAttack(isPlayer);
             PublishStep(BattleStep.AttackStart, isPlayer, r);
             // 캐릭터 동작이 게임 속도를 따르므로 여기도 게임 속도로 기다린다
@@ -342,6 +344,7 @@ namespace DiceHero.UI.Battle
         // ----- 판정 결과 읽기 -----
 
         private static BattleStage Stage => BattleStage.Current;   // 씬에 없으면 null (동작 없이 숫자와 배지만)
+        private static BattleImpact Impact => BattleImpact.Current;   // 씬에 없으면 null (RMS)
         private static SideResult Side(bool isPlayer, in TurnResult r) => isPlayer ? r.Player : r.Enemy;
         private ActionBadgeView Badge(bool isPlayer) => isPlayer ? _playerBadge : _enemyBadge;
 
@@ -435,6 +438,6 @@ namespace DiceHero.UI.Battle
             => UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.DeltaTime, cancellationToken: ct);
 
         private static UniTask Wait(float seconds, CancellationToken ct)
-            => UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.UnscaledDeltaTime, cancellationToken: ct);
+            => seconds <= 0f ? UniTask.CompletedTask : UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.UnscaledDeltaTime, cancellationToken: ct);
     }
 }
