@@ -12,6 +12,8 @@ using DiceHero.GameSystem.Reward;
 using DiceHero.GameSystem.Run;
 using DiceHero.GameSystem.Settings;
 using DiceHero.GameSystem.Shop;
+using DiceHero.GameSystem.Tutorial;
+using DiceHero.UI.Tutorial;
 using UnityEngine;
 
 namespace DiceHero.GameSystem.Flow
@@ -33,6 +35,8 @@ namespace DiceHero.GameSystem.Flow
     public sealed class GameFlowCoordinator : MonoBehaviour
     {
         [SerializeField] private BattleInputController _battleInput;
+        [Tooltip("첫 전투 튜토리얼 진행자. 비워 두면 튜토리얼 없이 일반 전투로 시작한다.")]
+        [SerializeField] private TutorialController _tutorial;
         [Tooltip("true면 연출 대기를 건너뛴다 (BattlePresentationDirector가 없을 때만).")]
         [SerializeField] private bool _autoAdvancePresentation;
         [SerializeField] private bool _autoStart = true;
@@ -65,6 +69,11 @@ namespace DiceHero.GameSystem.Flow
         private bool _initialized;
         private bool _battleDpGranted;
         private bool _advancePending;
+
+        // 튜토리얼 (첫 전투)
+        private bool _tutorialActive;
+        private NodeEncounter _tutorialEncounter;
+        private List<RewardOffer> _tutorialOffers;
 
         // ───────────────────────── 생성 ─────────────────────────
 
@@ -230,16 +239,98 @@ namespace DiceHero.GameSystem.Flow
 
             if (BrainFactory != null) SetupFactory.CreateBrain = BrainFactory;
 
+            if (ShouldRunTutorial(e.Encounter) && BeginTutorial(e.Encounter)) return;
+
             BattleSetup setup = SetupFactory.Create(e.Encounter);
             _battleDpGranted = false;
             if (setup == null || !BattleFlow.Begin(setup))
                 Utils.LogError("[GameFlow] 전투를 시작하지 못했습니다 (몬스터 / 주사위 / AI 설정 확인). 진행이 멈춥니다.");
         }
 
+        // ───────────────────────── 튜토리얼 ─────────────────────────
+
+        // 새 런의 첫 전투 (루프 1의 첫 노드)이고 "튜토리얼 건너뛰기" 설정이 꺼져 있을 때만.
+        private bool ShouldRunTutorial(in NodeEncounter enc)
+            => _tutorial != null && !GameSettings.TutorialAutoSkip && Data.Run.HasRun
+               && enc.IsBattle && enc.Type != NodeType.Boss && enc.LoopIndex <= 1 && enc.NodeIndex == 0;
+
+        private bool BeginTutorial(NodeEncounter enc)
+        {
+            BattleSetup setup = TutorialSetup.Build(SetupFactory, enc, Data.Run.Current);
+            if (setup == null) return false;   // 설정을 못 만들면 일반 전투로
+
+            _tutorialEncounter = enc;
+            _tutorialOffers = TutorialSetup.BuildOffers(Data.Run.Current);   // null이면 일반 보상
+            _tutorialActive = true;
+            _battleDpGranted = false;
+
+            _tutorial.Finished += OnTutorialFinished;
+            _tutorial.Skipped += OnTutorialSkipped;
+            _tutorial.Begin();
+
+            if (BattleFlow.Begin(setup)) return true;
+
+            Utils.LogError("[GameFlow] 튜토리얼 전투를 시작하지 못해 일반 전투로 시작합니다.");
+            EndTutorial();
+            return false;
+        }
+
+        private void EndTutorial()
+        {
+            _tutorialActive = false;
+            _tutorialOffers = null;
+            if (_tutorial == null) return;
+            _tutorial.Finished -= OnTutorialFinished;
+            _tutorial.Skipped -= OnTutorialSkipped;
+            _tutorial.Stop();
+        }
+
+        // 마지막 대사까지 봤다: 체력을 되돌리고 다음부터 안 뜨게 한 뒤 다음 노드로.
+        private void OnTutorialFinished()
+        {
+            EndTutorial();
+            GameSettings.SetTutorialAutoSkip(true);
+            RestorePlayerAfterTutorial();
+            if (RunFlow.Phase == RunPhase.Map) GoNextNode();
+        }
+
+        private void OnTutorialSkipped() => SkipTutorialAsync().Forget();
+
+        // 건너뛰기: 진행 중인 판정 연출이 끝나길 기다린 뒤, 같은 첫 전투를 일반 규칙으로 다시 시작한다.
+        private async UniTaskVoid SkipTutorialAsync()
+        {
+            System.Threading.CancellationToken ct = this.GetCancellationTokenOnDestroy();
+            float until = Time.unscaledTime + 10f;
+            while (BattleFlow.IsActive && Time.unscaledTime < until
+                   && (BattleFlow.Phase == BattlePhase.Revealing || BattleFlow.Phase == BattlePhase.Resolving))
+                await UniTask.Yield(PlayerLoopTiming.Update, ct);
+
+            NodeEncounter enc = _tutorialEncounter;
+            EndTutorial();
+            if (BattleFlow.IsActive) BattleFlow.Abort();
+
+            GameSettings.SetTutorialAutoSkip(true);
+            RestorePlayerAfterTutorial();
+
+            BattleSetup setup = SetupFactory.Create(enc);
+            _battleDpGranted = false;
+            if (setup == null || !BattleFlow.Begin(setup))
+                Utils.LogError("[GameFlow] 튜토리얼 건너뛰기 뒤 전투를 시작하지 못했습니다.");
+        }
+
+        private static void RestorePlayerAfterTutorial()
+        {
+            RunState run = Data.Run.Current;
+            if (run == null) return;
+            run.Heal(run.MaxHp);
+            run.SetComboFromBattle(0);
+        }
+
         private void OnBattleEnded(in BattleEndedEvent e)
         {
             if (!e.PlayerWon)
             {
+                if (_tutorialActive) EndTutorial();
                 RunFlow.TryCompleteNode(NodeOutcome.Failed);   // 게임 오버 → RunEndedEvent
                 return;
             }
@@ -252,7 +343,10 @@ namespace DiceHero.GameSystem.Flow
             MonsterDpDrop.Grant(Data.Run.Current, monster);
 
             // 보상 화면이 없거나(테스트) 후보를 못 뽑으면 보상 없이 바로 노드를 끝낸다
-            if (_skipReward || !RewardFlow.Begin(Data.Run.Current, Inventory, RunFlow.CurrentEncounter.RewardSource))
+            bool rewardOpened = _tutorialActive && _tutorialOffers != null
+                ? RewardFlow.BeginWithOffers(Data.Run.Current, Inventory, _tutorialOffers)   // 튜토리얼: 고정 후보 3장
+                : !_skipReward && RewardFlow.Begin(Data.Run.Current, Inventory, RunFlow.CurrentEncounter.RewardSource);
+            if (!rewardOpened)
                 CompleteNodeAndAnnounce();   // 후보까지 자동 저장은 Begin이 한다
         }
 

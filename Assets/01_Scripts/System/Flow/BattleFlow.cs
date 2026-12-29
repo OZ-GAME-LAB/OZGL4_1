@@ -27,6 +27,7 @@ namespace DiceHero.GameSystem.Battle
         private readonly AI.MonsterEffect.MonsterEffectController _monsterEffect = new AI.MonsterEffect.MonsterEffectController();
         private BattlePhase _phase = BattlePhase.Idle;
         private int _turnIndex;
+        private int _pForcedIdx, _eForcedIdx;   // BattleSetup.*ForcedRolls 소비 위치 (튜토리얼)
 
         private DiceTurnState _pTurn;
         private DiceTurnState _eTurn;
@@ -95,6 +96,7 @@ namespace DiceHero.GameSystem.Battle
 
             _setup = setup;
             _turnIndex = 0;
+            _pForcedIdx = _eForcedIdx = 0;
             _pTurn.Reset();
             _eTurn.Reset();
             _playerDiceBoost = _enemyDiceBoost = default;
@@ -162,6 +164,9 @@ namespace DiceHero.GameSystem.Battle
             return TryPlayerRollCore(selection, -1, out error);
         }
 
+        private static int? PeekForced(int[] script, int index)
+            => script != null && (uint)index < (uint)script.Length ? script[index] : (int?)null;
+
         private bool TryPlayerRollCore(ReadOnlySpan<DiceSelection> selection, int choice, out DiceRollError error)
         {
             if (_phase != BattlePhase.Rolling || _pTurn.Stopped || _pendingDiceSlot >= 0)
@@ -171,10 +176,12 @@ namespace DiceHero.GameSystem.Battle
             }
 
             var inv = _setup.Inventory;
-            DiceRoller.ForcedValue = RuntimeTuning.ForcedRollValue;   // 테스트 도구: 던진 값 고정 (플레이어만)
+            int? scripted = PeekForced(_setup.PlayerForcedRolls, _pForcedIdx);   // 튜토리얼 스크립트 값이 테스트 도구보다 우선
+            DiceRoller.ForcedValue = scripted ?? RuntimeTuning.ForcedRollValue;   // 테스트 도구: 던진 값 고정 (플레이어만)
             bool rolled = DiceRoller.TryRoll(inv.Slots, inv.Capacity, selection, ref _pTurn, _setup.PlayerRng,
                                              out DiceRollBatch batch, out error, _setup.TargetNumber, choice);
             DiceRoller.ForcedValue = null;
+            if (rolled && scripted.HasValue) _pForcedIdx++;
             if (!rolled)
             {
                 if (error != DiceRollError.ChoiceRequired) return false;
@@ -435,8 +442,13 @@ namespace DiceHero.GameSystem.Battle
                     choice = AI.EnemyRollPolicy.PreferSecond(first, second, _eTurn.RawTotal, target, AI.DiceRiskProfile.Balanced, ctx.FinisherMinTotal) ? 1 : 0;
                 }
 
-                if (!DiceRoller.TryRoll(e.Slots, e.SlotCount, new ReadOnlySpan<DiceSelection>(_enemyBuffer, 0, n),
-                                        ref _eTurn, e.Rng, out DiceRollBatch batch, out DiceRollError error, target, choice))
+                int? enemyScripted = PeekForced(_setup.EnemyForcedRolls, _eForcedIdx);   // 튜토리얼 스크립트 값
+                DiceRoller.ForcedValue = enemyScripted;
+                bool enemyRolled = DiceRoller.TryRoll(e.Slots, e.SlotCount, new ReadOnlySpan<DiceSelection>(_enemyBuffer, 0, n),
+                                                      ref _eTurn, e.Rng, out DiceRollBatch batch, out DiceRollError error, target, choice);
+                DiceRoller.ForcedValue = null;
+                if (enemyRolled && enemyScripted.HasValue) _eForcedIdx++;
+                if (!enemyRolled)
                 {
                     Utils.LogWarning(ZString.Format("[BattleFlow] 적 굴리기 실패(AI 선택 오류): {0}", error));
                     break;

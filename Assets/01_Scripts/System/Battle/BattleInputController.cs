@@ -2,6 +2,7 @@ using Core;
 using Cysharp.Text;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Dice;
+using DiceHero.GameSystem.Tutorial;
 using DiceHero.UI.Events;
 using UnityEngine;
 
@@ -32,21 +33,21 @@ namespace DiceHero.GameSystem.Battle
 
         private void OnRoll(in RollPressedEvent e)
         {
-            if (_flow == null) return;
+            if (_flow == null || !TutorialGate.CanRoll) return;
             if (!_flow.TryPlayerRoll(e.SlotIndex, e.ChosenValue, out DiceRollError err))
                 Utils.LogWarning(ZString.Format("[Input] 굴리기 거절: {0}", err));
         }
 
         private void OnStop(in StopPressedEvent e)
         {
-            if (_flow == null) return;
+            if (_flow == null || !TutorialGate.CanStop) return;
             if (!_flow.TryPlayerStop(out BattleFlowError err))
                 Utils.LogWarning(ZString.Format("[Input] 스탑 거절: {0}", err));
         }
 
         private void OnAction(in ActionPressedEvent e)
         {
-            if (_flow == null) return;
+            if (_flow == null || !TutorialGate.CanAct(e.Action)) return;
             if (!_flow.TryChooseAction(e.Action, out BattleFlowError err))
                 Utils.LogWarning(ZString.Format("[Input] 행동 거절: {0}", err));
         }
