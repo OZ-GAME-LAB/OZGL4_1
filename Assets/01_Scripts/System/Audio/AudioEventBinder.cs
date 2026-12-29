@@ -40,6 +40,7 @@ namespace DiceHero.GameSystem.Audio
             SystemEventBus.Subscribe<GoldChangedEvent>(OnGoldChanged);
 
             SystemEventBus.Subscribe<DiceRolledEvent>(OnDiceRolled);
+            UIEventBus.Subscribe<RollAnimationStartedEvent>(OnRollStarted);
             UIEventBus.Subscribe<RollAnimationFinishedEvent>(OnRollFinished);
             UIEventBus.Subscribe<StopPressedEvent>(OnStopPressed);
             UIEventBus.Subscribe<ActionPressedEvent>(OnActionPressed);
@@ -78,6 +79,7 @@ namespace DiceHero.GameSystem.Audio
             SystemEventBus.Unsubscribe<GoldChangedEvent>(OnGoldChanged);
 
             SystemEventBus.Unsubscribe<DiceRolledEvent>(OnDiceRolled);
+            UIEventBus.Unsubscribe<RollAnimationStartedEvent>(OnRollStarted);
             UIEventBus.Unsubscribe<RollAnimationFinishedEvent>(OnRollFinished);
             UIEventBus.Unsubscribe<StopPressedEvent>(OnStopPressed);
             UIEventBus.Unsubscribe<ActionPressedEvent>(OnActionPressed);
@@ -144,8 +146,12 @@ namespace DiceHero.GameSystem.Audio
 
         private void OnDiceRolled(in DiceRolledEvent e)
         {
-            if (!e.IsPlayer) return;   // 적의 굴림은 공개 전이라 소리로도 알리지 않는다
-            _rolling = true;
+            if (e.IsPlayer) _rolling = true;   // 소리는 화면에서 구르기 시작할 때 (OnRollStarted)
+        }
+
+        // 행운·조율 주사위는 눈을 고르기 전에 먼저 구르므로, 굴림이 확정될 때가 아니라 구르는 모습에 맞춘다 (행운은 두 번 온다)
+        private void OnRollStarted(in RollAnimationStartedEvent e)
+        {
             Play(SfxId.DiceRoll);
             Play(SfxId.DiceLand);      // 눈이 나오는 순간에 맞춰 표의 Delay만큼 늦게 난다 (DiceRollPopup의 Roll Seconds)
         }
