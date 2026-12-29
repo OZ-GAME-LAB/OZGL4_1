@@ -23,4 +23,4 @@ MonoBehaviour:
   loopScaling: {fileID: 11400000, guid: 82eb57fe58dc255468942711a80ce686, type: 2}
   enemyDiceRates: {fileID: 11400000, guid: eb1c402477e936242a1207069f1a0a29, type: 2}
   story: {fileID: 11400000, guid: 80cd67baacf62b146a14aa0dd5ae5b71, type: 2}
-  items: {fileID: 0}
+  items: {fileID: 11400000, guid: 82f074f5f4df9ff408f6bcdaea592421, type: 2}

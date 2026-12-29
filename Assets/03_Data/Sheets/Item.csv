@@ -1,0 +1,33 @@
+Id,Name,Kind,Value,Cooldown,Grade,Enabled,Desc
+고유 ID (바꾸지 않기),이름,"효과 종류 (코드와 연결, 바꾸지 않기)",수치,"쿨타임 (노드 수, 0=없음)",등급,사용 여부,"설명 ({0}=수치, {1}=쿨타임)"
+ITEM_BURSTGUARD,버스트 방어,BurstGuard,0,5,Legend,TRUE,버스트를 1회 막는다. (쿨타임 {1}노드)
+ITEM_KILLPERMATK,처치의 증표,KillPermAtk,1,0,Legend,TRUE,적을 처치할 때마다 공격력이 영구히 +{0}.
+ITEM_SURVIVEONE,끈질긴 생명,SurviveOne,0,5,Legend,TRUE,치명적인 피해를 받아도 체력 1로 버틴다. (쿨타임 {1}노드)
+ITEM_REVIVE,부활,Revive,30,5,Legend,TRUE,쓰러지면 최대 체력의 {0}%로 부활한다. (쿨타임 {1}노드)
+ITEM_EQUALIZEHP,체력 동기화,EqualizeHp,0,5,Legend,TRUE,다음 적의 체력을 내 현재 체력과 같게 만든다. (쿨타임 {1}노드)
+ITEM_DICESTEAL,주사위 약탈,DiceSteal,2,0,Legend,TRUE,적을 처치하면 {0}% 확률로 적의 주사위 1개를 빼앗는다. (빈 칸이 없으면 실패)
+ITEM_DPGAIN,도파민 수집가,DpGain,20,0,Legend,TRUE,DP 획득량 +{0}%.
+ITEM_FIRSTROLLDOUBLE,행운의 첫 던지기,FirstRollDouble,0,0,Epic,TRUE,매 턴 처음 던진 주사위의 눈이 2배가 된다.
+ITEM_EQUALDICE,쌍둥이 눈,EqualDice,5,0,Epic,TRUE,연속으로 던진 두 주사위의 눈이 같으면 공격 피해 +{0}.
+ITEM_STOREDROLL,눈의 저장고,StoredRoll,0,0,Epic,TRUE,매 턴 처음 던진 눈을 저장해 다음 턴 공격력으로 쓴다. (버스트 턴은 저장 안 됨)
+ITEM_TOTALSTACK,누적의 기운,TotalStack,2,0,Epic,TRUE,주사위 총합이 누적 50을 채울 때마다 다음 행동의 공격력 +{0}.
+ITEM_BURSTREVENGE,분노의 파편,BurstRevenge,10,0,Epic,TRUE,버스트하면 날아간 총합의 {0}%만큼 다음 공격 피해가 늘어난다.
+ITEM_ATTACKBOOST,공격 강화,AttackBoost,2,0,Epic,TRUE,공격할 때 공격력 +{0}.
+ITEM_HEALBOOST,회복 강화,HealBoost,2,0,Epic,TRUE,회복할 때 회복력 +{0}.
+ITEM_COUNTERBOOST,카운터 강화,CounterBoost,2,0,Epic,TRUE,카운터할 때 공격력 +{0}.
+ITEM_WEAKCONTEMPT,약자멸시,WeakContempt,3,0,Epic,TRUE,적의 총합이 나보다 낮으면 공격 피해 +{0}.
+ITEM_UNYIELDING,불굴,Unyielding,3,0,Epic,TRUE,적의 총합이 나보다 높으면 공격 피해 +{0}.
+ITEM_FIRSTMOVER,선제의 기세,FirstMover,3,0,Epic,TRUE,선공일 때 공격력 +{0}.
+ITEM_SECONDMOVER,후발의 기세,SecondMover,3,0,Epic,TRUE,후공일 때 공격력 +{0}.
+ITEM_LOWHPPOWER,배수의 진,LowHpPower,1,0,Epic,TRUE,잃은 체력 10%마다 공격력 +{0}.
+ITEM_DPPOWER,도파민 중독,DpPower,100,0,Epic,TRUE,소지한 DP {0}마다 공격력 +1.
+ITEM_PAINSTACK,고통의 축적,PainStack,1,0,Epic,TRUE,피해를 입은 턴마다 공격력 +{0}. (전투가 끝나면 초기화)
+ITEM_HITSTACK,타격의 리듬,HitStack,1,0,Epic,TRUE,공격이 적중할 때마다 공격력 +{0}. (전투가 끝나면 초기화)
+ITEM_LIFESTEAL,흡혈,Lifesteal,5,0,Epic,TRUE,공격이 적중하면 체력 +{0}.
+ITEM_HEALSHARE,회복 공유,HealShare,10,0,Epic,TRUE,내가 회복을 고르면 적 회복량의 {0}%만큼 함께 회복한다.
+ITEM_HEALTODAMAGE,역류,HealToDamage,50,0,Epic,TRUE,내 회복량의 {0}%만큼 적에게 피해를 준다.
+ITEM_PAINSHARE,통각 공유,PainShare,10,0,Epic,TRUE,내가 잃은 체력의 {0}%만큼 적도 잃는다. (최소 1)
+ITEM_ENEMYTICK,독안개,EnemyTick,10,0,Epic,TRUE,매 턴 적에게 공격력의 {0}%만큼 피해를 준다. (최소 1)
+ITEM_SELFREGEN,격턴 재생,SelfRegen,10,0,Epic,TRUE,짝수 턴마다 회복력의 {0}%만큼 체력을 회복한다. (최소 1)
+ITEM_SUBSTITUTE,대타 출동,Substitute,0,5,Epic,TRUE,받는 피해를 1회 무시한다. (쿨타임 {1}노드)
+ITEM_PURGEEFFECT,특성 제거,PurgeEffect,0,3,Epic,TRUE,"다음 일반 적의 특수 효과를 제거한다. (중간/최종 보스 제외, 쿨타임 {1}노드)"
