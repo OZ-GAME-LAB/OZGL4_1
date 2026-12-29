@@ -1,3 +1,4 @@
+using DiceHero.GameSystem.Tutorial;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -46,7 +47,11 @@ namespace DiceHero.GameSystem.Hotkey
             }
         }
 
-        public static bool Down(HotkeyAction a)
+        /// <summary>이번 프레임에 눌렀는지. 튜토리얼 중에는 항상 false (단축키 차단).</summary>
+        public static bool Down(HotkeyAction a) => !TutorialGate.Active && DownRaw(a);
+
+        /// <summary>튜토리얼 중에도 읽는다. 튜토리얼 대사 넘기기처럼 차단 대상이 아닌 곳에서만 쓴다.</summary>
+        public static bool DownRaw(HotkeyAction a)
         {
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;
@@ -77,7 +82,9 @@ namespace DiceHero.GameSystem.Hotkey
 #endif
         }
 
-        public static bool Held(HotkeyAction a)
+        public static bool Held(HotkeyAction a) => !TutorialGate.Active && HeldRaw(a);
+
+        public static bool HeldRaw(HotkeyAction a)
         {
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;

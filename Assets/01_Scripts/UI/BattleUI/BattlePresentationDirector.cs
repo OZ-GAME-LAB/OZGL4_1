@@ -39,6 +39,10 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Color _playerBlackjackColor = new Color(0.2f, 0.45f, 1f);
         [SerializeField] private Color _enemyBlackjackColor = new Color(1f, 0.25f, 0.25f);
         [SerializeField] private Color _bustColor = new Color(0.6f, 0.6f, 0.6f);
+        [Tooltip("문구 연출 (Result_Text). 비워 두면 문구만 커지며 나온다 (RMS)")]
+        [SerializeField] private OutcomeBannerView _outcomeBanner;
+        [Tooltip("플레이어 블랙잭 때 총합 숫자가 물드는 색. 몬스터는 문구와 같은 색 (RMS)")]
+        [SerializeField] private Color _playerBlackjackTotalColor = new Color(1f, 0.82f, 0.25f);
 
         [Header("굴림 연출 (대기용, 선택)")]
         [SerializeField] private DiceRollPopup _rollPopup;
@@ -137,8 +141,8 @@ namespace DiceHero.UI.Battle
             _enemyTotal.Punch();
             await Wait(_revealSeconds, ct);
 
-            await PlayOutcomeBanner(e.PlayerOutcome, _playerBlackjackColor, ct);
-            await PlayOutcomeBanner(e.EnemyOutcome, _enemyBlackjackColor, ct);
+            await PlayOutcomeBanner(true, e.PlayerOutcome, _playerBlackjackColor, ct);
+            await PlayOutcomeBanner(false, e.EnemyOutcome, _enemyBlackjackColor, ct);
 
             await TutorialGate.Hold(TutorialHoldPoint.AfterReveal);   // 튜토리얼 설명 (튜토리얼이 아니면 즉시 통과)
             UIEventBus.Publish(new PresentationFinishedEvent());
@@ -393,11 +397,23 @@ namespace DiceHero.UI.Battle
         private int ReducedAttack()
             => Data.Run.HasRun ? PlayerAttackPenalty.Applied(Data.Run.Current.Atk, _attackPenalty) : 0;
 
-        private async UniTask PlayOutcomeBanner(RollOutcome outcome, Color blackjackColor, CancellationToken ct)
+        private async UniTask PlayOutcomeBanner(bool isPlayer, RollOutcome outcome, Color blackjackColor, CancellationToken ct)
         {
             if (outcome == RollOutcome.Under) return;
             bool bust = outcome == RollOutcome.Burst;
-            await ShowBanner(bust ? "BUST!!" : "BLACK JACK!!", bust ? _bustColor : blackjackColor, ct);
+            Color color = bust ? _bustColor : blackjackColor;
+            if (_outcomeBanner == null)
+            {
+                await ShowBanner(bust ? "BUST!!" : "BLACK JACK!!", color, ct);
+                return;
+            }
+
+            // 숫자와 문구를 같이 움직인다. 걸리는 시간은 그대로라 효과음 박자도 그대로다 (RMS)
+            TotalView total = isPlayer ? _playerTotal : _enemyTotal;
+            if (bust) total.PlayBust();
+            else total.PlayBlackjack(isPlayer ? _playerBlackjackTotalColor : color);
+            _outcomeBanner.Play(isPlayer, bust, color, _bannerSeconds);
+            await Wait(_bannerSeconds, ct);
         }
 
         private async UniTask ShowBanner(string text, Color color, CancellationToken ct)
