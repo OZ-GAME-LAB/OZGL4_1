@@ -164,6 +164,14 @@ namespace DiceHero.GameSystem.Battle
             return TryPlayerRollCore(selection, -1, out error);
         }
 
+        /// <summary>전투 중 주사위 두 칸을 맞바꿨을 때, 이번 턴에 굴린 칸 표시도 같이 옮긴다.</summary>
+        public void SwapRolledSlots(int a, int b)
+        {
+            if (!IsActive || (uint)a >= 32u || (uint)b >= 32u) return;
+            bool ra = (_pTurn.RolledMask & (1u << a)) != 0, rb = (_pTurn.RolledMask & (1u << b)) != 0;
+            if (ra != rb) _pTurn.RolledMask ^= (1u << a) | (1u << b);
+        }
+
         private static int? PeekForced(int[] script, int index)
             => script != null && (uint)index < (uint)script.Length ? script[index] : (int?)null;
 

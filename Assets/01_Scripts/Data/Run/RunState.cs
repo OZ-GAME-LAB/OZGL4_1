@@ -243,6 +243,16 @@ namespace Data
         }
 
         /// <summary>최대 HP 증가 (보상). 현재 HP는 그대로다 (회복은 Heal 보상이 따로 맡는다).</summary>
+        /// <summary>부활 아이템 전용: 최대 체력을 줄인다 (1 이상). 현재 체력은 새 최대치를 넘지 않게 맞춘다.</summary>
+        public void SetMaxHpFromBattle(int value)
+        {
+            value = Mathf.Max(1, value);
+            if (value == maxHp) return;
+            maxHp = value;
+            hp = Mathf.Min(hp, maxHp);
+            Changed();
+        }
+
         public void AddMaxHp(int amount)
         {
             if (amount <= 0) return;

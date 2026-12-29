@@ -40,7 +40,7 @@ namespace DiceHero.GameSystem.Items
         SelfRegen,         // 격턴(짝수 턴)마다 회복력의 N% 회복 (최소 1)
         // 생존
         SurviveOne,        // 치명타를 체력 1로 버팀 (쿨타임)
-        Revive,            // 사망 시 최대 체력 N%로 부활 (쿨타임)
+        Revive,            // 사망 시 최대 체력을 N%로 줄이고 그 체력을 가득 채워 부활 (쿨타임)
         Substitute,        // 피해 1회 무시 (쿨타임)
         // 전투 시작/종료
         EqualizeHp,        // 다음 적 체력을 내 현재 체력과 같게 (쿨타임)
@@ -110,7 +110,7 @@ namespace DiceHero.GameSystem.Items
             Add(ItemKind.SelfRegen, "격턴 재생", "짝수 턴마다 회복력의 {0}%만큼 체력을 회복한다. (최소 1)", 10, 0, Grade.Epic);
 
             Add(ItemKind.SurviveOne, "끈질긴 생명", "치명적인 피해를 받아도 체력 1로 버틴다. (쿨타임 {1}노드)", 0, 5, Grade.Legend);
-            Add(ItemKind.Revive, "부활", "쓰러지면 최대 체력의 {0}%로 부활한다. (쿨타임 {1}노드)", 30, 5, Grade.Legend);
+            Add(ItemKind.Revive, "부활", "쓰러지면 최대 체력이 {0}%로 줄어든 채, 체력을 가득 채워 부활한다. (쿨타임 {1}노드)", 35, 5, Grade.Legend);
             Add(ItemKind.Substitute, "대타 출동", "받는 피해를 1회 무시한다. (쿨타임 {1}노드)", 0, 5, Grade.Epic);
 
             Add(ItemKind.EqualizeHp, "체력 동기화", "다음 적의 체력을 내 현재 체력과 같게 만든다. (쿨타임 {1}노드)", 0, 5, Grade.Legend);

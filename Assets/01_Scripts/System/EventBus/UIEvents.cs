@@ -42,6 +42,13 @@ namespace DiceHero.UI.Events
         public DiceSlotSelectedEvent(int slotIndex) { SlotIndex = slotIndex; }
     }
 
+    /// <summary>전투 중 주사위 두 칸의 위치를 맞바꿨다 (이미 굴린 주사위 표시를 칸과 함께 옮기기 위해).</summary>
+    public readonly struct DiceSlotsSwappedEvent : IUIEvent
+    {
+        public readonly int A, B;
+        public DiceSlotsSwappedEvent(int a, int b) { A = a; B = b; }
+    }
+
     /// <summary>연출(총합 공개, 결과)이 끝났을 때 연출 담당이 발행.</summary>
     public readonly struct PresentationFinishedEvent : IUIEvent { }
 }

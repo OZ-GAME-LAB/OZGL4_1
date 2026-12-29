@@ -292,9 +292,14 @@ namespace DiceHero.GameSystem.Items
                     i = IndexOf(ItemKind.Revive);
                     if (i >= 0 && Ready(i))
                     {
-                        int hp = (p.MaxHp * _eq[i].Def.Value + 99) / 100;
-                        p.HpAfter = hp < 1 ? 1 : hp;
-                        Trigger(i, p.HpAfter);
+                        // 죽기 전 최대 체력의 N%로 최대 체력을 줄이고, 그 체력을 가득 채워 부활한다 (최대 체력 감소는 런 동안 유지)
+                        int newMax = p.MaxHp * _eq[i].Def.Value / 100;
+                        if (newMax < 1) newMax = 1;
+                        if (newMax > p.MaxHp) newMax = p.MaxHp;
+                        _run.SetMaxHpFromBattle(newMax);
+                        p.MaxHp = newMax;
+                        p.HpAfter = newMax;
+                        Trigger(i, newMax);
                     }
                 }
             }

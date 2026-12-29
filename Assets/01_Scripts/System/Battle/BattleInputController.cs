@@ -21,6 +21,7 @@ namespace DiceHero.GameSystem.Battle
             UIEventBus.Subscribe<StopPressedEvent>(OnStop);
             UIEventBus.Subscribe<ActionPressedEvent>(OnAction);
             UIEventBus.Subscribe<PresentationFinishedEvent>(OnPresentationFinished);
+            UIEventBus.Subscribe<DiceSlotsSwappedEvent>(OnSlotsSwapped);
         }
 
         private void OnDisable()
@@ -29,7 +30,10 @@ namespace DiceHero.GameSystem.Battle
             UIEventBus.Unsubscribe<StopPressedEvent>(OnStop);
             UIEventBus.Unsubscribe<ActionPressedEvent>(OnAction);
             UIEventBus.Unsubscribe<PresentationFinishedEvent>(OnPresentationFinished);
+            UIEventBus.Unsubscribe<DiceSlotsSwappedEvent>(OnSlotsSwapped);
         }
+
+        private void OnSlotsSwapped(in DiceSlotsSwappedEvent e) => _flow?.SwapRolledSlots(e.A, e.B);
 
         private void OnRoll(in RollPressedEvent e)
         {
