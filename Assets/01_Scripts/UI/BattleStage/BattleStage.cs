@@ -206,6 +206,14 @@ namespace DiceHero.UI.Battle
             PlayEffect(big ? BattleEffectKind.BlackjackHeal : BattleEffectKind.Heal, motion);
         }
 
+        /// <summary>루프를 넘긴 뒤 플레이어의 체력 회복 (LoopHealView가 부른다). 이펙트는 전용 칸(Loop Heal)을 쓴다.</summary>
+        public void PlayLoopHeal()
+        {
+            if (_playerMotion == null) return;
+            _playerMotion.PlayHeal();
+            PlayEffect(BattleEffectKind.LoopHeal, _playerMotion);
+        }
+
         /// <summary>아무 일도 못 한 쪽 위에 빗나감 이펙트.</summary>
         public void PlayMiss(bool isPlayer)
         {

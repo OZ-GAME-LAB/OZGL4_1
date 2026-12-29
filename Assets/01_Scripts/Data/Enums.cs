@@ -65,5 +65,6 @@ namespace Data
         ShopSoldOut,     // 품절 품목을 눌렀을 때
         ShopNotUseful,   // 지금 사도 효과 없는 품목을 눌렀을 때 (HP 가득, 카운터·슬롯 최대 등)
         ShopReroll,      // 다시 굴리기에 성공했을 때
+        Tutorial,        // 튜토리얼 대사 (ID: TUT_01 ~ TUT_15, 없는 ID는 코드의 기본 문구)
     }
 }

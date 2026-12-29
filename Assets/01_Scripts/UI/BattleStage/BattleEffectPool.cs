@@ -16,6 +16,7 @@ namespace DiceHero.UI.Battle
         Heal = 5,              // 회복한 쪽 위에
         Miss = 6,              // 아무 일도 못 한 쪽 위에 (카운터 빗나감, 피해 0 공격, 둘 다 버스트)
         BlackjackHeal = 7,     // 블랙잭으로 회복한 쪽 위에 (양쪽 공통)
+        LoopHeal = 8,          // 루프를 넘긴 뒤 플레이어가 회복할 때
     }
 
     /// <summary>
@@ -63,6 +64,8 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Slot _heal = new Slot();
         [Tooltip("블랙잭을 맞추고 회복했을 때 (양쪽 공통)")]
         [SerializeField] private Slot _blackjackHeal = new Slot();
+        [Tooltip("루프를 클리어하고 체력을 회복할 때 (플레이어)")]
+        [SerializeField] private Slot _loopHeal = new Slot { scale = 0.48f };
 
         [Header("빗나감 (아무 일도 없음)")]
         [SerializeField] private Slot _miss = new Slot();
@@ -79,7 +82,7 @@ namespace DiceHero.UI.Battle
 
         private void Awake()
         {
-            _slots = new[] { _enemyHit, _playerHit, _playerBlackjack, _enemyBlackjack, _counterReflect, _heal, _miss, _blackjackHeal };
+            _slots = new[] { _enemyHit, _playerHit, _playerBlackjack, _enemyBlackjack, _counterReflect, _heal, _miss, _blackjackHeal, _loopHeal };
             _pools = new ObjectPool<Instance>[_slots.Length];
             for (int i = 0; i < _slots.Length; i++)
             {

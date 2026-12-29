@@ -59,6 +59,10 @@ namespace DiceHero.GameSystem.Battle
         public bool PlayerCounterBanned;                 // 침묵의 심판관 아바돈
         public int PlayerAttackPenalty;                  // 탐욕의 징수원 마몬 (최종 공격력은 0 미만으로 내려가지 않음)
 
+        // 튜토리얼 전용: 굴린 순서대로 눈 값을 고정한다 (null이면 사용 안 함). 굴림에 성공할 때마다 한 칸씩 소비.
+        public int[] PlayerForcedRolls;
+        public int[] EnemyForcedRolls;
+
         public int MinRollsBeforeStop = 1;               // 플레이어는 이 횟수 이상 굴려야 스탑 가능
 
         // 이번 전투의 보스 디버프 데이터.

@@ -35,6 +35,13 @@ namespace DiceHero.UI.Events
         public ActionPressedEvent(BattleAction action) { Action = action; }
     }
 
+    /// <summary>주사위 칸을 눌러 선택했다 (선택 해제는 제외). 튜토리얼의 "주사위 고르기" 단계가 쓴다.</summary>
+    public readonly struct DiceSlotSelectedEvent : IUIEvent
+    {
+        public readonly int SlotIndex;
+        public DiceSlotSelectedEvent(int slotIndex) { SlotIndex = slotIndex; }
+    }
+
     /// <summary>연출(총합 공개, 결과)이 끝났을 때 연출 담당이 발행.</summary>
     public readonly struct PresentationFinishedEvent : IUIEvent { }
 }
