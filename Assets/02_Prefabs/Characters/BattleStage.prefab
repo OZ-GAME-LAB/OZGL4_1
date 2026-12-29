@@ -110,7 +110,6 @@ MonoBehaviour:
     pixemFallbackSeconds: 0.5
   _entranceDistance: 2.4
   _entranceSeconds: 0.8
-  _exitSeconds: 0.4
   _effects: {fileID: 223308604764138881}
   _playerEffectOffset: {x: 0, y: 0}
   _enemyEffectOffset: {x: 0, y: 0}
@@ -152,6 +151,10 @@ MonoBehaviour:
     offset: {x: 0, y: 0}
   _blackjackHeal:
     prefab: {fileID: 3557972392200986549, guid: 5b0dddca182b5b347a11ee12e572cb4b, type: 3}
+    scale: 0.48
+    offset: {x: 0, y: 0}
+  _loopHeal:
+    prefab: {fileID: 6496042868320135213, guid: fc73d3c8181205e4d8e9d165f2c75e5d, type: 3}
     scale: 0.48
     offset: {x: 0, y: 0}
   _miss:
