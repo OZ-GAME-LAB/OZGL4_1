@@ -8447,6 +8447,7 @@ MonoBehaviour:
   _debuffIcon: {fileID: 1374572821617292401}
   _normalTraitSprite: {fileID: 21300000, guid: b6a1e988afa0a41e194733aa52919ef9, type: 3}
   _midBossTraitSprite: {fileID: 21300000, guid: 5fdbe1dcd8f8c4d918c998f7df07ef3e, type: 3}
+  _purgedColor: {r: 0.35, g: 0.35, b: 0.4, a: 1}
 --- !u!1 &2484131704660517686
 GameObject:
   m_ObjectHideFlags: 0
@@ -8497,6 +8498,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8625547116283583954}
   - component: {fileID: 7536937924037985944}
+  - component: {fileID: 4539759006475212006}
   m_Layer: 5
   m_Name: Reward_Popup
   m_TagString: Untagged
@@ -8605,6 +8607,26 @@ MonoBehaviour:
     rare: {fileID: 21300000, guid: 7e88562f01ff14bffa8389938150ed52, type: 3}
     epic: {fileID: 21300000, guid: 7e88562f01ff14bffa8389938150ed52, type: 3}
     legend: {fileID: 21300000, guid: 7e88562f01ff14bffa8389938150ed52, type: 3}
+--- !u!114 &4539759006475212006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2537603695180989703}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 20
+  _modal: 1
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 8502966777855488585}
+  _content: {fileID: 0}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &2648934129701874036
 GameObject:
   m_ObjectHideFlags: 0
@@ -9671,6 +9693,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8361282121679026391}
   - component: {fileID: 8576214668232536507}
+  - component: {fileID: 3790174703804146695}
   m_Layer: 5
   m_Name: Item_Replace
   m_TagString: Untagged
@@ -9736,6 +9759,26 @@ MonoBehaviour:
   _yesButton: {fileID: 6758489798609506756}
   _noButton: {fileID: 4154190668582149656}
   _backButton: {fileID: 3955069006846738629}
+--- !u!114 &3790174703804146695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3264672778928338592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 22
+  _modal: 1
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 1615388521419538582}
+  _content: {fileID: 0}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &3288638068607883978
 GameObject:
   m_ObjectHideFlags: 0
@@ -20300,6 +20343,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5875752415192998702}
   - component: {fileID: 7776233227398928946}
+  - component: {fileID: 3391357049254443399}
   m_Layer: 5
   m_Name: Discard_Confirm
   m_TagString: Untagged
@@ -20364,6 +20408,26 @@ MonoBehaviour:
   _yesButton: {fileID: 5323853385692317924}
   _noButton: {fileID: 3245480577238601922}
   _backButton: {fileID: 6554041666177163422}
+--- !u!114 &3391357049254443399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6712929819683687628}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 22
+  _modal: 1
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 8484811714517876790}
+  _content: {fileID: 0}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &6727065004403404324
 GameObject:
   m_ObjectHideFlags: 0
@@ -22849,7 +22913,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 0
+    m_Mode: 3
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -30090,13 +30154,41 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4653968566611064743, guid: 6b69c69872a16224f88d7e70b4a939ef, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3422344172478486046}
   m_SourcePrefab: {fileID: 100100000, guid: 6b69c69872a16224f88d7e70b4a939ef, type: 3}
 --- !u!224 &6842806477960986476 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7793243566823145022, guid: 6b69c69872a16224f88d7e70b4a939ef, type: 3}
   m_PrefabInstance: {fileID: 3661885575252427090}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8234715677800527605 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4653968566611064743, guid: 6b69c69872a16224f88d7e70b4a939ef, type: 3}
+  m_PrefabInstance: {fileID: 3661885575252427090}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3422344172478486046
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8234715677800527605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 30
+  _modal: 1
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 0}
+  _content: {fileID: 0}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &3940941946037705647
 PrefabInstance:
   m_ObjectHideFlags: 0
