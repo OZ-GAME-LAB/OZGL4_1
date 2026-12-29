@@ -31330,7 +31330,7 @@ PrefabInstance:
       objectReference: {fileID: 5982693010341902957}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: _hideWhileOpen.Array.size
-      value: 7
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: '_hideWhileOpen.Array.data[0]'
@@ -31363,11 +31363,11 @@ PrefabInstance:
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: '_hideWhileOpen.Array.data[7]'
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 6749763394503899288}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: '_hideWhileOpen.Array.data[8]'
       value: 
-      objectReference: {fileID: 6289153631715469714}
+      objectReference: {fileID: 7744387997149679396}
     - target: {fileID: 4174298838067642434, guid: bb8afc4eaf12fdc4f9f1cc42690b2575, type: 3}
       propertyPath: '_hideWhileOpen.Array.data[9]'
       value: 
