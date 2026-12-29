@@ -34,7 +34,7 @@ namespace DiceHero.GameSystem.Audio
             SystemEventBus.Subscribe<ShopReplaceRequiredEvent>(OnShopReplace);
             SystemEventBus.Subscribe<ShopClosedEvent>(OnShopClosed);
 
-            SystemEventBus.Subscribe<RewardOffersGeneratedEvent>(OnRewardOpened);
+            UIEventBus.Subscribe<RewardPopupOpenedEvent>(OnRewardOpened);
             SystemEventBus.Subscribe<RewardReplaceRequiredEvent>(OnRewardReplace);
             SystemEventBus.Subscribe<RewardClaimedEvent>(OnRewardClaimed);
             SystemEventBus.Subscribe<GoldChangedEvent>(OnGoldChanged);
@@ -73,7 +73,7 @@ namespace DiceHero.GameSystem.Audio
             SystemEventBus.Unsubscribe<ShopReplaceRequiredEvent>(OnShopReplace);
             SystemEventBus.Unsubscribe<ShopClosedEvent>(OnShopClosed);
 
-            SystemEventBus.Unsubscribe<RewardOffersGeneratedEvent>(OnRewardOpened);
+            UIEventBus.Unsubscribe<RewardPopupOpenedEvent>(OnRewardOpened);
             SystemEventBus.Unsubscribe<RewardReplaceRequiredEvent>(OnRewardReplace);
             SystemEventBus.Unsubscribe<RewardClaimedEvent>(OnRewardClaimed);
             SystemEventBus.Unsubscribe<GoldChangedEvent>(OnGoldChanged);
@@ -125,7 +125,8 @@ namespace DiceHero.GameSystem.Audio
 
         // ================= 보상 =================
 
-        private void OnRewardOpened(in RewardOffersGeneratedEvent e) => Play(SfxId.RewardOpen);
+        // 보상 화면은 처치 DP 연출이 끝난 뒤에 열리므로, 후보가 정해질 때가 아니라 화면이 실제로 열릴 때 낸다
+        private void OnRewardOpened(in RewardPopupOpenedEvent e) => Play(SfxId.RewardOpen);
         private void OnRewardReplace(in RewardReplaceRequiredEvent e) => Play(SfxId.PopupOpen);
 
         private void OnRewardClaimed(in RewardClaimedEvent e)
