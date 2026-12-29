@@ -217,7 +217,7 @@ namespace DiceHero.UI.Title
                 }
             }
 
-            if (_introPlayer != null && !(_introOnlyFirstTime && IntroPlayer.HasSeen))
+            if (_introPlayer != null && !GameSettings.IntroAutoSkip && !(_introOnlyFirstTime && IntroPlayer.HasSeen))
             {
                 _busy = true;
                 SetMenuInteractable(false);

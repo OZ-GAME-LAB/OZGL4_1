@@ -40,6 +40,7 @@ namespace DiceHero.GameSystem.Settings
         [System.Obsolete("전체화면 옵션 제거됨. 예전 저장 파일 호환용으로만 남김")] public bool fullscreen;
 
         public bool tutorialAutoSkip;
+        public bool introAutoSkip;
         public int gameSpeedIndex;
 
         /// <summary>깨졌거나 범위를 벗어난 값을 기본 범위로 되돌린다.</summary>

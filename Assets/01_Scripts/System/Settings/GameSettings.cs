@@ -137,6 +137,16 @@ namespace DiceHero.GameSystem.Settings
             _dirty = true;
         }
 
+        /// <summary>켜져 있으면 새로 하기에서 인트로를 재생하지 않는다 (엔딩은 그대로 재생).</summary>
+        public static bool IntroAutoSkip => Data.introAutoSkip;
+
+        public static void SetIntroAutoSkip(bool value)
+        {
+            if (Data.introAutoSkip == value) return;
+            Data.introAutoSkip = value;
+            _dirty = true;
+        }
+
         public static int GameSpeedIndex => Data.gameSpeedIndex;
         public static float GameSpeedMultiplier => SettingsOptions.GameSpeeds[Data.gameSpeedIndex];
 
