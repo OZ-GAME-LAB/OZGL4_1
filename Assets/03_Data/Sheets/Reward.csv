@@ -1,13 +1,13 @@
 Id,Name,Type,Value,Grade,Weight,InShop,Enabled,Desc
 고유 ID,이름,보상 종류,수치 (Dice는 주사위 등급),등급,같은 등급 안 가중치,상점 판매 여부,사용 여부,설명
-RWD_DICE_L,커스텀 주사위,Dice,Legend,Legend,1,TRUE,TRUE,전설 등급 주사위 획득
+RWD_DICE_L,커스텀 주사위,Dice,Legend,Legend,5,TRUE,TRUE,전설 등급 주사위 획득
 RWD_ATK_L,공격력,AtkUp,3,Legend,1,TRUE,TRUE,플레이어 공격력 +3
 RWD_HP_L,최대 체력,MaxHpUp,20,Legend,1,TRUE,TRUE,플레이어 최대 체력 +20
 RWD_GOLD_L,도파민 파편,Gold,80,Legend,1,FALSE,TRUE,도파민 파편 +80
 RWD_HEAL_L,체력 회복,Heal,100%,Legend,1,TRUE,TRUE,최대 체력의 100% 회복
 RWD_HEALUP_L,회복력,HealUp,4,Legend,1,TRUE,TRUE,회복력 +4
 RWD_ITEM_L,유물,Item,Legend,Legend,1,TRUE,TRUE,전설 등급 유물 획득
-RWD_DICE_E,커스텀 주사위,Dice,Epic,Epic,1,TRUE,TRUE,영웅 등급 주사위 획득
+RWD_DICE_E,커스텀 주사위,Dice,Epic,Epic,7,TRUE,TRUE,영웅 등급 주사위 획득
 RWD_HEAL_E,체력 회복,Heal,60%,Epic,1,TRUE,TRUE,최대 체력의 60% 회복
 RWD_ATK_E,공격력,AtkUp,2,Epic,1,TRUE,TRUE,플레이어 공격력 +2
 RWD_HP_E,최대 체력,MaxHpUp,15,Epic,1,TRUE,TRUE,플레이어 최대 체력 +15
@@ -22,10 +22,10 @@ RWD_SLOT_L,주사위 슬롯,SlotUp,1,Rare,1,TRUE,TRUE,"주사위 슬롯 +1
 RWD_HEAL_R,체력 회복,Heal,40%,Rare,1,TRUE,TRUE,최대 체력의 40% 회복
 RWD_ATK_R,공격력,AtkUp,1,Rare,1,TRUE,TRUE,플레이어 공격력 +1
 RWD_HP_R,최대 체력,MaxHpUp,10,Rare,1,TRUE,TRUE,플레이어 최대 체력 +10
-RWD_DICE_R,커스텀 주사위,Dice,Rare,Rare,1,TRUE,TRUE,희귀 등급 주사위 획득
+RWD_DICE_R,커스텀 주사위,Dice,Rare,Rare,6,TRUE,TRUE,희귀 등급 주사위 획득
 RWD_GOLD_R,도파민 파편,Gold,30,Rare,1,FALSE,TRUE,도파민 파편 +30
 RWD_HEALUP_R,회복력,HealUp,2,Rare,1,TRUE,TRUE,회복력 +2
-RWD_DICE_C,커스텀 주사위,Dice,Common,Common,1,TRUE,TRUE,일반 등급 주사위 획득
+RWD_DICE_C,커스텀 주사위,Dice,Common,Common,4,TRUE,TRUE,일반 등급 주사위 획득
 RWD_HEAL_C,체력 회복,Heal,20%,Common,1,TRUE,TRUE,최대 체력의 20% 회복
 RWD_ATK_C,공격력,AtkUp,1,Common,1,FALSE,FALSE,플레이어 공격력 +1
 RWD_HP_C,최대 체력,MaxHpUp,5,Common,1,TRUE,TRUE,플레이어 최대 체력 +5

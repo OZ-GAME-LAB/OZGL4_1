@@ -20,7 +20,7 @@ MonoBehaviour:
     isPercent: 0
     diceGrade: 2
     grade: 2
-    weight: 1
+    weight: 5
     inShop: 1
     enabled: 1
     desc: "\uC804\uC124 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
@@ -97,7 +97,7 @@ MonoBehaviour:
     isPercent: 0
     diceGrade: 3
     grade: 3
-    weight: 1
+    weight: 7
     inShop: 1
     enabled: 1
     desc: "\uC601\uC6C5 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
@@ -240,7 +240,7 @@ MonoBehaviour:
     isPercent: 0
     diceGrade: 1
     grade: 1
-    weight: 1
+    weight: 6
     inShop: 1
     enabled: 1
     desc: "\uD76C\uADC0 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
@@ -273,7 +273,7 @@ MonoBehaviour:
     isPercent: 0
     diceGrade: 0
     grade: 0
-    weight: 1
+    weight: 4
     inShop: 1
     enabled: 1
     desc: "\uC77C\uBC18 \uB4F1\uAE09 \uC8FC\uC0AC\uC704 \uD68D\uB4DD"
