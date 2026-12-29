@@ -11,7 +11,7 @@ namespace DiceHero.GameSystem.Items
         // 굴림
         FirstRollDouble,   // 턴의 첫 굴림 눈 2배
         EqualDice,         // 연속으로 던진 두 주사위 눈이 같으면 공격 피해 +N (같은 쌍마다)
-        StoredRoll,        // 첫 굴림 눈을 저장 → 다음 턴 공격력으로 사용
+        StoredRoll,        // 전투 첫 턴의 첫 굴림 눈을 저장 → 다음 행동의 공격력으로 사용
         TotalStack,        // 주사위 총합 누적 50마다 다음 행동 공격력 +N
         // 버스트
         BurstGuard,        // 버스트 1회 방지 (쿨타임)
@@ -30,7 +30,7 @@ namespace DiceHero.GameSystem.Items
         DpPower,           // 소지 DP N마다 공격력 +1
         PainStack,         // 피해를 입은 턴마다 공격력 +N (전투 종료 시 초기화)
         HitStack,          // 공격이 적중할 때마다 공격력 +N (전투 종료 시 초기화)
-        KillPermAtk,       // 적 처치 시 공격력 영구 +N
+        KillPermAtk,       // 적 처치 시 공격력 영구 +N (쿨타임)
         // 회복/피해 연동
         Lifesteal,         // 공격 적중 시 체력 +N
         HealShare,         // 내가 회복을 고르면, 적 회복량의 N%만큼 같이 회복
@@ -81,7 +81,7 @@ namespace DiceHero.GameSystem.Items
         {
             Add(ItemKind.FirstRollDouble, "행운의 첫 던지기", "매 턴 처음 던진 주사위의 눈이 2배가 된다.", 0, 0, Grade.Epic);
             Add(ItemKind.EqualDice, "쌍둥이 눈", "연속으로 던진 두 주사위의 눈이 같으면 공격 피해 +{0}.", 5, 0, Grade.Epic);
-            Add(ItemKind.StoredRoll, "눈의 저장고", "매 턴 처음 던진 눈을 저장해 다음 턴 공격력으로 쓴다. (버스트 턴은 저장 안 됨)", 0, 0, Grade.Epic);
+            Add(ItemKind.StoredRoll, "눈의 저장고", "전투의 첫 턴에 처음 던진 눈을 저장해 다음 행동의 공격력으로 쓴다. (첫 턴이 버스트면 저장 안 됨)", 0, 0, Grade.Epic);
             Add(ItemKind.TotalStack, "누적의 기운", "주사위 총합이 누적 50을 채울 때마다 다음 행동의 공격력 +{0}.", 2, 0, Grade.Epic);
 
             Add(ItemKind.BurstGuard, "버스트 방어", "버스트를 1회 막는다. (쿨타임 {1}노드)", 0, 5, Grade.Legend);
@@ -100,7 +100,7 @@ namespace DiceHero.GameSystem.Items
             Add(ItemKind.DpPower, "도파민 중독", "소지한 DP {0}마다 공격력 +1.", 100, 0, Grade.Epic);
             Add(ItemKind.PainStack, "고통의 축적", "피해를 입은 턴마다 공격력 +{0}. (전투가 끝나면 초기화)", 1, 0, Grade.Epic);
             Add(ItemKind.HitStack, "타격의 리듬", "공격이 적중할 때마다 공격력 +{0}. (전투가 끝나면 초기화)", 1, 0, Grade.Epic);
-            Add(ItemKind.KillPermAtk, "처치의 증표", "적을 처치할 때마다 공격력이 영구히 +{0}.", 1, 0, Grade.Legend);
+            Add(ItemKind.KillPermAtk, "처치의 증표", "적을 처치하면 공격력이 영구히 +{0}. (쿨타임 {1}노드)", 1, 5, Grade.Legend);
 
             Add(ItemKind.Lifesteal, "흡혈", "공격이 적중하면 체력 +{0}.", 5, 0, Grade.Epic);
             Add(ItemKind.HealShare, "회복 공유", "내가 회복을 고르면 적 회복량의 {0}%만큼 함께 회복한다.", 10, 0, Grade.Epic);

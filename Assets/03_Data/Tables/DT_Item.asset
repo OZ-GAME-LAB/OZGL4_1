@@ -26,11 +26,11 @@ MonoBehaviour:
     name: "\uCC98\uCE58\uC758 \uC99D\uD45C"
     kind: 18
     value: 1
-    cooldown: 0
+    cooldown: 5
     grade: 2
     enabled: 1
     desc: "\uC801\uC744 \uCC98\uCE58\uD560 \uB54C\uB9C8\uB2E4 \uACF5\uACA9\uB825\uC774
-      \uC601\uAD6C\uD788 +{0}."
+      \uC601\uAD6C\uD788 +{0}.(\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
   - id: ITEM_SURVIVEONE
     name: "\uB048\uC9C8\uAE34 \uC0DD\uBA85"
     kind: 25
@@ -41,7 +41,7 @@ MonoBehaviour:
     desc: "\uCE58\uBA85\uC801\uC778 \uD53C\uD574\uB97C \uBC1B\uC544\uB3C4 \uCCB4\uB825
       1\uB85C \uBC84\uD2F4\uB2E4. (\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
   - id: ITEM_REVIVE
-    name: "\uBD80\uD65C"
+    name: "\uB9C8\uD2B8\uB8CC\uC2DC\uCE74"
     kind: 26
     value: 30
     cooldown: 5
@@ -101,7 +101,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uB9E4 \uD134 \uCC98\uC74C \uB358\uC9C4 \uB208\uC744 \uC800\uC7A5\uD574
+    desc: "\uB9E4 \uB178\uB4DC \uCC98\uC74C \uB358\uC9C4 \uB208\uC744 \uC800\uC7A5\uD574
       \uB2E4\uC74C \uD134 \uACF5\uACA9\uB825\uC73C\uB85C \uC4F4\uB2E4. (\uBC84\uC2A4\uD2B8
       \uD134\uC740 \uC800\uC7A5 \uC548 \uB428)"
   - id: ITEM_TOTALSTACK

@@ -82,8 +82,8 @@ namespace DiceHero.GameSystem.Items
 
                     case ItemKind.PurgeEffect:
                         // 일반 몬스터만. 효과가 없는 몬스터에게는 쓰지 않아 쿨타임을 아낀다.
-                        if (setup.EnemyTier == MonsterTier.Normal && enemy.Effect != null
-                            && enemy.Effect.EffectKind != AI.MonsterEffect.MonsterEffectKind.NormalMonster)
+                        // (일반 몬스터의 효과는 EffectKind가 NormalMonster이므로 종류로 거르지 않는다)
+                        if (setup.EnemyTier == MonsterTier.Normal && enemy.Effect != null)
                         {
                             enemy.Effect = null;
                             Trigger(i, 0);
@@ -322,7 +322,8 @@ namespace DiceHero.GameSystem.Items
                         if (burst && p.Total > 0) { _burstBonus = Min1(p.Total * v / 100); Trigger(i, _burstBonus); }
                         break;
                     case ItemKind.StoredRoll:
-                        _storedRoll = burst ? 0 : _firstFace;
+                        // 전투(노드)의 첫 턴에 처음 던진 눈만 저장한다. 이후 턴은 새로 저장하지 않는다.
+                        if (turnIndex == 1) _storedRoll = burst ? 0 : _firstFace;
                         break;
                     case ItemKind.TotalStack:
                         _totalSum += p.Total;
@@ -359,6 +360,7 @@ namespace DiceHero.GameSystem.Items
                 switch (_eq[i].Def.Kind)
                 {
                     case ItemKind.KillPermAtk:
+                        if (!Ready(i)) break;   // 쿨타임 중에는 증가하지 않는다
                         _run.AddAtk(v);
                         Trigger(i, v);
                         break;
