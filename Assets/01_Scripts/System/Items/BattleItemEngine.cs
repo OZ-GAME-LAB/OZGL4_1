@@ -236,8 +236,9 @@ namespace DiceHero.GameSystem.Items
                                 Heal(ref p, v);
                             break;
                         case ItemKind.HealShare:
-                            if (pa == BattleAction.Heal && e.HealedAmount > 0)
-                                Heal(ref p, Min1(e.HealedAmount * v / 100));
+                            // 적이 회복을 골랐다면 (실제로 찬 양이 아니라 회복 행동의 위력 기준)
+                            if (pa == BattleAction.Heal && p.Acted && e.Action == BattleAction.Heal && e.Acted && e.Power > 0)
+                                Heal(ref p, Min1(e.Power * v / 100));
                             break;
                     }
                 }
@@ -252,8 +253,9 @@ namespace DiceHero.GameSystem.Items
                     switch (_eq[i].Def.Kind)
                     {
                         case ItemKind.HealToDamage:
-                            if (pa == BattleAction.Heal && p.HealedAmount > 0 && !p.EffectReversed)
-                                Damage(ref e, Min1(p.HealedAmount * v / 100));
+                            // 내 회복 행동의 위력 기준 (체력이 가득 차서 못 찼어도 적용)
+                            if (pa == BattleAction.Heal && p.Acted && p.Power > 0 && !p.EffectReversed)
+                                Damage(ref e, Min1(p.Power * v / 100));
                             break;
                         case ItemKind.PainShare:
                             if (lost > 0) Damage(ref e, Min1(lost * v / 100));
@@ -272,13 +274,7 @@ namespace DiceHero.GameSystem.Items
                 for (int i = 0; i < _eqCount; i++)
                 {
                     if (_eq[i].Def.Kind != ItemKind.SelfRegen) continue;
-                    int healed = Heal(ref p, Min1(healPower * _eq[i].Def.Value / 100));
-                    if (healed > 0)
-                    {
-                        // 회복 숫자가 화면에 나오도록 기록 (턴 끝 회복으로 표시됨)
-                        p.HealedAmount += healed;
-                        p.EffectAmount += healed;
-                    }
+                    Heal(ref p, Min1(healPower * _eq[i].Def.Value / 100));
                 }
             }
 
@@ -412,18 +408,22 @@ namespace DiceHero.GameSystem.Items
 
         private static int Min1(int v) => v < 1 ? 1 : v;
 
-        private static int Heal(ref SideResult s, int amount)
+        // 아이템으로 회복 / 피해를 준 양은 ItemHeal / ItemDamage에 쌓아 연출이 숫자로 보여 준다
+        private static void Heal(ref SideResult s, int amount)
         {
             int room = s.MaxHp - s.HpAfter;
             int healed = amount < room ? amount : room;
-            if (healed < 0) healed = 0;
+            if (healed <= 0) return;
             s.HpAfter += healed;
-            return healed;
+            s.ItemHeal += healed;
         }
 
         private static void Damage(ref SideResult s, int amount)
         {
-            s.HpAfter -= amount < s.HpAfter ? amount : s.HpAfter;
+            int dealt = amount < s.HpAfter ? amount : s.HpAfter;
+            if (dealt <= 0) return;
+            s.HpAfter -= dealt;
+            s.ItemDamage += dealt;
         }
     }
 }

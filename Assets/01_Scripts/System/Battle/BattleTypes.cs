@@ -104,6 +104,8 @@ namespace DiceHero.GameSystem.Battle
         public int DamagePrevented;          // 중간 보스 피해 보정으로 막은 위력 (남은 HP로 제한하기 전)
         public int DamageDealt;            // 상대 HP를 실제로 깎은 양 (카운터 반사 포함)
         public int HealedAmount;           // 실제 회복량
+        public int ItemHeal;               // 아이템 효과로 회복한 양 (판정 뒤 별도로 표시)
+        public int ItemDamage;             // 아이템 효과로 이 쪽이 받은 추가 피해 (판정 뒤 별도로 표시)
         public int CounterLeftAfter;
         public bool Acted;                 // 실제로 행동이 실행되었는가 (선공 킬로 취소되면 false)
         public bool WasBlocked;            // 내 공격이 상대 카운터에 막힘
