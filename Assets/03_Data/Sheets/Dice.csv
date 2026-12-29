@@ -60,13 +60,13 @@ DICE_HEALING,치유 주사위,"1,2,3,4,5,6",Rare,Both,HealPowerBoost,1,TRUE,TRUE
 DICE_DESTRUCTION,파괴 주사위,"1,2,3,4,5,6",Rare,Both,AttackPowerBoost,1,TRUE,TRUE,"일단은
 부수고 생각하자.
 나온 눈만큼 다음 공격의 공격력이 오른다"
+DICE_NORMAL,일반 주사위,"1,2,3,4,5,6",Common,Both,None,0,TRUE,TRUE,"모든 용사는
+여기서 시작한다"
 DICE_SACRIFICE,희생 주사위,"8,9,10,11,12,13",Common,Both,SelfDamageOnRoll,0,TRUE,TRUE,"힘에는 대가가
 따르는 법.
 굴릴 때마다 최대 체력의 5%만큼 피해를
 받는다"
 DICE_ONESIX,"1, 6 주사위","1,6,1,6,1,6",Common,Both,None,0,TRUE,TRUE,모 아니면 도
-DICE_NORMAL,일반 주사위,"1,2,3,4,5,6",Common,Both,None,0,TRUE,TRUE,"모든 용사는
-여기서 시작한다"
 DICE_EVEN,짝수 주사위,"2,4,6,8,10,12",Common,Both,None,0,TRUE,TRUE,"홀수는
 취급하지 않는다"
 DICE_ODD,홀수 주사위,"1,3,5,7,9,11",Common,Both,None,0,TRUE,TRUE,"혼자가 편한

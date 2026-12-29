@@ -260,6 +260,16 @@ MonoBehaviour:
     desc: "\uC77C\uB2E8\uC740\n\uBD80\uC218\uACE0 \uC0DD\uAC01\uD558\uC790.\n\uB098\uC628
       \uB208\uB9CC\uD07C \uB2E4\uC74C \uACF5\uACA9\uC758 \uACF5\uACA9\uB825\uC774
       \uC624\uB978\uB2E4"
+  - id: DICE_NORMAL
+    name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704"
+    faces: 010000000200000003000000040000000500000006000000
+    grade: 0
+    usableBy: 2
+    effectType: 0
+    perBattleLimit: 0
+    inRewardPool: 1
+    enabled: 1
+    desc: "\uBAA8\uB4E0 \uC6A9\uC0AC\uB294\n\uC5EC\uAE30\uC11C \uC2DC\uC791\uD55C\uB2E4"
   - id: DICE_SACRIFICE
     name: "\uD76C\uC0DD \uC8FC\uC0AC\uC704"
     faces: 08000000090000000a0000000b0000000c0000000d000000
@@ -281,16 +291,6 @@ MonoBehaviour:
     inRewardPool: 1
     enabled: 1
     desc: "\uBAA8 \uC544\uB2C8\uBA74 \uB3C4"
-  - id: DICE_NORMAL
-    name: "\uC77C\uBC18 \uC8FC\uC0AC\uC704"
-    faces: 010000000200000003000000040000000500000006000000
-    grade: 0
-    usableBy: 2
-    effectType: 0
-    perBattleLimit: 0
-    inRewardPool: 1
-    enabled: 1
-    desc: "\uBAA8\uB4E0 \uC6A9\uC0AC\uB294\n\uC5EC\uAE30\uC11C \uC2DC\uC791\uD55C\uB2E4"
   - id: DICE_EVEN
     name: "\uC9DD\uC218 \uC8FC\uC0AC\uC704"
     faces: 020000000400000006000000080000000a0000000c000000
