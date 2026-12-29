@@ -236,8 +236,9 @@ namespace DiceHero.GameSystem.Items
                                 Heal(ref p, v);
                             break;
                         case ItemKind.HealShare:
-                            if (pa == BattleAction.Heal && e.HealedAmount > 0)
-                                Heal(ref p, Min1(e.HealedAmount * v / 100));
+                            // 적이 회복을 골랐다면 (실제로 찬 양이 아니라 회복 행동의 위력 기준)
+                            if (pa == BattleAction.Heal && p.Acted && e.Action == BattleAction.Heal && e.Acted && e.Power > 0)
+                                Heal(ref p, Min1(e.Power * v / 100));
                             break;
                     }
                 }
@@ -252,8 +253,9 @@ namespace DiceHero.GameSystem.Items
                     switch (_eq[i].Def.Kind)
                     {
                         case ItemKind.HealToDamage:
-                            if (pa == BattleAction.Heal && p.HealedAmount > 0 && !p.EffectReversed)
-                                Damage(ref e, Min1(p.HealedAmount * v / 100));
+                            // 내 회복 행동의 위력 기준 (체력이 가득 차서 못 찼어도 적용)
+                            if (pa == BattleAction.Heal && p.Acted && p.Power > 0 && !p.EffectReversed)
+                                Damage(ref e, Min1(p.Power * v / 100));
                             break;
                         case ItemKind.PainShare:
                             if (lost > 0) Damage(ref e, Min1(lost * v / 100));
@@ -268,9 +270,12 @@ namespace DiceHero.GameSystem.Items
             // 4) 격턴 재생
             if (p.HpAfter > 0 && (turnIndex & 1) == 0)
             {
+                int healPower = _run.HealPower;   // 회복력 기준 (공격력 아님)
                 for (int i = 0; i < _eqCount; i++)
-                    if (_eq[i].Def.Kind == ItemKind.SelfRegen)
-                        Heal(ref p, Min1(atk * _eq[i].Def.Value / 100));
+                {
+                    if (_eq[i].Def.Kind != ItemKind.SelfRegen) continue;
+                    Heal(ref p, Min1(healPower * _eq[i].Def.Value / 100));
+                }
             }
 
             // 5) 사망 방지 (적이 살아 있을 때만): 버티기 → 부활
@@ -287,9 +292,14 @@ namespace DiceHero.GameSystem.Items
                     i = IndexOf(ItemKind.Revive);
                     if (i >= 0 && Ready(i))
                     {
-                        int hp = (p.MaxHp * _eq[i].Def.Value + 99) / 100;
-                        p.HpAfter = hp < 1 ? 1 : hp;
-                        Trigger(i, p.HpAfter);
+                        // 죽기 전 최대 체력의 N%로 최대 체력을 줄이고, 그 체력을 가득 채워 부활한다 (최대 체력 감소는 런 동안 유지)
+                        int newMax = p.MaxHp * _eq[i].Def.Value / 100;
+                        if (newMax < 1) newMax = 1;
+                        if (newMax > p.MaxHp) newMax = p.MaxHp;
+                        _run.SetMaxHpFromBattle(newMax);
+                        p.MaxHp = newMax;
+                        p.HpAfter = newMax;
+                        Trigger(i, newMax);
                     }
                 }
             }
@@ -403,15 +413,22 @@ namespace DiceHero.GameSystem.Items
 
         private static int Min1(int v) => v < 1 ? 1 : v;
 
+        // 아이템으로 회복 / 피해를 준 양은 ItemHeal / ItemDamage에 쌓아 연출이 숫자로 보여 준다
         private static void Heal(ref SideResult s, int amount)
         {
             int room = s.MaxHp - s.HpAfter;
-            s.HpAfter += amount < room ? amount : room;
+            int healed = amount < room ? amount : room;
+            if (healed <= 0) return;
+            s.HpAfter += healed;
+            s.ItemHeal += healed;
         }
 
         private static void Damage(ref SideResult s, int amount)
         {
-            s.HpAfter -= amount < s.HpAfter ? amount : s.HpAfter;
+            int dealt = amount < s.HpAfter ? amount : s.HpAfter;
+            if (dealt <= 0) return;
+            s.HpAfter -= dealt;
+            s.ItemDamage += dealt;
         }
     }
 }

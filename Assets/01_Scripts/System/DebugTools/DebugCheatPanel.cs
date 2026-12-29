@@ -54,6 +54,7 @@ namespace DiceHero.GameSystem.DebugTools
         private string _comboText = "2";
         private string _goldText = "100";
         private string _atkText = "1";
+        private string _healPowerText = "1";
         private string _hpText = "10";
         private string _monsterId = "";
         private int _replaceSlot;            // 1부터. 0이면 교체하지 않음
@@ -428,6 +429,7 @@ namespace DiceHero.GameSystem.DebugTools
         {
             IntRow("골드 +", ref _goldText, "추가", n => _cheats.AddGold(n));
             IntRow("공격력 +", ref _atkText, "추가", n => _cheats.AddAttack(n));
+            IntRow("회복력 +", ref _healPowerText, "추가", n => _cheats.AddHealPower(n));
             IntRow("체력 +", ref _hpText, "추가", n => _cheats.AddHealth(n));
             Row(("체력 전회복", () => _cheats.FullHeal()), ("주사위 슬롯 +1", () => _cheats.AddSlot()));
         }
@@ -488,6 +490,7 @@ namespace DiceHero.GameSystem.DebugTools
             Row(("골드", () => DebugTuningCheats.ForceRewardType(RewardType.Gold)),
                 ("카운터 +", () => DebugTuningCheats.ForceRewardType(RewardType.CounterUp)),
                 ("회복", () => DebugTuningCheats.ForceRewardType(RewardType.Heal)),
+                ("회복력 +", () => DebugTuningCheats.ForceRewardType(RewardType.HealUp)),
                 ("리롤 +", () => DebugTuningCheats.ForceRewardType(RewardType.RerollUp)));
             Row(("종류 해제", () => DebugTuningCheats.ForceRewardType(null)));
 

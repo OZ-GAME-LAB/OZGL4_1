@@ -39,10 +39,6 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Color _playerBlackjackColor = new Color(0.2f, 0.45f, 1f);
         [SerializeField] private Color _enemyBlackjackColor = new Color(1f, 0.25f, 0.25f);
         [SerializeField] private Color _bustColor = new Color(0.6f, 0.6f, 0.6f);
-        [Tooltip("문구 연출 (Result_Text). 비워 두면 문구만 커지며 나온다 (RMS)")]
-        [SerializeField] private OutcomeBannerView _outcomeBanner;
-        [Tooltip("플레이어 블랙잭 때 총합 숫자가 물드는 색. 몬스터는 문구와 같은 색 (RMS)")]
-        [SerializeField] private Color _playerBlackjackTotalColor = new Color(1f, 0.82f, 0.25f);
 
         [Header("굴림 연출 (대기용, 선택)")]
         [SerializeField] private DiceRollPopup _rollPopup;
@@ -141,8 +137,8 @@ namespace DiceHero.UI.Battle
             _enemyTotal.Punch();
             await Wait(_revealSeconds, ct);
 
-            await PlayOutcomeBanner(true, e.PlayerOutcome, _playerBlackjackColor, ct);
-            await PlayOutcomeBanner(false, e.EnemyOutcome, _enemyBlackjackColor, ct);
+            await PlayOutcomeBanner(e.PlayerOutcome, _playerBlackjackColor, ct);
+            await PlayOutcomeBanner(e.EnemyOutcome, _enemyBlackjackColor, ct);
 
             await TutorialGate.Hold(TutorialHoldPoint.AfterReveal);   // 튜토리얼 설명 (튜토리얼이 아니면 즉시 통과)
             UIEventBus.Publish(new PresentationFinishedEvent());
@@ -178,6 +174,16 @@ namespace DiceHero.UI.Battle
                 if (enemyHeal > 0) PlayHeal(false, r, enemyHeal);
             }
 
+            // 5) 아이템 효과 (회복 공유, 역류, 격턴 재생, 흡혈 등): 판정 뒤에 숫자로 보여 준다
+            int itemHeal = r.Player.ItemHeal;
+            int itemDamage = r.Enemy.ItemDamage;
+            if (itemHeal > 0 || itemDamage > 0)
+            {
+                await Wait(_betweenSeconds, ct);
+                if (itemDamage > 0) UIEventBus.Publish(new DamageTextRequestedEvent(false, itemDamage, false));
+                if (itemHeal > 0) PlayHeal(true, r, itemHeal);
+            }
+
             await Wait(_afterResolveSeconds, ct);
 
             HideBadges();
@@ -197,6 +203,7 @@ namespace DiceHero.UI.Battle
                 case BattleAction.Attack: await PlayAttackTurn(isPlayer, r, ct); break;
 
                 case BattleAction.Heal:
+                    if (Impact != null) await Wait(Impact.PrepareHeal(isPlayer, r), ct);   // 블랙잭 회복이면 먼저 다가간다 (RMS)
                     PlayHeal(isPlayer, r, me.HealedAmount);
                     if (me.DamageDealt > 0)   // 회복 반전 특성: 회복이 상대에게 피해로도 들어간다
                     {
@@ -292,6 +299,7 @@ namespace DiceHero.UI.Battle
         /// <summary>공격 동작을 시작하고 상대에게 닿을 때까지 기다린다.</summary>
         private async UniTask Swing(bool isPlayer, TurnResult r, CancellationToken ct)
         {
+            if (Impact != null) await Wait(Impact.PrepareHit(isPlayer, r), ct);   // 블랙잭 타격이면 먼저 다가간다 (RMS)
             if (Stage != null) Stage.PlayAttack(isPlayer);
             PublishStep(BattleStep.AttackStart, isPlayer, r);
             // 캐릭터 동작이 게임 속도를 따르므로 여기도 게임 속도로 기다린다
@@ -342,6 +350,7 @@ namespace DiceHero.UI.Battle
         // ----- 판정 결과 읽기 -----
 
         private static BattleStage Stage => BattleStage.Current;   // 씬에 없으면 null (동작 없이 숫자와 배지만)
+        private static BattleImpact Impact => BattleImpact.Current;   // 씬에 없으면 null (RMS)
         private static SideResult Side(bool isPlayer, in TurnResult r) => isPlayer ? r.Player : r.Enemy;
         private ActionBadgeView Badge(bool isPlayer) => isPlayer ? _playerBadge : _enemyBadge;
 
@@ -397,23 +406,11 @@ namespace DiceHero.UI.Battle
         private int ReducedAttack()
             => Data.Run.HasRun ? PlayerAttackPenalty.Applied(Data.Run.Current.Atk, _attackPenalty) : 0;
 
-        private async UniTask PlayOutcomeBanner(bool isPlayer, RollOutcome outcome, Color blackjackColor, CancellationToken ct)
+        private async UniTask PlayOutcomeBanner(RollOutcome outcome, Color blackjackColor, CancellationToken ct)
         {
             if (outcome == RollOutcome.Under) return;
             bool bust = outcome == RollOutcome.Burst;
-            Color color = bust ? _bustColor : blackjackColor;
-            if (_outcomeBanner == null)
-            {
-                await ShowBanner(bust ? "BUST!!" : "BLACK JACK!!", color, ct);
-                return;
-            }
-
-            // 숫자와 문구를 같이 움직인다. 걸리는 시간은 그대로라 효과음 박자도 그대로다 (RMS)
-            TotalView total = isPlayer ? _playerTotal : _enemyTotal;
-            if (bust) total.PlayBust();
-            else total.PlayBlackjack(isPlayer ? _playerBlackjackTotalColor : color);
-            _outcomeBanner.Play(isPlayer, bust, color, _bannerSeconds);
-            await Wait(_bannerSeconds, ct);
+            await ShowBanner(bust ? "BUST!!" : "BLACK JACK!!", bust ? _bustColor : blackjackColor, ct);
         }
 
         private async UniTask ShowBanner(string text, Color color, CancellationToken ct)
@@ -435,6 +432,6 @@ namespace DiceHero.UI.Battle
             => UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.DeltaTime, cancellationToken: ct);
 
         private static UniTask Wait(float seconds, CancellationToken ct)
-            => UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.UnscaledDeltaTime, cancellationToken: ct);
+            => seconds <= 0f ? UniTask.CompletedTask : UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.UnscaledDeltaTime, cancellationToken: ct);
     }
 }

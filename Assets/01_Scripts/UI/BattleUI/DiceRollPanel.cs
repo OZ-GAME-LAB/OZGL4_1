@@ -39,6 +39,9 @@ namespace DiceHero.UI.Battle
         public DiceInventory Inventory => _inventory;
         private BattlePhase _phase = BattlePhase.Idle;
         private int _rollCount;
+        private int _lastClickIndex = -1;    // 더블클릭 판정
+        private float _lastClickTime;
+        private const float DoubleClickSeconds = 0.35f;
         private bool _stopped, _animating;
         private float _animatingUntil;
         private int _selected = -1;
@@ -158,6 +161,20 @@ namespace DiceHero.UI.Battle
         private void OnSlotClicked(int index)
         {
             if (!CanPick(index)) return;
+
+            // 같은 주사위를 빠르게 두 번 누르면 바로 굴린다
+            float now = Time.unscaledTime;
+            bool doubleClick = index == _lastClickIndex && now - _lastClickTime <= DoubleClickSeconds;
+            _lastClickIndex = index;
+            _lastClickTime = now;
+            if (doubleClick)
+            {
+                _lastClickIndex = -1;
+                _selected = index;
+                OnRollClicked();
+                Refresh();
+                return;
+            }
             _selected = _selected == index ? -1 : index;   // 한 번 더 누르면 선택 해제
             Refresh();
             if (_selected >= 0)
@@ -238,12 +255,12 @@ namespace DiceHero.UI.Battle
 
         // ================= 드래그 앤 드롭 (주사위 자리 바꾸기) =================
 
-        // 전투 밖에서는 언제든, 전투 중에는 내 턴에 아직 한 번도 굴리지 않았을 때만 (굴린 칸 번호가 굴림 상태에 묶여 있어서)
+        // 전투 밖에서는 언제든, 전투 중에는 내 턴에 굴리는 중이 아닐 때 (굴린 주사위의 사용 표시는 칸과 함께 옮긴다)
         private bool CanReorder()
         {
             if (_inventory == null) return false;
             if (!_inventory.IsLocked) return true;
-            return _phase == BattlePhase.Rolling && _rollCount == 0 && !_stopped && !_animating
+            return _phase == BattlePhase.Rolling && !_stopped && !_animating
                    && (_choosePopup == null || !_choosePopup.IsOpen);
         }
 
@@ -275,6 +292,11 @@ namespace DiceHero.UI.Battle
             if (from < 0 || from == toIndex || !CanReorder()) return;
 
             if (!_inventory.TrySwap(from, toIndex, out _, allowWhileLocked: true)) return;
+
+            // 굴린 칸 표시도 주사위를 따라간다 (패널 + 전투 흐름)
+            bool usedFrom = (_usedMask & (1u << from)) != 0, usedTo = (_usedMask & (1u << toIndex)) != 0;
+            if (usedFrom != usedTo) _usedMask ^= (1u << from) | (1u << toIndex);
+            UIEventBus.Publish(new DiceSlotsSwappedEvent(from, toIndex));
 
             // 고른 주사위도 자리를 따라간다
             if (_selected == from) _selected = toIndex;
