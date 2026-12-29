@@ -9239,15 +9239,17 @@ MonoBehaviour:
   _label: {fileID: 7038814812932262165}
   _dim: {fileID: 4231693656292130292}
   _fadeOutSeconds: 0.12
-  _flyDistance: 480
-  _flySeconds: 0.4
-  _flyOvershoot: 0.8
-  _arrivePunch: 0.15
+  _enterDistance: 480
+  _enterSeconds: 0.32
+  _exitSeconds: 0.2
+  _driftPixels: 16
+  _stretch: 1.25
   _dimAlpha: 0.45
-  _dropHeight: 60
+  _bustDropHeight: 110
   _dropSeconds: 0.4
   _tilt: -7
-  _enemyBustScale: 0.667
+  _bustScale: 1.333
+  _bustDimAlpha: 0.35
 --- !u!1 &2952156142767293375
 GameObject:
   m_ObjectHideFlags: 0
@@ -19290,7 +19292,7 @@ MonoBehaviour:
   _banner: {fileID: 7038814812932262165}
   _playerBlackjackColor: {r: 0.2, g: 0.45, b: 1, a: 1}
   _enemyBlackjackColor: {r: 1, g: 0.25, b: 0.25, a: 1}
-  _bustColor: {r: 0.6, g: 0.6, b: 0.6, a: 1}
+  _bustColor: {r: 0.745283, g: 0.745283, b: 0.745283, a: 1}
   _outcomeBanner: {fileID: 6033919341689080350}
   _playerBlackjackTotalColor: {r: 1, g: 0.82, b: 0.25, a: 1}
   _rollPopup: {fileID: 7571747797421276355}

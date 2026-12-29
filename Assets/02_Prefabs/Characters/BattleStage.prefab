@@ -175,11 +175,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a65053d980fa3fc46977caf558e239ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.BattleImpact
-  _hitStopSeconds: 0.08
-  _shakePixels: 5
-  _maxShakePixels: 9
-  _shakeSeconds: 0.35
-  _stepSeconds: 0.03
+  _zoomInSeconds: 0.3
+  _hitHoldSeconds: 0.25
+  _healHoldSeconds: 0.35
+  _returnSeconds: 0.4
+  _stopSeconds: 0.12
+  _maxStopSeconds: 0.2
+  _tremblePixels: 3
+  _maxTremblePixels: 6
+  _trembleStepSeconds: 0.03
+  _zoom: 0.04
+  _maxZoom: 0.3
+  _backgroundBrightness: 0.4
+  _healZoom: 0.08
+  _healBackgroundColor: {r: 0.82, g: 0.94, b: 0.84, a: 1}
 --- !u!1 &3079871863329405182
 GameObject:
   m_ObjectHideFlags: 0
