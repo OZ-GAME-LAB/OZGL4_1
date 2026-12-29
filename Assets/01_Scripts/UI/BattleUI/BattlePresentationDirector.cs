@@ -6,6 +6,7 @@ using DG.Tweening;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Events;
+using DiceHero.GameSystem.Tutorial;
 using DiceHero.UI.Events;
 using TMPro;
 using UnityEngine;
@@ -139,6 +140,7 @@ namespace DiceHero.UI.Battle
             await PlayOutcomeBanner(e.PlayerOutcome, _playerBlackjackColor, ct);
             await PlayOutcomeBanner(e.EnemyOutcome, _enemyBlackjackColor, ct);
 
+            await TutorialGate.Hold(TutorialHoldPoint.AfterReveal);   // 튜토리얼 설명 (튜토리얼이 아니면 즉시 통과)
             UIEventBus.Publish(new PresentationFinishedEvent());
         }
 
@@ -175,6 +177,7 @@ namespace DiceHero.UI.Battle
             await Wait(_afterResolveSeconds, ct);
 
             HideBadges();
+            await TutorialGate.Hold(TutorialHoldPoint.AfterResolve);
             UIEventBus.Publish(new PresentationFinishedEvent());
         }
 

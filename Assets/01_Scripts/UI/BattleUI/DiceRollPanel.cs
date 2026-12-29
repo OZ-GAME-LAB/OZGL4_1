@@ -128,7 +128,7 @@ namespace DiceHero.UI.Battle
         {
             if (!e.IsPlayer) return;
 
-            if (!e.Batch.IsBonusRoll) _rollCount++;   // 무한 주사위의 추가 굴림은 횟수에 넣지 않는다 (RMS)
+            _rollCount++;
             _lastRolled = e.Batch.R0.SlotIndex;
             _usedMask |= 1u << e.Batch.R0.SlotIndex;   // 한 번에 주사위 1개
             _selected = -1;
@@ -160,7 +160,11 @@ namespace DiceHero.UI.Battle
             if (!CanPick(index)) return;
             _selected = _selected == index ? -1 : index;   // 한 번 더 누르면 선택 해제
             Refresh();
-            if (_selected >= 0) Focus(_rollButton);
+            if (_selected >= 0)
+            {
+                Focus(_rollButton);
+                UIEventBus.Publish(new DiceSlotSelectedEvent(_selected));
+            }
         }
 
         private void OnRollClicked()
