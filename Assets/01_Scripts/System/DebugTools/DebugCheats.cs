@@ -171,6 +171,18 @@ namespace DiceHero.GameSystem.DebugTools
             return CheatResult.Success(ZString.Format("공격력 {0} → {1}", before, run.Atk));
         }
 
+        /// <summary>회복력 증가 (힐 행동과 회복 계열 효과의 기준 수치).</summary>
+        public CheatResult AddHealPower(int amount)
+        {
+            if (!IsReady) return CheatResult.Fail("게임 씬에서만 쓸 수 있어요.");
+            if (amount <= 0) return CheatResult.Fail("1 이상 입력해 주세요.");
+            RunState run = Data.Run.Current;
+            int before = run.HealPower;
+            run.AddHealPower(amount);
+            PublishStats(run);
+            return CheatResult.Success(ZString.Format("회복력 {0} → {1}", before, run.HealPower));
+        }
+
         /// <summary>12. 체력 증가: 최대 체력과 현재 체력을 함께 올린다.</summary>
         public CheatResult AddHealth(int amount)
         {
