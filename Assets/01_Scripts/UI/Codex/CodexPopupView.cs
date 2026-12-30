@@ -71,6 +71,8 @@ namespace DiceHero.UI.Codex
         [SerializeField] private TMP_Text _nameLabel;
         [SerializeField] private TMP_Text _gradeLabel;
         [SerializeField] private TMP_Text _descLabel;
+        [Tooltip("주사위 눈 구성과 설명 문장 사이의 줄 높이. 14가 보통 줄이고, 클수록 더 벌어진다 (말풍선은 20).")]
+        [SerializeField, Range(14, 32)] private int _descLineHeight = 24;
 
         [Header("아이콘 목록 (04_Art/UI/SO)")]
         [SerializeField] private DiceIconLibrary _diceIcons;
@@ -86,7 +88,6 @@ namespace DiceHero.UI.Codex
         [SerializeField] private Color _rowColor = new Color32(0x46, 0x3A, 0x54, 0xFF);
         [SerializeField] private Color _rowSelectedColor = new Color32(0x65, 0x54, 0x7A, 0xFF);
         [SerializeField] private Color _lockedTextColor = new Color32(0xA8, 0x9C, 0xB4, 0xFF);
-        [SerializeField] private Color _facesColor = new Color32(0xFF, 0xE0, 0x66, 0xFF);
         [Tooltip("고른 탭의 글자 색.")]
         [SerializeField] private Color _tabSelectedColor = new Color32(0xFF, 0xE0, 0x66, 0xFF);
         [Tooltip("고르지 않은 탭의 색판. 고른 탭은 고른 줄과 같은 색을 쓴다.")]
@@ -275,16 +276,13 @@ namespace DiceHero.UI.Codex
             SetDown(_closeButton, _cells[index].Button);
         }
 
-        // 말풍선과 같은 문구에서 첫 줄(이름)만 뺀다. 주사위는 그다음 줄이 눈 구성이라 색을 준다
+        // 말풍선과 같은 문구에서 첫 줄(이름)만 뺀다. 주사위의 눈 구성과 설명 사이는 말풍선보다 더 띄운다
         private string DescOf(string id)
         {
             if (_tab == ItemTab) return SkipLine(ItemInfoText.Full(ItemCatalog.Get(id)));
 
-            string body = SkipLine(DiceInfoText.Build(id));
-            int end = body.IndexOf('\n');
-            string faces = (end < 0 ? body : body.Substring(0, end)).Trim();
-            string rest = end < 0 ? "" : body.Substring(end);
-            return ZString.Concat(Colored(faces, _facesColor), rest);
+            string gap = ZString.Concat("<line-height=", _descLineHeight, ">\n</line-height>");
+            return SkipLine(DiceInfoText.Build(id)).Replace(TooltipText.Gap, gap);
         }
 
         private static string Colored(string text, Color color)
