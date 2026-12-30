@@ -19,7 +19,7 @@ namespace DiceHero.GameSystem.Items
         // 행동별 강화
         AttackBoost,       // 공격할 때 공격력 +N
         HealBoost,         // 회복할 때 공격력 +N
-        CounterBoost,      // 카운터할 때 공격력 +N
+        CounterBoost,      // 카운터 반사 피해 +N
         // 비교/순서
         WeakContempt,      // 적 총합이 내 총합보다 낮으면 공격 피해 +N
         Unyielding,        // 적 총합이 내 총합보다 높으면 공격 피해 +N
@@ -89,7 +89,7 @@ namespace DiceHero.GameSystem.Items
 
             Add(ItemKind.AttackBoost, "공격 강화", "공격할 때 공격력 +{0}.", 2, 0, Grade.Epic);
             Add(ItemKind.HealBoost, "회복 강화", "회복할 때 회복력 +{0}.", 2, 0, Grade.Epic);
-            Add(ItemKind.CounterBoost, "카운터 강화", "카운터할 때 공격력 +{0}.", 2, 0, Grade.Epic);
+            Add(ItemKind.CounterBoost, "카운터 강화", "카운터 반사 피해 +{0}.", 2, 0, Grade.Epic);
 
             Add(ItemKind.WeakContempt, "약자멸시", "적의 총합이 나보다 낮으면 공격 피해 +{0}.", 3, 0, Grade.Epic);
             Add(ItemKind.Unyielding, "불굴", "적의 총합이 나보다 높으면 공격 피해 +{0}.", 3, 0, Grade.Epic);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Core;
 using DiceHero.GameSystem.Battle;
@@ -95,7 +95,7 @@ namespace Data
             bool isCurrentNode = run != null && run.Loop == enc.LoopIndex && run.NodeIndex == enc.NodeIndex
                                  && run.CurrentNode != null && run.CurrentNode.monsterId == enc.MonsterId;
             return isCurrentNode ? EnemyDiceGenerator.GetOrCreate(run)
-                                 : EnemyDiceGenerator.Generate(enc.Monster, enc.AfterMidBoss, enc.LoopIndex);
+                                 : EnemyDiceGenerator.Generate(enc.Monster, enc.AfterMidBoss, enc.LoopIndex, enc.TargetNumber);
         }
 
         private static DiceSlot[] BuildSlots(IReadOnlyList<string> diceIds)
