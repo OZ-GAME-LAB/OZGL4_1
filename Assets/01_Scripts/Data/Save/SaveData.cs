@@ -48,8 +48,9 @@ namespace Data
         public List<string> unrevealedCharacters = new List<string>();   // 열렸지만 해금 연출을 아직 안 본 ID
         public string lastCharacterId = "";                              // 마지막으로 고른 캐릭터
 
-        // 도감 (CodexRecords가 관리). 한 번이라도 가져 본 것의 ID.
+        // 도감 (CodexRecords가 관리). 한 번이라도 가져 본 것(몬스터는 만난 것)의 ID.
         public List<string> codexDice = new List<string>();
         public List<string> codexItems = new List<string>();
+        public List<string> codexMonsters = new List<string>();
     }
 }

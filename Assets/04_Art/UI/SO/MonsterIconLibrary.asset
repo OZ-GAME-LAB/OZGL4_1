@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02fe7b38a53a8f24a88394412e603f6d, type: 3}
+  m_Name: MonsterIconLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Codex.MonsterIconLibrary
+  _entries:
+  - monsterId: MON_SLIME
+    icon: {fileID: 21300000, guid: 8d9f3d61719ce2a478f6783e75eef60d, type: 3}
+  - monsterId: MON_GOBLIN
+    icon: {fileID: 21300000, guid: 5847db12adffdfd49a5ce54ddfa47141, type: 3}
+  - monsterId: MON_SKELETON
+    icon: {fileID: 21300000, guid: cb10948d4261d884183aeada2c591b76, type: 3}
+  - monsterId: MON_ZOMBIE
+    icon: {fileID: 21300000, guid: 352bb9c06c276c845ae9a4bdc3350b7e, type: 3}
+  - monsterId: MON_OGRE
+    icon: {fileID: 21300000, guid: 307217c1810e5304e8dc8f3f795a840f, type: 3}
+  - monsterId: MON_MID_VANGUARD
+    icon: {fileID: 21300000, guid: c7e4de829a0662f4abb615ba78b31b79, type: 3}
+  - monsterId: MON_MID_REGENERATOR
+    icon: {fileID: 21300000, guid: 3a0505a01d02d9049832e2ddaffa13a8, type: 3}
+  - monsterId: MON_MID_PURSUER
+    icon: {fileID: 21300000, guid: daa1e7f63181ebc4189e01fbb3419f85, type: 3}
+  - monsterId: MON_MID_RAIDER
+    icon: {fileID: 21300000, guid: 167ac15a14bcb2f43adcbfc3a224c7cf, type: 3}
+  - monsterId: MON_MID_SHAMAN
+    icon: {fileID: 21300000, guid: 9f4029c62581fe7468d63f349fd52d6c, type: 3}
+  - monsterId: MON_MID_GATEKEEPER
+    icon: {fileID: 21300000, guid: 4747dd96afd0a134ab8758b0db886169, type: 3}
+  - monsterId: BOSS_MAMMON
+    icon: {fileID: 21300000, guid: fce7cfc6856a7064b8afdbf3bf84d4f6, type: 3}
+  - monsterId: BOSS_ABADDON
+    icon: {fileID: 21300000, guid: 53bc555560319df43aa295d3f5f3e272, type: 3}
+  - monsterId: BOSS_SATAN
+    icon: {fileID: 21300000, guid: 0221a89fc2cad5b4fb93246b961e55a9, type: 3}
+  - monsterId: BOSS_LILITH
+    icon: {fileID: 21300000, guid: 60573ac9f798fbc4aa0a8ecf3a1b7f6d, type: 3}
+  - monsterId: BOSS_BELPHEGOR
+    icon: {fileID: 21300000, guid: efec3dd094ac3a04682579ff77ba148a, type: 3}
+  - monsterId: BOSS_LUCIFER
+    icon: {fileID: 21300000, guid: 22c3c2f1628329942a9b9c7caeb628ca, type: 3}

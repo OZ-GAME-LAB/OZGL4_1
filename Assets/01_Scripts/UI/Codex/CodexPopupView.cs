@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using AI.MonsterEffect;
 using Core;
 using Cysharp.Text;
 using Data;
@@ -16,13 +17,14 @@ using UnityEngine.UI;
 namespace DiceHero.UI.Codex
 {
     /// <summary>
-    /// 도감 팝업. 모든 주사위·유물을 등급 순서로 보여 주고, 아직 못 얻은 것은 검은 실루엣과 "???"로 가린다.
+    /// 도감 팝업. 모든 주사위·유물·몬스터를 등급 순서로 보여 주고, 아직 못 얻은(못 만난) 것은 검은 실루엣과 "???"로 가린다.
     /// 왼쪽은 상점처럼 한 줄씩 있는 스크롤 목록, 오른쪽은 고른 것의 정보창.
     ///
     /// 열기 : Open() — 버튼의 On Click에 연결한다. 창은 꺼 둔 채로 씬에 둔다.
     /// 닫기 : X 버튼, Esc.
     /// 줄은 Codex_Cell 프리팹으로 필요한 만큼 만들어 Scroll의 Content에 넣는다 (간격은 Content의 Vertical Layout Group).
     /// 번호 = 목록 순서 (일반 → 희귀 → 영웅 → 전설, 같은 등급은 시트의 줄 순서). 번호를 바꾸려면 시트에서 줄을 옮긴다.
+    /// 몬스터는 일반 → 중간 보스 → 최종 보스 순서. 몬스터 탭 칸을 비우면 탭 없이 동작한다.
     /// 얻은 기록은 CodexRecorder가 남긴다.
     /// </summary>
     [DisallowMultipleComponent]
@@ -30,13 +32,15 @@ namespace DiceHero.UI.Codex
     {
         private const int DiceTab = 0;
         private const int ItemTab = 1;
+        private const int MonsterTab = 2;
         private const float FocusMargin = 5f;   // 선택 테두리가 줄 바깥으로 나가는 폭. Content의 Padding도 이만큼 둔다
 
         private struct Entry
         {
             public string id;
             public string name;
-            public Grade grade;
+            public string rank;    // 등급 이름 (몬스터는 일반 / 중간 보스 / 최종 보스)
+            public Color color;    // 등급 색
             public Sprite icon;
             public bool owned;
         }
@@ -50,11 +54,14 @@ namespace DiceHero.UI.Codex
         [Header("탭")]
         [SerializeField] private Button _diceTab;
         [SerializeField] private Button _itemTab;
+        [SerializeField] private Button _monsterTab;
         [SerializeField] private TMP_Text _diceTabLabel;
         [SerializeField] private TMP_Text _itemTabLabel;
+        [SerializeField] private TMP_Text _monsterTabLabel;
         [Tooltip("탭 안쪽 색판. 탭 버튼의 Image는 고른 탭의 금색 테두리로 쓴다.")]
         [SerializeField] private Image _diceTabFill;
         [SerializeField] private Image _itemTabFill;
+        [SerializeField] private Image _monsterTabFill;
         [Tooltip("탭 아래의 금색 선. 고른 탭만 이 선보다 앞에 그려서 아래와 이어져 보이게 한다.")]
         [SerializeField] private RectTransform _tabLine;
         [Tooltip("모은 수 (16 / 36)")]
@@ -77,6 +84,8 @@ namespace DiceHero.UI.Codex
         [Header("아이콘 목록 (04_Art/UI/SO)")]
         [SerializeField] private DiceIconLibrary _diceIcons;
         [SerializeField] private ItemIconLibrary _itemIcons;
+        [Tooltip("Tools > UI > 도감 몬스터 그림 만들기 로 만든다.")]
+        [SerializeField] private MonsterIconLibrary _monsterIcons;
 
         [Header("색")]
         [SerializeField] private Color _commonColor = Color.white;
@@ -97,6 +106,7 @@ namespace DiceHero.UI.Codex
         [Header("문구")]
         [SerializeField] private string _lockedName = "???";
         [SerializeField] private string _lockedDesc = "아직 얻지 못했다";
+        [SerializeField] private string _lockedMonsterDesc = "아직 만나지 못했다";
 
         private readonly List<Entry> _entries = new List<Entry>();
         private readonly List<CodexCellView> _cells = new List<CodexCellView>();
@@ -152,6 +162,7 @@ namespace DiceHero.UI.Codex
             _closeButton.onClick.AddListener(Close);
             _diceTab.onClick.AddListener(() => ShowTab(DiceTab));
             _itemTab.onClick.AddListener(() => ShowTab(ItemTab));
+            if (_monsterTab != null) _monsterTab.onClick.AddListener(() => ShowTab(MonsterTab));
             return _bound = true;
         }
 
@@ -172,9 +183,8 @@ namespace DiceHero.UI.Codex
 
                 Entry e = _entries[i];
                 if (e.owned) owned++;
-                Color gradeColor = ColorOf(e.grade);
                 _cells[i].Set(e.icon, e.owned ? Color.white : _silhouetteColor,
-                              e.owned ? e.name : _lockedName, e.owned ? gradeColor : _lockedTextColor, gradeColor);
+                              e.owned ? e.name : _lockedName, e.owned ? e.color : _lockedTextColor, e.color);
                 _cells[i].SetBackground(_rowColor);
             }
 
@@ -182,6 +192,7 @@ namespace DiceHero.UI.Codex
             if (_tabLine != null) _tabLine.SetAsLastSibling();   // 고른 탭이 PaintTab에서 이보다 앞으로 온다
             PaintTab(_diceTab, _diceTabFill, _diceTabLabel, tab == DiceTab);
             PaintTab(_itemTab, _itemTabFill, _itemTabLabel, tab == ItemTab);
+            if (_monsterTab != null) PaintTab(_monsterTab, _monsterTabFill, _monsterTabLabel, tab == MonsterTab);
 
             RefreshNavigation();
             SetScroll(0f);
@@ -230,12 +241,17 @@ namespace DiceHero.UI.Codex
             if (_tab == DiceTab)
             {
                 foreach (DiceData d in GameData.Dice.Rows.Where(d => d.enabled).OrderBy(d => d.grade.Rank()))
-                    _entries.Add(new Entry { id = d.id, name = d.name, grade = d.grade, icon = _diceIcons.Get(d.id), owned = CodexRecords.HasDice(d.id) });
+                    _entries.Add(new Entry { id = d.id, name = d.name, rank = NameOf(d.grade), color = ColorOf(d.grade), icon = _diceIcons.Get(d.id), owned = CodexRecords.HasDice(d.id) });
+            }
+            else if (_tab == ItemTab)
+            {
+                foreach (ItemDefinition d in ItemCatalog.All.OrderBy(d => d.Grade.Rank()))
+                    _entries.Add(new Entry { id = d.Id, name = d.Name, rank = NameOf(d.Grade), color = ColorOf(d.Grade), icon = _itemIcons.Get(d), owned = CodexRecords.HasItem(d.Id) });
             }
             else
             {
-                foreach (ItemDefinition d in ItemCatalog.All.OrderBy(d => d.Grade.Rank()))
-                    _entries.Add(new Entry { id = d.Id, name = d.Name, grade = d.Grade, icon = _itemIcons.Get(d), owned = CodexRecords.HasItem(d.Id) });
+                foreach (MonsterData d in GameData.Monsters.Rows.Where(d => d.enabled).OrderBy(d => d.tier))
+                    _entries.Add(new Entry { id = d.id, name = ShortName(d), rank = NameOf(d.tier), color = ColorOf(d.tier), icon = _monsterIcons != null ? _monsterIcons.Get(d.id) : null, owned = CodexRecords.HasMonster(d.id) });
             }
         }
 
@@ -265,14 +281,15 @@ namespace DiceHero.UI.Codex
             _detailIcon.color = e.owned ? Color.white : _silhouetteColor;
             if (_numberLabel != null) _numberLabel.SetTextFormat("No.{0:00}", index + 1);
             _nameLabel.text = e.owned ? e.name : _lockedName;
-            _nameLabel.color = e.owned ? ColorOf(e.grade) : _lockedTextColor;
-            _gradeLabel.color = _lockedTextColor;   // "등급 :"은 회색, 등급 이름만 등급 색
-            _gradeLabel.text = ZString.Concat("등급 : ", Colored(NameOf(e.grade), ColorOf(e.grade)));
-            _descLabel.text = e.owned ? DescOf(e.id) : _lockedDesc;
+            _nameLabel.color = e.owned ? e.color : _lockedTextColor;
+            _gradeLabel.color = _lockedTextColor;   // "등급 :"(몬스터는 "구분 :")은 회색, 등급 이름만 등급 색
+            _gradeLabel.text = ZString.Concat(_tab == MonsterTab ? "구분 : " : "등급 : ", Colored(e.rank, e.color));
+            _descLabel.text = e.owned ? DescOf(e.id) : _tab == MonsterTab ? _lockedMonsterDesc : _lockedDesc;
 
             // 탭과 X에서 아래로 가면 보던 줄로
             SetDown(_diceTab, _cells[index].Button);
             SetDown(_itemTab, _cells[index].Button);
+            if (_monsterTab != null) SetDown(_monsterTab, _cells[index].Button);
             SetDown(_closeButton, _cells[index].Button);
         }
 
@@ -282,8 +299,26 @@ namespace DiceHero.UI.Codex
             if (_tab == ItemTab) return SkipLine(ItemInfoText.Full(ItemCatalog.Get(id)));
 
             string gap = ZString.Concat("<line-height=", _descLineHeight, ">\n</line-height>");
-            return SkipLine(DiceInfoText.Build(id)).Replace(TooltipText.Gap, gap);
+            return _tab == MonsterTab ? MonsterDesc(GameData.GetMonster(id), gap) : SkipLine(DiceInfoText.Build(id)).Replace(TooltipText.Gap, gap);
         }
+
+        // 1루프 능력치 + 특성 이름(최종 보스는 별명) + 설명. 설명은 전투 화면의 말풍선과 같은 곳에서 가져온다
+        private static string MonsterDesc(MonsterData d, string gap)
+        {
+            string stats = TooltipText.Highlight(ZString.Format("체력 {0}  공격력 {1}  치유력 {2}", EnemyStats.Hp(d, 1), EnemyStats.Atk(d, 1), EnemyStats.HealPower(d, 1)));
+
+            BossDebuffData debuff = GameData.GetBossDebuff(d.id);
+            string desc = debuff != null ? debuff.desc : d.desc;
+            int comma = d.name.IndexOf(',');
+            IMonsterEffect effect = MonsterEffectRegistry.Get(d.id);
+            string title = comma >= 0 ? d.name.Substring(0, comma) : effect != null ? ZString.Concat("[", effect.EffectName, "]") : "";
+
+            string body = TooltipText.Build(title, desc).Replace(TooltipText.Gap, "\n");
+            return body.Length > 0 ? ZString.Concat(stats, gap, body) : stats;
+        }
+
+        // "침묵의 심판관, 아바돈" → "아바돈" (전체 이름은 칸보다 길다)
+        private static string ShortName(MonsterData d) => d.name.Substring(d.name.IndexOf(',') + 1).Trim();
 
         private static string Colored(string text, Color color)
             => ZString.Concat("<color=#", ColorUtility.ToHtmlStringRGB(color), ">", text, "</color>");
@@ -305,6 +340,12 @@ namespace DiceHero.UI.Codex
             }
         }
 
+        private Color ColorOf(MonsterTier tier)
+            => tier == MonsterTier.Boss ? _legendColor : tier == MonsterTier.MidBoss ? _epicColor : _commonColor;
+
+        private static string NameOf(MonsterTier tier)
+            => tier == MonsterTier.Boss ? "최종 보스" : tier == MonsterTier.MidBoss ? "중간 보스" : "일반";
+
         private static string NameOf(Grade grade)
         {
             switch (grade)
@@ -322,13 +363,14 @@ namespace DiceHero.UI.Codex
         private void RefreshNavigation()
         {
             int count = _entries.Count;
-            Button tab = _tab == DiceTab ? _diceTab : _itemTab;
+            Button tab = _tab == DiceTab ? _diceTab : _tab == ItemTab ? _itemTab : _monsterTab;
             for (int i = 0; i < count; i++)
                 Link(_cells[i].Button, null, null, i > 0 ? _cells[i - 1].Button : tab, i + 1 < count ? _cells[i + 1].Button : null);
 
             Link(_diceTab, null, _itemTab, null, null);
-            Link(_itemTab, _diceTab, _closeButton, null, null);
-            Link(_closeButton, _itemTab, null, null, null);
+            Link(_itemTab, _diceTab, _monsterTab != null ? _monsterTab : _closeButton, null, null);
+            if (_monsterTab != null) Link(_monsterTab, _itemTab, _closeButton, null, null);
+            Link(_closeButton, _monsterTab != null ? _monsterTab : _itemTab, null, null, null);
         }
 
         private static void Link(Selectable target, Selectable left, Selectable right, Selectable up, Selectable down)
