@@ -14517,8 +14517,8 @@ MonoBehaviour:
   _damageColor: {r: 0.81960785, g: 0, b: 0, a: 1}
   _healColor: {r: 0.23529412, g: 0.78431374, b: 0.23529412, a: 1}
   _blackjackDamageColor: {r: 1, g: 0.8235294, b: 0.23529412, a: 1}
-  _baseFontSize: 26
-  _fontSizeStep: 13
+  _baseFontSize: 24
+  _fontSizeStep: 12
   _bigAmount: 20
   _prewarmCount: 6
   _maxPoolSize: 20
@@ -19348,6 +19348,8 @@ MonoBehaviour:
   _bannerSeconds: 0.9
   _clampSeconds: 0.35
   _calcStepSeconds: 0.5
+  _numberDelaySeconds: 0.35
+  _numberHoldSeconds: 0.4
   _afterResolveSeconds: 0.8
   _betweenSeconds: 0.5
   _counterGapSeconds: 0.3

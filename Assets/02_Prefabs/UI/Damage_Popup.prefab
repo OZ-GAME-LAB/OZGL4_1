@@ -68,8 +68,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 123
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
-  m_sharedMaterial: {fileID: -5575084399131177515, guid: 70a763504921bb64cac8403aa22fc46f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 7072f1a738f732044b94371a01459fa7, type: 2}
+  m_sharedMaterial: {fileID: -5357975284923572866, guid: 7072f1a738f732044b94371a01459fa7, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -93,8 +93,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28
-  m_fontSizeBase: 28
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -151,6 +151,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.DamagePopup
   _label: {fileID: 8443873027991726218}
-  _riseDistance: 24
-  _riseSeconds: 5
-  _fadeDelay: 3
+  _popScale: 1.4
+  _blackjackPopScale: 1.8
+  _popInSeconds: 0.08
+  _popOutSeconds: 0.14
+  _flashSeconds: 0.18
+  _hopHeight: 20
+  _hopFall: 8
+  _hopUpSeconds: 0.14
+  _hopDownSeconds: 0.16
+  _healRise: 24
+  _shakePixels: 4
+  _shakeSeconds: 0.35
+  _shakeCount: 5
+  _holdSeconds: 0.65
+  _blackjackExtraHold: 0.25
+  _vanishSeconds: 0.25
