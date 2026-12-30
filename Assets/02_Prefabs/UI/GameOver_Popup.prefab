@@ -771,6 +771,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7793243566823145022}
   - component: {fileID: 7451868101027668096}
+  - component: {fileID: 2138992544946132812}
   m_Layer: 5
   m_Name: GameOver_Popup
   m_TagString: Untagged
@@ -821,6 +822,26 @@ MonoBehaviour:
   _diceIconTemplate: {fileID: 7087665875295664294}
   _titleButton: {fileID: 9030816536811248060}
   _titleSceneName: 00_TitleScene
+--- !u!114 &2138992544946132812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4653968566611064743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 30
+  _modal: 1
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 0}
+  _content: {fileID: 0}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &5976934552467266804
 GameObject:
   m_ObjectHideFlags: 0

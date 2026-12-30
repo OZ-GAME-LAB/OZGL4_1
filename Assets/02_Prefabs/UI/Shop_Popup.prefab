@@ -4031,7 +4031,7 @@ MonoBehaviour:
     epic: {fileID: 0}
     legend: {fileID: 0}
   - label: SlotUp
-    common: {fileID: 0}
+    common: {fileID: 21300000, guid: 458c868742fc14081842631e0219002d, type: 3}
     rare: {fileID: 0}
     epic: {fileID: 0}
     legend: {fileID: 0}
@@ -4046,12 +4046,12 @@ MonoBehaviour:
     epic: {fileID: 21300000, guid: 2b3635d2c7e9e4959a159cf4cca625e1, type: 3}
     legend: {fileID: 21300000, guid: 2f2588252b75946358f087376c87f28f, type: 3}
   - label: Gold
-    common: {fileID: 0}
+    common: {fileID: 21300000, guid: 9dcf2d4a2893148b48136a2676b09e9e, type: 3}
     rare: {fileID: 0}
     epic: {fileID: 0}
     legend: {fileID: 0}
   - label: CounterUp
-    common: {fileID: 0}
+    common: {fileID: 21300000, guid: 96aaf078512c64a17bdef1d8186e6e10, type: 3}
     rare: {fileID: 0}
     epic: {fileID: 0}
     legend: {fileID: 0}
