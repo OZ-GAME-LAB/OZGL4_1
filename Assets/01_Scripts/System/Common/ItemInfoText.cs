@@ -19,12 +19,12 @@ namespace DiceHero.UI.Common
             return format == null ? item.Desc : ZString.Format(format, item.Value);
         }
 
-        /// <summary>말풍선용: [이름], 전체 설명. 괄호로 된 덧붙임(쿨타임 등)은 다음 줄로 내린다.</summary>
+        /// <summary>말풍선용: [이름](굵게) + 전체 설명(연하게). 괄호로 된 덧붙임(쿨타임 등)은 다음 줄로 내린다.</summary>
         public static string Full(ItemDefinition item)
         {
             if (item == null) return "";
             string desc = (item.Desc ?? "").Trim().Replace(". (", ".\n(");
-            return ZString.Concat("[", item.Name, "]\n", desc);
+            return TooltipText.Build("[" + item.Name + "]", desc);
         }
 
         // {0} = 효과 수치

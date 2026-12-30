@@ -8,6 +8,7 @@ using DiceHero.GameSystem.Reward;
 using DiceHero.UI.Common;
 using DiceHero.UI.Events;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -217,6 +218,10 @@ namespace DiceHero.UI.Battle
                 _cards[i].SetDimmed(i != index);
             }
             RefreshButtons();
+
+            // 단축키 선택을 [다음]으로 옮긴다 (누르지는 않는다. 다시 고르려면 방향키로 카드에 돌아간다)
+            if (_nextButton != null && _nextButton.IsInteractable() && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(_nextButton.gameObject);
         }
 
         /// <summary>선택 해제. 보상을 받을 수 없거나 버리기 팝업에서 [다시 고르기]로 돌아왔을 때.</summary>

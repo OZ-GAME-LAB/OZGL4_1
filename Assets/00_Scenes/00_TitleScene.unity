@@ -1227,9 +1227,9 @@ MonoBehaviour:
   - {fileID: 1830732007}
   - {fileID: 502976882}
   - {fileID: 1929594970}
-  _buttonsStartAt: 1.5
-  _buttonSeconds: 0.45
-  _buttonInterval: 0.18
+  _buttonsStartAt: 1.1
+  _buttonSeconds: 0.38
+  _buttonInterval: 0.14
   _slideDistance: 60
 --- !u!1 &456988165
 GameObject:
@@ -6723,6 +6723,7 @@ MonoBehaviour:
   _continueButton: {fileID: 619388140}
   _settingsButton: {fileID: 502976882}
   _quitButton: {fileID: 1929594970}
+  _codexButton: {fileID: 1830732007}
   _confirmPanel: {fileID: 0}
   _confirmYesButton: {fileID: 0}
   _confirmNoButton: {fileID: 0}

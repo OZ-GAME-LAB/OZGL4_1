@@ -18,7 +18,7 @@ namespace DiceHero.UI.Battle
     /// 이 클래스가 두 구간의 연출을 재생하고 끝나면 신호를 보낸다.
     ///  1) 총합 공개(Revealing): 굴림 연출이 끝나길 기다린 뒤 몬스터 총합 공개 → BLACK JACK!! / BUST!! 문구
     ///  2) 결과(Resolving): 선공이 끝난 뒤 후공, 순서대로 하나씩 (RMS)
-    ///     한쪽의 차례 = 행동 배지 + "+ATK!" → "x배율" → 공격/회복 동작 → 상대가 맞음 (숫자, 이펙트, HP 바)
+    ///     한쪽의 차례 = 행동 배지 + "+ATK!" → 총합 변화 → "x배율" → 총합 변화 → 공격/회복 동작 → 상대가 맞음 (숫자, 이펙트, HP 바)
     ///     카운터는 공격이 들어올 때 발동한다: 상대가 공격하는 차례에 "막음!" → 반격. 끝까지 공격이 없으면 마지막에 "빗나감"
     ///     선공에 쓰러진 쪽은 차례가 오지 않는다
     ///  매 순간 BattleStepEvent를 발행한다 (효과음은 이걸 구독하면 화면과 딱 맞는다). 캐릭터 동작과 이펙트는 BattleStage에 직접 시킨다.
@@ -39,6 +39,10 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Color _playerBlackjackColor = new Color(0.2f, 0.45f, 1f);
         [SerializeField] private Color _enemyBlackjackColor = new Color(1f, 0.25f, 0.25f);
         [SerializeField] private Color _bustColor = new Color(0.6f, 0.6f, 0.6f);
+        [Tooltip("문구 연출 (Result_Text). 비워 두면 문구만 커지며 나온다 (RMS)")]
+        [SerializeField] private OutcomeBannerView _outcomeBanner;
+        [Tooltip("플레이어 블랙잭 때 총합 숫자가 물드는 색. 몬스터는 문구와 같은 색 (RMS)")]
+        [SerializeField] private Color _playerBlackjackTotalColor = new Color(1f, 0.82f, 0.25f);
 
         [Header("굴림 연출 (대기용, 선택)")]
         [SerializeField] private DiceRollPopup _rollPopup;
@@ -56,6 +60,10 @@ namespace DiceHero.UI.Battle
         [SerializeField] private float _clampSeconds = 0.35f;
         [Tooltip("콤보 배율 단계를 보여 주는 시간 (배율이 없으면 건너뜀)")]
         [SerializeField] private float _calcStepSeconds = 0.6f;
+        [Tooltip("\"+13 ATK!\", \"x2.25\" 문구가 뜬 뒤 총합 숫자가 바뀔 때까지의 시간 (RMS)")]
+        [SerializeField, Min(0f)] private float _numberDelaySeconds = 0.35f;
+        [Tooltip("총합 숫자가 바뀐 뒤 다음 단계로 넘어가기 전에 최소한 보여 주는 시간 (RMS)")]
+        [SerializeField, Min(0f)] private float _numberHoldSeconds = 0.4f;
         [Tooltip("후공까지 모두 끝난 뒤 배지를 닫기까지의 시간")]
         [SerializeField] private float _afterResolveSeconds = 0.5f;
 
@@ -137,8 +145,8 @@ namespace DiceHero.UI.Battle
             _enemyTotal.Punch();
             await Wait(_revealSeconds, ct);
 
-            await PlayOutcomeBanner(e.PlayerOutcome, _playerBlackjackColor, ct);
-            await PlayOutcomeBanner(e.EnemyOutcome, _enemyBlackjackColor, ct);
+            await PlayOutcomeBanner(true, e.PlayerOutcome, _playerBlackjackColor, ct);
+            await PlayOutcomeBanner(false, e.EnemyOutcome, _enemyBlackjackColor, ct);
 
             await TutorialGate.Hold(TutorialHoldPoint.AfterReveal);   // 튜토리얼 설명 (튜토리얼이 아니면 즉시 통과)
             UIEventBus.Publish(new PresentationFinishedEvent());
@@ -267,7 +275,7 @@ namespace DiceHero.UI.Battle
             }
         }
 
-        // 행동 배지 + 데미지 계산: 음수 보정 → "+ATK!" → "x배율"
+        // 행동 배지 + 데미지 계산: 음수 보정 → "+ATK!" → 총합 변화 → "x배율" → 총합 변화
         private async UniTask RevealAction(bool isPlayer, TurnResult r, bool keepOtherBadge, CancellationToken ct)
         {
             SideResult me = Side(isPlayer, r);
@@ -285,14 +293,31 @@ namespace DiceHero.UI.Battle
             if (total.BeginCalculation(me.Total)) await Wait(_clampSeconds, ct);   // 음수 총합이 0으로 바뀌며 튕긴다
 
             // 회복에는 공격력 대신 회복력이 더해진다 (RMS)
-            if (me.Action == BattleAction.Heal) total.PlayHealStep(me.Total, BonusFromResult(me));
-            else total.PlayAttackStep(me.Total, BonusFromResult(me), isPlayer ? ReducedAttack() : 0);
-            await Wait(_actionRevealSeconds, ct);
+            int bonus = BonusFromResult(me);
+            bool adds = me.Action == BattleAction.Heal
+                ? total.PlayHealStep(bonus)
+                : total.PlayAttackStep(bonus, isPlayer ? ReducedAttack() : 0);
+            if (adds)
+            {
+                await Wait(_numberDelaySeconds, ct);   // 문구를 먼저 읽게 하고 숫자를 바꾼다 (RMS)
+                total.ApplyNumber(me.Total + bonus);
+                await Wait(HoldAfterNumber(_actionRevealSeconds), ct);
+            }
+            else await Wait(_actionRevealSeconds, ct);   // 더할 값이 없으면 배지만 보여 준다
 
-            if (!total.PlayComboStep(me.MultiplierPercent, me.Power)) return;
-            PublishStep(BattleStep.ComboApply, isPlayer, r);
-            await Wait(_calcStepSeconds, ct);
+            if (!total.PlayComboStep(me.MultiplierPercent))
+            {
+                total.ApplyNumber(me.Power, false);   // 배율이 없으면 숫자만 맞춘다
+                return;
+            }
+            await Wait(_numberDelaySeconds, ct);
+            total.ApplyNumber(me.Power);
+            PublishStep(BattleStep.ComboApply, isPlayer, r);   // 효과음은 숫자가 바뀌는 순간에
+            await Wait(HoldAfterNumber(_calcStepSeconds), ct);
         }
+
+        // 단계 시간에서 문구가 먼저 쓴 시간을 뺀다. 숫자가 바뀐 모습은 적어도 _numberHoldSeconds만큼 보여 준다 (RMS)
+        private float HoldAfterNumber(float stepSeconds) => Mathf.Max(_numberHoldSeconds, stepSeconds - _numberDelaySeconds);
 
         // ----- 한 순간씩 (동작 + 숫자 + 신호) -----
 
@@ -406,11 +431,23 @@ namespace DiceHero.UI.Battle
         private int ReducedAttack()
             => Data.Run.HasRun ? PlayerAttackPenalty.Applied(Data.Run.Current.Atk, _attackPenalty) : 0;
 
-        private async UniTask PlayOutcomeBanner(RollOutcome outcome, Color blackjackColor, CancellationToken ct)
+        private async UniTask PlayOutcomeBanner(bool isPlayer, RollOutcome outcome, Color blackjackColor, CancellationToken ct)
         {
             if (outcome == RollOutcome.Under) return;
             bool bust = outcome == RollOutcome.Burst;
-            await ShowBanner(bust ? "BUST!!" : "BLACK JACK!!", bust ? _bustColor : blackjackColor, ct);
+            Color color = bust ? _bustColor : blackjackColor;
+            if (_outcomeBanner == null)
+            {
+                await ShowBanner(bust ? "BUST!!" : "BLACK JACK!!", color, ct);
+                return;
+            }
+
+            // 숫자와 문구를 같이 움직인다. 걸리는 시간은 그대로라 효과음 박자도 그대로다 (RMS)
+            TotalView total = isPlayer ? _playerTotal : _enemyTotal;
+            if (bust) total.PlayBust();
+            else total.PlayBlackjack(isPlayer ? _playerBlackjackTotalColor : color);
+            _outcomeBanner.Play(isPlayer, bust, color, _bannerSeconds);
+            await Wait(_bannerSeconds, ct);
         }
 
         private async UniTask ShowBanner(string text, Color color, CancellationToken ct)

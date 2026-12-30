@@ -171,7 +171,7 @@ namespace DiceHero.UI.Battle
 
         // ================= 데미지 계산 (단계별) =================
         // BattlePresentationDirector가 양쪽을 같은 박자로 맞추려고 단계마다 따로 부른다.
-        // 예: 6 → (+2 ATK!) 8 → (x2) 16
+        // 예: 6 → "+2 ATK!" → 8 → "x2" → 16
 
         /// <summary>
         /// 계산 시작: 깜빡임을 끄고 총합을 흰색으로 보여 준다. total은 판정용(0 보정) 값.
@@ -190,11 +190,14 @@ namespace DiceHero.UI.Battle
             return clamped;
         }
 
+        // 문구를 먼저 띄우고(Play~Step), 잠시 뒤 Director가 ApplyNumber를 불러 숫자를 바꾼다.
+        // "+13 ATK!" → 총합 변화 → "x2.25" → 총합 변화 (RMS)
+
         /// <summary>
-        /// 1단계: "+공격력 ATK!"를 띄우고 총합에 더한다. 공격력이 0이면 아무것도 안 하고 false.
+        /// 1단계 문구: "+공격력 ATK!". 숫자에 더할 값이 있으면 true (없으면 숫자를 바꾸지 않아도 된다).
         /// reduced = 디버프로 깎인 양. 있으면 원래 공격력 옆에 빨간색으로 보여 준다: 공격력 5, 감소 3 → "+5 ATK! -3" (총합은 +2) (RMS)
         /// </summary>
-        public bool PlayAttackStep(int total, int attack, int reduced = 0)
+        public bool PlayAttackStep(int attack, int reduced = 0)
         {
             if (attack <= 0 && reduced <= 0) return false;
             if (reduced > 0)
@@ -202,33 +205,34 @@ namespace DiceHero.UI.Battle
                     attack + reduced, ColorUtility.ToHtmlStringRGB(_attackDown), reduced));
             else
                 PlayPopup(_atkPopup, ZString.Format("+{0} ATK!", attack));
-            if (attack <= 0) return true;   // 전부 깎여서 더할 값이 없다
-            _label.SetTextFormat("{0}", total + attack);
-            Punch();
-            return true;
+            return attack > 0;   // 전부 깎였으면 더할 값이 없다
         }
 
         /// <summary>
-        /// 1단계 (회복할 때): "+회복력 HEAL!"을 띄우고 총합에 더한다. 회복력이 0이면 아무것도 안 하고 false. (RMS)
+        /// 1단계 문구 (회복할 때): "+회복력 HEAL!". 회복력이 0이면 아무것도 안 하고 false. (RMS)
         /// 회복에는 공격력이 더해지지 않으므로 공격력 감소(마몬)도 표시하지 않는다.
         /// </summary>
-        public bool PlayHealStep(int total, int healPower)
+        public bool PlayHealStep(int healPower)
         {
             if (healPower <= 0) return false;
             PlayPopup(_atkPopup, ZString.Format("+{0} HEAL!", healPower));
-            _label.SetTextFormat("{0}", total + healPower);
-            Punch();
             return true;
         }
 
-        /// <summary>2단계: "x배율"을 띄우고 최종 수치로 바꾼다. 배율이 1배면 숫자만 맞추고 false.</summary>
-        public bool PlayComboStep(int multiplierPercent, int finalPower)
+        /// <summary>2단계 문구: "x배율". 배율이 1배면 아무것도 안 하고 false.</summary>
+        public bool PlayComboStep(int multiplierPercent)
         {
-            _label.SetTextFormat("{0}", finalPower);
             if (multiplierPercent == 100 || multiplierPercent <= 0) return false;
             PlayPopup(_comboPopup, ZString.Format("x{0:0.##}", multiplierPercent / 100f));
-            Punch();
             return true;
+        }
+
+        /// <summary>문구가 나온 뒤 총합 숫자를 바꾼다. punch = 바뀌면서 튕길지. (RMS)</summary>
+        public void ApplyNumber(int value, bool punch = true)
+        {
+            _shown = value;
+            _label.SetTextFormat("{0}", value);
+            if (punch) Punch();
         }
 
         // ================= 보조 문구 =================

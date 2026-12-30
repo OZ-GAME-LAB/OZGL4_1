@@ -33,6 +33,8 @@ namespace DiceHero.UI.Title
         [SerializeField] private Button _continueButton;
         [SerializeField] private Button _settingsButton;
         [SerializeField] private Button _quitButton;
+        [Tooltip("도감 버튼 (비워 두면 없음). 여는 것은 버튼의 On Click이 하고, 여기서는 다른 메뉴와 같이 잠그고 풀기만 한다.")]
+        [SerializeField] private Button _codexButton;
 
         [Header("새로 하기 확인 팝업 (비워 두면 바로 시작)")]
         [SerializeField] private GameObject _confirmPanel;
@@ -131,6 +133,7 @@ namespace DiceHero.UI.Title
             _newGameButton.interactable = ready;
             _continueButton.interactable = ready && SaveManager.HasRunSave;
             _settingsButton.interactable = true;
+            if (_codexButton != null) _codexButton.interactable = ready;
             _quitButton.interactable = true;
 
             // 키보드/패드 조작용 첫 선택 (이어 하기가 가능하면 그쪽을 먼저)
@@ -253,6 +256,7 @@ namespace DiceHero.UI.Title
             _newGameButton.interactable = on;
             _continueButton.interactable = on;
             _settingsButton.interactable = on;
+            if (_codexButton != null) _codexButton.interactable = on;
             _quitButton.interactable = on;
         }
 
@@ -262,6 +266,7 @@ namespace DiceHero.UI.Title
             _newGameButton.interactable = !visible;
             _continueButton.interactable = !visible && SaveManager.HasRunSave;
             _settingsButton.interactable = !visible;
+            if (_codexButton != null) _codexButton.interactable = !visible;
             _quitButton.interactable = !visible;
 
             if (EventSystem.current == null) return;

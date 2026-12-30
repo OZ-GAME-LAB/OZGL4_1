@@ -2,6 +2,8 @@
 using Data;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Events;
+using DiceHero.GameSystem.Items;
+using DiceHero.GameSystem.Run;
 using DiceHero.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -14,6 +16,7 @@ namespace DiceHero.UI.Battle
     /// 주사위 목록은 EnemyDiceInfoEvent, 이름과 디버프는 NodeEnteredEvent의 몬스터 정보에서 받는다.
     /// 디버프 아이콘 칸은 일반 몬스터와 중간 보스의 특성에도 쓴다 (RMS):
     ///   최종 보스 = BossDebuff 탭 Desc / 일반 몬스터·중간 보스 = "효과 이름(점액막)" + Monster 탭 Desc.
+    /// '특성 제거' 유물이 발동하면 특성 아이콘을 어둡게 하고 설명을 "특성 제거됨"으로 바꾼다 (RMS).
     /// </summary>
     public sealed class EnemyInfoView : MonoBehaviour
     {
@@ -28,9 +31,15 @@ namespace DiceHero.UI.Battle
         [Tooltip("중간 보스일 때 아이콘 그림. 비우면 보스 디버프 아이콘 그림 그대로")]
         [SerializeField] private Sprite _midBossTraitSprite;
 
+        [Tooltip("'특성 제거' 유물로 특성이 사라졌을 때 아이콘 색")]
+        [SerializeField] private Color _purgedColor = new Color(0.35f, 0.35f, 0.4f, 1f);
+
+        private NodeEncounter _encounter;
+        private bool _traitPurged;         // 이번 전투에서 특성이 제거됐다
         private string[] _ids = System.Array.Empty<string>();
         private string _debuffDesc = "";   // 보스 디버프 / 일반 몬스터·중간 보스 특성 설명 (마우스를 올리면 말풍선)
         private Image _debuffImage;
+        private Color _debuffColor;
         private Sprite _debuffSprite;      // 프리팹에 들어 있는 원래 디버프 아이콘 그림
 
         private void Awake()
@@ -46,7 +55,11 @@ namespace DiceHero.UI.Battle
             if (debuffTip != null) debuffTip.TextProvider = () => _debuffDesc;
 
             _debuffImage = _debuffIcon.GetComponent<Image>();
-            if (_debuffImage != null) _debuffSprite = _debuffImage.sprite;
+            if (_debuffImage != null)
+            {
+                _debuffSprite = _debuffImage.sprite;
+                _debuffColor = _debuffImage.color;
+            }
 
             _bossNameLabel.gameObject.SetActive(false);
             _debuffIcon.SetActive(false);
@@ -56,19 +69,40 @@ namespace DiceHero.UI.Battle
         {
             SystemEventBus.Subscribe<NodeEnteredEvent>(OnNodeEntered);
             SystemEventBus.Subscribe<EnemyDiceInfoEvent>(OnEnemyDice);
+            SystemEventBus.Subscribe<ItemTriggeredEvent>(OnItemTriggered);
+            SystemEventBus.Subscribe<BattleEndedEvent>(OnBattleEnded);
         }
 
         private void OnDisable()
         {
             SystemEventBus.Unsubscribe<NodeEnteredEvent>(OnNodeEntered);
             SystemEventBus.Unsubscribe<EnemyDiceInfoEvent>(OnEnemyDice);
+            SystemEventBus.Unsubscribe<ItemTriggeredEvent>(OnItemTriggered);
+            SystemEventBus.Unsubscribe<BattleEndedEvent>(OnBattleEnded);
         }
 
+        // 유물은 노드에 들어서자마자 발동해서 이 이벤트보다 먼저 올 수도, 나중에 올 수도 있다 → 어느 쪽이든 Show가 다시 그린다
         private void OnNodeEntered(in NodeEnteredEvent e)
         {
-            NodeType type = e.Encounter.Type;
-            bool showName = e.Encounter.IsBattle;   // 일반 몬스터, 중간 보스, 최종 보스 모두 (상점은 제외)
-            MonsterData monster = e.Encounter.Monster;
+            _encounter = e.Encounter;
+            Show();
+        }
+
+        private void OnItemTriggered(in ItemTriggeredEvent e)
+        {
+            ItemDefinition item = ItemCatalog.Get(e.ItemId);
+            if (item == null || item.Kind != ItemKind.PurgeEffect) return;
+            _traitPurged = true;
+            Show();
+        }
+
+        private void OnBattleEnded(in BattleEndedEvent e) => _traitPurged = false;
+
+        private void Show()
+        {
+            NodeType type = _encounter.Type;
+            bool showName = _encounter.IsBattle;   // 일반 몬스터, 중간 보스, 최종 보스 모두 (상점은 제외)
+            MonsterData monster = _encounter.Monster;
 
             _bossNameLabel.gameObject.SetActive(showName && monster != null);
             if (showName && monster != null) _bossNameLabel.text = monster.name;
@@ -76,26 +110,30 @@ namespace DiceHero.UI.Battle
             _debuffDesc = "";
             bool hasTrait = false;
 
-            BossDebuffData debuff = e.Encounter.BossDebuff;   // 최종 보스 디버프, 또는 일반 적·중간 보스의 전투 특성(카운터 약점 등)
+            BossDebuffData debuff = _encounter.BossDebuff;   // 최종 보스 디버프, 또는 일반 적·중간 보스의 전투 특성(카운터 약점 등)
 
             if (type == NodeType.Boss)
             {
-                if (debuff != null) _debuffDesc = debuff.desc;
+                if (debuff != null) _debuffDesc = TooltipText.Build("[" + BossName(monster) + "]", debuff.desc);   // 보스 이름 + 디버프 설명
             }
             else
             {
-                if (e.Encounter.IsBattle && monster != null)   // 일반 몬스터와 중간 보스 (상점은 제외)
+                if (_encounter.IsBattle && monster != null)   // 일반 몬스터와 중간 보스 (상점은 제외)
                 {
-                    _debuffDesc = TraitText(monster);
+                    _debuffDesc = _traitPurged ? PurgedText(monster) : TraitText(monster);
                     hasTrait = _debuffDesc.Length > 0;
                 }
 
                 if (debuff != null && !string.IsNullOrEmpty(debuff.desc))
-                    _debuffDesc = _debuffDesc.Length > 0 ? _debuffDesc + "\n" + debuff.desc : debuff.desc;
+                    _debuffDesc = _debuffDesc.Length > 0 ? _debuffDesc + "\n" + TooltipText.Desc(debuff.desc) : TooltipText.Desc(debuff.desc);
             }
 
             if (_debuffImage != null)
+            {
                 _debuffImage.sprite = hasTrait ? TraitSprite(type) : _debuffSprite;
+                bool onlyPurged = _traitPurged && hasTrait && debuff == null;   // 다른 특성이 남아 있으면 그대로 밝게
+                _debuffImage.color = onlyPurged ? _purgedColor : _debuffColor;
+            }
             _debuffIcon.SetActive(_debuffDesc.Length > 0);
         }
 
@@ -106,16 +144,24 @@ namespace DiceHero.UI.Battle
             return _midBossTraitSprite != null ? _midBossTraitSprite : _debuffSprite;
         }
 
-        /// <summary>"[점액막]\n첫 공격 피해 10% 감소" 형태. 규칙이 없으면 Desc만, 둘 다 없으면 빈 문자열.</summary>
+        private static string PurgedText(MonsterData monster)
+        {
+            IMonsterEffect rule = MonsterEffectRegistry.Get(monster.id);
+            return TooltipText.Build(rule != null ? "[" + rule.EffectName + "]" : "", "특성 제거됨");
+        }
+
+        // "탐욕의 징수원, 마몬" → "마몬" (쉼표가 없으면 이름 그대로)
+        private static string BossName(MonsterData monster)
+        {
+            string name = monster != null && monster.name != null ? monster.name : "";
+            return name.Substring(name.IndexOf(',') + 1).Trim();
+        }
+
+        /// <summary>특성 이름(굵게) + 설명(연하게). 규칙이 없으면 Desc만, 둘 다 없으면 빈 문자열.</summary>
         private static string TraitText(MonsterData monster)
         {
             IMonsterEffect rule = MonsterEffectRegistry.Get(monster.id);
-            string title = rule != null ? rule.EffectName : "";
-            string desc = monster.desc != null ? monster.desc.Trim() : "";
-
-            if (title.Length == 0) return desc;
-            if (desc.Length == 0) return "[" + title + "]";
-            return "[" + title + "]\n" + desc;
+            return TooltipText.Build(rule != null ? "[" + rule.EffectName + "]" : "", monster.desc);
         }
 
         private void OnEnemyDice(in EnemyDiceInfoEvent e)
