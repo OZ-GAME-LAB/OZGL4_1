@@ -15442,6 +15442,7 @@ MonoBehaviour:
   _label: {fileID: 1571369563469604650}
   _calcLabel: {fileID: 7977527797428061930}
   _comboLabel: {fileID: 237023887976858555}
+  _comboWord: COMBO!
   _popupRise: 14
   _popupSeconds: 1
   _popupFadeInSeconds: 0.1
@@ -23364,6 +23365,7 @@ MonoBehaviour:
   _label: {fileID: 5877978298219708367}
   _calcLabel: {fileID: 1588666752947923298}
   _comboLabel: {fileID: 8757581339905429385}
+  _comboWord: 
   _popupRise: 14
   _popupSeconds: 1
   _popupFadeInSeconds: 0.1

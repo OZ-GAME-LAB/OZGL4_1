@@ -9,7 +9,7 @@ namespace DiceHero.UI.Battle
     /// 캐릭터 옆 총합 표시 하나 (플레이어용 / 몬스터용 각각 1개).
     /// 색: 목표 숫자에 가까워질수록 흰색 → 노란색 → 주황색(깜빡임), 목표를 넘으면 회색(버스트).
     /// 몬스터 총합은 공개 전까지 "?"로 숨긴다. 데미지 계산 과정(6 → 8 → 16)을 단계별로 보여 주는 연출도 맡는다 (단계 순서는 Director가 정한다).
-    /// 보조 문구 (RMS): "+28 ATK!"와 "+2 HEAL!"은 _calcLabel, "x2.25"는 _comboLabel에 따로 띄운다.
+    /// 보조 문구 (RMS): "+28 ATK!"와 "+2 HEAL!"은 _calcLabel, "x2.25 COMBO!"는 _comboLabel에 따로 띄운다.
     ///   두 문구 모두 나타나면서 서서히 위로 떠오르다 사라진다 (배속과 상관없이).
     /// 블랙잭이면 번쩍이며 커지고, 버스트면 떨다가 기울어져 떨어진다. 기울어진 숫자는 다음에 값을 바꿀 때 제자리로 돌아온다 (RMS).
     ///   떠오르는 시작 위치는 프리팹에 놓인 자리라, 문구 위치는 프리팹에서 옮기면 된다.
@@ -23,6 +23,8 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _calcLabel;
         [Tooltip("콤보 배율 문구: \"x2.25\". 비워 두면 공격력 문구 칸을 같이 쓴다")]
         [SerializeField] private TMP_Text _comboLabel;
+        [Tooltip("배율 뒤에 붙는 단어: \"x2.25 COMBO!\". 비우면 배율만 나온다 (몬스터는 콤보가 없어 비워 둔다)")]
+        [SerializeField] private string _comboWord = "COMBO!";
         [Tooltip("떠오르는 높이 (640×360 기준 px)")]
         [SerializeField] private float _popupRise = 14f;
         [Tooltip("나타나서 사라질 때까지 걸리는 시간 (초)")]
@@ -219,11 +221,14 @@ namespace DiceHero.UI.Battle
             return true;
         }
 
-        /// <summary>2단계 문구: "x배율". 배율이 1배면 아무것도 안 하고 false.</summary>
+        /// <summary>2단계 문구: "x배율 COMBO!". 배율이 1배면 아무것도 안 하고 false.</summary>
         public bool PlayComboStep(int multiplierPercent)
         {
             if (multiplierPercent == 100 || multiplierPercent <= 0) return false;
-            PlayPopup(_comboPopup, ZString.Format("x{0:0.##}", multiplierPercent / 100f));
+            float multiplier = multiplierPercent / 100f;
+            PlayPopup(_comboPopup, string.IsNullOrEmpty(_comboWord)
+                ? ZString.Format("x{0:0.##}", multiplier)
+                : ZString.Format("x{0:0.##} {1}", multiplier, _comboWord));
             return true;
         }
 
