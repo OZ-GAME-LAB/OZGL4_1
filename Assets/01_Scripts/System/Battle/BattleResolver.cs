@@ -143,7 +143,7 @@ namespace DiceHero.GameSystem.Battle
                     {
                         actor.WasBlocked = true;
                         target.CounterTriggered = true;
-                        target.DamageDealt = ApplyDamage(ref actor, target.Power);   // 카운터 쪽 수치만큼 반사
+                        target.DamageDealt = ApplyDamage(ref actor, actor.Total + (actorIsPlayer ? 0 : targetInput.AttackBonus));   // 공격한 쪽 주사위 총합 + 플레이어 카운터 반사 보정(아이템)
                     }
                     else if (inverted)
                     {

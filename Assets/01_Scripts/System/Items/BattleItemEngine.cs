@@ -165,7 +165,6 @@ namespace DiceHero.GameSystem.Items
                 {
                     case ItemKind.AttackBoost:  if (action == BattleAction.Attack) b += v; break;
                     case ItemKind.HealBoost:    if (action == BattleAction.Heal) b += v; break;
-                    case ItemKind.CounterBoost: if (action == BattleAction.Counter) b += v; break;
                     case ItemKind.LowHpPower:   b += ((max - hp) * 100 / max / 10) * v; break;
                     case ItemKind.DpPower:      if (v > 0) b += _run.Gold / v; break;
                     case ItemKind.FirstMover:   if (pTotal <= eTotal) b += v; break;
@@ -179,10 +178,18 @@ namespace DiceHero.GameSystem.Items
             return b;
         }
 
-        /// <summary>공격 행동일 때만 더해지는 피해 보정 (SideInput.AttackBonus).</summary>
+        /// <summary>공격 피해 보정 / 카운터 반사 피해 보정 (SideInput.AttackBonus).</summary>
         public int DamageBonus(BattleAction action, int pTotal, int eTotal)
         {
-            if (_eqCount == 0 || action != BattleAction.Attack) return 0;
+            if (_eqCount == 0) return 0;
+            if (action == BattleAction.Counter)
+            {
+                int c = 0;
+                for (int i = 0; i < _eqCount; i++)
+                    if (_eq[i].Def.Kind == ItemKind.CounterBoost) c += _eq[i].Def.Value;
+                return c;
+            }
+            if (action != BattleAction.Attack) return 0;
             int b = _burstBonus;
             for (int i = 0; i < _eqCount; i++)
             {
