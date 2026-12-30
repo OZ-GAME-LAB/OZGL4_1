@@ -7,7 +7,7 @@ using UnityEngine;
 namespace DiceHero.GameSystem.Flow
 {
     /// <summary>전투 승리 시 몬스터 등급에 맞는 DP를 지급한다.</summary>
-    internal static class MonsterDpDrop
+    public static class MonsterDpDrop
     {
         public static void Grant(RunState run, MonsterData monster)
         {
