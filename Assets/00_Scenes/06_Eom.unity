@@ -870,6 +870,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Flow.GameFlowCoordinator
   _battleInput: {fileID: 0}
+  _tutorial: {fileID: 1658336859}
   _autoAdvancePresentation: 0
   _autoStart: 1
   _titleSceneName: 00_TitleScene
@@ -2152,7 +2153,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 3460897400486911449, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1286647869}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
 --- !u!114 &1282662884 stripped
@@ -2177,6 +2181,176 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdd3ea38a19efab4ca724c98508aa01d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.DiceRollPanel
+--- !u!224 &1282662886 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3460897400486911449, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1282662883}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1282662887 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5475877151633720812, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1282662883}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1282662888 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5262101869478520040, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1282662883}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1282662889 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2633355620686153990, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1282662883}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1282662890 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3566591380973777730, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1282662883}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1282662891 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3898495772123670530, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1282662883}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1282662892 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8908289646775838801, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1282662883}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1282662893 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3747263016130193326, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
+  m_PrefabInstance: {fileID: 1282662883}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1286647868
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1282662886}
+    m_Modifications:
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: _healCard
+      value: 
+      objectReference: {fileID: 1282662888}
+    - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: _diceSlots
+      value: 
+      objectReference: {fileID: 1282662892}
+    - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: _attackCard
+      value: 
+      objectReference: {fileID: 1282662889}
+    - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: _rollButton
+      value: 
+      objectReference: {fileID: 1282662891}
+    - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: _stopButton
+      value: 
+      objectReference: {fileID: 1282662890}
+    - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: _counterCard
+      value: 
+      objectReference: {fileID: 1282662887}
+    - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: _targetNumber
+      value: 
+      objectReference: {fileID: 1282662893}
+    - target: {fileID: 8175501498745014381, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+      propertyPath: m_Name
+      value: Tutorial_Popup
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+--- !u!224 &1286647869 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1286647868}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1458778122
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2354,6 +2528,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1658336859 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2381843582079120281, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1286647868}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb2cdd1813391b24b8e9fb08505702c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Tutorial.TutorialController
 --- !u!1 &1838631234
 GameObject:
   m_ObjectHideFlags: 0
