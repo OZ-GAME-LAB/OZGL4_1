@@ -1160,11 +1160,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnUp: {fileID: 9035135682584112527}
+    m_SelectOnDown: {fileID: 5437434071975518369}
+    m_SelectOnLeft: {fileID: 284439502354776598}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
@@ -12762,11 +12762,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnDown: {fileID: 3627081893517701811}
+    m_SelectOnLeft: {fileID: 284439502354776598}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
@@ -14102,12 +14102,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
+    m_SelectOnUp: {fileID: 3627081893517701811}
     m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
+    m_SelectOnLeft: {fileID: 284439502354776598}
+    m_SelectOnRight: {fileID: 3627081893517701811}
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -16717,12 +16717,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
+    m_SelectOnUp: {fileID: 9035135682584112527}
+    m_SelectOnDown: {fileID: 5437434071975518369}
     m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
+    m_SelectOnRight: {fileID: 3627081893517701811}
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -17035,11 +17035,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
+    m_SelectOnUp: {fileID: 5672864222795044857}
     m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnLeft: {fileID: 1433855427195615859}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
@@ -19179,6 +19179,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 336cea7485c17bf4da04596650920ab6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyNoAutoFocus
+  _via: {fileID: 0}
 --- !u!1 &6184025495747209133
 GameObject:
   m_ObjectHideFlags: 0
@@ -22572,12 +22573,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
+    m_SelectOnUp: {fileID: 8502966777855488585}
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
+    m_SelectOnRight: {fileID: 6101401131163906257}
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -23120,6 +23121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 336cea7485c17bf4da04596650920ab6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyNoAutoFocus
+  _via: {fileID: 511503475757622565}
 --- !u!1 &7491867968758393888
 GameObject:
   m_ObjectHideFlags: 0
@@ -23167,6 +23169,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6939861864666035325}
   - component: {fileID: 9168484349157358815}
+  - component: {fileID: 8983849135751519384}
   m_Layer: 5
   m_Name: ChooseValue_Popup
   m_TagString: Untagged
@@ -23212,6 +23215,38 @@ MonoBehaviour:
   _nextButton: {fileID: 3627081893517701811}
   _confirmButton: {fileID: 5437434071975518369}
   _cancelButton: {fileID: 9035135682584112527}
+--- !u!114 &8983849135751519384
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7613582605956546383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3742264ed71d524983ec05250e2ada5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceHero.GameSystem.Hotkey.HotkeyFocusScope
+  _priority: 20
+  _modal: 1
+  _focusOnEnable: 1
+  _firstSelected: {fileID: 5437434071975518369}
+  _content: {fileID: 4803603402317551340}
+  _onCancel:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 9168484349157358815}
+        m_TargetAssemblyTypeName: DiceHero.UI.Battle.ChooseValuePopup, Assembly-CSharp
+        m_MethodName: Close
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &7618660714037534760
 GameObject:
   m_ObjectHideFlags: 0

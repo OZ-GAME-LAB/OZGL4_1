@@ -235,6 +235,40 @@ namespace DiceHero.GameSystem.Hotkey
             return found;
         }
 
+        /// <summary>
+        /// from에서 dir 방향으로 가장 가까운 스코프 안의 버튼 (없으면 null). 계산은 Unity 자동 이동(Selectable.FindSelectable)과 같고, 후보만 안쪽으로 좁힌다.
+        /// 팝업 뒤의 버튼이 더 가까워 이동이 막힐 때 쓴다.
+        /// </summary>
+        public GameObject FindInside(GameObject from, Vector2 dir)
+        {
+            if (from == null || !(from.transform is RectTransform origin)) return null;
+
+            Vector2 edge = dir / Mathf.Max(Mathf.Abs(dir.x), Mathf.Abs(dir.y));
+            Rect r = origin.rect;
+            Vector3 pos = origin.TransformPoint(r.center + Vector2.Scale(r.size, edge * 0.5f));
+            Vector3 worldDir = origin.rotation * (Vector3)dir;
+
+            GetComponentsInChildren(false, Buffer);
+            GameObject best = null;
+            float bestScore = 0f;
+            for (int i = 0; i < Buffer.Count; i++)
+            {
+                Selectable s = Buffer[i];
+                if (s.gameObject == from || !s.isActiveAndEnabled || !s.IsInteractable()) continue;
+                if (s.navigation.mode == Navigation.Mode.None) continue;
+
+                Vector3 center = s.transform is RectTransform rt ? rt.TransformPoint(rt.rect.center) : s.transform.position;
+                Vector3 to = center - pos;
+                float dot = Vector3.Dot(worldDir, to);
+                if (dot <= 0f) continue;
+
+                float score = dot / to.sqrMagnitude;   // 가깝고 방향이 맞을수록 크다
+                if (score > bestScore) { bestScore = score; best = s.gameObject; }
+            }
+            Buffer.Clear();
+            return best;
+        }
+
         private static bool Usable(Selectable s) => s != null && s.isActiveAndEnabled && s.IsInteractable() && !AutoFocusOff(s);
 
         private static bool AutoFocusOff(Selectable s) => s.TryGetComponent(out HotkeyNoAutoFocus _);

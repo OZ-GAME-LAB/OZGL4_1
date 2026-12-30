@@ -257,13 +257,28 @@ namespace DiceHero.GameSystem.Hotkey
             };
             ExecuteEvents.Execute(sel, data, ExecuteEvents.moveHandler);
 
-            // 모달 팝업이면 밖으로 나간 선택은 되돌린다
-            var scope = HotkeyFocusScope.Active;
-            if (scope != null && scope.Modal)
+            GameObject now = es.currentSelectedGameObject;
+            if (now == null || now == sel) return;
+
+            // 모달 팝업 밖으로 나갔으면 (뒤에 가려진 버튼이 더 가까운 경우) 같은 방향의 팝업 안 버튼으로 잇고, 없으면 제자리
+            HotkeyFocusScope scope = HotkeyFocusScope.Active;
+            if (scope != null && scope.Modal && !scope.Contains(now))
             {
-                var now = es.currentSelectedGameObject;
-                if (now != null && !scope.Contains(now)) es.SetSelectedGameObject(sel);
+                GameObject inside = scope.Contains(sel) ? scope.FindInside(sel, ToVector(dir)) : null;
+                es.SetSelectedGameObject(inside != null ? inside : sel);
+                return;
             }
+
+            // 직접 이어 둔(Explicit) 버튼이 잠겨 있으면 제자리 (그대로 두면 첫 버튼으로 튄다)
+            if (now.TryGetComponent(out Selectable target) && !target.IsInteractable())
+            {
+                es.SetSelectedGameObject(sel);
+                return;
+            }
+
+            // 먼저 거칠 버튼이 정해져 있으면 그쪽으로 (설정 버튼 앞의 도감 버튼)
+            GameObject detour = now.TryGetComponent(out HotkeyNoAutoFocus mark) ? mark.Detour(sel) : null;
+            if (detour != null) es.SetSelectedGameObject(detour);
         }
 
         private static void HandleSubmit(EventSystem es)
