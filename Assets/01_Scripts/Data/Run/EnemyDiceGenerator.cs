@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Core;
+using DiceHero.GameSystem.Dice;
 
 namespace Data
 {
@@ -31,7 +32,7 @@ namespace Data
             {
                 MonsterData monster = node.HasMonster ? GameData.Monsters.Get(node.monsterId) : null;
                 if (monster == null) return Array.Empty<string>();
-                run.SetNodeEnemyDice(run.NodeIndex, Generate(monster, run.IsAfterMidBoss, run.Loop));
+                run.SetNodeEnemyDice(run.NodeIndex, Generate(monster, run.IsAfterMidBoss, run.Loop, run.TargetNumber));
                 return node.enemyDiceIds;
             }
 
@@ -44,7 +45,7 @@ namespace Data
         /// 주사위를 새로 뽑는다 (RunState에 넣지 않음). 확률로 뽑았을 때만 마이너스 보정을 한다.
         /// 시트에 고정 주사위(DiceIds)를 넣은 경우에도 DICE_MINUS 보유 제한은 적용한다.
         /// </summary>
-        public static List<string> Generate(MonsterData monster, bool afterMidBoss, int loop = 1)
+        public static List<string> Generate(MonsterData monster, bool afterMidBoss, int loop = 1, int target = 0)
         {
             if (monster == null) return new List<string>();
 
@@ -57,7 +58,115 @@ namespace Data
                     : GameData.RollEnemyDice(monster.tier, afterMidBoss);
             ApplyPossessionLimits(ids);
             if (!fixedDice) RepairAllNegative(ids);
+            if (!fixedDice && target > 0 && monster.tier != MonsterTier.Normal && rate?.hasGradeWeights == true)
+                EnsureBlackjackPath(ids, rate, target);
             return ids;
+        }
+
+        private static void EnsureBlackjackPath(List<string> ids, EnemyDiceRateData rate, int target)
+        {
+            var dice = ids.ConvertAll(GameData.GetDice).ToArray();
+            int maxRolls = Math.Min(dice.Length, DiceRoller.MaxRollsPerTurn);
+            if (HasBlackjackPath(dice, target, maxRolls)) return;
+
+            var grades = new[] { Grade.Common, Grade.Rare, Grade.Epic, Grade.Legend };
+            var weights = new[] { rate.commonWeight, rate.rareWeight, rate.epicWeight, rate.legendWeight };
+            var caps = new[] { rate.commonMax, rate.rareMax, rate.epicMax, rate.legendMax };
+            var pools = new Dictionary<Grade, List<DiceData>>();
+            for (int i = 0; i < grades.Length; i++)
+            {
+                if (weights[i] <= 0 || caps[i] <= 0) continue;
+                var pool = GameData.GetEnemyDicePool(grades[i]);
+                pool.RemoveAll(die => die.perBattleLimit > 0 || die.id == "DICE_MINUS"
+                    || die.effectType != DiceEffectType.None || die.faces == null || die.faces.Length == 0);
+                // 같은 교체 수 안에서 특정 주사위가 매번 선택되는 현상을 막는다.
+                for (int j = pool.Count - 1; j > 0; j--)
+                {
+                    int index = UnityEngine.Random.Range(0, j + 1);
+                    (pool[j], pool[index]) = (pool[index], pool[j]);
+                }
+                pools.Add(grades[i], pool);
+            }
+
+            bool TryReplace(int start, int remaining, bool allowCommon)
+            {
+                if (remaining == 0)
+                {
+                    for (int i = 0; i < grades.Length; i++)
+                    {
+                        int count = Array.FindAll(dice, die => die != null && die.grade == grades[i]).Length;
+                        if (count > caps[i]) return false;
+                    }
+                    return HasBlackjackPath(dice, target, maxRolls);
+                }
+
+                for (int slot = start; slot <= dice.Length - remaining; slot++)
+                {
+                    DiceData original = dice[slot];
+                    if (original == null) continue;
+                    if (pools.TryGetValue(original.grade, out var sameGrade) && TryPool(sameGrade)) return true;
+                    if (allowCommon && original.grade != Grade.Common
+                        && pools.TryGetValue(Grade.Common, out var common) && TryPool(common)) return true;
+
+                    bool TryPool(List<DiceData> candidates)
+                    {
+                        foreach (var candidate in candidates)
+                        {
+                            if (candidate.id == original.id) continue;
+                            dice[slot] = candidate;
+                            if (TryReplace(slot + 1, remaining - 1, allowCommon)) return true;
+                        }
+                        dice[slot] = original;
+                        return false;
+                    }
+                }
+                return false;
+            }
+
+            // 교체 수를 먼저 최소화하고, 같은 교체 수라면 기존 등급 구성을 우선한다.
+            for (int edits = 1; edits <= maxRolls; edits++)
+            {
+                if (!TryReplace(0, edits, false) && !TryReplace(0, edits, true)) continue;
+                for (int i = 0; i < ids.Count; i++) ids[i] = dice[i].id;
+                return;
+            }
+
+            Utils.LogWarning($"[EnemyDiceGenerator] {rate.Key}: 현재 등급 상한과 굴림 제한에서 목표 {target}의 블랙잭 조합을 만들지 못했습니다.");
+        }
+
+        private static bool HasBlackjackPath(DiceData[] dice, int target, int maxRolls)
+        {
+            bool Search(int usedSlots, int total, int remaining)
+            {
+                if (remaining == 0) return false;
+                for (int slot = 0; slot < dice.Length; slot++)
+                {
+                    int bit = 1 << slot;
+                    var die = dice[slot];
+                    if ((usedSlots & bit) != 0 || die?.faces == null) continue;
+                    // 현재 눈을 독립적으로 확인할 수 있는 주사위만 보장 경로에 넣는다.
+                    switch (die.effectType)
+                    {
+                        case DiceEffectType.None:
+                        case DiceEffectType.BlackjackDamageBoost:
+                        case DiceEffectType.HealPowerBoost:
+                        case DiceEffectType.AttackPowerBoost:
+                            break;
+                        default:
+                            continue;
+                    }
+
+                    foreach (int face in die.faces)
+                    {
+                        int next = total + face;
+                        if (next == target) return true;
+                        if (next < target && Search(usedSlots | bit, next, remaining - 1)) return true;
+                    }
+                }
+                return false;
+            }
+
+            return Search(0, 0, maxRolls);
         }
 
         public static int GetCount(MonsterTier tier, bool afterMidBoss, int loop)
