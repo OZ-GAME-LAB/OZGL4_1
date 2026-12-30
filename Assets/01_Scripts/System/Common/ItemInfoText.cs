@@ -35,7 +35,7 @@ namespace DiceHero.UI.Common
                 // 굴림
                 case ItemKind.FirstRollDouble: return "매 턴 첫 주사위\n눈 2배";
                 case ItemKind.EqualDice:       return "같은 눈 연속 시\n공격 피해 +{0}";
-                case ItemKind.StoredRoll:      return "첫 눈을 다음 턴\n공격력으로 사용";
+                case ItemKind.StoredRoll:      return "첫 턴의 첫 눈을\n다음 공격력으로";
                 case ItemKind.TotalStack:      return "총합 50 누적마다\n다음 공격력 +{0}";
                 // 버스트
                 case ItemKind.BurstGuard:      return "버스트 1회 방지";
@@ -54,7 +54,7 @@ namespace DiceHero.UI.Common
                 case ItemKind.DpPower:         return "소지 DP {0}마다\n공격력 +1";
                 case ItemKind.PainStack:       return "피해 입은 턴마다\n공격력 +{0}";
                 case ItemKind.HitStack:        return "공격 적중마다\n공격력 +{0}";
-                case ItemKind.KillPermAtk:     return "적 처치마다\n공격력 영구 +{0}";
+                case ItemKind.KillPermAtk:     return "적 처치 시\n공격력 영구 +{0}";
                 // 회복 / 피해 연동
                 case ItemKind.Lifesteal:       return "공격 적중 시\n체력 +{0}";
                 case ItemKind.HealShare:       return "회복 시 적 회복량\n{0}% 추가 회복";

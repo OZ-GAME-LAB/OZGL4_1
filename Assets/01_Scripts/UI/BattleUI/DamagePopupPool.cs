@@ -34,10 +34,10 @@ namespace DiceHero.UI.Battle
         [Tooltip("블랙잭 공격 피해 (양쪽 공통)")]
         [SerializeField] private Color _blackjackDamageColor = new Color32(0xFF, 0xD2, 0x3C, 0xFF);
 
-        [Header("숫자 크기 (폰트가 13px이라 13의 배수가 깔끔하다)")]
-        [SerializeField, Min(1)] private int _baseFontSize = 26;
+        [Header("숫자 크기 (모나12라서 12의 배수가 깔끔하다)")]
+        [SerializeField, Min(1)] private int _baseFontSize = 24;
         [Tooltip("큰 수치 / 블랙잭일 때 한 단계마다 커지는 크기")]
-        [SerializeField, Min(0)] private int _fontSizeStep = 13;
+        [SerializeField, Min(0)] private int _fontSizeStep = 12;
         [Tooltip("이 값 이상이면 큰 수치로 본다")]
         [SerializeField, Min(1)] private int _bigAmount = 20;
 
