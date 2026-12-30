@@ -26,8 +26,8 @@ MonoBehaviour:
   - loop: 2
     hpMul: 2
     normalAtkAdd: 3
-    midBossAtkAdd: 5
-    bossAtkAdd: 7
+    midBossAtkAdd: 4
+    bossAtkAdd: 5
     normalHealAdd: 0
     midBossHealAdd: 1
     bossHealAdd: 1
@@ -35,9 +35,9 @@ MonoBehaviour:
     desc: "2\uB8E8\uD504"
   - loop: 3
     hpMul: 3
-    normalAtkAdd: 6
-    midBossAtkAdd: 10
-    bossAtkAdd: 14
+    normalAtkAdd: 4
+    midBossAtkAdd: 6
+    bossAtkAdd: 10
     normalHealAdd: 1
     midBossHealAdd: 1
     bossHealAdd: 2
@@ -45,61 +45,61 @@ MonoBehaviour:
     desc: "3\uB8E8\uD504"
   - loop: 4
     hpMul: 3.5
-    normalAtkAdd: 8
-    midBossAtkAdd: 13
-    bossAtkAdd: 18
+    normalAtkAdd: 7
+    midBossAtkAdd: 8
+    bossAtkAdd: 12
     normalHealAdd: 1
     midBossHealAdd: 2
-    bossHealAdd: 3
+    bossHealAdd: 2
     atkMul: 1
     desc: "4\uB8E8\uD504"
   - loop: 5
     hpMul: 4
-    normalAtkAdd: 9
-    midBossAtkAdd: 14
-    bossAtkAdd: 20
+    normalAtkAdd: 8
+    midBossAtkAdd: 9
+    bossAtkAdd: 14
     normalHealAdd: 2
-    midBossHealAdd: 3
-    bossHealAdd: 4
+    midBossHealAdd: 2
+    bossHealAdd: 3
     atkMul: 1
     desc: "5\uB8E8\uD504"
   - loop: 6
     hpMul: 4.5
-    normalAtkAdd: 10
-    midBossAtkAdd: 15
-    bossAtkAdd: 22
+    normalAtkAdd: 9
+    midBossAtkAdd: 10
+    bossAtkAdd: 16
     normalHealAdd: 2
-    midBossHealAdd: 4
-    bossHealAdd: 6
+    midBossHealAdd: 3
+    bossHealAdd: 3
     atkMul: 1
     desc: "6\uB8E8\uD504"
   - loop: 7
     hpMul: 5
-    normalAtkAdd: 11
-    midBossAtkAdd: 16
-    bossAtkAdd: 24
-    normalHealAdd: 3
-    midBossHealAdd: 4
-    bossHealAdd: 8
+    normalAtkAdd: 10
+    midBossAtkAdd: 11
+    bossAtkAdd: 18
+    normalHealAdd: 2
+    midBossHealAdd: 3
+    bossHealAdd: 4
     atkMul: 1
     desc: "7\uB8E8\uD504"
   - loop: 8
     hpMul: 5.5
-    normalAtkAdd: 12
-    midBossAtkAdd: 17
-    bossAtkAdd: 26
+    normalAtkAdd: 11
+    midBossAtkAdd: 12
+    bossAtkAdd: 20
     normalHealAdd: 3
-    midBossHealAdd: 6
-    bossHealAdd: 10
+    midBossHealAdd: 4
+    bossHealAdd: 4
     atkMul: 1
     desc: "8\uB8E8\uD504"
   - loop: 9
     hpMul: 6
-    normalAtkAdd: 13
-    midBossAtkAdd: 18
-    bossAtkAdd: 28
-    normalHealAdd: 4
-    midBossHealAdd: 7
-    bossHealAdd: 12
+    normalAtkAdd: 12
+    midBossAtkAdd: 13
+    bossAtkAdd: 22
+    normalHealAdd: 3
+    midBossHealAdd: 4
+    bossHealAdd: 5
     atkMul: 1
     desc: "9\uB8E8\uD504"
