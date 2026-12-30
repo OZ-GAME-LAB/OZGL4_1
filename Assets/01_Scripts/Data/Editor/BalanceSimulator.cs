@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using DiceHero.Core.Events;
@@ -7,6 +7,10 @@ using DiceHero.GameSystem.Dice;
 using DiceHero.GameSystem.Events;
 using DiceHero.GameSystem.Inventory;
 using DiceHero.GameSystem.Run;
+using DiceHero.GameSystem.Flow;
+using DiceHero.GameSystem.Items;
+using DiceHero.GameSystem.Reward;
+using DiceHero.GameSystem.Shop;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -80,9 +84,11 @@ namespace Data.EditorTools
     public static class BalanceSimulator
     {
         private const int MaxTurns = 100;
-        private const float HighTotalRatio = 0.8f;   // 적 임시 AI가 카운터를 쓰는 기준 (TempEnemyBrain)
+        // 적 임시 AI가 카운터를 쓰는 기준 (TempEnemyBrain)을 플레이어의 기존 예측 규칙에만 유지한다.
+        private const float HighTotalRatio = 0.8f;
 
         private static TotalsRevealedEvent _revealed;
+        private static DiceChoiceRequestedEvent? _pendingChoice;
         private static int _turns, _blackjacks, _bursts;
 
         /// <param name="progress">(진행률) → 취소하려면 true.</param>
@@ -166,7 +172,19 @@ namespace Data.EditorTools
 
             RunState run = RunState.CreateNew();
             var inventory = new DiceInventory(run);
-            var factory = new BattleSetupFactory(inventory, (ulong)(uint)seed + 1);
+            var brainSeeds = new System.Random(seed);
+            var factory = new BattleSetupFactory(inventory, (ulong)(uint)seed + 1)
+            {
+                CreateBrain = encounter => new AI.EnemyBrain(
+                    lowHpRatio: GameData.Config.enemyHealHpRatio,
+                    seed: brainSeeds.Next(),
+                    intelligence: encounter.Monster?.tier switch
+                    {
+                        MonsterTier.MidBoss => AI.EnemyIntelligence.MidBoss,
+                        MonsterTier.Boss => AI.EnemyIntelligence.FinalBoss,
+                        _ => AI.EnemyIntelligence.Normal
+                    })
+            };
             try
             {
                 foreach (LoopSummary loop in result.Loops)
@@ -178,12 +196,14 @@ namespace Data.EditorTools
                     while (!run.IsLoopFinished)
                     {
                         NodeType node = run.CurrentNode.type;
-                        if (node == NodeType.Shop) VisitShop(run);
+                        if (node == NodeType.Shop) VisitShop(run, inventory, settings.Skill);
                         else
                         {
-                            if (!PlayBattle(settings, run, inventory, factory, node, rows)) return;
-                            if (node == NodeType.Boss) run.SetHpFromBattle(run.MaxHp);   // 루프가 끝나면 회복. 회복 보상을 고르지 않게 보상보다 먼저
-                            TakeReward(run, node);
+                            bool won = PlayBattle(run, inventory, factory, node, settings.Skill, rows);
+                            if (!won && settings.CarryHp) return;
+
+                            // 루프가 끝나면 다음 루프에 진입할 때 RunState.NextLoop에서 회복한다.
+                            if (won) TakeReward(run, inventory, node, settings.Skill);
                             if (!settings.CarryHp) run.SetHpFromBattle(run.MaxHp);
                         }
                         run.ClearNode();
@@ -201,9 +221,9 @@ namespace Data.EditorTools
             }
         }
 
-        // 판이 이어지면 true
-        private static bool PlayBattle(BalanceSettings settings, RunState run, DiceInventory inventory, BattleSetupFactory factory,
-                                       NodeType node, Dictionary<string, BalanceRow> rows)
+        // 전투에서 승리했으면 true
+        private static bool PlayBattle(RunState run, DiceInventory inventory, BattleSetupFactory factory,
+                                       NodeType node, PlayerSkill skill, Dictionary<string, BalanceRow> rows)
         {
             MonsterData monster = PickMonster(run, node);
             run.SetNodeMonster(run.NodeIndex, monster.id);   // 실제 게임처럼 노드에 몬스터를 넣어야 적 주사위도 노드에 저장된다
@@ -219,15 +239,15 @@ namespace Data.EditorTools
             row.StartHp += run.Hp; row.MaxHp += run.MaxHp; row.Atk += run.Atk; row.Dice += run.DiceCount;
 
             _turns = _blackjacks = _bursts = 0;
-            bool finished = Fight(setup, settings.Skill);
-            bool won = finished && !run.IsDead;
+            var (finished, won) = Fight(setup, skill);
+            if (won) MonsterDpDrop.Grant(run, monster);
 
             row.Turns += _turns; row.Blackjack += _blackjacks; row.Burst += _bursts;
             row.HpLost += (hpBefore - run.Hp) / (float)run.MaxHp;
             if (won) row.Wins++;
             else row.Deaths++;
             if (!finished) row.Timeouts++;
-            return won || !settings.CarryHp;
+            return won;
         }
 
         private static BalanceRow GetRow(Dictionary<string, BalanceRow> rows, in NodeEncounter enc, MonsterData monster, BattleSetup setup)
@@ -247,10 +267,16 @@ namespace Data.EditorTools
                 BossDebuffData debuff = enc.BossDebuff;
                 rows[key] = row = new BalanceRow
                 {
-                    Key = key, Loop = enc.LoopIndex, Order = order, Stage = stage, Monster = monster.name,
-                    EnemyHp = setup.Enemy.MaxHp, EnemyAtk = setup.Enemy.Attack, Target = enc.TargetNumber,
-                    // BattleSetupFactory.ApplyBossDebuff가 연결하는 2종 외에는 전투에 영향이 없다
-                    DebuffIgnored = debuff != null && debuff.debuffType != DebuffType.AtkDown && debuff.debuffType != DebuffType.BanCounter,
+                    Key = key,
+                    Loop = enc.LoopIndex,
+                    Order = order,
+                    Stage = stage,
+                    Monster = monster.name,
+                    EnemyHp = setup.Enemy.MaxHp,
+                    EnemyAtk = setup.Enemy.Attack,
+                    Target = enc.TargetNumber,
+                    // 전투에서 사용하는 보스 디버프 등록 상태로 표시한다.
+                    DebuffIgnored = debuff != null && debuff.enabled && !AI.BossDebuff.BossDebuffController.IsImplemented(debuff),
                 };
             }
             return row;
@@ -287,44 +313,124 @@ namespace Data.EditorTools
 
         // ───────────────────────── 플레이어 성장 ─────────────────────────
 
-        private static void TakeReward(RunState run, NodeType node)
+        private static void TakeReward(RunState run, DiceInventory inventory, NodeType node, PlayerSkill skill)
         {
-            RewardOffer best = null;
-            float bestValue = float.MinValue;
-            foreach (RewardOffer offer in RewardRoller.Roll(node, run))
+            var flow = new RewardFlow { AutoSave = false };
+            if (!flow.Begin(run, inventory, node.ToDropSource())) return;
+
+            foreach (int index in Enumerable.Range(0, flow.OfferCount).OrderByDescending(i => Value(flow.GetOffer(i), run, skill)))
             {
-                float value = Value(offer, run);
-                if (value > bestValue) { bestValue = value; best = offer; }
+                RewardOffer offer = flow.GetOffer(index);
+                if (Value(offer, run, skill) <= 0f || !flow.TryChoose(index, out _)) continue;
+                if (flow.Phase != RewardPhase.AwaitingReplace) return;
+
+                bool placed = offer.IsItem
+                    ? flow.TryReplaceItemSlot(ItemReplacementSlot(run, skill), out _)
+                    : WantsDice(run, offer.diceId, skill, out int slot) && flow.TryReplaceSlot(slot, out _);
+                if (placed) return;
+                flow.TryCancelReplace(out _);
             }
-            if (best != null) PlaceDice(run, RewardRoller.Apply(best, run));
         }
 
-        private static void VisitShop(RunState run)
+        private static void VisitShop(RunState run, DiceInventory inventory, PlayerSkill skill)
         {
-            IReadOnlyList<ShopItem> items = ShopGenerator.GetOrCreate(run);
+            // 노드 진행은 PlayRun에서 처리하므로 상점의 완료 콜백에서는 중복으로 넘기지 않는다.
+            var flow = new ShopFlow(run, inventory, () => true);
+            if (!flow.TryOpen()) return;
+            bool rerolled = false;
+
             while (true)
             {
                 int best = -1;
                 float bestValue = 0f;   // 쓸모없는 품목(0 이하)은 사지 않는다
-                for (int i = 0; i < items.Count; i++)
+                for (int i = 0; i < flow.Items.Count; i++)
                 {
                     if (ShopGenerator.CanBuy(run, i) != BuyResult.Ok) continue;
-                    float value = Value(items[i].Offer, run);
+                    ShopItem item = flow.Items[i];
+                    float value = Value(item.Offer, run, skill);
+                    if (skill == PlayerSkill.Skilled && value > 0f)
+                        value /= 1f + item.Price / (float)Math.Max(1, run.Gold);
                     if (value > bestValue) { bestValue = value; best = i; }
                 }
-                if (best < 0 || ShopGenerator.TryBuy(run, best, out string diceId) != BuyResult.Ok) return;
-                PlaceDice(run, diceId);
+                if (best < 0)
+                {
+                    int reserve = flow.Items.Where(item => item.Price > 0)
+                        .Select(item => item.Price).DefaultIfEmpty(Math.Max(1, flow.RerollCost)).Min();
+                    if (skill == PlayerSkill.Skilled && !rerolled && flow.CanReroll
+                        && run.Gold - flow.RerollCost >= reserve && flow.TryReroll(out _))
+                    {
+                        rerolled = true;
+                        continue;
+                    }
+                    break;
+                }
+                if (!flow.TryBuy(best, out _)) break;
+                if (flow.Phase != ShopPhase.ChoosingReplace) continue;
+
+                RewardOffer offer = flow.Items[best].Offer;
+                bool placed = offer.IsItem
+                    ? flow.TryConfirmItemReplace(ItemReplacementSlot(run, skill), out _)
+                    : WantsDice(run, offer.diceId, skill, out int slot) && flow.TryConfirmReplace(slot, out _);
+                if (placed) continue;
+                flow.TryCancelReplace();
+                break;
             }
+
+            flow.TryLeave();
+        }
+
+        // 자동 플레이어는 빈칸과 동일 유물 교체를 우선한다. 단순은 가장 낮은 등급, 능숙은 현재 조합에서 가치가 가장 낮은 칸을 사용한다.
+        private static int ItemReplacementSlot(RunState run, PlayerSkill skill)
+        {
+            int slot = -1;
+            float lowest = float.MaxValue;
+            for (int i = 0; i < ItemInventory.OpenSlots(run); i++)
+            {
+                ItemDefinition item = ItemInventory.Get(run, i);
+                if (item == null) continue;
+                float score = skill == PlayerSkill.Skilled ? RelicValue(item, run, i) : item.Grade.Rank();
+                if (score >= lowest) continue;
+                lowest = score;
+                slot = i;
+            }
+            return slot;
         }
 
         // 클수록 먼저 고른다. 등급 한 단계 = 10점
-        private static float Value(RewardOffer offer, RunState run)
+        private static float Value(RewardOffer offer, RunState run, PlayerSkill skill)
         {
+            if (offer?.Reward == null) return -1f;
             float value = 1f + offer.Reward.grade.Rank() * 10f;
+            if (offer.IsItem)
+            {
+                if (offer.Item == null || ItemInventory.Owns(run, offer.itemId)) return -1f;
+                int same = ItemInventory.FindSameRelic(run, offer.Item);
+                if (skill == PlayerSkill.Skilled)
+                {
+                    int replace = same >= 0 ? same : ItemInventory.IsFull(run) ? ItemReplacementSlot(run, skill) : -1;
+                    float incoming = RelicValue(offer.Item, run, replace);
+                    ItemDefinition current = ItemInventory.Get(run, replace);
+                    if (current == null) return ItemInventory.IsFull(run) ? -1f : incoming + 15f;
+                    float improvement = incoming - RelicValue(current, run, replace);
+                    return improvement > 0f ? improvement : -1f;
+                }
+                if (same >= 0) return offer.Item.Grade.Rank() > ItemInventory.Get(run, same).Grade.Rank() ? value : -1f;
+                if (!ItemInventory.IsFull(run)) return value + 15f;
+
+                var lowest = ItemInventory.Get(run, ItemReplacementSlot(run, skill));
+                return lowest != null && offer.Item.Grade.Rank() > lowest.Grade.Rank() ? value : -1f;
+            }
+
             switch (offer.Reward.type)
             {
                 case RewardType.Dice:
-                    if (!WantsDice(run, offer.diceId, out _)) return -1f;
+                    if (!WantsDice(run, offer.diceId, skill, out int replacement)) return -1f;
+                    if (skill == PlayerSkill.Skilled)
+                    {
+                        float incoming = DiceValue(DiceDefinitions.Get(offer.diceId), run);
+                        return replacement < 0 ? value + 10f + incoming :
+                            (incoming - DiceValue(DiceDefinitions.Get(run.GetDiceId(replacement)), run)) * 8f;
+                    }
                     return run.IsInventoryFull ? value : value + 15f;
                 case RewardType.Heal:
                     float ratio = run.Hp / (float)run.MaxHp;
@@ -336,26 +442,84 @@ namespace Data.EditorTools
             }
         }
 
-        // 빈칸이 있으면 slot = -1. 꽉 찼으면 평균 눈이 가장 낮은 주사위와 비교해 더 좋을 때만
-        private static bool WantsDice(RunState run, string diceId, out int slot)
+        // 빈칸이 있으면 slot = -1. 꽉 찼으면 단순은 평균 눈, 능숙은 특수 효과까지 포함한 가치가 가장 낮은 주사위와 비교한다.
+        private static bool WantsDice(RunState run, string diceId, PlayerSkill skill, out int slot)
         {
             slot = -1;
-            float average = Average(DiceDefinitions.Get(diceId));
+            DiceDefinition candidate = DiceDefinitions.Get(diceId);
+            float average = skill == PlayerSkill.Skilled ? DiceValue(candidate, run) : Average(candidate);
             if (!run.IsInventoryFull) return average > 0f;   // 마이너스 주사위는 받지 않는다
 
             for (int i = 0; i < run.SlotCount; i++)
             {
-                float owned = Average(DiceDefinitions.Get(run.GetDiceId(i)));
+                DiceDefinition current = DiceDefinitions.Get(run.GetDiceId(i));
+                float owned = skill == PlayerSkill.Skilled ? DiceValue(current, run) : Average(current);
                 if (owned < average) { average = owned; slot = i; }
             }
             return slot >= 0;
         }
 
-        private static void PlaceDice(RunState run, string diceId)
+        // 밸런스 시뮬레이터의 선택 점수. 전투 효과 수치에는 영향을 주지 않는다.
+        private static float DiceValue(DiceDefinition die, RunState run)
         {
-            if (diceId == null || !WantsDice(run, diceId, out int slot)) return;
-            if (slot < 0) run.TryAddDice(diceId);
-            else run.TryReplaceDice(slot, diceId);
+            if (die == null || die.FaceCount == 0) return 0f;
+            int target = run.TargetNumber;
+            float value = 0f;
+            for (int i = 0; i < die.FaceCount; i++)
+            {
+                int face = die.GetFace(i);
+                value += face > target ? -4f : Mathf.Min(face, target * 0.55f);
+            }
+            value /= die.FaceCount;
+            if (die.Mode == DiceRollMode.Choose) value += 2f;
+
+            value += die.Effect switch
+            {
+                DiceEffect.ClampToTarget => 2f,
+                DiceEffect.BonusRollOnSix => 1.25f,
+                DiceEffect.ChooseFromTwoRolls or DiceEffect.AdjustFaceDownOne => 1.5f,
+                DiceEffect.Fate or DiceEffect.SwapTotals or DiceEffect.StealTotal => 2f,
+                DiceEffect.CopyLastFace or DiceEffect.GrowFaces => 1f,
+                DiceEffect.AttackPowerBoost or DiceEffect.BlackjackDamageBoost => 1f,
+                DiceEffect.HealPowerBoost => run.Hp * 2 < run.MaxHp ? 1.5f : 0.75f,
+                DiceEffect.GoldOnRoll => OwnsKind(run, ItemKind.DpGain, -1) ? 1.75f : 1f,
+                DiceEffect.SelfDamageOnRoll => run.Hp * 2 < run.MaxHp ? -3f : -1.5f,
+                DiceEffect.DecayFaces => -0.5f,
+                _ => 0f
+            };
+            return die.MaxUsesPerBattle > 0 ? value * 0.8f : value;
+        }
+
+        private static float RelicValue(ItemDefinition item, RunState run, int ignoredSlot)
+        {
+            float value = 1f + item.Grade.Rank() * 10f;
+            // 유물을 둘 다 소지했을 때 얻는 가치를 양쪽 평가에 반영해서 교체 시 조합도 보존한다.
+            if ((item.Kind == ItemKind.HealBoost && OwnsKind(run, ItemKind.HealToDamage, ignoredSlot))
+                || (item.Kind == ItemKind.HealToDamage && OwnsKind(run, ItemKind.HealBoost, ignoredSlot)))
+                value += 12f;
+            if ((item.Kind == ItemKind.DpGain && OwnsKind(run, ItemKind.DpPower, ignoredSlot))
+                || (item.Kind == ItemKind.DpPower && OwnsKind(run, ItemKind.DpGain, ignoredSlot)))
+                value += 8f;
+            if (item.Kind == ItemKind.DpGain)
+            {
+                for (int i = 0; i < run.SlotCount; i++)
+                {
+                    string id = run.GetDiceId(i);
+                    if (!string.IsNullOrEmpty(id) && DiceDefinitions.Get(id).Effect == DiceEffect.GoldOnRoll)
+                    {
+                        value += 6f;
+                        break;
+                    }
+                }
+            }
+            return value;
+        }
+
+        private static bool OwnsKind(RunState run, ItemKind kind, int ignoredSlot)
+        {
+            for (int i = 0; i < ItemInventory.OpenSlots(run); i++)
+                if (i != ignoredSlot && ItemInventory.Get(run, i)?.Kind == kind) return true;
+            return false;
         }
 
         private static float Average(DiceDefinition def)
@@ -375,42 +539,96 @@ namespace Data.EditorTools
             else if (e.PlayerOutcome == RollOutcome.Burst) _bursts++;
         }
 
-        // 끝까지 진행했으면 true, MaxTurns를 넘기면 false
-        private static bool Fight(BattleSetup setup, PlayerSkill skill)
+        // 끝까지 진행했는지와 실제 전투 승리 이벤트가 발생했는지를 따로 기록한다.
+        private static (bool finished, bool won) Fight(BattleSetup setup, PlayerSkill skill)
         {
             var battle = new BattleFlow { AutoAdvancePresentation = true };
-            if (!battle.Begin(setup)) throw new InvalidOperationException("전투를 시작하지 못했습니다. Console을 확인하세요.");
-
-            while (battle.IsActive)
+            bool won = false;
+            void OnEnded(in BattleEndedEvent result) => won = result.PlayerWon;
+            SystemEventBus.Subscribe<BattleEndedEvent>(OnEnded);
+            _pendingChoice = null;
+            SystemEventBus.Subscribe<DiceChoiceRequestedEvent>(OnDiceChoiceRequested);
+            try
             {
-                if (battle.TurnIndex > MaxTurns) { battle.Abort(); return false; }
+                if (!battle.Begin(setup))
+                    throw new InvalidOperationException("전투를 시작하지 못했습니다. Console을 확인하세요.");
 
-                if (battle.Phase == BattlePhase.Rolling) RollTurn(battle, setup);
-                if (battle.Phase == BattlePhase.ChoosingAction)
-                    battle.TryChooseAction(skill == PlayerSkill.Simple ? SimpleAction(battle, setup) : SkilledAction(battle, setup), out _);
+                while (battle.IsActive)
+                {
+                    if (battle.TurnIndex > MaxTurns) return (false, false);
+
+                    switch (battle.Phase)
+                    {
+                        case BattlePhase.Rolling:
+                            RollTurn(battle, setup);
+                            break;
+                        case BattlePhase.ChoosingAction:
+                            BattleAction action = skill == PlayerSkill.Simple ? SimpleAction(battle, setup) : SkilledAction(battle, setup);
+                            if (!battle.TryChooseAction(action, out BattleFlowError error))
+                                throw new InvalidOperationException($"턴 {battle.TurnIndex} 행동 선택 실패: {error}");
+                            break;
+                        default:
+                            throw new InvalidOperationException($"턴 {battle.TurnIndex}에서 자동 진행이 멈췄습니다: {battle.Phase}");
+                    }
+                }
+                return (true, won);
             }
-            return true;
+            finally
+            {
+                SystemEventBus.Unsubscribe<BattleEndedEvent>(OnEnded);
+                SystemEventBus.Unsubscribe<DiceChoiceRequestedEvent>(OnDiceChoiceRequested);
+                _pendingChoice = null;
+                if (battle.IsActive) battle.Abort();
+            }
         }
+
+        private static void OnDiceChoiceRequested(in DiceChoiceRequestedEvent choice)
+            => _pendingChoice = choice;
 
         private static void RollTurn(BattleFlow battle, BattleSetup setup)
         {
             int turn = battle.TurnIndex;
-            uint rolled = 0;
+            uint unavailable = 0;
             bool first = true;
+            DiceRollError lastRollError = default;
 
             // 버스트하면 굴리는 도중에 다음 턴으로 넘어갈 수 있다
             while (battle.Phase == BattlePhase.Rolling && battle.TurnIndex == turn)
             {
-                if (!PickDice(battle, setup, rolled, first, out int slot, out int chosen)
-                    || !battle.TryPlayerRoll(slot, chosen, out _))
+                if (_pendingChoice is DiceChoiceRequestedEvent choice)
                 {
-                    if (!battle.TryPlayerStop(out BattleFlowError error))
-                        throw new InvalidOperationException($"플레이어가 턴을 끝내지 못했습니다: {error}");
-                    return;
+                    _pendingChoice = null;
+                    int option = ChooseDiceOption(battle, setup, in choice);
+                    if (!battle.TryChooseDiceOption(option, out DiceRollError choiceError))
+                        throw new InvalidOperationException($"턴 {turn}, {choice.DiceId} 주사위 선택 실패: {choiceError}");
+                    continue;
                 }
-                rolled |= 1u << slot;
-                first = false;
+
+                // 루시퍼 등 스탑 제한이 걸리면 기대 점수가 내려가도 굴릴 수 있는 슬롯을 시도한다.
+                if (PickDice(battle, setup, unavailable, first || !battle.CanPlayerStop, out int slot, out int chosen))
+                {
+                    unavailable |= 1u << slot;
+                    if (battle.TryPlayerRoll(slot, chosen, out lastRollError)) first = false;
+                    continue;
+                }
+
+                if (!battle.TryPlayerStop(out BattleFlowError stopError))
+                    throw new InvalidOperationException($"턴 {turn} 굴림 진행 실패: 스탑 {stopError}, 마지막 굴림 {lastRollError}");
             }
+        }
+
+        private static int ChooseDiceOption(BattleFlow battle, BattleSetup setup, in DiceChoiceRequestedEvent choice)
+        {
+            int total = battle.PlayerRunningTotal;
+            if (!choice.IsBonusRoll)
+                return Power(setup, total + choice.SecondValue) > Power(setup, total + choice.FirstValue) ? 1 : 0;
+
+            DiceDefinition definition = setup.Inventory.GetSlot(choice.SlotIndex).Definition;
+            double expectedPower = 0d;
+            for (int i = 0; i < definition.FaceCount; i++)
+                expectedPower += Power(setup, total + definition.GetFace(i));
+
+            return expectedPower / definition.FaceCount > Power(setup, total) ? 1 : 0;
         }
 
         // 하나 더 굴렸을 때의 기대 수치가 멈췄을 때보다 큰 주사위 중 가장 좋은 것. 첫 굴림은 반드시 고른다.
