@@ -114,7 +114,7 @@ namespace DiceHero.UI.Battle
 
             if (type == NodeType.Boss)
             {
-                if (debuff != null) _debuffDesc = debuff.desc;
+                if (debuff != null) _debuffDesc = TooltipText.Build("[" + BossName(monster) + "]", debuff.desc);   // 보스 이름 + 디버프 설명
             }
             else
             {
@@ -125,7 +125,7 @@ namespace DiceHero.UI.Battle
                 }
 
                 if (debuff != null && !string.IsNullOrEmpty(debuff.desc))
-                    _debuffDesc = _debuffDesc.Length > 0 ? _debuffDesc + "\n" + debuff.desc : debuff.desc;
+                    _debuffDesc = _debuffDesc.Length > 0 ? _debuffDesc + "\n" + TooltipText.Desc(debuff.desc) : TooltipText.Desc(debuff.desc);
             }
 
             if (_debuffImage != null)
@@ -147,19 +147,21 @@ namespace DiceHero.UI.Battle
         private static string PurgedText(MonsterData monster)
         {
             IMonsterEffect rule = MonsterEffectRegistry.Get(monster.id);
-            return rule != null ? "[" + rule.EffectName + "]\n특성 제거됨" : "특성 제거됨";
+            return TooltipText.Build(rule != null ? "[" + rule.EffectName + "]" : "", "특성 제거됨");
         }
 
-        /// <summary>"[점액막]\n첫 공격 피해 10% 감소" 형태. 규칙이 없으면 Desc만, 둘 다 없으면 빈 문자열.</summary>
+        // "탐욕의 징수원, 마몬" → "마몬" (쉼표가 없으면 이름 그대로)
+        private static string BossName(MonsterData monster)
+        {
+            string name = monster != null && monster.name != null ? monster.name : "";
+            return name.Substring(name.IndexOf(',') + 1).Trim();
+        }
+
+        /// <summary>특성 이름(굵게) + 설명(연하게). 규칙이 없으면 Desc만, 둘 다 없으면 빈 문자열.</summary>
         private static string TraitText(MonsterData monster)
         {
             IMonsterEffect rule = MonsterEffectRegistry.Get(monster.id);
-            string title = rule != null ? rule.EffectName : "";
-            string desc = monster.desc != null ? monster.desc.Trim() : "";
-
-            if (title.Length == 0) return desc;
-            if (desc.Length == 0) return "[" + title + "]";
-            return "[" + title + "]\n" + desc;
+            return TooltipText.Build(rule != null ? "[" + rule.EffectName + "]" : "", monster.desc);
         }
 
         private void OnEnemyDice(in EnemyDiceInfoEvent e)

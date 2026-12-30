@@ -112,7 +112,7 @@ namespace DiceHero.UI.Battle
             if (item == null) return null;
             string text = ItemInfoText.Full(item);
             int cooldown = run.GetItemCooldown(slot);
-            return cooldown > 0 ? ZString.Concat(text, "\n*쿨타임 ", cooldown, "노드 남음") : text;
+            return cooldown > 0 ? ZString.Concat(text, "\n", TooltipText.Highlight(ZString.Concat("*쿨타임 ", cooldown, "노드 남음"))) : text;
         }
     }
 }

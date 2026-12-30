@@ -9,6 +9,7 @@ namespace DiceHero.UI.Common
     /// 스크린 스페이스 오버레이 캔버스 기준으로 anchor 위 → 아래 → 오른쪽 → 왼쪽 순서로 자리를 찾고,
     /// 화면 밖으로 나가지 않게 보정한다 (보상 카드처럼 위아래가 꽉 찬 대상은 옆에 뜬다).
     /// 말풍선의 모든 그래픽은 Raycast Target을 끈다 (켜 두면 말풍선이 마우스를 가로채 깜빡인다).
+    /// 일반 표시: 폭을 글자에 맞추되 Min~Max Width 안에서만 바뀐다. 더 길면 줄을 바꾼다 (RMS).
     /// 작게 표시(compact): 폭을 글자에 맞추고(짝수 px) 가로세로 가운데 정렬, 프레임 스프라이트 교체(선택). 닫거나 일반 표시 때 원래 모양으로 돌아간다 (RMS).
     /// </summary>
     public sealed class TooltipView : MonoBehaviour
@@ -18,6 +19,11 @@ namespace DiceHero.UI.Common
         [SerializeField] private RectTransform _root;
         [SerializeField] private TMP_Text _label;
         [SerializeField] private float _margin = 4f;
+
+        [Header("일반 표시의 폭 (px, 여백 포함)")]
+        [SerializeField, Min(0f)] private float _minWidth = 120f;
+        [Tooltip("이보다 길면 줄을 바꾼다")]
+        [SerializeField, Min(0f)] private float _maxWidth = 276f;
 
         [Header("작게 표시 (TooltipTarget의 Compact를 켠 대상만)")]
         [Tooltip("작게 표시할 때 좌우 안쪽 여백 (px)")]
@@ -31,7 +37,6 @@ namespace DiceHero.UI.Common
         private HorizontalOrVerticalLayoutGroup _layout;
         private Image _frame;
         private Sprite _normalFrame;
-        private float _normalWidth;
         private RectOffset _normalPadding;
         private TextAnchor _normalChildAlign;
         private TextAlignmentOptions _normalTextAlign;
@@ -45,7 +50,6 @@ namespace DiceHero.UI.Common
             _layout = _root.GetComponent<HorizontalOrVerticalLayoutGroup>();
             _frame = _root.GetComponent<Image>();
             if (_frame != null) _normalFrame = _frame.sprite;
-            _normalWidth = _root.rect.width;
             _normalTextAlign = _label.alignment;
             if (_layout != null)
             {
@@ -149,9 +153,19 @@ namespace DiceHero.UI.Common
                 }
                 _label.alignment = _normalTextAlign;
                 if (_frame != null) _frame.sprite = _normalFrame;
-                _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, _normalWidth);
                 _isCompact = false;
             }
+
+            if (!compact) FitWidth(text);
+        }
+
+        // 가장 긴 줄에 맞춘 폭 (짝수 px, Min~Max)
+        private void FitWidth(string text)
+        {
+            float padding = _layout != null ? _layout.padding.horizontal : 0f;
+            float textWidth = _label.GetPreferredValues(text, float.PositiveInfinity, float.PositiveInfinity).x;
+            float width = Mathf.Clamp(Mathf.Ceil((textWidth + padding) * 0.5f) * 2f, _minWidth, Mathf.Max(_minWidth, _maxWidth));
+            _root.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
         }
     }
 }
