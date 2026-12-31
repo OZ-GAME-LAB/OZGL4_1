@@ -131,7 +131,7 @@ namespace DiceHero.GameSystem.Audio
 
             AudioSource source = NextSource(now);
             source.clip = clip;
-            source.volume = entry.volume * GameSettings.GetEffectiveVolume(AudioChannel.Vfx);
+            source.volume = Mathf.Clamp01(entry.volume * _table.sfxBoost) * GameSettings.GetEffectiveVolume(AudioChannel.Vfx);
             source.pitch = (entry.pitch > 0f ? entry.pitch : 1f) + Random.Range(-entry.pitchRandom, entry.pitchRandom);
             if (entry.delay > 0f) source.PlayDelayed(entry.delay);
             else source.Play();
@@ -205,7 +205,7 @@ namespace DiceHero.GameSystem.Audio
             {
                 if (channel.Entry == null) continue;
                 channel.Fade = Mathf.MoveTowards(channel.Fade, channel == _activeBgm ? 1f : 0f, step);
-                channel.Source.volume = channel.Fade * channel.Entry.volume * master;
+                channel.Source.volume = channel.Fade * Mathf.Clamp01(channel.Entry.volume * _table.bgmBoost) * master;
                 if (channel != _activeBgm && channel.Fade <= 0f)
                 {
                     channel.Source.Stop();

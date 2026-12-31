@@ -50,6 +50,12 @@ namespace DiceHero.GameSystem.Audio
             public SfxId click = SfxId.Click;
         }
 
+        [Header("전체 배율 (아래 소리별 Volume에 곱한다. 곱한 값이 1을 넘으면 1로 나온다)")]
+        [Tooltip("배경음 전체 크기. 1 = 소리별 Volume 그대로")]
+        [Range(0f, 4f)] public float bgmBoost = 2f;
+        [Tooltip("효과음 전체 크기. 1 = 소리별 Volume 그대로")]
+        [Range(0f, 4f)] public float sfxBoost = 2f;
+
         [Header("배경음")]
         [Tooltip("음악이 바뀔 때 겹쳐 넘어가는 시간(초)")]
         [Min(0f)] public float bgmFadeSeconds = 0.8f;
