@@ -4049,6 +4049,7 @@ MonoBehaviour:
   _content: {fileID: 8704804218869093182}
   _nameLabel: {fileID: 8501204358122408446}
   _icon: {fileID: 1812584295711722428}
+  _itemIconSize: 69
   _descLabel: {fileID: 8383494680905973479}
   _gradeTint: {fileID: 8501204358122408446}
   _gradeColors:
@@ -17454,7 +17455,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 55}
+  m_AnchoredPosition: {x: 0, y: 59}
   m_SizeDelta: {x: 280, y: 16}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3453545886119481075
@@ -17512,8 +17513,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 12
+  m_fontSizeBase: 12
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -17708,6 +17709,7 @@ MonoBehaviour:
   _content: {fileID: 8276159074302434923}
   _nameLabel: {fileID: 6526078531605312163}
   _icon: {fileID: 899645173427794374}
+  _itemIconSize: 69
   _descLabel: {fileID: 746114652241327405}
   _gradeTint: {fileID: 6526078531605312163}
   _gradeColors:
@@ -19261,7 +19263,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 30}
+  m_AnchoredPosition: {x: 50, y: 31}
   m_SizeDelta: {x: 23, y: 23}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2885927581255688586
@@ -20778,7 +20780,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 7}
+  m_AnchoredPosition: {x: 50, y: 5}
   m_SizeDelta: {x: 23, y: 23}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6361221930604732186
@@ -21505,7 +21507,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: 53}
+  m_AnchoredPosition: {x: 50, y: 57}
   m_SizeDelta: {x: 23, y: 23}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7131583144445253259
@@ -24043,7 +24045,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: -39}
+  m_AnchoredPosition: {x: 50, y: -47}
   m_SizeDelta: {x: 23, y: 23}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &381551626690165247
@@ -25945,7 +25947,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 50, y: -16}
+  m_AnchoredPosition: {x: 50, y: -21}
   m_SizeDelta: {x: 23, y: 23}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5134831507975151052
@@ -28446,6 +28448,7 @@ MonoBehaviour:
   _content: {fileID: 7054299080272222660}
   _nameLabel: {fileID: 2611954100022173382}
   _icon: {fileID: 5305239129669514998}
+  _itemIconSize: 69
   _descLabel: {fileID: 1014852117575929932}
   _gradeTint: {fileID: 2611954100022173382}
   _gradeColors:
