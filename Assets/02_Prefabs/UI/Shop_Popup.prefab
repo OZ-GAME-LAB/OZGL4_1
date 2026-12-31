@@ -781,7 +781,6 @@ MonoBehaviour:
   _soldMark: {fileID: 0}
   _dim: {fileID: 2126846023294588890}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
-  _showTooltip: 0
   _tooltip: {fileID: 3367271197902270621}
 --- !u!114 &3367271197902270621
 MonoBehaviour:
@@ -1586,7 +1585,6 @@ MonoBehaviour:
   _soldMark: {fileID: 0}
   _dim: {fileID: 5907646537568311951}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
-  _showTooltip: 0
   _tooltip: {fileID: 829750104657936288}
 --- !u!114 &829750104657936288
 MonoBehaviour:
@@ -1973,7 +1971,6 @@ MonoBehaviour:
   _soldMark: {fileID: 0}
   _dim: {fileID: 9014042660158237805}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
-  _showTooltip: 0
   _tooltip: {fileID: 5197821551474404914}
 --- !u!114 &5197821551474404914
 MonoBehaviour:
@@ -3383,7 +3380,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 200, y: 94}
+  m_AnchoredPosition: {x: 200, y: -70}
   m_SizeDelta: {x: 192, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5278216696139116740
@@ -3414,7 +3411,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d049099c702c94379ab5445f1cd246b2, type: 3}
+  m_Sprite: {fileID: 5598171542990296333, guid: 20cbc6f30d63f5f40a8af70bb44b6726, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6414,7 +6411,6 @@ MonoBehaviour:
   _soldMark: {fileID: 0}
   _dim: {fileID: 948654367072307162}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
-  _showTooltip: 0
   _tooltip: {fileID: 5696905304221648991}
 --- !u!114 &5696905304221648991
 MonoBehaviour:
@@ -7133,7 +7129,6 @@ MonoBehaviour:
   _soldMark: {fileID: 0}
   _dim: {fileID: 4732915441582788713}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
-  _showTooltip: 0
   _tooltip: {fileID: 4026977870488107491}
 --- !u!114 &4026977870488107491
 MonoBehaviour:
@@ -8301,7 +8296,6 @@ MonoBehaviour:
   _soldMark: {fileID: 0}
   _dim: {fileID: 791193823803382122}
   _notEnoughPriceColor: {r: 0.8784314, g: 0.2901961, b: 0.2901961, a: 1}
-  _showTooltip: 0
   _tooltip: {fileID: 2611898887620483483}
 --- !u!114 &2611898887620483483
 MonoBehaviour:

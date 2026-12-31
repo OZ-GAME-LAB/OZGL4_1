@@ -205,7 +205,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18c8d1b545480e542b417a3abd72a666, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Data.Test.ShopGeneratorTest
-  generateTimes: 500
 --- !u!4 &193423440
 Transform:
   m_ObjectHideFlags: 0
@@ -404,10 +403,10 @@ PrefabInstance:
     - target: {fileID: 5684617520032942569, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
       propertyPath: _shop
       value: 
-      objectReference: {fileID: 21300000, guid: 3873b487392bee44d86ba78ce1180d8b, type: 3}
+      objectReference: {fileID: 21300000, guid: 35481624e1fbc594e8672e4e38b79c7c, type: 3}
     - target: {fileID: 5684617520032942569, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
       propertyPath: _shopFrames.Array.size
-      value: 30
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5684617520032942569, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
       propertyPath: '_shopFrames.Array.data[0]'
@@ -567,7 +566,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcf2ce7732eb0d144a69b0cc7a84a86a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Data.Test.EnemyDiceGeneratorTest
-  generateTimes: 500
 --- !u!4 &708080756
 Transform:
   m_ObjectHideFlags: 0
@@ -779,8 +777,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3933e0ec2be4cab48816db686bc3603a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Data.Test.RewardRollerTest
-  rollsPerSource: 2000
-  tolerancePercent: 3
 --- !u!4 &986540554
 Transform:
   m_ObjectHideFlags: 0
@@ -922,7 +918,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd2abef231e73e4aafac70deff78b27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Data.Test.GameDataTest
-  diceId: DICE_EVEN
 --- !u!4 &1077470072
 Transform:
   m_ObjectHideFlags: 0
@@ -2583,7 +2578,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18c8d1b545480e542b417a3abd72a666, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Data.Test.ShopGeneratorTest
-  generateTimes: 500
 --- !u!114 &1937886031 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7431266482359642536, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
