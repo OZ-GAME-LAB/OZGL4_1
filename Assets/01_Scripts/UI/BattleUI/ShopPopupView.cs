@@ -63,6 +63,8 @@ namespace DiceHero.UI.Battle
         [SerializeField] private TMP_Text _merchantLabel;
         [Tooltip("대사가 바뀔 때 톡 튀게 할 말풍선 (Merchant/Chat). 비우면 글자만 튄다.")]
         [SerializeField] private RectTransform _merchantBubble;
+        [Tooltip("구매·다시 굴리기 때 반응할 상점 주인 그림 (Merchant/Merchant_Image). 비우면 반응 없음.")]
+        [SerializeField] private ShopMerchantView _merchant;
         [Tooltip("켜면 대사가 한 글자씩 나온다 (타자 효과). 끄면 한 번에 나온다.")]
         [SerializeField] private bool _typewriter = true;
         [Tooltip("타자 효과 속도 (초당 글자 수). 배속과 상관없이 같은 속도.")]
@@ -222,6 +224,7 @@ namespace DiceHero.UI.Battle
         {
             Refresh();
             Say(PickLine(StoryType.ShopBuy));
+            if (_merchant != null) _merchant.PlayReact();
             if (e.ItemIndex >= 0 && e.ItemIndex < _cards.Length) _cards[e.ItemIndex].PlayPunch(_punchScale, _punchSeconds);
             Punch(_dopaLabel);   // 줄어든 DP 강조 (TotalView 합계 강조와 같은 방식)
         }
@@ -232,6 +235,7 @@ namespace DiceHero.UI.Battle
             Punch(_dopaLabel);
             PlayEnter();   // 새 진열도 처음 열릴 때처럼 나온다
             Say(PickLine(StoryType.ShopReroll));   // 시트에 없으면 말풍선은 그대로
+            if (_merchant != null) _merchant.PlayReact();
         }
 
         private void OnPurchaseFailed(in ShopPurchaseFailedEvent e)
