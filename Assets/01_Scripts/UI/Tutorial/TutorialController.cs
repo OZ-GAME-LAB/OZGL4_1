@@ -359,7 +359,7 @@ namespace DiceHero.UI.Tutorial
             UIEventBus.Subscribe<RollAnimationFinishedEvent>(OnRollAnimationFinished);
             SystemEventBus.Subscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Subscribe<BattleEndedEvent>(OnBattleEnded);
-            SystemEventBus.Subscribe<RewardOffersGeneratedEvent>(OnRewardOpened);
+            UIEventBus.Subscribe<RewardPopupOpenedEvent>(OnRewardOpened);
             SystemEventBus.Subscribe<RewardClaimedEvent>(OnRewardClaimed);
         }
 
@@ -372,7 +372,7 @@ namespace DiceHero.UI.Tutorial
             UIEventBus.Unsubscribe<RollAnimationFinishedEvent>(OnRollAnimationFinished);
             SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Unsubscribe<BattleEndedEvent>(OnBattleEnded);
-            SystemEventBus.Unsubscribe<RewardOffersGeneratedEvent>(OnRewardOpened);
+            UIEventBus.Unsubscribe<RewardPopupOpenedEvent>(OnRewardOpened);
             SystemEventBus.Unsubscribe<RewardClaimedEvent>(OnRewardClaimed);
         }
 
@@ -383,7 +383,7 @@ namespace DiceHero.UI.Tutorial
         private void OnRollAnimationFinished(in RollAnimationFinishedEvent e) => _sig |= Sig.RollDone;
         private void OnPhaseChanged(in BattlePhaseChangedEvent e) => _phase = e.Phase;
         private void OnBattleEnded(in BattleEndedEvent e) => _sig |= Sig.BattleEnded;
-        private void OnRewardOpened(in RewardOffersGeneratedEvent e) => _sig |= Sig.RewardOpened;
+        private void OnRewardOpened(in RewardPopupOpenedEvent e) => _sig |= Sig.RewardOpened;
         private void OnRewardClaimed(in RewardClaimedEvent e) => _sig |= Sig.RewardClaimed;
     }
 }

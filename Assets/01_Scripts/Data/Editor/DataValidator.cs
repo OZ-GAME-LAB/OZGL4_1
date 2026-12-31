@@ -20,6 +20,7 @@ namespace Data.EditorTools
             CheckShop(db, log);
             CheckEnemyDiceRates(db, log);
             CheckShopTalk(db, log);
+            CheckTutorialLines(db, log);
             CheckCharacters(db, log);
             CheckItems(db, log);
         }
@@ -98,6 +99,23 @@ namespace Data.EditorTools
             if (missing.Count > 0)
                 log.Warn($"[Story] 상점 주인 대사 행이 없습니다: {string.Join(", ", missing)} " +
                          "(입장·구매는 대사 없이, DP 부족·품절·효과 없음은 코드 기본 문구로 나옵니다)");
+        }
+
+        // 튜토리얼 대사 (Story 탭 Tutorial). TutorialController가 ID로 찾으므로 ID가 빠지거나 틀리면 코드 기본 문구가 나온다
+        private const int TutorialLineCount = 15;
+
+        private static void CheckTutorialLines(GameDatabase db, ImportLog log)
+        {
+            if (db.story == null) return;   // 탭 누락은 CheckShopTalk에서 경고
+
+            var expected = Enumerable.Range(1, TutorialLineCount).Select(n => $"TUT_{n:00}").ToList();
+            var missing = expected.Where(id => string.IsNullOrWhiteSpace(db.story.Get(id)?.text)).ToList();
+            if (missing.Count > 0)
+                log.Warn($"[Story] 튜토리얼 대사가 없거나 비어 있습니다: {string.Join(", ", missing)} (코드 기본 문구로 나옵니다)");
+
+            var unknown = db.story.Rows.Where(s => s.type == StoryType.Tutorial && !expected.Contains(s.id)).Select(s => s.id).ToList();
+            if (unknown.Count > 0)
+                log.Warn($"[Story] 튜토리얼에서 쓰지 않는 ID입니다: {string.Join(", ", unknown)} (TUT_01 ~ TUT_{TutorialLineCount:00}만 씁니다)");
         }
 
         private static void CheckConfig(GameDatabase db, ImportLog log)

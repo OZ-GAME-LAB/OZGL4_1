@@ -2186,29 +2186,9 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5475877151633720812, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
   m_PrefabInstance: {fileID: 1282662883}
   m_PrefabAsset: {fileID: 0}
---- !u!224 &1282662888 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 5262101869478520040, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
-  m_PrefabInstance: {fileID: 1282662883}
-  m_PrefabAsset: {fileID: 0}
 --- !u!224 &1282662889 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2633355620686153990, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
-  m_PrefabInstance: {fileID: 1282662883}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &1282662890 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 3566591380973777730, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
-  m_PrefabInstance: {fileID: 1282662883}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &1282662891 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 3898495772123670530, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
-  m_PrefabInstance: {fileID: 1282662883}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &1282662892 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 8908289646775838801, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
   m_PrefabInstance: {fileID: 1282662883}
   m_PrefabAsset: {fileID: 0}
 --- !u!224 &1282662893 stripped
@@ -2307,11 +2287,11 @@ PrefabInstance:
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _healCard
       value: 
-      objectReference: {fileID: 1282662888}
+      objectReference: {fileID: 1286647872}
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _diceSlots
       value: 
-      objectReference: {fileID: 1282662892}
+      objectReference: {fileID: 1609993415}
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _attackCard
       value: 
@@ -2319,11 +2299,11 @@ PrefabInstance:
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _rollButton
       value: 
-      objectReference: {fileID: 1282662891}
+      objectReference: {fileID: 1286647871}
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _stopButton
       value: 
-      objectReference: {fileID: 1282662890}
+      objectReference: {fileID: 1286647870}
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _counterCard
       value: 
@@ -2344,6 +2324,21 @@ PrefabInstance:
 --- !u!224 &1286647869 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1286647868}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1286647870 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7083871527660918078, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1286647868}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1286647871 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2051327032269049302, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1286647868}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1286647872 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2047025901080557056, guid: e22343d79a4b723459070530aebaef3a, type: 3}
   m_PrefabInstance: {fileID: 1286647868}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1458778122
@@ -2445,6 +2440,11 @@ Transform:
   - {fileID: 623866388}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!224 &1609993415 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5255162112313097252, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1286647868}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1636735798
 GameObject:
   m_ObjectHideFlags: 0

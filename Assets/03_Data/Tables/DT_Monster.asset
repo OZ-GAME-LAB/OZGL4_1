@@ -71,7 +71,7 @@ MonoBehaviour:
   - id: MON_MID_VANGUARD
     name: "\uB9C8\uC871 \uB3CC\uACA9\uB300\uC7A5"
     tier: 1
-    hp: 42
+    hp: 40
     atk: 1
     heal: 1
     diceIds: []
@@ -82,7 +82,7 @@ MonoBehaviour:
   - id: MON_MID_REGENERATOR
     name: "\uB9C8\uC871 \uC7AC\uC0DD\uC220\uC0AC"
     tier: 1
-    hp: 42
+    hp: 40
     atk: 0
     heal: 1
     diceIds: []
@@ -93,7 +93,7 @@ MonoBehaviour:
   - id: MON_MID_PURSUER
     name: "\uB9C8\uC871 \uCD94\uC801\uC790"
     tier: 1
-    hp: 42
+    hp: 40
     atk: 1
     heal: 2
     diceIds: []
@@ -104,7 +104,7 @@ MonoBehaviour:
   - id: MON_MID_RAIDER
     name: "\uB9C8\uC871 \uC57D\uD0C8\uC790"
     tier: 1
-    hp: 40
+    hp: 38
     atk: 0
     heal: 2
     diceIds: []
@@ -116,7 +116,7 @@ MonoBehaviour:
   - id: MON_MID_SHAMAN
     name: "\uB9C8\uC871 \uC8FC\uC220\uC0AC"
     tier: 1
-    hp: 42
+    hp: 40
     atk: 0
     heal: 1
     diceIds: []
@@ -138,7 +138,7 @@ MonoBehaviour:
   - id: BOSS_MAMMON
     name: "\uD0D0\uC695\uC758 \uC9D5\uC218\uC6D0, \uB9C8\uBAAC"
     tier: 2
-    hp: 75
+    hp: 65
     atk: 1
     heal: 2
     diceIds: []
@@ -148,7 +148,7 @@ MonoBehaviour:
   - id: BOSS_ABADDON
     name: "\uCE68\uBB35\uC758 \uC2EC\uD310\uAD00, \uC544\uBC14\uB3C8"
     tier: 2
-    hp: 70
+    hp: 60
     atk: 1
     heal: 2
     diceIds: []
@@ -158,7 +158,7 @@ MonoBehaviour:
   - id: BOSS_SATAN
     name: "666\uC758 \uC545\uB9C8, \uC0AC\uD0C4"
     tier: 2
-    hp: 70
+    hp: 65
     atk: 1
     heal: 2
     diceIds: []
@@ -168,7 +168,7 @@ MonoBehaviour:
   - id: BOSS_LILITH
     name: "\uC18D\uBC15\uC758 \uB9C8\uB140, \uB9B4\uB9AC\uC2A4"
     tier: 2
-    hp: 70
+    hp: 65
     atk: 1
     heal: 2
     diceIds: []
@@ -179,7 +179,7 @@ MonoBehaviour:
   - id: BOSS_BELPHEGOR
     name: "\uD658\uC601\uC758 \uAD70\uC8FC, \uBCA8\uD398\uACE0\uB974"
     tier: 2
-    hp: 75
+    hp: 65
     atk: 1
     heal: 2
     diceIds: []
@@ -189,7 +189,7 @@ MonoBehaviour:
   - id: BOSS_LUCIFER
     name: "\uC138\uB1CC\uC758 \uC545\uB9C8, \uB8E8\uC2DC\uD37C"
     tier: 2
-    hp: 70
+    hp: 65
     atk: 1
     heal: 2
     diceIds: []

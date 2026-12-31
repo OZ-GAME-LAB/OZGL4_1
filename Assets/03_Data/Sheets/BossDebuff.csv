@@ -3,12 +3,12 @@ Id,BossId,DebuffType,Param,ConditionType,ConditionValue,Enabled,Desc,
 DEBUFF_MAMMON,BOSS_MAMMON,AtkDown,30,None,0,TRUE,"플레이어의 공격력을
 -30% 만큼 깎는다","최소 1, 소수점은 반올림"
 DEBUFF_ABADDON,BOSS_ABADDON,BanCounter,0,None,0,TRUE,카운터 사용이 금지된다,
-DEBUFF_SATAN,BOSS_SATAN,ForceBustOnMultipleOf6,6,MinLoop,3,TRUE,"총합 또는
+DEBUFF_SATAN,BOSS_SATAN,ForceBustOnMultipleOf6,6,None,0,TRUE,"총합 또는
 주사위 눈이 6의 배수면
 강제 버스트 된다 (0 제외)",
 DEBUFF_LILITH,BOSS_LILITH,SealRandomDice,1,MinDiceCount,4,TRUE,"전투 시작 시 매턴 랜덤으로
 주사위 1개가 봉인된다",(소지 주사위가 4개 이상일 때만 등장)
 DEBUFF_BELPHEGOR,BOSS_BELPHEGOR,HideFaces,2,None,0,TRUE,"2턴에 한 번,
 주사위의 눈금을 볼 수 없다",
-DEBUFF_LUCIFER,BOSS_LUCIFER,ForceRollUntilBlackjack,3,MinLoop,3,TRUE,"최초 블랙잭 전까지,
+DEBUFF_LUCIFER,BOSS_LUCIFER,ForceRollUntilBlackjack,3,None,0,TRUE,"최초 블랙잭 전까지,
 주사위가 최대 3회 강제로 굴려진다",(3루프 이상에서만 등장)

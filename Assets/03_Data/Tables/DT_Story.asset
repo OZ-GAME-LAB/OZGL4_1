@@ -182,3 +182,79 @@ MonoBehaviour:
     order: 2
     text: "\uC0C8\uB85C\uC6B4 \uBB3C\uAC74\uC774 \uB4E4\uC5B4\uC654\uB2E4\uB124.\n\uCC9C\uCC9C\uD788
       \uBCF4\uAC8C."
+  - id: TUT_01
+    type: 9
+    order: 1
+    text: "\uAC00\uC6B4\uB370 \uC22B\uC790\uAC00 \uBAA9\uD45C\uC57C.\\n\uC8FC\uC0AC\uC704
+      \uD569\uC744 \uC5EC\uAE30\uC5D0 \uB9DE\uCD94\uBA74 \uB3FC \u3147\u3147"
+  - id: TUT_02
+    type: 9
+    order: 2
+    text: "\uC77C\uB2E8 \uC8FC\uC0AC\uC704\uBD80\uD130 \uACE8\uB77C\uBD10.\\n\uADF8\uB0E5
+      \uB204\uB974\uBA74 \uB428"
+  - id: TUT_03
+    type: 9
+    order: 3
+    text: "\uC774\uC81C ROLL! \uB358\uC838!"
+  - id: TUT_04
+    type: 9
+    order: 4
+    text: "\uC9C0\uAE08 6\uC774\uC9C0? \uB610 6\uC774 \uB098\uC624\uBA74 12\uC57C.\\n\uBAA9\uD45C\uB97C
+      \uB118\uC73C\uB2C8\uAE4C STOP\uC73C\uB85C \uBA48\uCDB0"
+  - id: TUT_05
+    type: 9
+    order: 5
+    text: "\uCD1D\uD569\uC774 \uB0AE\uC740 \uCABD\uC774 \uBA3C\uC800 \uC6C0\uC9C1\uC5EC.\\n\uB611\uAC19\uC73C\uBA74
+      \uB124\uAC00 \uBA3C\uC800\uC784"
+  - id: TUT_06
+    type: 9
+    order: 6
+    text: "\uACF5\uACA9\uC740 \uCD1D\uD569 + \uACF5\uACA9\uB825\uB9CC\uD07C \uB54C\uB824.\\n\uC774\uBC88\uC5D4
+      \uACF5\uACA9 \u3131\u3131"
+  - id: TUT_07
+    type: 9
+    order: 7
+    text: "\uC774\uBC88\uC5D4 \uB450 \uAC1C \uB2E4 \uB358\uC838\uBD10.\\n\uB2E4 \uC4F0\uBA74
+      \uC54C\uC544\uC11C \uBA48\uCDA4"
+  - id: TUT_08
+    type: 9
+    order: 8
+    text: "\uBAA9\uD45C\uB791 \uB531 \uB9DE\uC73C\uBA74 \uBE14\uB799\uC7AD! \uD6A8\uACFC\uAC00
+      2\uBC30\uC57C.\\n\uC5F0\uC18D\uC73C\uB85C \uC131\uACF5\uD558\uBA74 \uCD5C\uB300
+      3\uBC30\uAE4C\uC9C0 \uC62C\uB77C"
+  - id: TUT_09
+    type: 9
+    order: 9
+    text: "\uC774\uBC88\uC5D0\uB3C4 \uACF5\uACA9 \u3131\u3131"
+  - id: TUT_10
+    type: 9
+    order: 10
+    text: "\uC624, \uAC10 \uC7A1\uC558\uB124? \u314B\u314B\\n\uD55C \uBC88 \uB354
+      \uB450 \uAC1C \uB2E4 \uB358\uC838\uBD10"
+  - id: TUT_11
+    type: 9
+    order: 11
+    text: "\uBAA9\uD45C\uB97C \uB118\uC73C\uBA74 \uBC84\uC2A4\uD2B8!\\n\uC774\uBC88
+      \uD134\uC740 \uC544\uBB34\uAC83\uB3C4 \uBABB \uD558\uACE0 \uCF64\uBCF4\uB3C4
+      \uB05D\uC784"
+  - id: TUT_12
+    type: 9
+    order: 12
+    text: "\uD68C\uBCF5\uC740 \uCD1D\uD569 + \uD68C\uBCF5\uB825\uB9CC\uD07C \uCCB4\uB825\uC744
+      \uCC44\uC6CC.\\n\uC704\uD5D8\uD560 \uB54C \uC368"
+  - id: TUT_13
+    type: 9
+    order: 13
+    text: "\uC774\uBC88\uC5D4 \uC801\uC774 \uB54C\uB9B4 \uAC83 \uAC19\uC740\uB370?
+      \uCE74\uC6B4\uD130 \u3131\u3131\\n\uB9C9\uACE0 \uB418\uB3CC\uB824\uC918. \uC804\uD22C\uB9C8\uB2E4
+      1\uBC88\uBFD0\uC784"
+  - id: TUT_14
+    type: 9
+    order: 14
+    text: "\uC774\uACBC\uB124? \uC14B \uC911\uC5D0 \uD558\uB098 \uACE8\uB77C.\\n\uC88B\uC740
+      \uC8FC\uC0AC\uC704\uB97C \uBAA8\uC744\uC218\uB85D \uC138\uC838"
+  - id: TUT_15
+    type: 9
+    order: 15
+    text: "\uB05D! \uC774\uC81C \uC54C\uC544\uC11C \uD574\uBD10.\\n\uB9C8\uC655 \uC7A1\uACE0
+      \uC624\uBA74 \uB428 \u314B\u314B"

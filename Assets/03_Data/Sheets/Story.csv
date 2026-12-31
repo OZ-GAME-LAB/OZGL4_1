@@ -41,3 +41,18 @@ SHOP_NOTUSEFUL_01,ShopNotUseful,1,지금 자네한텐 쓸모없는 물건일세.
 SHOP_REROLL_01,ShopReroll,1,운명의 주사위를 다시 굴려보지!
 SHOP_REROLL_02,ShopReroll,2,"새로운 물건이 들어왔다네.
 천천히 보게."
+TUT_01,Tutorial,1,가운데 숫자가 목표야.\n주사위 합을 여기에 맞추면 돼 ㅇㅇ
+TUT_02,Tutorial,2,일단 주사위부터 골라봐.\n그냥 누르면 됨
+TUT_03,Tutorial,3,이제 ROLL! 던져!
+TUT_04,Tutorial,4,지금 6이지? 또 6이 나오면 12야.\n목표를 넘으니까 STOP으로 멈춰
+TUT_05,Tutorial,5,총합이 낮은 쪽이 먼저 움직여.\n똑같으면 네가 먼저임
+TUT_06,Tutorial,6,공격은 총합 + 공격력만큼 때려.\n이번엔 공격 ㄱㄱ
+TUT_07,Tutorial,7,이번엔 두 개 다 던져봐.\n다 쓰면 알아서 멈춤
+TUT_08,Tutorial,8,목표랑 딱 맞으면 블랙잭! 효과가 2배야.\n연속으로 성공하면 최대 3배까지 올라
+TUT_09,Tutorial,9,이번에도 공격 ㄱㄱ
+TUT_10,Tutorial,10,"오, 감 잡았네? ㅋㅋ\n한 번 더 두 개 다 던져봐"
+TUT_11,Tutorial,11,목표를 넘으면 버스트!\n이번 턴은 아무것도 못 하고 콤보도 끝임
+TUT_12,Tutorial,12,회복은 총합 + 회복력만큼 체력을 채워.\n위험할 때 써
+TUT_13,Tutorial,13,이번엔 적이 때릴 것 같은데? 카운터 ㄱㄱ\n막고 되돌려줘. 전투마다 1번뿐임
+TUT_14,Tutorial,14,이겼네? 셋 중에 하나 골라.\n좋은 주사위를 모을수록 세져
+TUT_15,Tutorial,15,끝! 이제 알아서 해봐.\n마왕 잡고 오면 됨 ㅋㅋ
