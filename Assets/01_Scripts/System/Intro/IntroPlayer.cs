@@ -55,6 +55,12 @@ namespace DiceHero.GameSystem.Intro
 
         public static bool HasSeen => PlayerPrefs.GetInt(SeenKey, 0) == 1;
 
+        public static void ClearSeen()
+        {
+            PlayerPrefs.DeleteKey(SeenKey);
+            PlayerPrefs.Save();
+        }
+
         public static void MarkSeen()
         {
             PlayerPrefs.SetInt(SeenKey, 1);

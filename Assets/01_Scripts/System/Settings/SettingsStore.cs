@@ -24,6 +24,12 @@ namespace DiceHero.GameSystem.Settings
             return data;
         }
 
+        public static void Delete()
+        {
+            PlayerPrefs.DeleteKey(Key);
+            PlayerPrefs.Save();
+        }
+
         public static void Save(SettingsData data)
         {
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(data));
