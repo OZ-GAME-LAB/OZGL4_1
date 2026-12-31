@@ -493,7 +493,8 @@ namespace DiceHero.GameSystem.DebugTools
                 ("회복", () => DebugTuningCheats.ForceRewardType(RewardType.Heal)),
                 ("회복력 +", () => DebugTuningCheats.ForceRewardType(RewardType.HealUp)),
                 ("리롤 +", () => DebugTuningCheats.ForceRewardType(RewardType.RerollUp)));
-            Row(("종류 해제", () => DebugTuningCheats.ForceRewardType(null)));
+            Row(("유물만", () => DebugTuningCheats.ForceRewardType(RewardType.Item)),
+                ("종류 해제", () => DebugTuningCheats.ForceRewardType(null)));
 
             GUILayout.Label("등급 (일반 / 희귀 / 영웅 / 전설)");
             Row(("일반", () => DebugTuningCheats.ForceRewardGrade(Grade.Common)),
