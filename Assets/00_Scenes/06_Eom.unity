@@ -403,7 +403,7 @@ PrefabInstance:
     - target: {fileID: 5684617520032942569, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
       propertyPath: _shop
       value: 
-      objectReference: {fileID: 21300000, guid: 35481624e1fbc594e8672e4e38b79c7c, type: 3}
+      objectReference: {fileID: 21300000, guid: 8a706ea483871b84d8a48be9c9d2d632, type: 3}
     - target: {fileID: 5684617520032942569, guid: d9b6dae3fd49e8a4c98c763ef1104b9d, type: 3}
       propertyPath: _shopFrames.Array.size
       value: 0

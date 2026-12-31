@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Data;
@@ -46,6 +45,7 @@ namespace DiceHero.GameSystem.Audio
             UIEventBus.Subscribe<ActionPressedEvent>(OnActionPressed);
             SystemEventBus.Subscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Subscribe<TotalsRevealedEvent>(OnTotalsRevealed);
+            UIEventBus.Subscribe<OutcomeShownEvent>(OnOutcomeShown);
             UIEventBus.Subscribe<BattleStepEvent>(OnBattleStep);
             UIEventBus.Subscribe<DamageTextRequestedEvent>(OnDamageText);
             SystemEventBus.Subscribe<BattleEndedEvent>(OnBattleEnded);
@@ -85,6 +85,7 @@ namespace DiceHero.GameSystem.Audio
             UIEventBus.Unsubscribe<ActionPressedEvent>(OnActionPressed);
             SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Unsubscribe<TotalsRevealedEvent>(OnTotalsRevealed);
+            UIEventBus.Unsubscribe<OutcomeShownEvent>(OnOutcomeShown);
             UIEventBus.Unsubscribe<BattleStepEvent>(OnBattleStep);
             UIEventBus.Unsubscribe<DamageTextRequestedEvent>(OnDamageText);
             SystemEventBus.Unsubscribe<BattleEndedEvent>(OnBattleEnded);
@@ -186,27 +187,22 @@ namespace DiceHero.GameSystem.Audio
             else Play(e.TargetIsPlayer ? SfxId.PlayerHit : SfxId.EnemyHit);
         }
 
-        private void OnTotalsRevealed(in TotalsRevealedEvent e) => RevealAsync(e, _turnVersion).Forget();
+        private void OnTotalsRevealed(in TotalsRevealedEvent e) => RevealAsync(_turnVersion).Forget();
 
-        // BattlePresentationDirector.RevealAsync와 같은 순서·시간
-        private async UniTaskVoid RevealAsync(TotalsRevealedEvent e, int version)
+        private async UniTaskVoid RevealAsync(int version)
         {
             CancellationToken ct = this.GetCancellationTokenOnDestroy();
             while (_rolling)   // 마지막 굴림에서 자동 스탑되면 굴림 연출이 끝난 뒤에 공개된다
                 if (await UniTask.Yield(PlayerLoopTiming.Update, ct).SuppressCancellationThrow()) return;
-            if (version != _turnVersion) return;
+            if (version == _turnVersion) Play(SfxId.TotalReveal);
+        }
 
-            AudioTable table = AudioPlayer.Table;
-            Play(SfxId.TotalReveal);
-            if (!await Wait(table.revealSeconds, version, ct)) return;
-
-            if (e.PlayerOutcome != RollOutcome.Under)
-            {
-                Play(e.PlayerOutcome == RollOutcome.Burst ? SfxId.Bust : SfxId.PlayerBlackjack);
-                if (!await Wait(table.bannerSeconds, version, ct)) return;
-            }
-            if (e.EnemyOutcome != RollOutcome.Under)
-                Play(e.EnemyOutcome == RollOutcome.Burst ? SfxId.Bust : SfxId.EnemyBlackjack);
+        // BLACK JACK!! / BUST!! 문구가 나오는 순간. 교환·강탈 연출로 문구가 늦어져도 맞도록 시간을 따로 재지 않는다
+        private void OnOutcomeShown(in OutcomeShownEvent e)
+        {
+            if (e.Outcome == RollOutcome.Under) return;
+            if (e.Outcome == RollOutcome.Burst) Play(SfxId.Bust);
+            else Play(e.IsPlayer ? SfxId.PlayerBlackjack : SfxId.EnemyBlackjack);
         }
 
         /// <summary>
@@ -227,14 +223,6 @@ namespace DiceHero.GameSystem.Audio
                     if (!e.ActorIsPlayer) Play(SfxId.EnemyDie);
                     break;
             }
-        }
-
-        /// <summary>기다린 뒤에도 같은 턴이면 true.</summary>
-        private async UniTask<bool> Wait(float seconds, int version, CancellationToken ct)
-        {
-            bool canceled = await UniTask.Delay(TimeSpan.FromSeconds(seconds), DelayType.UnscaledDeltaTime, cancellationToken: ct)
-                                         .SuppressCancellationThrow();
-            return !canceled && version == _turnVersion;
         }
 
         private void OnBattleEnded(in BattleEndedEvent e)

@@ -66,12 +66,6 @@ namespace DiceHero.GameSystem.Audio
         [Tooltip("몇 글자마다 타자 소리를 낼지 (0 = 소리 없음)")]
         [Min(0)] public int introCharsPerSfx = 3;
 
-        [Header("총합 공개 연출 시간 (Canvas의 BattlePresentationDirector와 같은 값)")]
-        [Tooltip("총합 공개 → BLACK JACK!! / BUST!! 문구까지 (Reveal Seconds)")]
-        [Min(0f)] public float revealSeconds = 0.8f;
-        [Tooltip("문구 하나가 떠 있는 시간 (Banner Seconds)")]
-        [Min(0f)] public float bannerSeconds = 0.9f;
-
         public SfxEntry Find(SfxId id)
         {
             for (int i = 0; i < sfx.Count; i++) if (sfx[i].id == id) return sfx[i];
