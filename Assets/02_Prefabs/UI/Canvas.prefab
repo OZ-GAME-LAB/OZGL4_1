@@ -2399,6 +2399,7 @@ MonoBehaviour:
   _label: {fileID: 2095496586057739655}
   _root: {fileID: 0}
   _tooltip: {fileID: 0}
+  _boostColor: {r: 1, g: 0.85, b: 0.2, a: 1}
 --- !u!1 &932953828114252880
 GameObject:
   m_ObjectHideFlags: 0
@@ -15289,6 +15290,7 @@ MonoBehaviour:
   _label: {fileID: 1724078456414235259}
   _root: {fileID: 6957169996669692914}
   _tooltip: {fileID: 3812581317750576812}
+  _boostColor: {r: 1, g: 0.85, b: 0.2, a: 1}
 --- !u!1 &4968369022888035665
 GameObject:
   m_ObjectHideFlags: 0
@@ -15444,9 +15446,9 @@ MonoBehaviour:
   _comboLabel: {fileID: 237023887976858555}
   _comboWord: COMBO!
   _popupRise: 14
-  _popupSeconds: 1
+  _popupSeconds: 2
   _popupFadeInSeconds: 0.1
-  _popupFadeOutStart: 0.55
+  _popupFadeOutStart: 0.6
   _punchScale: 0.5
   _punchSeconds: 0.35
   _punchVibrato: 3
@@ -15457,6 +15459,9 @@ MonoBehaviour:
   _bust: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   _bustShake: {r: 1, g: 0.3, b: 0.3, a: 1}
   _attackDown: {r: 1, g: 0.3, b: 0.3, a: 1}
+  _boost: {r: 1, g: 0.85, b: 0.2, a: 1}
+  _special: {r: 0.55, g: 0.9, b: 1, a: 1}
+  _tyrant: {r: 1, g: 0.45, b: 0.85, a: 1}
   _nearDistance: 5
   _closeDistance: 2
   _blinkSeconds: 0.25
@@ -19496,13 +19501,20 @@ MonoBehaviour:
   _revealSeconds: 0.8
   _bannerSeconds: 0.9
   _clampSeconds: 0.35
-  _calcStepSeconds: 0.5
+  _calcStepSeconds: 1
   _numberDelaySeconds: 0.35
   _numberHoldSeconds: 0.4
   _afterResolveSeconds: 0.8
   _betweenSeconds: 0.5
   _counterGapSeconds: 0.3
   _noActionSeconds: 0.6
+  _diceEffects:
+    swapLeadSeconds: 0.35
+    swapSeconds: 0.55
+    swapArc: 34
+    stealSeconds: 0.5
+    holdSeconds: 0.5
+    deathSeconds: 0.9
 --- !u!1 &6359498003348447298
 GameObject:
   m_ObjectHideFlags: 0
@@ -22376,7 +22388,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 115, y: -45}
+  m_AnchoredPosition: {x: 105, y: -45}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1944542382936585920
@@ -23402,9 +23414,9 @@ MonoBehaviour:
   _comboLabel: {fileID: 8757581339905429385}
   _comboWord: 
   _popupRise: 14
-  _popupSeconds: 1
+  _popupSeconds: 2
   _popupFadeInSeconds: 0.1
-  _popupFadeOutStart: 0.55
+  _popupFadeOutStart: 0.6
   _punchScale: 0.5
   _punchSeconds: 0.35
   _punchVibrato: 3
@@ -23415,6 +23427,9 @@ MonoBehaviour:
   _bust: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   _bustShake: {r: 1, g: 0.3, b: 0.3, a: 1}
   _attackDown: {r: 1, g: 0.3, b: 0.3, a: 1}
+  _boost: {r: 1, g: 0.85, b: 0.2, a: 1}
+  _special: {r: 0.55, g: 0.9, b: 1, a: 1}
+  _tyrant: {r: 1, g: 0.45, b: 0.85, a: 1}
   _nearDistance: 5
   _closeDistance: 2
   _blinkSeconds: 0.25
@@ -27866,6 +27881,7 @@ MonoBehaviour:
   _targetLabel: {fileID: 5140363541039929340}
   _comboLabel: {fileID: 7975834580782807716}
   _attackDownColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  _attackUpColor: {r: 1, g: 0.85, b: 0.2, a: 1}
 --- !u!1 &9116550918989297512
 GameObject:
   m_ObjectHideFlags: 0
@@ -28037,7 +28053,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -115, y: -45}
+  m_AnchoredPosition: {x: -105, y: -45}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6776671178339761610
