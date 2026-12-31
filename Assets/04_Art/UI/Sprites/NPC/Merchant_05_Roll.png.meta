@@ -1,46 +1,46 @@
 fileFormatVersion: 2
-guid: ca80febabda15e541bb13d599161043b
+guid: 8757f0002e7098a41b6e782324b85d59
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5532228084901030883
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_0
+      213: -5538868275117399281
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_0"
   - first:
-      213: -4422527875709980311
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_1
+      213: -4542231557400021511
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_1"
   - first:
-      213: -8061658666509996700
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_2
+      213: 5544142648115824076
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_2"
   - first:
-      213: -7650064262605069372
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_3
+      213: -9185192695601415206
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_3"
   - first:
-      213: 8013199585858629318
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_4
+      213: 1580962516206953101
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_4"
   - first:
-      213: 7808684734816584802
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_5
+      213: 4691177942889523866
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_5"
   - first:
-      213: 7063195472787159051
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_6
+      213: -2755522083855483769
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_6"
   - first:
-      213: -7815900788245288110
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_7
+      213: 3355974980047297699
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_7"
   - first:
-      213: 9153109595010324833
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_8
+      213: 7180069099121648429
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_8"
   - first:
-      213: 490649475828349439
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_9
+      213: 8648203893321014970
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_9"
   - first:
-      213: -4484480069294766426
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_10
+      213: -7486801675789453031
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_10"
   - first:
-      213: 1109841831574210739
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_11
+      213: -8845535523548643605
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_11"
   - first:
-      213: 5309066737127885896
-    second: pixellab-pixel-art-hamster-dragon-merch-1798694187667_12
+      213: -3136399057854027110
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798694187667_\uB9AC\uD130\uCE582_12"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -136,7 +136,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_0
+      name: Merchant_05_Roll_0
       rect:
         serializedVersion: 2
         x: 0
@@ -149,16 +149,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 3eb27f8d12c66cc40800000000000000
-      internalID: 5532228084901030883
+      spriteID: d8c943dacd1328743a1329f5f668c360
+      internalID: -269974331
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_1
+      name: Merchant_05_Roll_1
       rect:
         serializedVersion: 2
         x: 216
@@ -171,16 +171,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 9613b0f145600a2c0800000000000000
-      internalID: -4422527875709980311
+      spriteID: 99ffbd60070944d4bb682fe6443932e7
+      internalID: -1685350074
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_2
+      name: Merchant_05_Roll_2
       rect:
         serializedVersion: 2
         x: 432
@@ -193,16 +193,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 46de832c72c3f1090800000000000000
-      internalID: -8061658666509996700
+      spriteID: d91938c3e6fa0ac498b724a2ecac49c8
+      internalID: 1383659380
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_3
+      name: Merchant_05_Roll_3
       rect:
         serializedVersion: 2
         x: 648
@@ -215,16 +215,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 4c3a38eb51385d590800000000000000
-      internalID: -7650064262605069372
+      spriteID: bceccbbcb7b3b3245875e245b928940c
+      internalID: 118895670
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_4
+      name: Merchant_05_Roll_4
       rect:
         serializedVersion: 2
         x: 0
@@ -237,16 +237,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6ce296d419a943f60800000000000000
-      internalID: 8013199585858629318
+      spriteID: 55bdd4e82d4c26c4f9cca4b74c44e195
+      internalID: -1048381412
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_5
+      name: Merchant_05_Roll_5
       rect:
         serializedVersion: 2
         x: 216
@@ -259,16 +259,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 26402c5e4650e5c60800000000000000
-      internalID: 7808684734816584802
+      spriteID: 7d5b412978f4c09429825313df12ee28
+      internalID: -2118081173
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_6
+      name: Merchant_05_Roll_6
       rect:
         serializedVersion: 2
         x: 432
@@ -281,16 +281,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b0830ae2cd2850260800000000000000
-      internalID: 7063195472787159051
+      spriteID: 0d61ed85d2e348047b578d6f1cfe3bf7
+      internalID: -1829831657
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_7
+      name: Merchant_05_Roll_7
       rect:
         serializedVersion: 2
         x: 648
@@ -303,16 +303,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 25ba1fcb4a7588390800000000000000
-      internalID: -7815900788245288110
+      spriteID: ea9c65020cceb524790fff3245aa474d
+      internalID: -1432218079
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_8
+      name: Merchant_05_Roll_8
       rect:
         serializedVersion: 2
         x: 0
@@ -325,16 +325,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 1695fc07ea0660f70800000000000000
-      internalID: 9153109595010324833
+      spriteID: efb2c71b8423ce6409587b9e4a40a0cd
+      internalID: -696980950
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_9
+      name: Merchant_05_Roll_9
       rect:
         serializedVersion: 2
         x: 216
@@ -347,16 +347,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: ff9faf349132fc600800000000000000
-      internalID: 490649475828349439
+      spriteID: d4814312076d31045b49bf1bbd99e4fc
+      internalID: 689740139
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_10
+      name: Merchant_05_Roll_10
       rect:
         serializedVersion: 2
         x: 432
@@ -369,16 +369,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6a6cd53032de3c1c0800000000000000
-      internalID: -4484480069294766426
+      spriteID: 84a59637eb37ede4ca14e37fb746c452
+      internalID: 1938438513
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_11
+      name: Merchant_05_Roll_11
       rect:
         serializedVersion: 2
         x: 648
@@ -391,16 +391,16 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 3b889dff343f66f00800000000000000
-      internalID: 1109841831574210739
+      spriteID: 7b524b3afa3b4fe499b12bd797d72148
+      internalID: 1535010512
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: pixellab-pixel-art-hamster-dragon-merch-1798694187667_12
+      name: Merchant_05_Roll_12
       rect:
         serializedVersion: 2
         x: 0
@@ -413,10 +413,10 @@ TextureImporter:
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 84c895b91189da940800000000000000
-      internalID: 5309066737127885896
+      spriteID: 46fc66e21521209418a6eabe30fd5428
+      internalID: 1057591427
       vertices: []
       indices: 
       edges: []
@@ -425,7 +425,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 410a8f815fab05449a0d89d6fc7f51fa
+    spriteID: 3d81d7f55d428414c9bc526535b17dbe
     internalID: 0
     vertices: []
     indices: 
@@ -437,19 +437,19 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":216.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_0: 5532228084901030883
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_1: -4422527875709980311
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_10: -4484480069294766426
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_11: 1109841831574210739
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_12: 5309066737127885896
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_2: -8061658666509996700
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_3: -7650064262605069372
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_4: 8013199585858629318
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_5: 7808684734816584802
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_6: 7063195472787159051
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_7: -7815900788245288110
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_8: 9153109595010324833
-      pixellab-pixel-art-hamster-dragon-merch-1798694187667_9: 490649475828349439
+      Merchant_05_Roll_0: -269974331
+      Merchant_05_Roll_1: -1685350074
+      Merchant_05_Roll_10: 1938438513
+      Merchant_05_Roll_11: 1535010512
+      Merchant_05_Roll_12: 1057591427
+      Merchant_05_Roll_2: 1383659380
+      Merchant_05_Roll_3: 118895670
+      Merchant_05_Roll_4: -1048381412
+      Merchant_05_Roll_5: -2118081173
+      Merchant_05_Roll_6: -1829831657
+      Merchant_05_Roll_7: -1432218079
+      Merchant_05_Roll_8: -696980950
+      Merchant_05_Roll_9: 689740139
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

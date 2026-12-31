@@ -3223,31 +3223,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Battle.ShopMerchantView
   _idleFrames:
-  - {fileID: 553403116, guid: f909f16352089244fb3ea68659e5d263, type: 3}
-  - {fileID: 1922052076, guid: f909f16352089244fb3ea68659e5d263, type: 3}
-  - {fileID: -1394768561, guid: f909f16352089244fb3ea68659e5d263, type: 3}
-  - {fileID: -1914607105, guid: f909f16352089244fb3ea68659e5d263, type: 3}
-  - {fileID: -1734163264, guid: f909f16352089244fb3ea68659e5d263, type: 3}
-  - {fileID: -1446801395, guid: f909f16352089244fb3ea68659e5d263, type: 3}
-  - {fileID: 1239701731, guid: f909f16352089244fb3ea68659e5d263, type: 3}
-  - {fileID: 1904460959, guid: f909f16352089244fb3ea68659e5d263, type: 3}
-  - {fileID: 1820396429, guid: f909f16352089244fb3ea68659e5d263, type: 3}
+  - {fileID: -1066950128, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
+  - {fileID: 1673741512, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
+  - {fileID: -1134187497, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
+  - {fileID: -2036256146, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
+  - {fileID: 299706571, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
+  - {fileID: -1510982208, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
+  - {fileID: -422880268, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
+  - {fileID: -625925170, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
+  - {fileID: -1935713426, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
   _idleFps: 8
   _reactFrames:
-  - {fileID: 5532228084901030883, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: -4422527875709980311, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: -8061658666509996700, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: -7650064262605069372, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: 8013199585858629318, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: 7808684734816584802, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: 7063195472787159051, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: -7815900788245288110, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: 9153109595010324833, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: 490649475828349439, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: -4484480069294766426, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: 1109841831574210739, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  - {fileID: 5309066737127885896, guid: ca80febabda15e541bb13d599161043b, type: 3}
-  _reactFps: 12
+  - {fileID: -269974331, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: -1685350074, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: 1383659380, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: 118895670, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: -1048381412, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: -2118081173, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: -1829831657, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: -1432218079, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: -696980950, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  - {fileID: 689740139, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
+  _reactFps: 10
 --- !u!223 &3877846660432509515
 Canvas:
   m_ObjectHideFlags: 0

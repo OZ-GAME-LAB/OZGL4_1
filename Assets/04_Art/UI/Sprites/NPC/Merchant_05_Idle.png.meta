@@ -1,34 +1,34 @@
 fileFormatVersion: 2
-guid: f909f16352089244fb3ea68659e5d263
+guid: 997a7c4d73e917643aafc99a540c0cd3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 1332825530117809096
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_0
+      213: -456767245899903312
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_0"
   - first:
-      213: -3029919750642075821
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_1
+      213: 1304432427886779044
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_1"
   - first:
-      213: -7479161019844847828
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_2
+      213: -653616792845665593
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_2"
   - first:
-      213: -2931944488127954694
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_3
+      213: -4931995404136059810
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_3"
   - first:
-      213: 5558002739263484087
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_4
+      213: -2070978546836191316
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_4"
   - first:
-      213: 3517268976594584707
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_5
+      213: -1986685640339976735
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_5"
   - first:
-      213: 6727483924288096336
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_6
+      213: -829206576722245671
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_6"
   - first:
-      213: -1469769170172844934
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_7
+      213: 118432335702150974
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_7"
   - first:
-      213: -7873820027259193999
-    second: pixellab-pixel-art-hamster-dragon-merch-1798692897217_8
+      213: 2257342091030184842
+    second: "pixellab-pixel-art-hamster-dragon-merch-1798692897217_\uB9AC\uD130\uCE582_8"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,8 +139,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6e1458580834b4842a72f70388a730a0
-      internalID: 553403116
+      spriteID: 5edd6b1d843b7704bbd90e01680c28e0
+      internalID: -1066950128
       vertices: []
       indices: 
       edges: []
@@ -161,8 +161,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d9822cbd1863d614abf1d0e065d1040b
-      internalID: 1922052076
+      spriteID: 3bc75aa0c82baba4da2ff47b20e50931
+      internalID: 1673741512
       vertices: []
       indices: 
       edges: []
@@ -183,8 +183,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1ba28f55ec04f7b419119c331045ec15
-      internalID: -1394768561
+      spriteID: d4caf0649b40731448d03b573133b0b2
+      internalID: -1134187497
       vertices: []
       indices: 
       edges: []
@@ -205,8 +205,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 869b9816d37b0ea47901bf65157fa207
-      internalID: -1914607105
+      spriteID: 494a4ad836d4f924d8d3081205797318
+      internalID: -2036256146
       vertices: []
       indices: 
       edges: []
@@ -227,8 +227,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 630e9ae20d783804e8642e558f94cec2
-      internalID: -1734163264
+      spriteID: bba44c0dc63f37943a5b0c5df88ff123
+      internalID: 299706571
       vertices: []
       indices: 
       edges: []
@@ -249,8 +249,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 831ab76128a009948b2bd3b2f2b50941
-      internalID: -1446801395
+      spriteID: 2b6af047d0dfee84d865de6de998f7bc
+      internalID: -1510982208
       vertices: []
       indices: 
       edges: []
@@ -271,8 +271,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9118e28c647e7104abd861eea9558e25
-      internalID: 1239701731
+      spriteID: 9383727852de458499f84efe17c19fd9
+      internalID: -422880268
       vertices: []
       indices: 
       edges: []
@@ -293,8 +293,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8f333ba75c758d247a9905bd99e62620
-      internalID: 1904460959
+      spriteID: 493180c659b88c5409f11cca72c2b371
+      internalID: -625925170
       vertices: []
       indices: 
       edges: []
@@ -315,8 +315,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5ce80497f54b9aa4f90057c080815229
-      internalID: 1820396429
+      spriteID: 9320ad6851a440444b8adb85a5495a08
+      internalID: -1935713426
       vertices: []
       indices: 
       edges: []
@@ -325,7 +325,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 1e7b3f7e76f8c1340970c2fd00ccd7b7
+    spriteID: 5787c3bb11007be45b310dd60f0715be
     internalID: 0
     vertices: []
     indices: 
@@ -337,15 +337,15 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":216.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      Merchant_05_Idle_0: 553403116
-      Merchant_05_Idle_1: 1922052076
-      Merchant_05_Idle_2: -1394768561
-      Merchant_05_Idle_3: -1914607105
-      Merchant_05_Idle_4: -1734163264
-      Merchant_05_Idle_5: -1446801395
-      Merchant_05_Idle_6: 1239701731
-      Merchant_05_Idle_7: 1904460959
-      Merchant_05_Idle_8: 1820396429
+      Merchant_05_Idle_0: -1066950128
+      Merchant_05_Idle_1: 1673741512
+      Merchant_05_Idle_2: -1134187497
+      Merchant_05_Idle_3: -2036256146
+      Merchant_05_Idle_4: 299706571
+      Merchant_05_Idle_5: -1510982208
+      Merchant_05_Idle_6: -422880268
+      Merchant_05_Idle_7: -625925170
+      Merchant_05_Idle_8: -1935713426
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
