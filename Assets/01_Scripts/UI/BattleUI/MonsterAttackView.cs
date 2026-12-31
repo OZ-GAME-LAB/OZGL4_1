@@ -23,6 +23,7 @@ namespace DiceHero.UI.Battle
     ///      조건 보너스 = 규칙의 GetAttackBonus (마족 돌격대장: 체력 50% 미만이면 +2)
     ///      마족 추격자(후공일 때 +2)는 선후공이 정해진 뒤에야 알 수 있어 미리 표시하지 않는다.
     ///    판정 직후가 아니라 다음 턴 굴림 단계가 시작될 때 바꾼다 (결과 연출 중에 숫자가 먼저 바뀌지 않게).
+    ///  - 파괴 주사위: 다음 공격에 더해질 양도 합쳐서 노란색으로 (총합 공개 때부터 공격할 때까지).
     ///  - 상점 노드에서는 숨긴다.
     /// 마우스를 올리면 툴팁: "공격력 2" / 보너스가 있으면 "[강화] 이번 턴 공격 +3" 줄 추가.
     /// (중간 보스 특성 설명은 EnemyInfoView의 특성 아이콘 툴팁이 맡는다)
@@ -42,6 +43,7 @@ namespace DiceHero.UI.Battle
 
         private int _baseAtk;
         private int _bonus;           // 지금 표시 중인 보너스
+        private int _diceBonus;       // 파괴 주사위로 다음 공격에 더해질 양
         private int _nextTurnBonus;   // 지난 판정에서 받은 "다음 턴 강화" (재생술사)
         private int _condBonus;       // 지난 판정 뒤 체력 기준 조건 보너스 (돌격대장)
         private IMonsterEffect _rule;
@@ -59,6 +61,7 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Subscribe<NodeEnteredEvent>(OnNodeEntered);
             SystemEventBus.Subscribe<TurnResolvedEvent>(OnTurnResolved);
             SystemEventBus.Subscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
+            UIEventBus.Subscribe<DiceBoostChangedEvent>(OnDiceBoostChanged);
         }
 
         private void OnDisable()
@@ -66,6 +69,7 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Unsubscribe<NodeEnteredEvent>(OnNodeEntered);
             SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnTurnResolved);
             SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
+            UIEventBus.Unsubscribe<DiceBoostChangedEvent>(OnDiceBoostChanged);
         }
 
         // ================= 이벤트 =================
@@ -82,7 +86,7 @@ namespace DiceHero.UI.Battle
 
             _baseAtk = EnemyStats.Atk(monster, enc.LoopIndex);
             _rule = MonsterEffectRegistry.Get(monster.id);
-            _bonus = _nextTurnBonus = _condBonus = 0;
+            _bonus = _nextTurnBonus = _condBonus = _diceBonus = 0;
             _root.SetActive(true);
             Refresh(punch: false);
         }
@@ -111,11 +115,20 @@ namespace DiceHero.UI.Battle
             Refresh(punch: bonus > 0);
         }
 
+        private void OnDiceBoostChanged(in DiceBoostChangedEvent e)
+        {
+            if (e.IsPlayer || e.Attack == _diceBonus) return;
+            bool up = e.Attack > _diceBonus;
+            _diceBonus = e.Attack;
+            Refresh(punch: up);
+        }
+
         // ================= 표시 =================
 
         private void Refresh(bool punch)
         {
-            if (_bonus > 0) _label.SetTextFormat("<color=#{0}>{1}</color>", _bonusHex, _baseAtk + _bonus);
+            int bonus = _bonus + _diceBonus;
+            if (bonus > 0) _label.SetTextFormat("<color=#{0}>{1}</color>", _bonusHex, _baseAtk + bonus);
             else _label.SetTextFormat("{0}", _baseAtk);
 
             if (!punch) return;
@@ -126,8 +139,11 @@ namespace DiceHero.UI.Battle
 
         private string BuildTooltip()
         {
-            if (_bonus <= 0 || _rule == null) return ZString.Format("공격력 {0}", _baseAtk);
-            return ZString.Format("공격력 {0}\n[강화] 이번 턴 공격 +{1} (기본 {2})", _baseAtk + _bonus, _bonus, _baseAtk);
+            int bonus = Mathf.Max(0, _bonus);
+            string text = ZString.Format("공격력 {0}", _baseAtk + bonus + _diceBonus);
+            if (bonus > 0) text = ZString.Format("{0}\n[강화] 이번 턴 공격 +{1} (기본 {2})", text, bonus, _baseAtk);
+            if (_diceBonus > 0) text = ZString.Format("{0}\n[파괴 주사위] 다음 공격 +{1}", text, _diceBonus);
+            return text;
         }
     }
 }

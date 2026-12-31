@@ -492,6 +492,7 @@ namespace DiceHero.GameSystem.Battle
         private void Reveal()
         {
             int target = _setup.TargetNumber;
+            SystemEventBus.Publish(new DiceTurnsRevealedEvent(in _pTurn, in _eTurn));   // 교환·강탈 적용 전 상태 (연출용, RMS)
             DiceRoller.ResolveTotalEffects(ref _pTurn, ref _eTurn);
             BankDiceBoost(ref _playerDiceBoost, in _pTurn);
             BankDiceBoost(ref _enemyDiceBoost, in _eTurn);

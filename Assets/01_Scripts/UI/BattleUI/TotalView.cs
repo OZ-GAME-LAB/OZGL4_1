@@ -9,8 +9,9 @@ namespace DiceHero.UI.Battle
     /// 캐릭터 옆 총합 표시 하나 (플레이어용 / 몬스터용 각각 1개).
     /// 색: 목표 숫자에 가까워질수록 흰색 → 노란색 → 주황색(깜빡임), 목표를 넘으면 회색(버스트).
     /// 몬스터 총합은 공개 전까지 "?"로 숨긴다. 데미지 계산 과정(6 → 8 → 16)을 단계별로 보여 주는 연출도 맡는다 (단계 순서는 Director가 정한다).
-    /// 보조 문구 (RMS): "+28 ATK!"와 "+2 HEAL!"은 _calcLabel, "x2.25 COMBO!"는 _comboLabel에 따로 띄운다.
+    /// 보조 문구 (RMS): "+28 ATK!"와 "+2 HEAL!"은 _calcLabel, "x2.25 COMBO!"는 _comboLabel에 따로 띄운다. 숫자와 단어는 두 줄로 나눈다.
     ///   두 문구 모두 나타나면서 서서히 위로 떠오르다 사라진다 (배속과 상관없이).
+    /// 특수 주사위 문구(SWAP!, STEAL!, ATK UP! 등)와 총합이 날아가는 동작도 맡는다. 순서는 DiceEffectPresenter가 정한다.
     /// 블랙잭이면 번쩍이며 커지고, 버스트면 떨다가 기울어져 떨어진다. 기울어진 숫자는 다음에 값을 바꿀 때 제자리로 돌아온다 (RMS).
     ///   떠오르는 시작 위치는 프리팹에 놓인 자리라, 문구 위치는 프리팹에서 옮기면 된다.
     /// </summary>
@@ -51,6 +52,12 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Color _bustShake = new Color(1f, 0.3f, 0.3f);
         [Tooltip("공격력 감소 디버프(마몬)로 깎인 양: \"+5 ATK! -3\"의 -3")]
         [SerializeField] private Color _attackDown = new Color(1f, 0.3f, 0.3f);
+        [Tooltip("치유·파괴 주사위 문구: \"+4 ATK UP!\"")]
+        [SerializeField] private Color _boost = new Color(1f, 0.85f, 0.2f);
+        [Tooltip("교환·강탈 주사위 문구: \"SWAP!\", \"STEAL!\"")]
+        [SerializeField] private Color _special = new Color(0.55f, 0.9f, 1f);
+        [Tooltip("폭군의 주사위 문구: \"x2 TYRANT!\"")]
+        [SerializeField] private Color _tyrant = new Color(1f, 0.45f, 0.85f);
         [SerializeField, Min(0)] private int _nearDistance = 5;    // 목표까지 이 이하면 노란색
         [SerializeField, Min(0)] private int _closeDistance = 2;   // 목표까지 이 이하면 주황색 + 깜빡임
         [SerializeField] private float _blinkSeconds = 0.25f;
@@ -76,6 +83,8 @@ namespace DiceHero.UI.Battle
 
         private Popup _atkPopup;
         private Popup _comboPopup;
+        private TMP_Text _flyer;        // 강탈로 날아가는 숫자 (처음 쓸 때 한 번 만든다)
+        private Sequence _flySeq;
 
         private void Awake()
         {
@@ -98,12 +107,13 @@ namespace DiceHero.UI.Battle
         }
 
         /// <summary>총합 표시. 음수도 그대로 보여 준다 (마이너스 주사위).</summary>
-        public void ShowValue(int total)
+        /// <param name="keepPopups">true면 옆에 떠 있는 문구를 지우지 않는다.</param>
+        public void ShowValue(int total, bool keepPopups = false)
         {
             ResetOutcome();
             _shown = total;
             _label.SetTextFormat("{0}", total);
-            HideCalc();
+            if (!keepPopups) HideCalc();
 
             if (total > _target) { StopBlink(); _label.color = _bust; return; }
 
@@ -203,10 +213,10 @@ namespace DiceHero.UI.Battle
         {
             if (attack <= 0 && reduced <= 0) return false;
             if (reduced > 0)
-                PlayPopup(_atkPopup, ZString.Format("+{0} ATK! <color=#{1}>-{2}</color>",
+                PlayPopup(_atkPopup, ZString.Format("+{0} <color=#{1}>-{2}</color>\nATK!",
                     attack + reduced, ColorUtility.ToHtmlStringRGB(_attackDown), reduced));
             else
-                PlayPopup(_atkPopup, ZString.Format("+{0} ATK!", attack));
+                PlayPopup(_atkPopup, ZString.Format("+{0}\nATK!", attack));
             return attack > 0;   // 전부 깎였으면 더할 값이 없다
         }
 
@@ -217,7 +227,7 @@ namespace DiceHero.UI.Battle
         public bool PlayHealStep(int healPower)
         {
             if (healPower <= 0) return false;
-            PlayPopup(_atkPopup, ZString.Format("+{0} HEAL!", healPower));
+            PlayPopup(_atkPopup, ZString.Format("+{0}\nHEAL!", healPower));
             return true;
         }
 
@@ -228,9 +238,13 @@ namespace DiceHero.UI.Battle
             float multiplier = multiplierPercent / 100f;
             PlayPopup(_comboPopup, string.IsNullOrEmpty(_comboWord)
                 ? ZString.Format("x{0:0.##}", multiplier)
-                : ZString.Format("x{0:0.##} {1}", multiplier, _comboWord));
+                : ZString.Format("x{0:0.##}\n{1}", multiplier, _comboWord));
             return true;
         }
+
+        /// <summary>3단계 문구 (폭군의 주사위로 블랙잭을 만들고 공격할 때): 크게 "x2", 아래에 "TYRANT!".</summary>
+        public void PlayTyrantStep()
+            => PlayPopup(_atkPopup, ZString.Format("<color=#{0}><size=200%>x2</size>\nTYRANT!</color>", Hex(_tyrant)));
 
         /// <summary>문구가 나온 뒤 총합 숫자를 바꾼다. punch = 바뀌면서 튕길지. (RMS)</summary>
         public void ApplyNumber(int value, bool punch = true)
@@ -239,6 +253,78 @@ namespace DiceHero.UI.Battle
             _label.SetTextFormat("{0}", value);
             if (punch) Punch();
         }
+
+        // ================= 특수 주사위 (DiceEffectPresenter가 부른다) =================
+
+        /// <summary>치유·파괴 주사위: "+4 ATK UP!" / "+3 HEAL UP!". 한 턴에 둘 다면 두 줄로.</summary>
+        public void PlayBoost(int attack, int heal)
+        {
+            if (attack <= 0 && heal <= 0) return;
+            string hex = Hex(_boost);
+            if (attack > 0 && heal > 0)
+                PlayPopup(_atkPopup, ZString.Format("<color=#{0}>+{1} ATK UP!\n+{2} HEAL UP!</color>", hex, attack, heal));
+            else
+                PlayPopup(_atkPopup, ZString.Format("<color=#{0}>+{1}\n{2} UP!</color>", hex, attack > 0 ? attack : heal, attack > 0 ? "ATK" : "HEAL"));
+        }
+
+        public void PlaySwapNotice() => PlayPopup(_atkPopup, ZString.Format("<color=#{0}>SWAP!</color>", Hex(_special)));
+
+        /// <summary>강탈 주사위를 막 굴렸을 때: 공개 때 빼앗을 양을 알려 준다.</summary>
+        public void PlayStealReady(int amount) => PlayPopup(_atkPopup, ZString.Format("<color=#{0}>{1}\nSTEAL!</color>", Hex(_special), amount));
+
+        /// <summary>강탈로 바뀐 양. 빼앗으면 +, 빼앗기면 - (빨간색).</summary>
+        public void PlayStealNotice(int change)
+            => PlayPopup(_atkPopup, change >= 0
+                ? ZString.Format("<color=#{0}>+{1}\nSTEAL!</color>", Hex(_special), change)
+                : ZString.Format("<color=#{0}>{1}\nSTEAL!</color>", Hex(_attackDown), change));
+
+        /// <summary>교환: 총합 숫자가 상대 총합 자리로 휘어 날아간다. 도착한 뒤 ShowValue를 부르면 제자리로 돌아온다. 배속과 상관없이.</summary>
+        public void PlayMoveTo(TotalView other, float seconds, float arc)
+        {
+            RectTransform rect = _label.rectTransform;
+            rect.DOKill(true);
+            ResetOutcome();
+            Vector2 delta = rect.parent.InverseTransformPoint(other._label.rectTransform.position) - rect.localPosition;
+
+            _outcomeSeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)
+                .Append(DOTween.To(() => 0f, x => rect.anchoredPosition = Arc(_home, delta, arc, x), 1f, seconds).SetEase(Ease.InOutQuad));
+        }
+
+        /// <summary>강탈: 빼앗은 숫자가 상대 총합에서 내 총합으로 날아온다. 배속과 상관없이.</summary>
+        public void PlayStealFlight(TotalView from, int amount, float seconds)
+        {
+            if (_calcLabel == null) return;
+            if (_flyer == null)
+            {
+                _flyer = Instantiate(_calcLabel, _calcLabel.transform.parent);
+                _flyer.name = "Steal_Flyer";
+                _flyer.fontSize = _label.fontSize;
+            }
+
+            _flySeq?.Kill();
+            RectTransform rect = _flyer.rectTransform;
+            rect.position = from._label.rectTransform.position;
+            Vector2 start = rect.localPosition;
+            Vector2 delta = (Vector2)rect.parent.InverseTransformPoint(_label.rectTransform.position) - start;
+
+            _flyer.SetTextFormat("{0}", amount);
+            _flyer.color = _special;
+            _flyer.gameObject.SetActive(true);
+            _flySeq = DOTween.Sequence().SetUpdate(true).SetLink(gameObject)
+                .Append(DOTween.To(() => 0f, x => rect.localPosition = Arc(start, delta, StealArc, x), 1f, seconds).SetEase(Ease.InOutQuad))
+                .OnComplete(() => _flyer.gameObject.SetActive(false));
+        }
+
+        private const float StealArc = 26f;   // 날아가는 숫자가 위로 휘는 높이 (px)
+
+        // x: 0 → 1. 픽셀 글꼴이 번지지 않게 정수 좌표로
+        private static Vector2 Arc(Vector2 start, Vector2 delta, float height, float x)
+        {
+            Vector2 p = start + delta * x + Vector2.up * (Mathf.Sin(x * Mathf.PI) * height);
+            return new Vector2(Mathf.Round(p.x), Mathf.Round(p.y));
+        }
+
+        private static string Hex(Color color) => ColorUtility.ToHtmlStringRGB(color);
 
         // ================= 보조 문구 =================
 

@@ -75,7 +75,7 @@ namespace DiceHero.UI.Battle
             if (_maxComboLabel != null) _maxComboLabel.SetTextFormat("최고 콤보 {0} COM", r.MaxCombo);
             ShowObtainedDice(r.ObtainedDiceIds);
 
-            _root.SetActive(true);
+            DiceEffectPresenter.WhenDeathShown(() => { if (this != null) _root.SetActive(true); });   // 희생 주사위로 쓰러졌으면 그 연출이 끝난 뒤에
         }
 
         // 처음 얻은 순서대로 아이콘을 깐다 (같은 주사위를 여러 번 얻어도 종류별로 하나만)
