@@ -150,6 +150,11 @@ namespace DiceHero.UI.Battle
         private async UniTask ShowRollAsync(string diceId, int value, bool hideFace, CancellationToken ct)
         {
             UIEventBus.Publish(new RollAnimationStartedEvent(diceId));
+
+            // 교환 주사위는 눈이 없다(값이 항상 0) → ? 주사위로 보여 준다 (RMS)
+            DiceData data = GameData.GetDice(diceId);
+            if (data != null && data.effectType == DiceEffectType.SwapTotals) hideFace = true;
+
             _root.SetActive(true);
             _valueLabel.text = "";
             Sprite icon = _icons != null ? _icons.Get(diceId) : null;

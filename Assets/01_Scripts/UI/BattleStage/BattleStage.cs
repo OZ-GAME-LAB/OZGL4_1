@@ -196,6 +196,15 @@ namespace DiceHero.UI.Battle
             PlayEffect(PickHitEffect(attackerIsPlayer, attacker), target);
         }
 
+        /// <summary>희생 주사위처럼 스스로 받는 피해: 뒤로 밀려나고 일반 타격 이펙트.</summary>
+        public void PlaySelfDamage(bool isPlayer)
+        {
+            CharacterMotion target = Motion(isPlayer);
+            if (target == null) return;
+            target.PlayHit(Direction(!isPlayer));
+            PlayEffect(isPlayer ? BattleEffectKind.PlayerHit : BattleEffectKind.EnemyHit, target);
+        }
+
         /// <summary>회복. 블랙잭으로 회복을 골랐으면 큰 이펙트 (흡혈 같은 특성 회복은 일반).</summary>
         public void PlayHeal(bool isPlayer, in SideResult healer)
         {

@@ -4,6 +4,7 @@ using DG.Tweening;
 using DiceHero.Core.Events;
 using DiceHero.GameSystem.Battle;
 using DiceHero.GameSystem.Events;
+using DiceHero.UI.Events;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,13 +13,14 @@ using Random = UnityEngine.Random;
 namespace DiceHero.UI.Battle
 {
     /// <summary>
-    /// 몬스터 처치 DP 획득 연출.
-    ///  1) 몬스터 자리에서 DP 조각이 튀어 오르고 "+8 DP"가 뜬다
+    /// DP 획득 연출: 몬스터를 처치했을 때 + 황금 주사위를 굴렸을 때.
+    ///  1) 몬스터 자리(황금 주사위는 반대편 플레이어 자리)에서 DP 조각이 튀어 오르고 "+8 DP"가 뜬다
     ///  2) 조각이 하나씩 상단 스탯 바의 DP 아이콘으로 날아간다
     ///  3) 도착할 때마다 아이콘이 튀고 DP 숫자가 올라간다
     /// 조각 수는 받은 DP가 많을수록 늘어난다. 시간은 게임 배속을 따른다.
     /// DP는 전투가 끝나는 순간 지급되고 곧바로 보상 후보가 정해지므로, 보상 화면은 WhenFinished로 연출이 끝나기를 기다린다.
-    /// 황금 주사위·보상·상점의 DP 변화에는 나오지 않는다.
+    /// 황금 주사위의 DP는 굴리는 순간 들어오므로, 굴림 연출이 끝날 때까지 DP 숫자를 붙잡아 둔다 (눈이 가려진 턴에는 총합 공개 때까지).
+    /// 보상·상점의 DP 변화에는 나오지 않는다.
     /// 이 오브젝트는 항상 켜 둔다. 조각 견본(_shard)과 문구는 스스로 켜고 끈다.
     /// 작성자: RMS
     /// </summary>
@@ -67,6 +69,13 @@ namespace DiceHero.UI.Battle
         private Action _onFinished;
         private bool _battleEnded;   // 전투가 끝난 직후의 DP만 처치 보상으로 본다
         private bool _playing;
+
+        // 황금 주사위
+        private bool _goldRolled;        // 방금 황금 주사위를 굴렸다 → 다음 DP 변화가 그 몫
+        private bool _waitReveal;        // 눈이 가려진 턴: 공개될 때까지 기다린다
+        private bool _rollShown;         // 굴림 연출이 끝났다
+        private int _heldTotal, _heldAmount;   // 아직 안 보여 준 DP
+
         private int _startDp, _totalDp, _shown;
         private bool _labelDirty;
 
@@ -93,6 +102,9 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Subscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Subscribe<GoldChangedEvent>(OnGoldChanged);
             SystemEventBus.Subscribe<RewardOffersGeneratedEvent>(OnOffers);
+            SystemEventBus.Subscribe<DiceRolledEvent>(OnDiceRolled);
+            SystemEventBus.Subscribe<TotalsRevealedEvent>(OnTotalsRevealed);
+            UIEventBus.Subscribe<RollAnimationFinishedEvent>(OnRollFinished);
         }
 
         private void OnDisable()
@@ -101,6 +113,11 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             SystemEventBus.Unsubscribe<GoldChangedEvent>(OnGoldChanged);
             SystemEventBus.Unsubscribe<RewardOffersGeneratedEvent>(OnOffers);
+            SystemEventBus.Unsubscribe<DiceRolledEvent>(OnDiceRolled);
+            SystemEventBus.Unsubscribe<TotalsRevealedEvent>(OnTotalsRevealed);
+            UIEventBus.Unsubscribe<RollAnimationFinishedEvent>(OnRollFinished);
+            _goldRolled = _waitReveal = false;
+            _heldAmount = 0;
             _onFinished = null;
             _playing = false;
             _sequence?.Kill();
@@ -109,15 +126,62 @@ namespace DiceHero.UI.Battle
         }
 
         // 순서: 전투 단계 Ended → (GameFlowCoordinator) DP 지급 → 보상 후보
-        private void OnPhaseChanged(in BattlePhaseChangedEvent e) => _battleEnded = e.Phase == BattlePhase.Ended;
+        private void OnPhaseChanged(in BattlePhaseChangedEvent e)
+        {
+            _battleEnded = e.Phase == BattlePhase.Ended;
+            if (e.Phase != BattlePhase.Rolling && e.Phase != BattlePhase.Ended) return;
+            if (_heldAmount > 0) ShowDp(_heldTotal);   // 보여 주기 전에 턴이나 전투가 끝났다
+            _heldAmount = 0;
+            _goldRolled = false;
+        }
 
         private void OnOffers(in RewardOffersGeneratedEvent e) => _battleEnded = false;
 
         private void OnGoldChanged(in GoldChangedEvent e)
         {
+            if (_goldRolled && !_battleEnded)
+            {
+                _goldRolled = false;
+                if (e.Delta <= 0) return;
+                _heldTotal = e.Total;
+                _heldAmount = e.Delta;
+                ShowDp(e.Total - e.Delta);
+                return;
+            }
             if (!_battleEnded || e.Delta <= 0) return;
             _battleEnded = false;
-            Play(e.Total, e.Delta);
+            Play(e.Total, e.Delta, false);
+        }
+
+        // ================= 황금 주사위 =================
+
+        // 순서: 굴림 → DP 지급 → 굴림 연출 끝
+        private void OnDiceRolled(in DiceRolledEvent e)
+        {
+            if (!e.IsPlayer || e.Batch.GoldDelta == 0) return;
+            _goldRolled = true;
+            _waitReveal = e.HideFace;   // 벨페고르: DP로 눈을 알아채지 못하게
+            _rollShown = false;
+        }
+
+        private void OnRollFinished(in RollAnimationFinishedEvent e)
+        {
+            _rollShown = true;
+            PlayHeld();
+        }
+
+        private void OnTotalsRevealed(in TotalsRevealedEvent e)
+        {
+            _waitReveal = false;
+            PlayHeld();
+        }
+
+        private void PlayHeld()
+        {
+            if (_heldAmount <= 0 || _waitReveal || !_rollShown) return;
+            int amount = _heldAmount;
+            _heldAmount = 0;
+            Play(_heldTotal, amount, true);
         }
 
         // BattleHud가 최종 값을 먼저 써 두므로, 같은 프레임에 화면이 그려지기 전에 올라가는 중인 값으로 덮는다
@@ -130,7 +194,7 @@ namespace DiceHero.UI.Battle
 
         // ================= 연출 =================
 
-        private void Play(int total, int amount)
+        private void Play(int total, int amount, bool fromPlayer)
         {
             _sequence?.Kill();
             HideAll();
@@ -142,6 +206,7 @@ namespace DiceHero.UI.Battle
 
             var parent = (RectTransform)_shard.transform.parent;
             Vector2 from = parent.InverseTransformPoint(_from.position);
+            if (fromPlayer) from.x = -from.x;   // 화면 가운데 기준 반대편 = 플레이어 자리
             Vector2 to = parent.InverseTransformPoint(_to.position);
             int count = Mathf.Clamp(_minShards + amount / _dpPerShard - 1, _minShards, _shards.Length);
 

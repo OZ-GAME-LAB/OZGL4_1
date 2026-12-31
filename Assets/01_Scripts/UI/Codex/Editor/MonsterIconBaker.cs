@@ -20,6 +20,7 @@ namespace DiceHero.UI.Codex.Editor
         private const string LibraryPath = "Assets/04_Art/UI/SO/MonsterIconLibrary.asset";
         private const int IconSize = 192;    // 정보창의 64칸 × 화면 배율 3
         private const int Margin = 4;
+        private const int MaxZoom = 7;       // 도트 한 칸의 최대 배율. 원본이 작은 몬스터(슬라임)만 혼자 커지지 않게
         private const int ProbeSize = 1024;  // 실제 크기를 재려고 먼저 찍는 크기
 
         [MenuItem("Tools/UI/도감 몬스터 그림 만들기")]
@@ -117,7 +118,7 @@ namespace DiceHero.UI.Codex.Editor
                 if (!Trim(probe, ProbeSize, out RectInt used)) return null;
 
                 float dots = Mathf.Max(used.width, used.height) / 2f;
-                int zoom = Mathf.Max(1, Mathf.FloorToInt((IconSize - Margin * 2) / dots));
+                int zoom = Mathf.Clamp(Mathf.FloorToInt((IconSize - Margin * 2) / dots), 1, MaxZoom);
                 Vector2 offset = (used.center - Vector2.one * (ProbeSize / 2f)) / (dotsPerUnit * 2f);
 
                 Color32[] pixels = Shoot(camera, bounds.center + (Vector3)offset, IconSize, dotsPerUnit * zoom);

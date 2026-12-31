@@ -61,7 +61,7 @@ namespace DiceHero.UI.Common
                 case ItemKind.HealToDamage:    return "회복량의 {0}%\n적에게 피해";
                 case ItemKind.PainShare:       return "잃은 체력의 {0}%\n적에게 피해";
                 case ItemKind.EnemyTick:       return "매 턴 적에게\n공격력 {0}% 피해";
-                case ItemKind.SelfRegen:       return "짝수 턴마다\n공격력 {0}% 회복";
+                case ItemKind.SelfRegen:       return "짝수 턴마다\n회복력 {0}% 회복";
                 // 생존
                 case ItemKind.SurviveOne:      return "치명적인 피해를\n체력 1로 버팀";
                 case ItemKind.Revive:          return "쓰러지면\n체력 {0}%로 부활";

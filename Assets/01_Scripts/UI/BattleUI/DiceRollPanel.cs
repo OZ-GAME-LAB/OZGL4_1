@@ -387,6 +387,8 @@ namespace DiceHero.UI.Battle
                 bool locked = !_inventory.IsValidSlot(i);
                 DiceSlot slot = !locked && i < _inventory.Slots.Length ? _inventory.Slots[i] : null;
                 bool used = (_usedMask & (1u << i)) != 0;
+                // 전투당 사용 횟수를 다 쓴 주사위도 전투가 끝날 때까지 어둡게 (RMS)
+                if (slot != null && slot.UsageLimitReached && _phase != BattlePhase.Idle && _phase != BattlePhase.Ended) used = true;
                 _slotViews[i].Set(locked, slot, _icons, used, i == _selected, CanPick(i));
             }
 

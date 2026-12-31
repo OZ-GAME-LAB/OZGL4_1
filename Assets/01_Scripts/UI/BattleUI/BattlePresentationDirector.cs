@@ -26,6 +26,7 @@ namespace DiceHero.UI.Battle
     /// 플레이어 총합은 굴림 연출이 끝날 때마다 갱신하고, 몬스터 총합은 공개 전까지 "?"로 숨긴다.
     /// 벨페고르가 눈금을 숨긴 턴에는 플레이어 총합도 공개 전까지 "?"로 숨긴다.
     /// 화면의 총합은 음수도 그대로 보여 주고(-3), 행동할 때만 0으로 보정된다 (데미지 계산 시작 때 -3 → 0 튕김, RMS).
+    /// 특수 주사위(교환·강탈·치유·파괴·희생)는 DiceEffectPresenter가 맡고, 여기서는 알맞은 순간에 부른다 (RMS).
     /// 이 오브젝트가 없으면 전투가 연출 대기에서 멈추므로, UI 없이 테스트할 땐 BattleFlow.AutoAdvancePresentation = true.
     /// </summary>
     public sealed class BattlePresentationDirector : MonoBehaviour
@@ -74,10 +75,18 @@ namespace DiceHero.UI.Battle
         [Tooltip("버스트로 행동하지 못한 쪽의 배지를 보여 주는 시간")]
         [SerializeField, Min(0f)] private float _noActionSeconds = 0.6f;
 
+        [Header("특수 주사위 (RMS)")]
+        [SerializeField] private DiceEffectPresenter.Settings _diceEffects = new DiceEffectPresenter.Settings();
+
+        private DiceEffectPresenter _dice;
         private bool _hidePlayerTotal;
         private int _attackPenalty;   // 이번 전투의 플레이어 공격력 감소량 (마몬 디버프, 없으면 0) (RMS)
 
-        private void Awake() => _banner.gameObject.SetActive(false);
+        private void Awake()
+        {
+            _banner.gameObject.SetActive(false);
+            _dice = new DiceEffectPresenter(_playerTotal, _enemyTotal, _rollPopup, _diceEffects, this.GetCancellationTokenOnDestroy());
+        }
 
         private void OnEnable()
         {
@@ -87,6 +96,7 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Subscribe<TotalsRevealedEvent>(OnTotalsRevealed);
             SystemEventBus.Subscribe<TurnResolvedEvent>(OnTurnResolved);
             UIEventBus.Subscribe<RollAnimationFinishedEvent>(OnRollAnimationFinished);
+            _dice.Enable();
         }
 
         private void OnDisable()
@@ -97,6 +107,7 @@ namespace DiceHero.UI.Battle
             SystemEventBus.Unsubscribe<TotalsRevealedEvent>(OnTotalsRevealed);
             SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnTurnResolved);
             UIEventBus.Unsubscribe<RollAnimationFinishedEvent>(OnRollAnimationFinished);
+            _dice.Disable();
         }
 
         // ================= 이벤트 =================
@@ -121,9 +132,12 @@ namespace DiceHero.UI.Battle
 
         private void OnRollAnimationFinished(in RollAnimationFinishedEvent e)
         {
-            if (_hidePlayerTotal) return;
-            _playerTotal.ShowValue(e.RunningTotal);   // 일반 턴에는 굴리는 동안 내 총합을 계속 표시한다
-            _playerTotal.Punch();
+            if (!_hidePlayerTotal)
+            {
+                _playerTotal.ShowValue(e.RunningTotal);   // 일반 턴에는 굴리는 동안 내 총합을 계속 표시한다
+                _playerTotal.Punch();
+            }
+            _dice.PlayAfterRoll();   // 희생 피해, 강화 문구 등 (RMS)
         }
 
         private void OnTotalsRevealed(in TotalsRevealedEvent e) => RevealAsync(e).Forget();
@@ -139,11 +153,15 @@ namespace DiceHero.UI.Battle
             while (_rollPopup != null && _rollPopup.IsPlaying) await UniTask.Yield(ct);
 
             // 공개 때는 보정 전 총합(음수 가능)을 그대로 보여 준다. 0 보정은 데미지 계산이 시작될 때 (RMS)
-            _playerTotal.ShowValue(e.PlayerRawTotal);   // 목표를 넘으면 TotalView가 회색(버스트)으로 표시
-            _enemyTotal.ShowValue(e.EnemyRawTotal);
+            // 교환·강탈이 있으면 적용되기 전 총합부터 보여 주고, 바뀌는 모습을 이어서 보여 준다 (RMS)
+            bool changes = _dice.ChangesTotals;
+            _playerTotal.ShowValue(changes ? _dice.RawTotalBefore(true) : e.PlayerRawTotal, true);   // 목표를 넘으면 TotalView가 회색(버스트)으로 표시
+            _enemyTotal.ShowValue(changes ? _dice.RawTotalBefore(false) : e.EnemyRawTotal);
             _playerTotal.Punch();
             _enemyTotal.Punch();
+            _dice.PlayOnReveal();
             await Wait(_revealSeconds, ct);
+            if (changes) await _dice.PlayTotalChanges(e.PlayerRawTotal, e.EnemyRawTotal, ct);
 
             await PlayOutcomeBanner(true, e.PlayerOutcome, _playerBlackjackColor, ct);
             await PlayOutcomeBanner(false, e.EnemyOutcome, _enemyBlackjackColor, ct);
@@ -305,16 +323,28 @@ namespace DiceHero.UI.Battle
             }
             else await Wait(_actionRevealSeconds, ct);   // 더할 값이 없으면 배지만 보여 준다
 
-            if (!total.PlayComboStep(me.MultiplierPercent))
+            if (total.PlayComboStep(me.MultiplierPercent))
             {
-                total.ApplyNumber(me.Power, false);   // 배율이 없으면 숫자만 맞춘다
-                return;
+                await Wait(_numberDelaySeconds, ct);
+                total.ApplyNumber(me.Power);
+                PublishStep(BattleStep.ComboApply, isPlayer, r);   // 효과음은 숫자가 바뀌는 순간에
+                await Wait(HoldAfterNumber(_calcStepSeconds), ct);
             }
+            else total.ApplyNumber(me.Power, false);   // 배율이 없으면 숫자만 맞춘다
+
+            // 폭군의 주사위: 판정이 피해에만 따로 2배를 곱하므로(Power에는 없음) 여기서 한 단계 더 보여 준다 (RMS)
+            if (!IsTyrantHit(isPlayer, me)) return;
+            total.PlayTyrantStep();
             await Wait(_numberDelaySeconds, ct);
-            total.ApplyNumber(me.Power);
-            PublishStep(BattleStep.ComboApply, isPlayer, r);   // 효과음은 숫자가 바뀌는 순간에
+            total.ApplyNumber((int)Math.Min(int.MaxValue, me.Power * 2L));
+            PublishStep(BattleStep.ComboApply, isPlayer, r);
             await Wait(HoldAfterNumber(_calcStepSeconds), ct);
         }
+
+        // BattleResolver.Execute와 같은 조건: 카운터에 막히거나 특성으로 바뀐 공격에는 2배가 붙지 않는다 (RMS)
+        private bool IsTyrantHit(bool isPlayer, in SideResult me)
+            => _dice.IsTyrant(isPlayer) && me.Action == BattleAction.Attack && me.Outcome == RollOutcome.Blackjack
+               && !me.WasBlocked && !me.EffectReversed && !me.EffectReduced;
 
         // 단계 시간에서 문구가 먼저 쓴 시간을 뺀다. 숫자가 바뀐 모습은 적어도 _numberHoldSeconds만큼 보여 준다 (RMS)
         private float HoldAfterNumber(float stepSeconds) => Mathf.Max(_numberHoldSeconds, stepSeconds - _numberDelaySeconds);
@@ -435,6 +465,7 @@ namespace DiceHero.UI.Battle
         {
             if (outcome == RollOutcome.Under) return;
             bool bust = outcome == RollOutcome.Burst;
+            UIEventBus.Publish(new OutcomeShownEvent(isPlayer, outcome));   // 문구가 나오는 순간 (효과음용, RMS)
             Color color = bust ? _bustColor : blackjackColor;
             if (_outcomeBanner == null)
             {

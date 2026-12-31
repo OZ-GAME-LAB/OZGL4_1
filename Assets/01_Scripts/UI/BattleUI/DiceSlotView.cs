@@ -38,6 +38,7 @@ namespace DiceHero.UI.Battle
 
         private int _index;
         private string _diceId = "";
+        private DiceSlot _slot;   // 말풍선에 바뀐 눈금(성장·쇠퇴)을 보여 주려고 들고 있는다 (RMS)
 
         private IDiceSlotDragHandler _drag;
         private bool _dragging;
@@ -90,7 +91,7 @@ namespace DiceHero.UI.Battle
         {
             _index = index;
             _button.onClick.AddListener(() => onClick(_index));
-            if (_tooltip != null) _tooltip.TextProvider = () => DiceInfoText.Build(_diceId);
+            if (_tooltip != null) _tooltip.TextProvider = () => DiceInfoText.Build(_diceId, _slot);
         }
 
         /// <summary>드래그 앤 드롭으로 칸을 바꾸는 쪽(DiceRollPanel)을 연결한다. 연결하지 않으면 드래그는 동작하지 않는다.</summary>
@@ -114,6 +115,7 @@ namespace DiceHero.UI.Battle
             bool filled = !locked && slot != null;
             _icon.enabled = filled;
             _diceId = filled ? slot.Definition.Id : "";
+            _slot = filled ? slot : null;
             if (filled) _icon.sprite = icons != null ? icons.Get(_diceId) : null;
 
             _usedOverlay.SetActive(filled && used);

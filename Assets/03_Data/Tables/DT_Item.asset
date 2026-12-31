@@ -20,7 +20,7 @@ MonoBehaviour:
     cooldown: 5
     grade: 2
     enabled: 1
-    desc: "\uBC84\uC2A4\uD2B8\uB97C 1\uD68C \uB9C9\uB294\uB2E4. (\uCFE8\uD0C0\uC784
+    desc: "\uBC84\uC2A4\uD2B8\uB97C 1\uD68C \uB9C9\uB294\uB2E4\n(\uCFE8\uD0C0\uC784
       {1}\uB178\uB4DC)"
   - id: ITEM_KILLPERMATK
     name: "\uCC98\uCE58\uC758 \uC99D\uD45C"
@@ -29,8 +29,8 @@ MonoBehaviour:
     cooldown: 5
     grade: 2
     enabled: 1
-    desc: "\uC801\uC744 \uCC98\uCE58\uD560 \uB54C\uB9C8\uB2E4 \uACF5\uACA9\uB825\uC774
-      \uC601\uAD6C\uD788 +{0}.(\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
+    desc: "\uC801\uC744 \uCC98\uCE58\uD560 \uB54C\uB9C8\uB2E4\n\uACF5\uACA9\uB825\uC774
+      \uC601\uAD6C\uD788 +{0}\n(\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
   - id: ITEM_SURVIVEONE
     name: "\uB048\uC9C8\uAE34 \uC0DD\uBA85"
     kind: 25
@@ -38,8 +38,8 @@ MonoBehaviour:
     cooldown: 5
     grade: 2
     enabled: 1
-    desc: "\uCE58\uBA85\uC801\uC778 \uD53C\uD574\uB97C \uBC1B\uC544\uB3C4 \uCCB4\uB825
-      1\uB85C \uBC84\uD2F4\uB2E4. (\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
+    desc: "\uCE58\uBA85\uC801\uC778 \uD53C\uD574\uB97C \uBC1B\uC544\uB3C4\n\uCCB4\uB825
+      1\uB85C \uBC84\uD2F4\uB2E4\n(\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
   - id: ITEM_REVIVE
     name: "\uB9C8\uD2B8\uB8CC\uC2DC\uCE74"
     kind: 26
@@ -47,8 +47,8 @@ MonoBehaviour:
     cooldown: 5
     grade: 2
     enabled: 1
-    desc: "\uC4F0\uB7EC\uC9C0\uBA74 \uCD5C\uB300 \uCCB4\uB825\uC758 {0}%\uB85C \uBD80\uD65C\uD55C\uB2E4.
-      (\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
+    desc: "\uC4F0\uB7EC\uC9C0\uBA74 \uCD5C\uB300 \uCCB4\uB825\uC758\n{0}%\uB85C \uBD80\uD65C\uD55C\uB2E4\n(\uCFE8\uD0C0\uC784
+      {1}\uB178\uB4DC)"
   - id: ITEM_EQUALIZEHP
     name: "\uCCB4\uB825 \uB3D9\uAE30\uD654"
     kind: 28
@@ -56,8 +56,8 @@ MonoBehaviour:
     cooldown: 5
     grade: 2
     enabled: 1
-    desc: "\uB2E4\uC74C \uC801\uC758 \uCCB4\uB825\uC744 \uB0B4 \uD604\uC7AC \uCCB4\uB825\uACFC
-      \uAC19\uAC8C \uB9CC\uB4E0\uB2E4. (\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
+    desc: "\uB2E4\uC74C \uC801\uC758 \uCCB4\uB825\uC744\n\uB0B4 \uD604\uC7AC \uCCB4\uB825\uACFC
+      \uAC19\uAC8C \uB9CC\uB4E0\uB2E4\n(\uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"
   - id: ITEM_DICESTEAL
     name: "\uC8FC\uC0AC\uC704 \uC57D\uD0C8"
     kind: 30
@@ -65,8 +65,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 2
     enabled: 1
-    desc: "\uC801\uC744 \uCC98\uCE58\uD558\uBA74 {0}% \uD655\uB960\uB85C \uC801\uC758
-      \uC8FC\uC0AC\uC704 1\uAC1C\uB97C \uBE7C\uC557\uB294\uB2E4. (\uBE48 \uCE78\uC774
+    desc: "\uC801\uC744 \uCC98\uCE58\uD558\uBA74 {0}% \uD655\uB960\uB85C\n\uC801\uC758
+      \uC8FC\uC0AC\uC704 1\uAC1C\uB97C \uBE7C\uC557\uB294\uB2E4\n(\uBE48 \uCE78\uC774
       \uC5C6\uC73C\uBA74 \uC2E4\uD328)"
   - id: ITEM_DPGAIN
     name: "\uB3C4\uD30C\uBBFC \uC218\uC9D1\uAC00"
@@ -75,7 +75,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 2
     enabled: 1
-    desc: "DP \uD68D\uB4DD\uB7C9 +{0}%."
+    desc: "DP \uD68D\uB4DD\uB7C9 +{0}%"
   - id: ITEM_FIRSTROLLDOUBLE
     name: "\uD589\uC6B4\uC758 \uCCAB \uB358\uC9C0\uAE30"
     kind: 1
@@ -83,8 +83,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uB9E4 \uD134 \uCC98\uC74C \uB358\uC9C4 \uC8FC\uC0AC\uC704\uC758 \uB208\uC774
-      2\uBC30\uAC00 \uB41C\uB2E4."
+    desc: "\uB9E4 \uD134 \uCC98\uC74C \uB358\uC9C4\n\uC8FC\uC0AC\uC704\uC758 \uB208\uC774
+      2\uBC30\uAC00 \uB41C\uB2E4"
   - id: ITEM_EQUALDICE
     name: "\uC30D\uB465\uC774 \uB208"
     kind: 2
@@ -93,7 +93,7 @@ MonoBehaviour:
     grade: 3
     enabled: 1
     desc: "\uC5F0\uC18D\uC73C\uB85C \uB358\uC9C4 \uB450 \uC8FC\uC0AC\uC704\uC758
-      \uB208\uC774 \uAC19\uC73C\uBA74 \uACF5\uACA9 \uD53C\uD574 +{0}."
+      \uB208\uC774 \uAC19\uC73C\uBA74\n\uACF5\uACA9 \uD53C\uD574 +{0}"
   - id: ITEM_STOREDROLL
     name: "\uB208\uC758 \uC800\uC7A5\uACE0"
     kind: 3
@@ -101,9 +101,9 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uB9E4 \uB178\uB4DC \uCC98\uC74C \uB358\uC9C4 \uB208\uC744 \uC800\uC7A5\uD574
-      \uB2E4\uC74C \uD134 \uACF5\uACA9\uB825\uC73C\uB85C \uC4F4\uB2E4. (\uBC84\uC2A4\uD2B8
-      \uD134\uC740 \uC800\uC7A5 \uC548 \uB428)"
+    desc: "\uB9E4 \uB178\uB4DC \uCC98\uC74C \uB358\uC9C4 \uB208\uC744 \uC800\uC7A5\uD574\n\uB2E4\uC74C
+      \uD134 \uACF5\uACA9\uB825\uC73C\uB85C \uC4F4\uB2E4\n(\uBC84\uC2A4\uD2B8 \uD134\uC740
+      \uC800\uC7A5 \uC548 \uB428)"
   - id: ITEM_TOTALSTACK
     name: "\uB204\uC801\uC758 \uAE30\uC6B4"
     kind: 4
@@ -112,7 +112,7 @@ MonoBehaviour:
     grade: 3
     enabled: 1
     desc: "\uC8FC\uC0AC\uC704 \uCD1D\uD569\uC774 \uB204\uC801 50\uC744 \uCC44\uC6B8
-      \uB54C\uB9C8\uB2E4 \uB2E4\uC74C \uD589\uB3D9\uC758 \uACF5\uACA9\uB825 +{0}."
+      \uB54C\uB9C8\uB2E4\n\uB2E4\uC74C \uD589\uB3D9\uC758 \uACF5\uACA9\uB825 +{0}"
   - id: ITEM_BURSTREVENGE
     name: "\uBD84\uB178\uC758 \uD30C\uD3B8"
     kind: 6
@@ -120,8 +120,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uBC84\uC2A4\uD2B8\uD558\uBA74 \uB0A0\uC544\uAC04 \uCD1D\uD569\uC758 {0}%\uB9CC\uD07C
-      \uB2E4\uC74C \uACF5\uACA9 \uD53C\uD574\uAC00 \uB298\uC5B4\uB09C\uB2E4."
+    desc: "\uBC84\uC2A4\uD2B8\uD558\uBA74 \uB0A0\uC544\uAC04 \uCD1D\uD569\uC758 {0}%\uB9CC\uD07C\n\uB2E4\uC74C
+      \uACF5\uACA9 \uD53C\uD574\uAC00 \uB298\uC5B4\uB09C\uB2E4"
   - id: ITEM_ATTACKBOOST
     name: "\uACF5\uACA9 \uAC15\uD654"
     kind: 7
@@ -129,7 +129,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uACF5\uACA9\uD560 \uB54C \uACF5\uACA9\uB825 +{0}."
+    desc: "\uACF5\uACA9\uD560 \uB54C \uACF5\uACA9\uB825 +{0}"
   - id: ITEM_HEALBOOST
     name: "\uD68C\uBCF5 \uAC15\uD654"
     kind: 8
@@ -137,7 +137,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uD68C\uBCF5\uD560 \uB54C \uD68C\uBCF5\uB825 +{0}."
+    desc: "\uD68C\uBCF5\uD560 \uB54C \uD68C\uBCF5\uB825 +{0}"
   - id: ITEM_COUNTERBOOST
     name: "\uCE74\uC6B4\uD130 \uAC15\uD654"
     kind: 9
@@ -145,7 +145,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uCE74\uC6B4\uD130\uD560 \uB54C \uACF5\uACA9\uB825 +{0}."
+    desc: "\uCE74\uC6B4\uD130\uD560 \uB54C \uACF5\uACA9\uB825 +{0}"
   - id: ITEM_WEAKCONTEMPT
     name: "\uC57D\uC790\uBA78\uC2DC"
     kind: 10
@@ -153,8 +153,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uC801\uC758 \uCD1D\uD569\uC774 \uB098\uBCF4\uB2E4 \uB0AE\uC73C\uBA74
-      \uACF5\uACA9 \uD53C\uD574 +{0}."
+    desc: "\uC801\uC758 \uCD1D\uD569\uC774 \uB098\uBCF4\uB2E4 \uB0AE\uC73C\uBA74\n\uACF5\uACA9
+      \uD53C\uD574 +{0}"
   - id: ITEM_UNYIELDING
     name: "\uBD88\uAD74"
     kind: 11
@@ -162,8 +162,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uC801\uC758 \uCD1D\uD569\uC774 \uB098\uBCF4\uB2E4 \uB192\uC73C\uBA74
-      \uACF5\uACA9 \uD53C\uD574 +{0}."
+    desc: "\uC801\uC758 \uCD1D\uD569\uC774 \uB098\uBCF4\uB2E4 \uB192\uC73C\uBA74\n\uACF5\uACA9
+      \uD53C\uD574 +{0}"
   - id: ITEM_FIRSTMOVER
     name: "\uC120\uC81C\uC758 \uAE30\uC138"
     kind: 12
@@ -171,7 +171,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uC120\uACF5\uC77C \uB54C \uACF5\uACA9\uB825 +{0}."
+    desc: "\uC120\uACF5\uC77C \uB54C \uACF5\uACA9\uB825 +{0}"
   - id: ITEM_SECONDMOVER
     name: "\uD6C4\uBC1C\uC758 \uAE30\uC138"
     kind: 13
@@ -179,7 +179,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uD6C4\uACF5\uC77C \uB54C \uACF5\uACA9\uB825 +{0}."
+    desc: "\uD6C4\uACF5\uC77C \uB54C \uACF5\uACA9\uB825 +{0}"
   - id: ITEM_LOWHPPOWER
     name: "\uBC30\uC218\uC758 \uC9C4"
     kind: 14
@@ -187,7 +187,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uC783\uC740 \uCCB4\uB825 10%\uB9C8\uB2E4 \uACF5\uACA9\uB825 +{0}."
+    desc: "\uC783\uC740 \uCCB4\uB825 10%\uB9C8\uB2E4 \uACF5\uACA9\uB825 +{0}"
   - id: ITEM_DPPOWER
     name: "\uB3C4\uD30C\uBBFC \uC911\uB3C5"
     kind: 15
@@ -195,7 +195,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uC18C\uC9C0\uD55C DP {0}\uB9C8\uB2E4 \uACF5\uACA9\uB825 +1."
+    desc: "\uC18C\uC9C0\uD55C DP {0}\uB9C8\uB2E4 \uACF5\uACA9\uB825 +1"
   - id: ITEM_PAINSTACK
     name: "\uACE0\uD1B5\uC758 \uCD95\uC801"
     kind: 16
@@ -204,7 +204,7 @@ MonoBehaviour:
     grade: 3
     enabled: 1
     desc: "\uD53C\uD574\uB97C \uC785\uC740 \uD134\uB9C8\uB2E4 \uACF5\uACA9\uB825
-      +{0}. (\uC804\uD22C\uAC00 \uB05D\uB098\uBA74 \uCD08\uAE30\uD654)"
+      +{0}\n(\uC804\uD22C\uAC00 \uB05D\uB098\uBA74 \uCD08\uAE30\uD654)"
   - id: ITEM_HITSTACK
     name: "\uD0C0\uACA9\uC758 \uB9AC\uB4EC"
     kind: 17
@@ -213,7 +213,7 @@ MonoBehaviour:
     grade: 3
     enabled: 1
     desc: "\uACF5\uACA9\uC774 \uC801\uC911\uD560 \uB54C\uB9C8\uB2E4 \uACF5\uACA9\uB825
-      +{0}. (\uC804\uD22C\uAC00 \uB05D\uB098\uBA74 \uCD08\uAE30\uD654)"
+      +{0}\n(\uC804\uD22C\uAC00 \uB05D\uB098\uBA74 \uCD08\uAE30\uD654)"
   - id: ITEM_LIFESTEAL
     name: "\uD761\uD608"
     kind: 19
@@ -221,7 +221,7 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uACF5\uACA9\uC774 \uC801\uC911\uD558\uBA74 \uCCB4\uB825 +{0}."
+    desc: "\uACF5\uACA9\uC774 \uC801\uC911\uD558\uBA74 \uCCB4\uB825 +{0}"
   - id: ITEM_HEALSHARE
     name: "\uD68C\uBCF5 \uACF5\uC720"
     kind: 20
@@ -229,8 +229,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uB0B4\uAC00 \uD68C\uBCF5\uC744 \uACE0\uB974\uBA74 \uC801 \uD68C\uBCF5\uB7C9\uC758
-      {0}%\uB9CC\uD07C \uD568\uAED8 \uD68C\uBCF5\uD55C\uB2E4."
+    desc: "\uB0B4\uAC00 \uD68C\uBCF5\uC744 \uACE0\uB974\uBA74\n\uC801 \uD68C\uBCF5\uB7C9\uC758
+      {0}%\uB9CC\uD07C \uD568\uAED8 \uD68C\uBCF5\uD55C\uB2E4"
   - id: ITEM_HEALTODAMAGE
     name: "\uC5ED\uB958"
     kind: 21
@@ -238,8 +238,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uB0B4 \uD68C\uBCF5\uB7C9\uC758 {0}%\uB9CC\uD07C \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C
-      \uC900\uB2E4."
+    desc: "\uB0B4 \uD68C\uBCF5\uB7C9\uC758 {0}%\uB9CC\uD07C\n\uC801\uC5D0\uAC8C \uD53C\uD574\uB97C
+      \uC900\uB2E4"
   - id: ITEM_PAINSHARE
     name: "\uD1B5\uAC01 \uACF5\uC720"
     kind: 22
@@ -247,8 +247,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uB0B4\uAC00 \uC783\uC740 \uCCB4\uB825\uC758 {0}%\uB9CC\uD07C \uC801\uB3C4
-      \uC783\uB294\uB2E4. (\uCD5C\uC18C 1)"
+    desc: "\uB0B4\uAC00 \uC783\uC740 \uCCB4\uB825\uC758 {0}%\uB9CC\uD07C\n\uC801\uB3C4
+      \uCCB4\uB825\uC744 \uC783\uB294\uB2E4\n(\uCD5C\uC18C 1)"
   - id: ITEM_ENEMYTICK
     name: "\uB3C5\uC548\uAC1C"
     kind: 23
@@ -256,8 +256,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uB9E4 \uD134 \uC801\uC5D0\uAC8C \uACF5\uACA9\uB825\uC758 {0}%\uB9CC\uD07C
-      \uD53C\uD574\uB97C \uC900\uB2E4. (\uCD5C\uC18C 1)"
+    desc: "\uB9E4 \uD134 \uC801\uC5D0\uAC8C \uACF5\uACA9\uB825\uC758\n{0}%\uB9CC\uD07C
+      \uD53C\uD574\uB97C \uC900\uB2E4\n(\uCD5C\uC18C 1)"
   - id: ITEM_SELFREGEN
     name: "\uACA9\uD134 \uC7AC\uC0DD"
     kind: 24
@@ -265,8 +265,8 @@ MonoBehaviour:
     cooldown: 0
     grade: 3
     enabled: 1
-    desc: "\uC9DD\uC218 \uD134\uB9C8\uB2E4 \uD68C\uBCF5\uB825\uC758 {0}%\uB9CC\uD07C
-      \uCCB4\uB825\uC744 \uD68C\uBCF5\uD55C\uB2E4. (\uCD5C\uC18C 1)"
+    desc: "\uC9DD\uC218 \uD134\uB9C8\uB2E4 \uD68C\uBCF5\uB825\uC758\n{0}%\uB9CC\uD07C
+      \uCCB4\uB825\uC744 \uD68C\uBCF5\uD55C\uB2E4\n(\uCD5C\uC18C 1)"
   - id: ITEM_SUBSTITUTE
     name: "\uB300\uD0C0 \uCD9C\uB3D9"
     kind: 27
@@ -274,7 +274,7 @@ MonoBehaviour:
     cooldown: 5
     grade: 3
     enabled: 1
-    desc: "\uBC1B\uB294 \uD53C\uD574\uB97C 1\uD68C \uBB34\uC2DC\uD55C\uB2E4. (\uCFE8\uD0C0\uC784
+    desc: "\uBC1B\uB294 \uD53C\uD574\uB97C 1\uD68C \uBB34\uC2DC\uD55C\uB2E4\n(\uCFE8\uD0C0\uC784
       {1}\uB178\uB4DC)"
   - id: ITEM_PURGEEFFECT
     name: "\uD2B9\uC131 \uC81C\uAC70"
@@ -284,5 +284,5 @@ MonoBehaviour:
     grade: 3
     enabled: 1
     desc: "\uB2E4\uC74C \uC77C\uBC18 \uC801\uC758 \uD2B9\uC218 \uD6A8\uACFC\uB97C
-      \uC81C\uAC70\uD55C\uB2E4. (\uC911\uAC04/\uCD5C\uC885 \uBCF4\uC2A4 \uC81C\uC678,
+      \uC81C\uAC70\uD55C\uB2E4\n(\uC911\uAC04/\uCD5C\uC885 \uBCF4\uC2A4 \uC81C\uC678,
       \uCFE8\uD0C0\uC784 {1}\uB178\uB4DC)"

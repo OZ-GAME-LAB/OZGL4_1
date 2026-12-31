@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace DiceHero.GameSystem.Hotkey
 {
@@ -9,5 +10,11 @@ namespace DiceHero.GameSystem.Hotkey
     [DisallowMultipleComponent]
     public sealed class HotkeyNoAutoFocus : MonoBehaviour
     {
+        [Tooltip("방향키로 이 버튼에 올 때 먼저 거칠 버튼 (선택 사항). 예: 설정 버튼에 도감 버튼을 넣으면 도감을 거쳐야 설정으로 간다.")]
+        [SerializeField] private Selectable _via;
+
+        /// <summary>from에서 이 버튼으로 올 때 대신 고를 버튼. 바로 와도 되면 null (비어 있음 / 꺼짐 / 잠김 / 이미 거쳐 옴).</summary>
+        public GameObject Detour(GameObject from) =>
+            _via != null && _via.gameObject != from && _via.isActiveAndEnabled && _via.IsInteractable() ? _via.gameObject : null;
     }
 }

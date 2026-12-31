@@ -70,12 +70,14 @@ namespace DiceHero.UI.Battle
         private void OnEnable()
         {
             SystemEventBus.Subscribe<TurnResolvedEvent>(OnTurnResolved);
+            SystemEventBus.Subscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             UIEventBus.Subscribe<DamageTextRequestedEvent>(OnDamageTextRequested);
         }
 
         private void OnDisable()
         {
             SystemEventBus.Unsubscribe<TurnResolvedEvent>(OnTurnResolved);
+            SystemEventBus.Unsubscribe<BattlePhaseChangedEvent>(OnPhaseChanged);
             UIEventBus.Unsubscribe<DamageTextRequestedEvent>(OnDamageTextRequested);
         }
 
@@ -84,6 +86,12 @@ namespace DiceHero.UI.Battle
         // ================= 이벤트 =================
 
         private void OnTurnResolved(in TurnResolvedEvent e) => _turn = e.Result;
+
+        // 새 턴: 굴리는 중에 뜨는 희생 피해가 지난 턴의 블랙잭으로 보이지 않게 한다
+        private void OnPhaseChanged(in BattlePhaseChangedEvent e)
+        {
+            if (e.Phase == BattlePhase.Rolling) _turn = default;
+        }
 
         private void OnDamageTextRequested(in DamageTextRequestedEvent e)
         {

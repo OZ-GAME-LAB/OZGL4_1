@@ -6,6 +6,7 @@ using DiceHero.GameSystem.Inventory;
 using DiceHero.UI.Common;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace DiceHero.UI.Battle
@@ -99,6 +100,7 @@ namespace DiceHero.UI.Battle
             string name = data != null ? data.name : _ids[index];
             _confirmLabel.text = name + "를 버리시겠습니까?";   // 주사위 이름은 모두 "~주사위"라 "를"
             Refresh();
+            Select(_yesButton);   // 단축키 선택을 [예]로 옮긴다 (누르지는 않는다)
         }
 
         private void OnYes()
@@ -116,8 +118,15 @@ namespace DiceHero.UI.Battle
 
         private void OnNo()
         {
+            int last = _picked;
             _picked = -1;
             Refresh();
+            if (last >= 0) Select(_slotButtons[last]);   // 고르던 칸으로 돌아간다
+        }
+
+        private static void Select(Selectable target)
+        {
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(target.gameObject);
         }
 
         private void OnBack()

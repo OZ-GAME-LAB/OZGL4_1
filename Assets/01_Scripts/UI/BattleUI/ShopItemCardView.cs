@@ -17,7 +17,7 @@ namespace DiceHero.UI.Battle
     ///  - 클릭은 이 카드의 Button이 받는다. 아이콘·글자·장식 그래픽은 Raycast Target을 끈다.
     ///  - 등급 테두리는 _frame 하나에 등급별 스프라이트를 바꿔 끼운다 (스프라이트가 없으면 색만 바꾼다).
     ///  - 설명 한 줄(_descLabel)은 주사위면 눈 구성, 유물이면 짧은 요약(전체 설명은 말풍선), 그 밖은 시트 설명. 비워 두면 자식 Desc_Text를 찾아 쓴다.
-    ///  - 말풍선은 유물이거나 _showTooltip을 켰을 때만 뜬다 (그 밖은 설명이 목록에 바로 보여서 기본은 끔).
+    ///  - 말풍선은 모든 품목에 뜬다 (유물 = 이름 + 전체 설명, 주사위 = 눈 구성, 그 밖 = 시트 설명).
     /// </summary>
     public sealed class ShopItemCardView : MonoBehaviour
     {
@@ -54,8 +54,6 @@ namespace DiceHero.UI.Battle
         [SerializeField] private Color _notEnoughPriceColor = new Color32(0xE0, 0x4A, 0x4A, 0xFF);
 
         [Header("설명 말풍선 (선택 사항)")]
-        [Tooltip("켜면 마우스를 올리거나 단축키로 고를 때 말풍선으로 전체 설명을 띄운다. 유물은 꺼도 항상 뜬다.")]
-        [SerializeField] private bool _showTooltip;
         [Tooltip("이 카드에 붙은 TooltipTarget. 카드 자신에 TooltipTarget이 있으면 이 칸보다 그쪽을 쓴다 (다른 카드 것을 잘못 연결해도 안전).")]
         [SerializeField] private TooltipTarget _tooltip;
 
@@ -188,7 +186,6 @@ namespace DiceHero.UI.Battle
         private string BuildTooltip()
         {
             if (_item != null) return ItemInfoText.Full(_item);
-            if (!_showTooltip) return null;
             if (!string.IsNullOrEmpty(_diceId)) return DiceInfoText.Build(_diceId);
             return string.IsNullOrEmpty(_rewardDesc) ? null : _rewardDesc;
         }

@@ -1,3 +1,4 @@
+// Assets/01_Scripts/UI/BattleUI/RewardCardView.cs
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -43,6 +44,8 @@ namespace DiceHero.UI.Battle
         [SerializeField] private GameObject _content;
         [SerializeField] private TMP_Text _nameLabel;
         [SerializeField] private Image _icon;
+        [Tooltip("유물 보상일 때만 쓰는 아이콘 크기(px, 640×360 기준). 유물 그림은 23×23 칸을 거의 꽉 채워서 물약·주사위보다 작게 띄운다. 23의 배수(46 / 69 / 92)로 두면 도트 크기가 고르다. 0이면 원래 크기.")]
+        [SerializeField, Min(0)] private int _itemIconSize = 69;
         [SerializeField] private TMP_Text _descLabel;
 
         [Header("등급 색 (선택 사항)")]
@@ -75,6 +78,7 @@ namespace DiceHero.UI.Battle
 
         private RectTransform _rect;
         private Vector2 _basePos;
+        private Vector2 _iconBaseSize;   // 프리팹에 정해 둔 아이콘 크기 (물약·주사위용)
 
         private void Awake()
         {
@@ -107,6 +111,12 @@ namespace DiceHero.UI.Battle
             {
                 _icon.sprite = icon;
                 _icon.enabled = icon != null;
+
+                // 카드를 다시 쓰므로 유물이 아니면 원래 크기로 되돌린다
+                if (_iconBaseSize == Vector2.zero) _iconBaseSize = _icon.rectTransform.sizeDelta;
+                _icon.rectTransform.sizeDelta = item != null && _itemIconSize > 0
+                    ? new Vector2(_itemIconSize, _itemIconSize)
+                    : _iconBaseSize;
             }
 
             int grade = reward != null ? (int)reward.grade : 0;
