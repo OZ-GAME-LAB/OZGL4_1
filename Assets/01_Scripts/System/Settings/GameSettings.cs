@@ -34,6 +34,15 @@ namespace DiceHero.GameSystem.Settings
             _dirty = false;
         }
 
+        /// <summary>저장된 설정을 지우고 첫 실행 상태(기본값, 튜토리얼·인트로 다시 보기)로 되돌린다 (디버그용).</summary>
+        public static void ResetAll()
+        {
+            SettingsStore.Delete();
+            _data = null;
+            _dirty = false;
+            Boot();
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
         {

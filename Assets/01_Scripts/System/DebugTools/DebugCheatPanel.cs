@@ -214,6 +214,7 @@ namespace DiceHero.GameSystem.DebugTools
             GUILayout.EndScrollView();
 
             GUI.enabled = true;
+            DrawResetSaveButton();
             if (GUILayout.Button("구역 순서 초기화")) { LoadDefaultOrder(); Show(CheatResult.Success("구역 순서를 처음으로 되돌렸어요.")); }
             GUI.color = _messageOk ? new Color(0.6f, 1f, 0.6f) : new Color(1f, 0.6f, 0.6f);
             GUILayout.Label(_message);
@@ -624,6 +625,27 @@ namespace DiceHero.GameSystem.DebugTools
         }
 
         private static bool TryInt(string text, out int value) => int.TryParse(text, out value);
+
+        private bool _resetArmed;
+
+        // 두 번 눌러야 실행 (실수 방지). 런 저장 / 최고 점수·해금 / 설정 / 인트로 본 기록을 전부 지운다.
+        private void DrawResetSaveButton()
+        {
+            GUI.color = _resetArmed ? new Color(1f, 0.4f, 0.4f) : Color.white;
+            if (GUILayout.Button(_resetArmed ? "정말 초기화? (한 번 더 누르면 실행)" : "세이브 데이터 초기화"))
+            {
+                if (!_resetArmed) _resetArmed = true;
+                else
+                {
+                    _resetArmed = false;
+                    SaveManager.DeleteAll();
+                    DiceHero.GameSystem.Settings.GameSettings.ResetAll();
+                    DiceHero.GameSystem.Intro.IntroPlayer.ClearSeen();
+                    Show(CheatResult.Success("세이브·설정·인트로 기록을 모두 지웠어요. 플레이를 중지하고 다시 시작해 주세요."));
+                }
+            }
+            GUI.color = Color.white;
+        }
 
         private void Show(CheatResult r)
         {

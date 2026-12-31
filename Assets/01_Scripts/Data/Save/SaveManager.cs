@@ -297,6 +297,17 @@ namespace Data
 
         // ───────────────────────── 테스트 / 초기화 ─────────────────────────
 
+        /// <summary>런 저장 + 메타(최고 점수·해금) 파일을 전부 지우고 메모리 상태도 비운다 (디버그 "세이브 초기화"용).</summary>
+        public static void DeleteAll()
+        {
+            DeleteRun();
+            TryDelete(MetaPath);
+            TryDelete(MetaPath + BackupExt);
+            TryDelete(MetaPath + TempExt);
+            _meta = null;
+            LastResult = null;   // 진행 중인 메모리 런(Run.Current)은 건드리지 않는다
+        }
+
         /// <summary>테스트용: 저장 폴더를 바꾼다 (null이면 원래대로). 실제 세이브를 건드리지 않기 위해.</summary>
         internal static void SetDirectoryForTest(string directory)
         {
