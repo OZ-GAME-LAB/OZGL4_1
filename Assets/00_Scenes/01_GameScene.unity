@@ -811,21 +811,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3460897400486911449, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
   m_PrefabInstance: {fileID: 602391906}
   m_PrefabAsset: {fileID: 0}
---- !u!224 &602391909 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 3566591380973777730, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
-  m_PrefabInstance: {fileID: 602391906}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &602391910 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 3898495772123670530, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
-  m_PrefabInstance: {fileID: 602391906}
-  m_PrefabAsset: {fileID: 0}
---- !u!224 &602391911 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 8908289646775838801, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
-  m_PrefabInstance: {fileID: 602391906}
-  m_PrefabAsset: {fileID: 0}
 --- !u!224 &602391912 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3747263016130193326, guid: 7d63c19eade81384885b77c859f9ed83, type: 3}
@@ -2217,7 +2202,7 @@ PrefabInstance:
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _diceSlots
       value: 
-      objectReference: {fileID: 602391911}
+      objectReference: {fileID: 1855475238}
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _attackCard
       value: 
@@ -2225,11 +2210,11 @@ PrefabInstance:
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _rollButton
       value: 
-      objectReference: {fileID: 602391910}
+      objectReference: {fileID: 1855475237}
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _stopButton
       value: 
-      objectReference: {fileID: 602391909}
+      objectReference: {fileID: 1855475235}
     - target: {fileID: 6823533297344370505, guid: e22343d79a4b723459070530aebaef3a, type: 3}
       propertyPath: _counterCard
       value: 
@@ -2252,6 +2237,11 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3315209643152167269, guid: e22343d79a4b723459070530aebaef3a, type: 3}
   m_PrefabInstance: {fileID: 1855475233}
   m_PrefabAsset: {fileID: 0}
+--- !u!224 &1855475235 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7083871527660918078, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1855475233}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1855475236 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2381843582079120281, guid: e22343d79a4b723459070530aebaef3a, type: 3}
@@ -2263,6 +2253,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb2cdd1813391b24b8e9fb08505702c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DiceHero.UI.Tutorial.TutorialController
+--- !u!224 &1855475237 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2051327032269049302, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1855475233}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1855475238 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5255162112313097252, guid: e22343d79a4b723459070530aebaef3a, type: 3}
+  m_PrefabInstance: {fileID: 1855475233}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1892897088
 GameObject:
   m_ObjectHideFlags: 0
