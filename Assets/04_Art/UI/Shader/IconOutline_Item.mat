@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: IconOutline_Magenta
+  m_Name: IconOutline_Item
   m_Shader: {fileID: -6465566751694194690, guid: e1f52c6131daa704da4fed3aeef50855, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -42,9 +42,16 @@ Material:
     m_Ints: []
     m_Floats:
     - _ColorMask: 15
-    - _PulseMin: 0.4
+    - _Float: 0
+    - _GlowMin: 0.2
+    - _GlowSize: 3
+    - _GlowStrength: 1.4
+    - _PulseMin: 1
     - _PulseSpeed: 4
-    - _SpinSpeed: 0.5
+    - _SpinDim: 0.55
+    - _SpinMin: 0.65
+    - _SpinSpeed: 0.4
+    - _SpinWhite: 0.85
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
@@ -54,6 +61,6 @@ Material:
     - _UIMaskSoftnessY: 1
     m_Colors:
     - _ClipRect: {r: 0, g: 0, b: 0, a: 0}
-    - _OutlineColor: {r: 0.8627451, g: 0.36078423, b: 1, a: 1}
+    - _OutlineColor: {r: 1, g: 0.74509805, b: 0.21176472, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
