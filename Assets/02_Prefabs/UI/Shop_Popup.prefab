@@ -3231,8 +3231,7 @@ MonoBehaviour:
   - {fileID: -1510982208, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
   - {fileID: -422880268, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
   - {fileID: -625925170, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
-  - {fileID: -1935713426, guid: 997a7c4d73e917643aafc99a540c0cd3, type: 3}
-  _idleFps: 8
+  _idleFps: 7
   _reactFrames:
   - {fileID: -269974331, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
   - {fileID: -1685350074, guid: 8757f0002e7098a41b6e782324b85d59, type: 3}
